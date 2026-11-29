@@ -37,9 +37,10 @@ public class HiscoreResult
 	private boolean frozen;
 
 	/**
-	 * Whether this lookup's own answers make the account an Ironman now: true when its regular and
-	 * Ironman rows matched or RuneLite named the type, false when the Ironman row trailed, and null
-	 * when either board didn't answer. It stays with the lookup, so later caches can't change it.
+	 * Whether this lookup's own answers make the account an Ironman now: true when its Ironman row was
+	 * level with the regular one or ahead of it, or RuneLite named the type, false when the Ironman row
+	 * trailed, and null when either board didn't answer. It stays with the lookup, so later caches can't
+	 * change it.
 	 */
 	@Getter(AccessLevel.PACKAGE)
 	@Setter(AccessLevel.PACKAGE)

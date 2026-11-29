@@ -338,12 +338,11 @@ public class HiscoreService
 				{
 					return CompletableFuture.completedFuture(hardcoreMain(hardcoreMainBody));
 				}
-				// This lookup's own regular and Ironman answers say whether it's an Ironman now;
-				// an Ironman row ahead of the regular one is a mismatched read and says nothing.
+				// This lookup's own regular and Ironman answers say whether it's an Ironman now: its Ironman row
+				// is level with the regular one or ahead of it. A row that trails left iron.
 				long regXp = extractTotalXp(regBody);
 				long ironXp = extractTotalXp(ironBody);
-				Boolean ironmanNow = regXp > 0 && ironXp > 0 && ironXp <= regXp
-					? Boolean.valueOf(ironXp == regXp) : null;
+				Boolean ironmanNow = regXp > 0 && ironXp > 0 ? Boolean.valueOf(ironXp >= regXp) : null;
 				// A Hardcore row behind the Ironman one stopped at a death, not when the account left iron.
 				long hardcoreXp = extractTotalXp(hcimBody);
 				Boolean diedAsHardcore = hardcoreXp > 0 && ironXp > 0 && hardcoreXp <= ironXp
@@ -502,9 +501,11 @@ public class HiscoreService
 			return AccountType.IRONMAN;
 		}
 
-		// Fallback: regular endpoint failed, so cross-check specialty endpoints.
-		// to avoid false positives from dead HCIMs/UIMs with frozen XP
-		if (regXp <= 0)
+		// No row is level with the regular one, and the regular row can't say: it failed, or the Ironman row is
+		// ahead of it (a row that left iron trails, once the regular row has moved since). Cross-check the
+		// specialty rows with each other, so a dead Hardcore's or a former Ultimate's frozen row is never
+		// taken for the mode now.
+		if (regXp <= 0 || ironXp > regXp)
 		{
 			if (uimBody != null && uimXp > 0 && uimXp == ironXp) return AccountType.ULTIMATE_IRONMAN;
 			if (hcimBody != null && hcimXp > 0 && hcimXp == ironXp) return AccountType.HARDCORE_IRONMAN;

@@ -24,6 +24,7 @@ public class HiscoreFailureTest
 	private static final String REGULAR = "/m=hiscore_oldschool/";
 	private static final String IRON = "/m=hiscore_oldschool_ironman/";
 	private static final String HARDCORE = "/m=hiscore_oldschool_hardcore_ironman/";
+	private static final String ULTIMATE = "/m=hiscore_oldschool_ultimate/";
 
 	// The real half-second wait before a board's retry changes nothing these tests check.
 	@Before
@@ -235,13 +236,46 @@ public class HiscoreFailureTest
 		assertEquals(Boolean.FALSE, deIroned.getIronmanNow());
 		// Never an Ironman: nothing to claim either way.
 		assertNull(service(boards(2000, 404, 404)).lookup("Test", null).get(3, TimeUnit.SECONDS).getIronmanNow());
-		// An Ironman row ahead of the regular one is a mismatched read, and says nothing either.
-		assertNull(service(boards(2000, 2500, 404)).lookup("Test", null).get(3, TimeUnit.SECONDS).getIronmanNow());
 		// RuneLite's own type answers it for a self lookup.
 		assertEquals(Boolean.TRUE, service(boards(2000, 2000, 1000))
 			.lookup("Test", AccountType.IRONMAN).get(3, TimeUnit.SECONDS).getIronmanNow());
 		assertEquals(Boolean.FALSE, service(boards(2000, 1000, 404))
 			.lookup("Test", AccountType.REGULAR).get(3, TimeUnit.SECONDS).getIronmanNow());
+	}
+
+	@Test
+	public void anIronmanRowAheadOfTheRegularOneIsStillAnIronman() throws Exception
+	{
+		// The two rows can differ with the Ironman one ahead (seen 11/28, 16,144 xp apart). A row that left
+		// iron trails the regular one, so a row ahead, by any margin, is read as an Ironman.
+		HiscoreResult iron = service(boards(2000, 2001, 404)).lookup("Test", null).get(3, TimeUnit.SECONDS);
+		assertEquals(AccountType.IRONMAN, iron.getAccountType());
+		assertEquals(2001, iron.getTotalXp());
+		assertEquals(Boolean.TRUE, iron.getIronmanNow());
+		// A Hardcore who died: the Hardcore row trails the Ironman one.
+		HiscoreResult dead = service(boards(2000, 2500, 1000)).lookup("Test", null).get(3, TimeUnit.SECONDS);
+		assertEquals(AccountType.IRONMAN, dead.getAccountType());
+		assertEquals(Boolean.TRUE, dead.getDiedAsHardcore());
+		// A Hardcore row level with the regular one keeps its reading: nothing says which of the two rows is
+		// the one behind, and a living Hardcore is never called dead on a guess.
+		HiscoreResult level = service(boards(2000, 2500, 2000)).lookup("Test", null).get(3, TimeUnit.SECONDS);
+		assertEquals(AccountType.HARDCORE_IRONMAN, level.getAccountType());
+		assertEquals(2000, level.getTotalXp());
+		// A living Hardcore and an Ultimate: their own row is level with the Ironman one.
+		HiscoreResult hardcore = service(boards(2000, 2500, 2500)).lookup("Test", null).get(3, TimeUnit.SECONDS);
+		assertEquals(AccountType.HARDCORE_IRONMAN, hardcore.getAccountType());
+		assertEquals(2500, hardcore.getTotalXp());
+		HiscoreResult ultimate = service(chain ->
+		{
+			String path = chain.request().url().encodedPath();
+			return path.startsWith(REGULAR) ? response(chain, 200, body(2000))
+				: path.startsWith(IRON) || path.startsWith(ULTIMATE) ? response(chain, 200, body(2500))
+				: response(chain, 404, "");
+		}).lookup("Test", null).get(3, TimeUnit.SECONDS);
+		assertEquals(AccountType.ULTIMATE_IRONMAN, ultimate.getAccountType());
+		// A de-ironed account is untouched by this: its Ironman row trails.
+		assertEquals(AccountType.REGULAR,
+			service(boards(2500, 2000, 404)).lookup("Test", null).get(3, TimeUnit.SECONDS).getAccountType());
 	}
 
 	@Test
