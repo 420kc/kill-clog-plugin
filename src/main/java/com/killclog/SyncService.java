@@ -23,7 +23,7 @@ import okhttp3.OkHttpClient;
 class SyncService
 {
 	// Attributed on the server per client build.
-	static final String CLIENT_VERSION = "2.8.5";
+	static final String CLIENT_VERSION = "2.8.6";
 
 	private final OkHttpClient httpClient;
 	private final Gson gson;
