@@ -37,16 +37,52 @@ public class CircuitBreakerTest
 		assertEquals(60_000, cooldown());
 	}
 
+	/** Moves the breaker's clock back by {@code ms}: its trip and every failure it holds happened that much earlier. */
+	private void age(long ms) throws Exception
+	{
+		Field tripped = CircuitBreaker.class.getDeclaredField("trippedAt");
+		tripped.setAccessible(true);
+		tripped.set(breaker, (long) tripped.get(breaker) - ms);
+		Field recent = CircuitBreaker.class.getDeclaredField("recentFailures");
+		recent.setAccessible(true);
+		long[] failures = (long[]) recent.get(breaker);
+		for (int i = 0; i < failures.length; i++)
+		{
+			failures[i] = failures[i] > 0 ? failures[i] - ms : 0;
+		}
+	}
+
+	@Test
+	public void requestsStillInFlightFailingInsideThePauseNeverLengthenIt() throws Exception
+	{
+		// One lookup asks four boards and retries each once: eight failures land together.
+		trip();
+		breaker.failure();
+		breaker.failure();
+		breaker.failure();
+		assertEquals(60_000, cooldown());
+		age(61_000);
+		assertFalse("the first pause is a minute", breaker.isOpen());
+	}
+
 	@Test
 	public void eachTripAfterTheFirstDoublesUpToHalfAnHour() throws Exception
 	{
 		trip();
 		assertEquals(60_000, cooldown());
+		age(61_000);
 		breaker.failure();
-		assertEquals(120_000, cooldown());
-		for (int i = 0; i < 10; i++)
+		assertFalse("one failure after the pause isn't a trip", breaker.isOpen());
+		for (int i = 0; i < 4; i++)
 		{
 			breaker.failure();
+		}
+		assertTrue(breaker.isOpen());
+		assertEquals(120_000, cooldown());
+		for (int trip = 0; trip < 6; trip++)
+		{
+			age(31 * 60_000);
+			trip();
 		}
 		assertEquals(30 * 60_000, cooldown());
 	}
@@ -55,7 +91,9 @@ public class CircuitBreakerTest
 	public void aSuccessClosesItAndStartsAgainFromAMinute() throws Exception
 	{
 		trip();
-		breaker.failure();
+		age(61_000);
+		trip();
+		assertEquals(120_000, cooldown());
 		breaker.success();
 		assertFalse(breaker.isOpen());
 		trip();

@@ -6,7 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * One provider's circuit breaker: five failures inside a minute trip it, and it
- * then short-circuits for a cooldown that doubles on each trip, up to 30 minutes.
+ * then short-circuits for a minute, doubling on each trip after that, up to 30 minutes.
  * One guard, its monitor: a lookup's check reads the trip and its cooldown together.
  */
 @Slf4j
@@ -27,6 +27,12 @@ final class CircuitBreaker
 	synchronized void failure()
 	{
 		long now = System.currentTimeMillis();
+		// A request already in flight when it tripped fails inside the pause: the same outage, so it neither counts nor
+		// lengthens it (one lookup's boards would otherwise stack the first pause to eight minutes).
+		if (trippedAt > 0 && now - trippedAt < cooldownMs)
+		{
+			return;
+		}
 		recentFailures[failureIndex] = now;
 		failureIndex = (failureIndex + 1) % THRESHOLD;
 		// The next slot holds the oldest of the last five failures.
