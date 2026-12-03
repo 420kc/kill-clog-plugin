@@ -197,6 +197,28 @@ public class SyncServiceUnchangedTest
 	}
 
 	@Test
+	public void aStructureTakenOnceNeverMakesTheNextUnchangedPushGo() throws Exception
+	{
+		ClogIndex index = new ClogIndex();
+		TestViews.publish(index, Map.of("boss", List.of(1)), Map.of(1, "Item"), Map.of("Bosses", List.of("boss")),
+			Map.of(), Map.of("boss", "Boss"));
+		TestViews.inject(service, index);
+		String ours = ClogStructure.hash(new Gson(), ClogStructure.of(index));
+		// killclog.com names another structure, so the next push carries the game's; its reply says it holds it now.
+		reply = "{\"clog_structure_hash\":\"0000000000000000\"}";
+		push();
+		reply = "{\"clog_structure_hash\":\"" + ours + "\"}";
+		log = clog(2);
+		push();
+		okio.Buffer buffer = new okio.Buffer();
+		sent.get(1).body().writeTo(buffer);
+		assertTrue("the second push carried the structure", buffer.readUtf8().contains("\"clog_structure\""));
+		// Taken, the structure no longer waits to go: the log is the same, so the next push stays home.
+		push();
+		assertEquals(2, sent.size());
+	}
+
+	@Test
 	public void onlyASyncKillclogTookMarksItsCountsSent() throws Exception
 	{
 		log.getPageCounts().put("Revenant kills", 1204);

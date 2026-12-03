@@ -638,7 +638,7 @@ final class CardBody
 	 * The grid's own columns, or every column a long title already pays for, so a short list starts at the left
 	 * there too, as a log page's single item does.
 	 */
-	private static int gridColumns(int minCols, int count, int available)
+	static int gridColumns(int minCols, int count, int available)
 	{
 		int cols = gridColumns(minCols, count);
 		int fit = (available + GRID_GAP) / GRID_CELL;
