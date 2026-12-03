@@ -136,7 +136,14 @@ final class HttpUtil
 		/** Not on this provider: skip the name for the lane's not-found time, keeping whatever it held. */
 		T missing(String key)
 		{
-			notFound.put(key, System.currentTimeMillis());
+			return missing(key, notFoundTtlMs);
+		}
+
+		/** Not on this provider: skip the name for {@code restMs} (no longer than the lane's not-found time). */
+		T missing(String key, long restMs)
+		{
+			// Stamped as if missed earlier, so the one not-found check rests it just restMs.
+			notFound.put(key, System.currentTimeMillis() - notFoundTtlMs + restMs);
 			prune(notFound, notFoundTtlMs);
 			return values.get(key);
 		}

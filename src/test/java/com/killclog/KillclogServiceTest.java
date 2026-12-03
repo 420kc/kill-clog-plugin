@@ -54,6 +54,26 @@ public class KillclogServiceTest
 	}
 
 	@Test
+	public void aLeagueMissRestsAMinuteAndAMainMissAnHour() throws Exception
+	{
+		Field lane = KillclogService.class.getDeclaredField("clogs");
+		lane.setAccessible(true);
+		@SuppressWarnings("unchecked")
+		HttpUtil.Lane<ClogResult> clogs = (HttpUtil.Lane<ClogResult>) lane.get(service);
+		String league = KillclogService.modeKey("demonic-pacts", "420 kc");
+		String main = KillclogService.modeKey(GameMode.MAIN, "420 kc");
+		assertNull(service.onProofViewResponse(404, null, "420 kc", league));
+		assertNull(service.onProofViewResponse(404, null, "420 kc", main));
+		assertTrue(clogs.resting(league));
+		assertTrue(clogs.resting(main));
+		// A minute and a moment on: the League is asked again, since nothing else notices its first sync.
+		long later = 61_000;
+		clogs.notFound.replaceAll((key, at) -> at - later);
+		assertFalse(clogs.resting(league));
+		assertTrue(clogs.resting(main));
+	}
+
+	@Test
 	public void theActiveLeagueIsOnlyEverAPlainSlug()
 	{
 		service.parseSyncIndex("{\"names\":[],\"active_league\":\"demonic-pacts\"}");

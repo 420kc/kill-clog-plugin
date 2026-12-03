@@ -308,7 +308,9 @@ public class KillclogService
 		if (code == 404 || code == 451)
 		{
 			evictSynced(key);
-			clogs.missing(key);
+			// A League's miss rests only as long as a new syncer's: the sync list knows the player from their main log,
+			// so nothing else notices their first League sync (a League key is the League's id, a slash, the name).
+			clogs.missing(key, key.indexOf('/') < 0 ? HttpUtil.Lane.NOT_FOUND_TTL_MS : MISS_RECHECK_MS);
 			return null;
 		}
 		ClogResult result = code == 200 && body != null ? parseProofView(playerName, body, key) : null;
