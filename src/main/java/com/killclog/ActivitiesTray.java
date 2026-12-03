@@ -125,12 +125,12 @@ public class ActivitiesTray
 	/** Run the slide animation, flip {@link #expanded}, and notify the onToggle hook. */
 	public void toggle()
 	{
+		// Read before the stop: a running slide's clip is where it is now, a stopped one jumps to its end.
+		int startHeight = clip.getPreferredSize().height;
 		if (slideTimer != null && slideTimer.isRunning())
 		{
 			slideTimer.stop();
 		}
-
-		int startHeight = clip.getPreferredSize().height;
 		expanded = !expanded;
 		onToggle.run();
 

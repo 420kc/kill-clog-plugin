@@ -60,4 +60,20 @@ public class ActivitiesTrayTest
 		SwingUtilities.invokeAndWait(() -> tray.setClickable(false));
 		assertEquals(Arrays.asList(false, true), toggles);
 	}
+
+	@Test
+	public void aSecondClickMidSlideReversesFromWhereTheTrayIs() throws Exception
+	{
+		build(true);
+		SwingUtilities.invokeAndWait(() ->
+		{
+			tray.toggle();
+			tray.toggle();
+		});
+		// Shut then straight back open: the tray never moved, so it stays at its full height the whole slide.
+		Thread.sleep(60);
+		int[] height = new int[1];
+		SwingUtilities.invokeAndWait(() -> height[0] = tray.getClip().getPreferredSize().height);
+		assertEquals(80, height[0]);
+	}
 }
