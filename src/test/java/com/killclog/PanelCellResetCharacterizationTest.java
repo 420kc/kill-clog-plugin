@@ -181,8 +181,11 @@ public class PanelCellResetCharacterizationTest
 			PanelStatusRow status = field("statusRow", PanelStatusRow.class);
 			status.setSearchStatus("syncing...", KillClogColors.TEXT_DIM);
 			panel.setLoggedInPlayer("Probe", AccountType.REGULAR);
+			CompareClogTotalsBar totals = field("compareClogTotals", CompareClogTotalsBar.class);
+			totals.setVisible(true);
 
 			panel.shutdown();
+			assertFalse("a comparison's totals bar goes with it", totals.component().isVisible());
 			assertResting(cells.getBossLabel(HiscoreSkill.ZULRAH), " ");
 			assertEquals(" ", panel.playerName().getText());
 			assertFalse(compareLabel.isVisible());

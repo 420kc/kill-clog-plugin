@@ -2930,16 +2930,22 @@ public class PluginPublicationCharacterizationTest
 	public void onlyALoginClearsTheSitesFailuresNeverALoadingScreen() throws Exception
 	{
 		KillclogService service = (KillclogService) field("killclogService");
-		org.mockito.Mockito.clearInvocations(service);
+		ClogService temple = (ClogService) field("clogService");
+		RuneProfileService runeProfile = (RuneProfileService) field("runeProfileService");
+		org.mockito.Mockito.clearInvocations(service, temple, runeProfile);
 		// A teleport's loading screen ends in LOGGED_IN on the same login: a site that is down stays rested.
 		GameStateChanged loaded = new GameStateChanged();
 		loaded.setGameState(GameState.LOGGED_IN);
 		plugin.onGameStateChanged(loaded);
 		plugin.onGameStateChanged(loaded);
 		verify(service, never()).clearFailures();
+		verify(temple, never()).clearTempleFailures();
+		verify(runeProfile, never()).clearFailures();
 		logout();
 		login();
 		verify(service, times(1)).clearFailures();
+		verify(temple, times(1)).clearTempleFailures();
+		verify(runeProfile, times(1)).clearFailures();
 	}
 
 	@Test
