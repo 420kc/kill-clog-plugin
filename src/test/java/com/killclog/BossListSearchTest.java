@@ -121,10 +121,14 @@ public class BossListSearchTest
 		// Letters alone keep to names, so "k" never brings every "147k".
 		list.filter("k");
 		assertEquals(false, shown(list).contains("Callisto"));
-		// A count landing under a typed search joins it.
+		// A count landing under a typed search joins it once the panel refreshes the search, after every count has
+		// landed: once a lookup, never once a label.
 		JTextField field = TestViews.field(list, "search");
 		field.setText("420");
 		grid.get(HiscoreSkill.CALLISTO).setText("420");
+		assertEquals("the row holds the count", "420", ((JLabel) TestViews.field(
+			((Map<?, ?>) TestViews.field(list, "rows")).get(HiscoreSkill.CALLISTO), "kc")).getText());
+		list.refresh();
 		assertEquals(List.of("Artio", "Callisto", "Vorkath", "Zulrah"), shown(list));
 	}
 

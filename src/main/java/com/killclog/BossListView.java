@@ -160,12 +160,9 @@ public class BossListView
 		{
 			case "text":
 				String text = gridLabel.getText();
+				// Counts landing under a typed search can change which rows it finds: the panel refreshes the search once
+				// they have all landed (refresh), never once a label.
 				row.kc.setText(text != null ? text.trim() : "");
-				// Counts landing under a typed search can change which rows it finds.
-				if (!search.getText().isEmpty())
-				{
-					filter(search.getText());
-				}
 				break;
 			case "foreground":
 				// The name wears the kill count's color: the completion colors when the highlighter is on, the resting
