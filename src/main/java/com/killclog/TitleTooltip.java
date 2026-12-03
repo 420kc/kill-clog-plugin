@@ -504,7 +504,7 @@ public abstract class TitleTooltip extends NativeTooltip
 			top += LINE_HEIGHT;
 		}
 		titleLit = titleWikiPage != null && !titleWikiPage.trim().isEmpty() && headerRows.lit(titleBounds(), TITLE)
-			&& links.opens(headerRows.shift);
+			&& linkLit(headerRows);
 		// Modal titles remain stable while body labels change.
 		g2.setFont(getTitleFont());
 		FontMetrics nfm = g2.getFontMetrics();
@@ -557,6 +557,12 @@ public abstract class TitleTooltip extends NativeTooltip
 	protected boolean linkOpens(MouseEvent press)
 	{
 		return links.opens(press);
+	}
+
+	/** Whether a press on these rows, with Shift as it is now, would open a link: a link row lights only then. */
+	protected boolean linkLit(CardBody.ClickRows rows)
+	{
+		return links.opens(rows.shift);
 	}
 
 	protected Color titleColor()

@@ -71,7 +71,7 @@ public class SkillsTooltip extends TitleTooltip
 		String text = ehbText(value);
 		return CardBody.clickRow(hourRows, row, c -> c.fm.stringWidth(label + text), (c, y, hovered) ->
 			drawLabelValue(c.g, c.fm, c.inset(), y + c.fm.getAscent(), label, text,
-				hovered && temple != null ? NativeTooltip.valueColor : labelColor, ink(text)));
+				hovered && temple != null && linkLit(hourRows) ? NativeTooltip.valueColor : labelColor, ink(text)));
 	}
 
 	/** XP left until every skill is 99: 0 once maxed, -1 when a skill isn't on the hiscores. */

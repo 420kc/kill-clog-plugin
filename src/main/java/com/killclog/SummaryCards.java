@@ -277,6 +277,7 @@ final class SummaryCards
 	{
 		SkillsTooltip tip = new SkillsTooltip();
 		tip.setComponent(owner);
+		tip.setLinks(links.get());
 		tip.setData(result, clog, temple);
 		return tip;
 	}

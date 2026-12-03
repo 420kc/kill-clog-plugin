@@ -47,6 +47,29 @@ public class SummaryCardsTest
 	}
 
 	@Test
+	public void theSkillsCardFollowsCardLinksAndLightsItsHoursOnlyWhenTheyOpen()
+	{
+		JLabel owner = new JLabel();
+		new JPanel().add(owner);
+		for (CardLinks links : CardLinks.values())
+		{
+			SummaryCards built = new SummaryCards(mock(LookupSession.class), comparison, mock(Cells.class), tooltips,
+				mock(ItemManager.class), () -> links, mock(ClogPages.class), mock(ClogService.class),
+				mock(RuneProfileService.class), mock(PlayerPortraits.class), mock(PanelIconCache.class),
+				mock(UnsyncedClogCatalog.class), () -> null, () -> "--");
+			SkillsTooltip tip = (SkillsTooltip) built.buildSkills(owner);
+			assertSame(links, TestViews.field(tip, "links"));
+			CardBody.ClickRows hours = TestViews.field(tip, "hourRows");
+			for (boolean shift : new boolean[]{false, true})
+			{
+				hours.shift = shift;
+				org.junit.Assert.assertEquals(links + (shift ? " with shift" : ""),
+					links == CardLinks.ON || links == CardLinks.SHIFT && shift, tip.linkLit(hours));
+			}
+		}
+	}
+
+	@Test
 	public void comparingPairsTheSkillsCardWithTheRivals()
 	{
 		when(comparison.isComparisonMode()).thenReturn(true);
