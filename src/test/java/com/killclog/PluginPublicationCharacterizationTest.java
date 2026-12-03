@@ -2914,6 +2914,22 @@ public class PluginPublicationCharacterizationTest
 	}
 
 	@Test
+	public void onlyALoginClearsTheSitesFailuresNeverALoadingScreen() throws Exception
+	{
+		KillclogService service = (KillclogService) field("killclogService");
+		org.mockito.Mockito.clearInvocations(service);
+		// A teleport's loading screen ends in LOGGED_IN on the same login: a site that is down stays rested.
+		GameStateChanged loaded = new GameStateChanged();
+		loaded.setGameState(GameState.LOGGED_IN);
+		plugin.onGameStateChanged(loaded);
+		plugin.onGameStateChanged(loaded);
+		verify(service, never()).clearFailures();
+		logout();
+		login();
+		verify(service, times(1)).clearFailures();
+	}
+
+	@Test
 	public void unlocksWalksAndSearchesLandInTheWorldsOwnLog() throws Exception
 	{
 		LiveClogSync live = mock(LiveClogSync.class);

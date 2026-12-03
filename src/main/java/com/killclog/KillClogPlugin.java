@@ -442,6 +442,14 @@ public class KillClogPlugin extends Plugin
 		world.serve(now);
 		localCaCache.serve(now);
 		accountActivated = false;
+		if (now.loggedIn())
+		{
+			// A login asks every site afresh. Only a login: LOGGED_IN also follows each loading screen, and clearing there
+			// sent a request to a site that was down at every teleport, and undid its breaker's backoff.
+			clogService.clearTempleFailures();
+			runeProfileService.clearFailures();
+			killclogService.clearFailures();
+		}
 		if (previous.loggedIn())
 		{
 			hiscoreService.markDirty(previous.getName());
@@ -465,9 +473,6 @@ public class KillClogPlugin extends Plugin
 		{
 			accountActivated = false;
 			reloadCardSprites();
-			clogService.clearTempleFailures();
-			runeProfileService.clearFailures();
-			killclogService.clearFailures();
 			enterLoggedInState(true);
 		}
 		else if (event.getGameState() == GameState.LOGIN_SCREEN)
