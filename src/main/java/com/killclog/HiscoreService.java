@@ -715,7 +715,8 @@ public class HiscoreService
 
 	private enum FetchStatus
 	{
-		FOUND, NOT_FOUND, TRANSIENT, MALFORMED, REJECTED
+		// SKIPPED: the breaker was open, so Jagex was never asked.
+		FOUND, NOT_FOUND, TRANSIENT, MALFORMED, REJECTED, SKIPPED
 	}
 
 	@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
@@ -754,7 +755,7 @@ public class HiscoreService
 					absent.add(hiscoreKey);
 				}
 			}
-			else if (result.status != FetchStatus.REJECTED)
+			else if (result.status != FetchStatus.SKIPPED)
 			{
 				absentTables.invalidate(key);
 			}
@@ -764,7 +765,7 @@ public class HiscoreService
 
 	private CompletableFuture<TableResponse> fetchTable(String hiscoreKey, String encodedPlayer)
 	{
-		if (breaker.isOpen()) return CompletableFuture.completedFuture(new TableResponse(FetchStatus.REJECTED, null));
+		if (breaker.isOpen()) return CompletableFuture.completedFuture(new TableResponse(FetchStatus.SKIPPED, null));
 		return HttpUtil.httpGet(httpClient, BASE_URL + hiscoreKey + JSON_SUFFIX + encodedPlayer)
 			.thenApply(response ->
 			{

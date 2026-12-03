@@ -416,6 +416,26 @@ public class HiscoreFailureTest
 	}
 
 	@Test
+	public void aRealRefusalFromJagexStillRetiresWhatTheBoardsLastSaid() throws Exception
+	{
+		int[] code = {404};
+		HiscoreService service = service(chain -> response(chain, code[0], ""));
+		assertNull(service.lookup("Missing", null).get(3, TimeUnit.SECONDS));
+		assertTrue(service.notOnBoard("Missing", RankLeaderboard.IRONMAN));
+		code[0] = 403;
+		try
+		{
+			service.lookup("Missing", null).get(3, TimeUnit.SECONDS);
+		}
+		catch (java.util.concurrent.ExecutionException ignored)
+		{
+			// A refused board is unavailable; what matters is the mark it retires.
+		}
+		assertFalse("Jagex answered, so the earlier not-found no longer stands",
+			service.notOnBoard("Missing", RankLeaderboard.IRONMAN));
+	}
+
+	@Test
 	public void anEarlierLeagueNotFoundNeverDecidesALaterOutage() throws Exception
 	{
 		int[] code = {404};
