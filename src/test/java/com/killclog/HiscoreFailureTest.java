@@ -398,6 +398,24 @@ public class HiscoreFailureTest
 	}
 
 	@Test
+	public void anOpenBreakerKeepsWhatTheBoardsLastSaid() throws Exception
+	{
+		HiscoreService service = service(chain -> response(chain, 404, ""));
+		assertNull(service.lookup("Missing", null).get(3, TimeUnit.SECONDS));
+		assertTrue(service.notOnBoard("Missing", RankLeaderboard.IRONMAN));
+		java.lang.reflect.Field field = HiscoreService.class.getDeclaredField("breaker");
+		field.setAccessible(true);
+		CircuitBreaker breaker = (CircuitBreaker) field.get(service);
+		for (int i = 0; i < 5; i++)
+		{
+			breaker.failure();
+		}
+		assertDown(service.lookup("Missing", null));
+		// Nothing was asked, so the boards it isn't on stay known, never offered again as retryable.
+		assertTrue(service.notOnBoard("Missing", RankLeaderboard.IRONMAN));
+	}
+
+	@Test
 	public void anEarlierLeagueNotFoundNeverDecidesALaterOutage() throws Exception
 	{
 		int[] code = {404};

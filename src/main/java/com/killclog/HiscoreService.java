@@ -743,7 +743,8 @@ public class HiscoreService
 				.thenCompose(ignored -> fetchTable(hiscoreKey, encodedPlayer));
 		}).thenApply(result ->
 		{
-			// Any answer but a 404 retires an earlier one: the player may have just been renamed or ranked.
+			// Any answer but a 404 retires an earlier one: the player may have just been renamed or ranked. An open breaker
+			// never asked, so it retires nothing.
 			String key = rankKey(hiscoreKey, encodedPlayer);
 			if (result.status == FetchStatus.NOT_FOUND)
 			{
@@ -753,7 +754,7 @@ public class HiscoreService
 					absent.add(hiscoreKey);
 				}
 			}
-			else
+			else if (result.status != FetchStatus.REJECTED)
 			{
 				absentTables.invalidate(key);
 			}
