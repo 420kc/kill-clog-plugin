@@ -182,6 +182,21 @@ public class SyncServiceUnchangedTest
 	}
 
 	@Test
+	public void countsTakenOnceNeverMakeTheNextUnchangedPushGo() throws Exception
+	{
+		log.getPageCounts().put("Revenant kills", 1204);
+		push();
+		// Taken, the counts no longer wait to go: the next gather leaves them out, and the log is the same.
+		log = clog(1);
+		push();
+		assertEquals(1, sent.size());
+		// A count read again since, to another number, goes.
+		log.getPageCounts().put("Revenant kills", 1300);
+		push();
+		assertEquals(2, sent.size());
+	}
+
+	@Test
 	public void onlyASyncKillclogTookMarksItsCountsSent() throws Exception
 	{
 		log.getPageCounts().put("Revenant kills", 1204);

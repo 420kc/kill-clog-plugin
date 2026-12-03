@@ -43,7 +43,6 @@ class SyncService
 	static final long RESEND_UNCHANGED_MS = 24 * 60 * 60 * 1000L;
 	private volatile String acceptedPush;
 	private volatile long acceptedAt;
-	private volatile SyncResult acceptedResult;
 	/** What a push killclog.com already holds answers: nothing went, so nothing is said. */
 	static final SyncResult UNCHANGED = new SyncResult(true, false, "");
 
@@ -124,7 +123,7 @@ class SyncService
 		final int observedCount = ClogResult.coverageCount(clog);
 		String url = KillClogEndpoint.apiBaseUrl() + "/player/" + HttpUtil.pathSegment(rsn) + "/sync/" + mode;
 		String push = url + body;
-		if (!always && acceptedResult != null && push.equals(acceptedPush)
+		if (!always && push.equals(acceptedPush)
 			&& System.currentTimeMillis() - acceptedAt < RESEND_UNCHANGED_MS)
 		{
 			return CompletableFuture.completedFuture(UNCHANGED);
@@ -148,13 +147,27 @@ class SyncService
 			SyncResult result = outcome(r, rsn, observedCount, pbCount);
 			if (result.ok && !result.dryRun)
 			{
-				acceptedResult = result;
 				acceptedAt = System.currentTimeMillis();
-				acceptedPush = push;
+				acceptedPush = url + unchangedNext(body);
 				cache.pageCountsSent(rsn, clog.getPageCounts());
 			}
 			return result;
 		});
+	}
+
+	/**
+	 * A taken push as the next would send it with nothing changed: its page counts go once taken (pageCountsSent), and
+	 * the game's structure once killclog.com's reply says it holds it. Compared against that, an unchanged log stays home.
+	 */
+	private String unchangedNext(String body)
+	{
+		JsonObject root = gson.fromJson(body, JsonObject.class);
+		root.remove(PageCounts.FIELD);
+		if (structureToShare() == null)
+		{
+			root.remove("clog_structure");
+		}
+		return wire(gson, root);
 	}
 
 	/**
