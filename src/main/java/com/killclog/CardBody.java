@@ -610,7 +610,7 @@ final class CardBody
 	static final int GRID_WINDOW = WINDOW / GRID_CELL * GRID_CELL - GRID_GAP;
 
 	/**
-	 * Full-size item sprites centered in at least {@code minCols} columns, or as many more as the card's
+	 * Full-size item sprites from the left of at least {@code minCols} columns, or as many more as the card's
 	 * width already holds: unobtained ones dimmed, quantities in the corner, each hover-naming and wiki-linking.
 	 */
 	static Part grid(int minCols, @Nullable TooltipItemSprites sprites, @Nullable Map<Integer, String> names,
@@ -634,12 +634,15 @@ final class CardBody
 		return Math.min(Math.max(minCols, 1), Math.max(4, Math.max(count, 1)));
 	}
 
-	/** The grid's own columns, or more when a long title already pays for the width. */
+	/**
+	 * The grid's own columns, or every column a long title already pays for, so a short list starts at the left
+	 * there too, as a log page's single item does.
+	 */
 	private static int gridColumns(int minCols, int count, int available)
 	{
 		int cols = gridColumns(minCols, count);
 		int fit = (available + GRID_GAP) / GRID_CELL;
-		return available > 0 && fit > cols ? Math.min(fit, count) : cols;
+		return available > 0 && fit > cols ? fit : cols;
 	}
 
 	/**
