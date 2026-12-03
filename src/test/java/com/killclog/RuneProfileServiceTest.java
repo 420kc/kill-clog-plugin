@@ -3,7 +3,6 @@ package com.killclog;
 import com.google.gson.Gson;
 import java.io.IOException;
 import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
@@ -436,8 +435,9 @@ public class RuneProfileServiceTest
 	{
 		assertFalse(service.hasProfile(null));
 		assertFalse(service.hasProfile("420 kc"));
-		summaryCache().put("420_kc", new RuneProfileService.RuneProfileSummary(AccountType.IRONMAN, null, null, null));
+		summaryCache().put("420 kc", new RuneProfileService.RuneProfileSummary(AccountType.IRONMAN, null, null, null));
 		assertTrue(service.hasProfile("420 KC"));
+		assertTrue(service.hasProfile("420_kc"));
 		assertFalse(service.hasProfile("421 kc"));
 	}
 
@@ -485,10 +485,12 @@ public class RuneProfileServiceTest
 	{
 		// 2.6.2: a Player Summary hovered more than five minutes after its lookup (A q p Weed, 10/13) lost its clan,
 		// because the clan was read only while the answer was fresh enough to skip asking again.
-		summaryCache().put("a_q_p_weed", new RuneProfileService.RuneProfileSummary(AccountType.IRONMAN, null,
+		// Held under the shared name key, as every answer is stored (RsnInputPolicy.key).
+		summaryCache().put("a q p weed", new RuneProfileService.RuneProfileSummary(AccountType.IRONMAN, null,
 			"Iron Clan", new ClanTitle(24, "Recruit")));
-		longCache("summaryFetchTimes").put("a_q_p_weed", System.currentTimeMillis() - 66 * 60 * 1000);
+		longCache("summaryFetchTimes").put("a q p weed", System.currentTimeMillis() - 66 * 60 * 1000);
 		assertEquals("Iron Clan", service.clan("A q p Weed"));
+		assertEquals("any spelling finds it", "Iron Clan", service.clan("A_q_p_Weed"));
 		assertEquals(24, service.clanTitle("A q p Weed").getId());
 		assertTrue(service.hasProfile("a q p weed"));
 		assertEquals("a comparison's badge reads the same answer", AccountType.IRONMAN,
@@ -504,23 +506,17 @@ public class RuneProfileServiceTest
 		assertEquals(1, requests.get());
 		assertNull(service.clan("A q p Weed"));
 		assertFalse(service.hasProfile("A q p Weed"));
-
-		// Held under another spelling of the same name, the 404 clears that one too.
-		service = new RuneProfileService(cannedClient(404, "{}", requests), new Gson(), null);
-		summaryCache().put("a_q_p_weed", new RuneProfileService.RuneProfileSummary(AccountType.IRONMAN, null,
-			"Iron Clan", new ClanTitle(24, "Recruit")));
-		longCache("summaryFetchTimes").put("a_q_p_weed", System.currentTimeMillis() - 66 * 60 * 1000);
-		service.lookup("a q p weed").get(5, TimeUnit.SECONDS);
-		assertNull("no spelling keeps the gone profile's clan", service.clan("A q p Weed"));
+		assertNull("no spelling keeps the gone profile's clan", service.clan("A_q_p_Weed"));
 		assertNull(service.getCachedAccountType("A q p Weed"));
+		assertNull("its freshness goes with it", longCache("summaryFetchTimes").get("a q p weed"));
 
-		// A new answer replaces what another spelling held, so the older one's clan and type never stand for it.
+		// A new answer replaces what the name held, so the older clan and type never stand for it.
 		service = new RuneProfileService(cannedClient(200, "{\"accountType\":{\"id\":0,\"key\":\"normal\"},"
 			+ "\"clan\":{\"name\":\"New Clan\",\"rank\":40,\"icon\":24,\"title\":\"Recruit\"}}", requests), new Gson(), null);
-		summaryCache().put("a_q_p_weed", new RuneProfileService.RuneProfileSummary(AccountType.IRONMAN, null,
+		summaryCache().put("a q p weed", new RuneProfileService.RuneProfileSummary(AccountType.IRONMAN, null,
 			"Old Clan", new ClanTitle(24, "Recruit")));
-		longCache("summaryFetchTimes").put("a_q_p_weed", System.currentTimeMillis() - 66 * 60 * 1000);
-		service.lookup("a q p weed").get(5, TimeUnit.SECONDS);
+		longCache("summaryFetchTimes").put("a q p weed", System.currentTimeMillis() - 66 * 60 * 1000);
+		service.lookup("A_q_p_Weed").get(5, TimeUnit.SECONDS);
 		assertEquals("New Clan", service.clan("a q p weed"));
 		assertEquals("New Clan", service.clan("A_q_p_Weed"));
 		assertEquals(AccountType.REGULAR, service.getCachedAccountType("a_q_p_weed"));
@@ -545,25 +541,7 @@ public class RuneProfileServiceTest
 		assertEquals(1, requests.get());
 		assertEquals(1, summaryCache().size());
 		assertEquals("New Clan", service.clan("A_q_p_Weed"));
-
-		// Answers for two keys that are one name, landing together many times over: clearing the other spellings and
-		// storing the new answer is one step, so the name is never left holding both (and an older answer standing for
-		// it). Lookups can't start two such flights, so they're started directly.
-		Method start = RuneProfileService.class.getDeclaredMethod("startSummaryLookup", String.class, String.class);
-		start.setAccessible(true);
-		for (int round = 0; round < 200; round++)
-		{
-			CountDownLatch bothAsked = new CountDownLatch(2);
-			service = new RuneProfileService(clanClient(chain ->
-			{
-				bothAsked.countDown();
-				bothAsked.await(5, TimeUnit.SECONDS);
-			}), new Gson(), null);
-			CompletableFuture<?> first = (CompletableFuture<?>) start.invoke(service, "a_q_p_weed", "a_q_p_weed");
-			CompletableFuture<?> second = (CompletableFuture<?>) start.invoke(service, "a q p weed", "a q p weed");
-			CompletableFuture.allOf(first, second).get(5, TimeUnit.SECONDS);
-			assertEquals("round " + round, 1, summaryCache().size());
-		}
+		assertEquals("held under the one shared key", Collections.singleton("a q p weed"), summaryCache().keySet());
 	}
 
 	/** Answers every RuneProfile summary with a clan named for the spelling asked, after {@code before} runs. */

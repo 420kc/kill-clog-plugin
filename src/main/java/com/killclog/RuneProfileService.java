@@ -8,7 +8,6 @@ import javax.inject.*;
 import lombok.*;
 import net.runelite.api.clan.ClanTitle;
 import lombok.extern.slf4j.Slf4j;
-import net.runelite.client.util.Text;
 import okhttp3.OkHttpClient;
 
 /**
@@ -122,21 +121,13 @@ public class RuneProfileService
 
 	/**
 	 * The profile RuneProfile last answered with for this name, whatever its age: a card shows what its own lookup
-	 * brought, and the next lookup asks again once it's stale, so a card held open never loses its clan. Matched as
-	 * Jagex names, because the panel asks with the spelling a site gave while the cache is keyed by what was typed.
+	 * brought, and the next lookup asks again once it's stale, so a card held open never loses its clan. Keyed by the
+	 * shared name key, so any spelling a site gives finds what another was answered under.
 	 */
 	@Nullable
 	private RuneProfileSummary held(String playerName)
 	{
-		String wanted = RsnInputPolicy.key(playerName);
-		for (Map.Entry<String, RuneProfileSummary> entry : summaries.values.entrySet())
-		{
-			if (Text.toJagexName(entry.getKey()).equals(wanted))
-			{
-				return entry.getValue();
-			}
-		}
-		return null;
+		return summaries.values.get(RsnInputPolicy.key(playerName));
 	}
 
 	/**
@@ -153,7 +144,6 @@ public class RuneProfileService
 		CombatAchievementResult own = own(playerName);
 		if (own != null)
 		{
-			summary.exceptionally(ex -> null);
 			return CompletableFuture.completedFuture(own);
 		}
 		return summary.thenApply(held ->
@@ -183,7 +173,8 @@ public class RuneProfileService
 			if (resp.code == 404)
 			{
 				// No profile now: what it held goes, so no card shows a clan or account from one that's gone.
-				forgetSpellings(key);
+				summaries.values.remove(key);
+				summaries.fetched.remove(key);
 				return summaries.missing(key);
 			}
 			RuneProfileSummary result = resp.code == 200 && resp.body != null ? parseAccountSummary(resp.body) : null;
@@ -192,24 +183,8 @@ public class RuneProfileService
 				return summaries.fail(key);
 			}
 			breaker.reset();
-			// The new answer is the only one held for the name, so no older spelling's answer can stand for it. Under
-			// the lane's lock, as ok() stores: two spellings answering at once can't both clear and then both stay.
-			synchronized (summaries)
-			{
-				forgetSpellings(key);
-				return summaries.ok(key, result);
-			}
+			return summaries.ok(key, result);
 		});
-	}
-
-	/** Drop every spelling of a name, as held() matches them all (a_q_p_weed held, a q p weed asked). */
-	private void forgetSpellings(String key)
-	{
-		String name = Text.toJagexName(key);
-		synchronized (summaries)
-		{
-			summaries.values.keySet().removeIf(held -> Text.toJagexName(held).equals(name));
-		}
 	}
 
 	/**
@@ -279,7 +254,7 @@ public class RuneProfileService
 
 	private CompletableFuture<ClogResult> startClogLookup(String playerName, String key)
 	{
-		lookupSummary(playerName).exceptionally(ex -> null);
+		lookupSummary(playerName);
 
 		return HttpUtil.httpGet(httpClient, BASE_URL + HttpUtil.pathSegment(playerName) + CLOG_SUFFIX).thenApply(resp ->
 		{
