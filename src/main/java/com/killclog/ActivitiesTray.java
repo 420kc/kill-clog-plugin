@@ -31,6 +31,8 @@ public class ActivitiesTray
 	private final JPanel separator;
 	private final Runnable onToggle;
 	private boolean expanded;
+	// Activity Tray Divider Toggle: off, the separator is a plain divider and the tray stays open.
+	private boolean clickable;
 	private Timer slideTimer;
 	// Told when a close has finished sliding: the panel moves the toggle up under its top then.
 	@Setter(AccessLevel.PACKAGE)
@@ -86,13 +88,19 @@ public class ActivitiesTray
 			@Override
 			public void mousePressed(MouseEvent e)
 			{
-				toggle();
+				if (clickable)
+				{
+					toggle();
+				}
 			}
 
 			@Override
 			public void mouseEntered(MouseEvent e)
 			{
-				separator.setBackground(ColorUtil.colorLerp(ColorScheme.DARK_GRAY_COLOR, Color.WHITE, HOVER_TINT));
+				if (clickable)
+				{
+					separator.setBackground(ColorUtil.colorLerp(ColorScheme.DARK_GRAY_COLOR, Color.WHITE, HOVER_TINT));
+				}
 			}
 
 			@Override
@@ -101,6 +109,17 @@ public class ActivitiesTray
 				separator.setBackground(ColorScheme.DARK_GRAY_COLOR);
 			}
 		});
+	}
+
+	/** Whether a click on the separator opens and shuts the tray. Turned off, a shut tray opens and stays open. */
+	void setClickable(boolean clickable)
+	{
+		this.clickable = clickable;
+		separator.setBackground(ColorScheme.DARK_GRAY_COLOR);
+		if (!clickable && !expanded)
+		{
+			toggle();
+		}
 	}
 
 	/** Run the slide animation, flip {@link #expanded}, and notify the onToggle hook. */

@@ -53,7 +53,24 @@ public class KillClogConfigStructureTest
 		expected.add("cardScrollbarColor");
 		expected.add("shareClan");
 		expected.add("sidebarPriority");
+		expected.add("activityTrayToggle");
 		assertEquals(expected, keys);
+	}
+
+	@Test
+	public void theTrayDividerToggleIsOffByDefaultUnderGeneral() throws Exception
+	{
+		assertFalse("the tray stays open until a player opts into closing it", new KillClogConfig()
+		{
+		}.activityTrayToggle());
+		ConfigItem item = KillClogConfig.class.getDeclaredMethod("activityTrayToggle")
+			.getAnnotation(ConfigItem.class);
+		assertEquals("Activity Tray Divider Toggle", item.name());
+		assertEquals("Open/close the activity tray by clicking the divider. When disabled, the tray stays open.",
+			item.description());
+		assertEquals(Arrays.asList("autoLookupOnLogin", "enableComparison", "showLeaderboardSelector",
+			"activityTrayToggle", "sidebarPriority", "chatNewClogMessages", "showChatEmojis"),
+			keysInSection(KillClogConfig.generalSection));
 	}
 
 	@Test

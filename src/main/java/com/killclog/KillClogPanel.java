@@ -253,7 +253,8 @@ public class KillClogPanel extends PluginPanel
 
 		// Activities tray with slide animation
 		c.insets = new Insets(0, 0, 0, 0);
-		activitiesTray = new ActivitiesTray(buildActivitiesGrid(), config.activitiesExpanded(), expanded ->
+		boolean trayOpen = config.activitiesExpanded() || !config.activityTrayToggle();
+		activitiesTray = new ActivitiesTray(buildActivitiesGrid(), trayOpen, expanded ->
 		{
 			configManager.setConfiguration("killclog", "activitiesExpanded", expanded);
 			if (expanded)
@@ -269,7 +270,8 @@ public class KillClogPanel extends PluginPanel
 		// Separator between activities and boss grid (also the click target to toggle the tray)
 		c.gridy++;
 		add(trayToggle, c);
-		placeTrayToggle(config.activitiesExpanded());
+		placeTrayToggle(trayOpen);
+		activitiesTray.setClickable(config.activityTrayToggle());
 
 		c.gridy++;
 		fixedSkillsHost = buildSkillHost();
@@ -1135,6 +1137,9 @@ public class KillClogPanel extends PluginPanel
 				break;
 			case "enableComparison":
 				searchRowController.setComparisonEnabled(config.enableComparison());
+				break;
+			case "activityTrayToggle":
+				activitiesTray.setClickable(config.activityTrayToggle());
 				break;
 			case "completionistHighlighter":
 			case "completedClogColor":

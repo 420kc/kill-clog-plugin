@@ -80,11 +80,23 @@ public interface KillClogConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "activityTrayToggle",
+		name = "Activity Tray Divider Toggle",
+		description = "Open/close the activity tray by clicking the divider. When disabled, the tray stays open.",
+		section = generalSection,
+		position = 3
+	)
+	default boolean activityTrayToggle()
+	{
+		return false;
+	}
+
+	@ConfigItem(
 		keyName = "sidebarPriority",
 		name = "Sidebar Priority",
 		description = "Where the Kill Clog icon sits in RuneLite's sidebar. Lower numbers sit higher",
 		section = generalSection,
-		position = 3
+		position = 4
 	)
 	default int sidebarPriority()
 	{
@@ -368,7 +380,7 @@ public interface KillClogConfig extends Config
 		name = "Chat Messages",
 		description = "Kill Clog's chat lines: new items, sync results and other notices. Setup steps always show",
 		section = generalSection,
-		position = 4
+		position = 5
 	)
 	default boolean autosyncChatMessages()
 	{
@@ -380,7 +392,7 @@ public interface KillClogConfig extends Config
 		name = "Show Chat Emojis",
 		description = "Show Kill Clog's emojis in chat: :killclog: :rune: :dragon: :gilded: :clog: :green:",
 		section = generalSection,
-		position = 5
+		position = 6
 	)
 	default boolean showChatEmojis()
 	{
@@ -471,8 +483,8 @@ public interface KillClogConfig extends Config
 
 	// What the panel remembers between sessions; not settings.
 
-	// Open by default. The separator opens and shuts the tray and shows either way, so a shut tray can always be opened
-	// again.
+	// Open by default. With the Divider Toggle on, the separator opens and shuts the tray and shows either way, so a shut
+	// tray can always be opened again; with it off, the tray shows open whatever this says.
 	@ConfigItem(keyName = "activitiesExpanded", name = "", description = "", hidden = true)
 	default boolean activitiesExpanded()
 	{
