@@ -173,6 +173,25 @@ public class PanelCellResetCharacterizationTest
 	}
 
 	@Test
+	public void disablingThePluginLeavesARestingBoardForTheReEnable() throws Exception
+	{
+		edt(() ->
+		{
+			seedRenderedLookup();
+			PanelStatusRow status = field("statusRow", PanelStatusRow.class);
+			status.setSearchStatus("syncing...", KillClogColors.TEXT_DIM);
+			panel.setLoggedInPlayer("Probe", AccountType.REGULAR);
+
+			panel.shutdown();
+			assertResting(cells.getBossLabel(HiscoreSkill.ZULRAH), " ");
+			assertEquals(" ", panel.playerName().getText());
+			assertFalse(compareLabel.isVisible());
+			assertEquals("no line kept to stick after the re-enable", " ", TestViews.statusText(status));
+			assertNull("the login it knew is gone", TestViews.field(panel, "localRsn"));
+		});
+	}
+
+	@Test
 	public void aLookupStartedMidComparisonKeepsItsSearchingLine() throws Exception
 	{
 		edt(() ->

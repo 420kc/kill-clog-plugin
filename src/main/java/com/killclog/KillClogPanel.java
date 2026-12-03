@@ -1214,13 +1214,20 @@ public class KillClogPanel extends PluginPanel
 		tooltipController.deactivate();
 	}
 
-	/** The plugin was disabled: the lookup, the comparison and any open card go. */
+	/**
+	 * The plugin was disabled: the lookup, the comparison, any open card and what they drew go, and the login it knew,
+	 * so a re-enable starts on a resting board (the last name stays for the search icon's self lookup).
+	 */
 	public void shutdown()
 	{
 		lookupSession.reset();
 		comparison.reset();
 		searchRowController.onComparisonExit();
 		rankSelector.reset();
+		resetForLookup();
+		compareClogTotals.setVisible(false);
+		localRsn = null;
+		localAccountType = null;
 		statusRow.shutdown();
 		onDeactivate();
 	}

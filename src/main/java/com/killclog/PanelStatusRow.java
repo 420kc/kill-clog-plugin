@@ -644,10 +644,8 @@ final class PanelStatusRow
 	/** Stops every timer and hides the controls; the row stays reusable afterwards. */
 	void shutdown()
 	{
-		if (current != null)
-		{
-			current.cancelExpiry();
-		}
+		// The line goes too: a "syncing..." kept past a disable would stick, and hold the chalice hidden, once re-enabled.
+		clear();
 		syncArrowEnabled = false;
 		controls = Controls.HIDDEN;
 		syncChaliceHovered = false;
