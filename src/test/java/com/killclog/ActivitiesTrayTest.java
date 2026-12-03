@@ -62,6 +62,36 @@ public class ActivitiesTrayTest
 	}
 
 	@Test
+	public void onlyAClickableDividerAnswersTheHoverAndTurningItOffDropsTheTint() throws Exception
+	{
+		build(true);
+		Color rest = net.runelite.client.ui.ColorScheme.DARK_GRAY_COLOR;
+		Color[] seen = new Color[3];
+		SwingUtilities.invokeAndWait(() ->
+		{
+			JPanel divider = tray.getSeparator();
+			MouseEvent enter = new MouseEvent(divider, MouseEvent.MOUSE_ENTERED, 0L, 0, 1, 1, 0, false);
+			tray.setClickable(false);
+			for (MouseListener listener : divider.getMouseListeners())
+			{
+				listener.mouseEntered(enter);
+			}
+			seen[0] = divider.getBackground();
+			tray.setClickable(true);
+			for (MouseListener listener : divider.getMouseListeners())
+			{
+				listener.mouseEntered(enter);
+			}
+			seen[1] = divider.getBackground();
+			tray.setClickable(false);
+			seen[2] = divider.getBackground();
+		});
+		assertEquals("a plain divider doesn't light up", rest, seen[0]);
+		assertNotEquals("a clickable one does", rest, seen[1]);
+		assertEquals("turned off under the pointer, it doesn't stay lit", rest, seen[2]);
+	}
+
+	@Test
 	public void aSecondClickMidSlideReversesFromWhereTheTrayIs() throws Exception
 	{
 		build(true);

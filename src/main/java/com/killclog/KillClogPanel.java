@@ -253,8 +253,7 @@ public class KillClogPanel extends PluginPanel
 
 		// Activities tray with slide animation
 		c.insets = new Insets(0, 0, 0, 0);
-		boolean trayOpen = config.activitiesExpanded() || !config.activityTrayToggle();
-		activitiesTray = new ActivitiesTray(buildActivitiesGrid(), trayOpen, expanded ->
+		activitiesTray = new ActivitiesTray(buildActivitiesGrid(), config.activitiesExpanded(), expanded ->
 		{
 			configManager.setConfiguration("killclog", "activitiesExpanded", expanded);
 			if (expanded)
@@ -270,7 +269,8 @@ public class KillClogPanel extends PluginPanel
 		// Separator between activities and boss grid (also the click target to toggle the tray)
 		c.gridy++;
 		add(trayToggle, c);
-		placeTrayToggle(trayOpen);
+		placeTrayToggle(config.activitiesExpanded());
+		// Toggle off: a tray stored shut opens here and is stored open, so turning the toggle on later keeps it open.
 		activitiesTray.setClickable(config.activityTrayToggle());
 
 		c.gridy++;
