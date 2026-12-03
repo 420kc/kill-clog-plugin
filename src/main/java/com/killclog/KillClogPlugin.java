@@ -198,6 +198,15 @@ public class KillClogPlugin extends Plugin
 			panel = panelProvider.get();
 			clientThread.invokeLater(() -> CardSprites.load(client, spriteManager));
 		}
+		else
+		{
+			// Re-enabled: a setting changed while Kill Clog was off reached no panel, so the ones it holds apply again.
+			SwingUtilities.invokeLater(() ->
+			{
+				panel.onConfigChanged("activityTrayToggle");
+				panel.onConfigChanged("enableComparison");
+			});
+		}
 		// RuneLite moves the 2.4 folder in on first use. The store opens it on its
 		// own disk thread; a folder that cannot open keeps this session in memory.
 		localClogCache.open(this::getPluginDirectory);

@@ -206,6 +206,19 @@ public class PluginPublicationCharacterizationTest
 	}
 
 	@Test
+	public void reEnablingAppliesTheSettingsThePanelHoldsAgain() throws Exception
+	{
+		// A setting changed while Kill Clog was off reaches no panel; the re-enable applies it.
+		plugin.shutDown();
+		drainEdt();
+		clearInvocations(panel);
+		plugin.startUp();
+		drainEdt();
+		verify(panel).onConfigChanged("activityTrayToggle");
+		verify(panel).onConfigChanged("enableComparison");
+	}
+
+	@Test
 	public void manualSyncNarratesAndReportsTheResult() throws Exception
 	{
 		syncHandler.run();
