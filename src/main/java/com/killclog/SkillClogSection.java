@@ -302,11 +302,6 @@ final class SkillClogSection
 			}
 		}
 
-		boolean synced()
-		{
-			return synced;
-		}
-
 		Set<Integer> obtainedIds()
 		{
 			return obtainedIds;

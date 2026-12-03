@@ -7,7 +7,6 @@ import lombok.RequiredArgsConstructor;
 import net.runelite.api.*;
 import net.runelite.api.clan.*;
 import net.runelite.client.game.ChatIconManager;
-import net.runelite.client.util.Text;
 
 /**
  * A player's clan for the Player Summary: its name, and the icon their title in it wears in clan chat. Your own comes
@@ -19,12 +18,12 @@ class PlayerClans
 	private final Client client;
 	private final ChatIconManager icons;
 	private final RuneProfileService runeProfile;
-	// Your own, as the game showed it on the last tick. The card is built on Swing's thread, where the
-	// client's clan state must not be read, so it reads this instead.
 	// Whether this main-game world has settled since login or a hop: until then the game hasn't said you're in no clan.
 	private final BooleanSupplier settled;
 	// Share Clan: off, your sync says you're in no clan, so no Kill Clog surface names it.
 	private final BooleanSupplier shared;
+	// Your own, as the game showed it on the last tick. The card is built on Swing's thread, where the
+	// client's clan state must not be read, so it reads this instead.
 	private volatile Yours yours = Yours.NONE;
 
 	/** Reads your name, clan and title from the game; client thread only, each tick. */
@@ -109,7 +108,7 @@ class PlayerClans
 
 		boolean is(String player)
 		{
-			return name != null && player != null && Text.toJagexName(name).equalsIgnoreCase(Text.toJagexName(player));
+			return RsnInputPolicy.sameName(name, player);
 		}
 	}
 }

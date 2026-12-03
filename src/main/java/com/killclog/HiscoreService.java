@@ -106,9 +106,9 @@ public class HiscoreService
 	private final Cache<String, HiscoreResult> rankTables = CacheBuilder.newBuilder()
 		.maximumSize(256).expireAfterWrite(CACHE_TTL_MS, TimeUnit.MILLISECONDS).build();
 	private final ConcurrentHashMap<String, CompletableFuture<HiscoreResult>> rankRequests = new ConcurrentHashMap<>();
-	/** Boards Jagex answered "not found" on: the player has no row there to show. */
 	// While Jagex is failing, lookups wait it out instead of adding to its load (as every other provider's do).
 	private final CircuitBreaker breaker = new CircuitBreaker("Jagex hiscores");
+	/** Boards Jagex answered "not found" on: the player has no row there to show. */
 	private final Cache<String, Boolean> absentTables = CacheBuilder.newBuilder()
 		.maximumSize(256).expireAfterWrite(CACHE_TTL_MS, TimeUnit.MILLISECONDS).build();
 

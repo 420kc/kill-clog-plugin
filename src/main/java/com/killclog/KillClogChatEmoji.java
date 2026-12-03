@@ -40,7 +40,7 @@ class KillClogChatEmoji
 	void rewrite(ChatMessage chatMessage)
 	{
 		// Before the client has its icons (a reset, until the login screen) an emoji stays text.
-		if (!isChatType(chatMessage.getType()) || client.getModIcons() == null)
+		if (!KillClogChatCommand.PLAYER_CHAT_TYPES.contains(chatMessage.getType()) || client.getModIcons() == null)
 		{
 			return;
 		}
@@ -99,25 +99,6 @@ class KillClogChatEmoji
 	private static String iconTag(int iconIdx)
 	{
 		return "<img=" + iconIdx + ">";
-	}
-
-	private static boolean isChatType(ChatMessageType type)
-	{
-		switch (type)
-		{
-			case PUBLICCHAT:
-			case MODCHAT:
-			case FRIENDSCHAT:
-			case CLAN_CHAT:
-			case CLAN_GUEST_CHAT:
-			case CLAN_GIM_CHAT:
-			case PRIVATECHAT:
-			case PRIVATECHATOUT:
-			case MODPRIVATECHAT:
-				return true;
-			default:
-				return false;
-		}
 	}
 
 	/** The trigger's index in the chat's icons, reserving its icon the first time; -1 when it has no image. */

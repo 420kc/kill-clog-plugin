@@ -569,14 +569,6 @@ final class CardBody
 			}
 		}
 
-		/** For a part that draws its own window, like a list: how far it can move; returns where it is. */
-		int follow(int range)
-		{
-			this.range = range;
-			offset = Math.min(offset, range);
-			return offset;
-		}
-
 		void wheel(MouseWheelEvent e)
 		{
 			if (range <= 0)

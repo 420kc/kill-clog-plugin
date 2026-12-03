@@ -469,7 +469,7 @@ public class Cells
 	/** Write one boss cell's KC text, color, and icon dim state from the name-keyed hiscore map. */
 	private void renderBossValue(HiscoreSkill boss, JLabel label, HiscoreResult result)
 	{
-		int kc = result.getBossKills().getOrDefault(PanelData.hiscoreName(boss.getName()), -1);
+		int kc = result.getKc(PanelData.hiscoreName(boss.getName()));
 		showCount(label, kc, KillClogColors.KC_COLOR);
 		ImageIcon orig = originalIcons.get(boss);
 		if (orig != null)

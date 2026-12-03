@@ -18,7 +18,6 @@ final class RsnInputPolicy
 	{
 	}
 
-	/** One player whatever the spelling Jagex accepts: an underscore, hyphen or non-breaking space for a space. */
 	/** The local player's name as the client has it now, or null while it doesn't know it yet. */
 	@Nullable
 	static String localName(Client client)
@@ -27,6 +26,7 @@ final class RsnInputPolicy
 		return local != null ? local.getName() : null;
 	}
 
+	/** One player whatever the spelling Jagex accepts: an underscore, hyphen or non-breaking space for a space. */
 	static boolean sameName(@Nullable String a, @Nullable String b)
 	{
 		return a != null && b != null && key(a).equals(key(b));

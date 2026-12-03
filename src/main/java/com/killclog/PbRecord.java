@@ -58,11 +58,6 @@ final class PbRecord
 		return pb;
 	}
 
-	boolean labeled()
-	{
-		return timer != null;
-	}
-
 	/**
 	 * The record that wins a key. The Collection Log's line is the game's current record, read from the server
 	 * exactly, so it wins whenever this client has read it: an older, faster time elsewhere can't outlast a record

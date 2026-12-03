@@ -34,8 +34,8 @@ class KillClogChatCommand
 	static final String COMMAND_LOG_COMPATIBILITY = "!log";
 
 	// The chat types ChatCommandManager itself answers; !kc with an item reads raw chat events, so it keeps to the same
-	// ones.
-	private static final Set<ChatMessageType> PLAYER_CHAT_TYPES = EnumSet.of(
+	// ones, and the chat emojis show in them too.
+	static final Set<ChatMessageType> PLAYER_CHAT_TYPES = EnumSet.of(
 		ChatMessageType.PUBLICCHAT, ChatMessageType.MODCHAT,
 		ChatMessageType.FRIENDSCHAT, ChatMessageType.PRIVATECHAT,
 		ChatMessageType.MODPRIVATECHAT, ChatMessageType.PRIVATECHATOUT,
