@@ -1286,6 +1286,8 @@ public class KillClogPanel extends PluginPanel
 	public void onLookupStart(String player, boolean isSelf, boolean isFirstSelfGreeting)
 	{
 		rankSelector.reset();
+		// First: leaving a comparison clears the status line and the search bar's icon, which the lookup sets next.
+		resetForLookup();
 		if (isSelf)
 		{
 			setSearchStatus(selfSearchMessage(player, isFirstSelfGreeting), KillClogColors.SELF_COLOR);
@@ -1295,7 +1297,6 @@ public class KillClogPanel extends PluginPanel
 			setSearchStatus(String.format(SearchMessages.pick(SearchMessages.SEARCH), player), KillClogColors.TEXT_DIM);
 		}
 		searchBar.setIcon(IconTextField.Icon.LOADING_DARKER);
-		resetForLookup();
 	}
 
 	@Override

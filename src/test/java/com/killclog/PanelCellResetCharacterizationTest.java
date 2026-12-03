@@ -173,6 +173,35 @@ public class PanelCellResetCharacterizationTest
 	}
 
 	@Test
+	public void aLookupStartedMidComparisonKeepsItsSearchingLine() throws Exception
+	{
+		edt(() ->
+		{
+			try
+			{
+				ComparisonController comparison = field("comparison", ComparisonController.class);
+				java.lang.reflect.Constructor<?> compared =
+					Class.forName("com.killclog.ComparisonController$ComparedPlayer").getDeclaredConstructors()[0];
+				compared.setAccessible(true);
+				TestViews.set(comparison, "compared", compared.newInstance(1, TestViews.hiscore(AccountType.REGULAR,
+					new HashMap<>(), Collections.emptyMap(), new HashMap<>(), Collections.emptyMap(), Collections.emptyMap(),
+					0, 0L, 0, 0), null, null, "Rival", null));
+				TestViews.set(comparison, "comparisonMode", true);
+				panel.onComparisonEnter("Rival");
+
+				panel.onLookupStart("Next", false, false);
+				assertFalse("the comparison ended", comparison.isComparisonMode());
+				String status = TestViews.statusText(field("statusRow", PanelStatusRow.class));
+				assertTrue("the searching line survives leaving the comparison: " + status, status.contains("Next"));
+			}
+			catch (ReflectiveOperationException e)
+			{
+				throw new AssertionError(e);
+			}
+		});
+	}
+
+	@Test
 	public void lookupFailureResetsCellsTheSameWay() throws Exception
 	{
 		edt(() ->
