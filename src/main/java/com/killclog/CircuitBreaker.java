@@ -33,8 +33,12 @@ final class CircuitBreaker
 		long oldest = recentFailures[failureIndex];
 		if (oldest > 0 && now - oldest <= WINDOW_MS)
 		{
+			// The first trip rests a minute; each trip after it, before a success closes the breaker, rests twice as long.
+			if (trippedAt > 0)
+			{
+				cooldownMs = Math.min(cooldownMs * 2, MAX_COOLDOWN_MS);
+			}
 			trippedAt = now;
-			cooldownMs = Math.min(cooldownMs * 2, MAX_COOLDOWN_MS);
 			log.warn("{} circuit breaker tripped ({} failures in {}s), cooldown {}s",
 				provider, THRESHOLD, WINDOW_MS / 1000, cooldownMs / 1000);
 		}
