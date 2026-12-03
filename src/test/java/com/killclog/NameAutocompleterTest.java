@@ -77,6 +77,22 @@ public class NameAutocompleterTest
 	}
 
 	@Test
+	public void aPlayerSearchedTwoWaysIsRecalledOnceAsLastTyped()
+	{
+		NameAutocompleter autocompleter = new NameAutocompleter(null);
+		JTextField box = new JTextField();
+		autocompleter.addToSearchHistory("zezima");
+		autocompleter.addToSearchHistory("Lynx Titan");
+		autocompleter.addToSearchHistory("Zezima");
+		press(autocompleter, box, KeyEvent.VK_RIGHT);
+		assertEquals("Zezima", box.getText());
+		press(autocompleter, box, KeyEvent.VK_RIGHT);
+		assertEquals("Lynx Titan", box.getText());
+		press(autocompleter, box, KeyEvent.VK_RIGHT);
+		assertEquals("never a second Zezima", "Zezima", box.getText());
+	}
+
+	@Test
 	public void aBoxHoldingAnythingElseKeepsItsRightArrow()
 	{
 		NameAutocompleter autocompleter = new NameAutocompleter(null);

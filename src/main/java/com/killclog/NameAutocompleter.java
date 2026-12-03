@@ -190,7 +190,8 @@ public class NameAutocompleter implements KeyListener
 
 	void addToSearchHistory(@NonNull String name)
 	{
-		searchHistory.remove(name);
+		// One entry a player, kept as last typed: "zezima" and "Zezima" are the same name.
+		searchHistory.removeIf(n -> RsnInputPolicy.sameName(n, name));
 		searchHistory.offer(name);
 	}
 
