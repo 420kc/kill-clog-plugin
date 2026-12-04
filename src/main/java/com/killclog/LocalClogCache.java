@@ -86,6 +86,8 @@ public class LocalClogCache
 	private final Map<String, PlayerClogData> unsavedFiles = new HashMap<>();
 
 	private Runnable ownLogChangedListener;
+	// What the game's count saw arrive this login with no unlock line, for the next full read to date.
+	private final SessionFinds sessionFinds = new SessionFinds();
 
 	@Inject
 	public LocalClogCache(Gson gson)
@@ -291,6 +293,7 @@ public class LocalClogCache
 			activeHashKey = null;
 			readThisSession.clear();
 			pendingRenameNotice = null;
+			sessionFinds.reset();
 		}
 		session = next;
 		if (!ready || !next.loggedIn())
@@ -571,6 +574,9 @@ public class LocalClogCache
 		{
 			data.firstPartySetupComplete = true;
 			data.pendingUnlocks = PendingClogUnlock.reconcile(data.pendingUnlocks, data.obtained, activeHashKey);
+			// After the pending unlocks, so a line's own moment wins.
+			dateUnnamedFinds(data.obtained, existing != null ? existing.obtained : Collections.emptyMap());
+			sessionFinds.read(result.getUniqueObtained());
 			bumpLastChanged(data, newestObtainedDate(data.obtained));
 		}
 		// An unchanged full walk needs neither a disk write nor a web-sync signal.
@@ -593,6 +599,40 @@ public class LocalClogCache
 		if (ownLog)
 		{
 			notifyOwnLogChanged();
+		}
+	}
+
+	/**
+	 * The items this read found that the log lacked, with no date from a line: dated when the game's count rose for
+	 * them, if they are exactly what it saw arrive unnamed this login (SessionFinds). A held item the read lacks is an
+	 * id the log now reads otherwise (a log saved before its forms folded) or a rollback, and dates nothing.
+	 */
+	private void dateUnnamedFinds(Map<String, List<ClogResult.ClogItem>> read,
+		Map<String, List<ClogResult.ClogItem>> held)
+	{
+		Set<Integer> had = new HashSet<>();
+		held.values().forEach(items -> items.forEach(item -> had.add(item.getId())));
+		Set<Integer> found = new HashSet<>();
+		read.values().forEach(items -> items.forEach(item ->
+		{
+			if (item.getDate() == null && !had.contains(item.getId()))
+			{
+				found.add(item.getId());
+			}
+		}));
+		Set<Integer> all = new HashSet<>();
+		read.values().forEach(items -> items.forEach(item -> all.add(item.getId())));
+		Long cameAt = all.containsAll(had) ? sessionFinds.cameAt(found.size()) : null;
+		if (cameAt == null)
+		{
+			return;
+		}
+		String date = liveUnlockDate(cameAt);
+		for (Map.Entry<String, List<ClogResult.ClogItem>> page : read.entrySet())
+		{
+			List<ClogResult.ClogItem> items = new ArrayList<>(page.getValue());
+			items.replaceAll(item -> found.contains(item.getId()) ? item.withDate(date) : item);
+			page.setValue(items);
 		}
 	}
 
@@ -689,6 +729,7 @@ public class LocalClogCache
 		while (pending.size() >= 32) pending.remove(0);
 		pending.add(event);
 		data.pendingUnlocks = pending;
+		sessionFinds.named(System.currentTimeMillis());
 		submitSave(activeHashKey, true, data);
 	}
 
@@ -741,6 +782,7 @@ public class LocalClogCache
 
 		if (changed)
 		{
+			sessionFinds.named(System.currentTimeMillis());
 			data.lastUpdated = Instant.now().toString();
 			submitSave(activeHashKey, true, data);
 			log.debug("Merged live clog item {} for '{}'", itemId, playerName);
@@ -754,7 +796,12 @@ public class LocalClogCache
 
 	private static String liveUnlockDate()
 	{
-		return LocalDateTime.now(ZoneOffset.UTC).format(LIVE_UNLOCK_DATE_FMT);
+		return liveUnlockDate(System.currentTimeMillis());
+	}
+
+	private static String liveUnlockDate(long at)
+	{
+		return LocalDateTime.ofInstant(Instant.ofEpochMilli(at), ZoneOffset.UTC).format(LIVE_UNLOCK_DATE_FMT);
 	}
 
 	// Upward-only. Every date here shares the yyyy-MM-dd HH:mm:ss shape, so
@@ -930,6 +977,7 @@ public class LocalClogCache
 		{
 			return false;
 		}
+		sessionFinds.counted(obtained, System.currentTimeMillis());
 		// Zero is no signal; without this guard a partial cache with -1 totals
 		// would report 0 > -1 as a change and trigger a redundant full panel lookup.
 		boolean changed = false;
@@ -1117,6 +1165,7 @@ public class LocalClogCache
 			fresh.obtained = new HashMap<>();
 			fresh.runStartedAt = Instant.now().toString();
 			fresh.runStartXp = overallXp;
+			sessionFinds.reset();
 			fresh.lastUpdated = fresh.runStartedAt;
 			own.put(activeHashKey, fresh);
 			data = fresh;
