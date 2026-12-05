@@ -1,13 +1,12 @@
 # Boss names that differ beyond case, a mode's colon and a leading "The": a spelling one lane meets<TAB>
 # the name RuneLite's store uses, which every lane reaches (PersonalBests.encounter). The adventure log's
-# section titles, the panel's Lunar Chests, which RuneLite files as "lunar chest", the hiscores' Cal'varion
-# and the chat's Barrows chest, which RuneLite names Calvar'ion and Barrows Chests, and the NPC the game
-# credits an encounter's loot to (LiveClogSync): Dusk (his loot tracker), the Royal Titan the player loots.
+# section titles, the panel's Lunar Chests, which RuneLite files as "lunar chest", the chat's Barrows chest,
+# which RuneLite names Barrows Chests, and the NPC the game credits an encounter's loot to (LiveClogSync):
+# Dusk (his loot tracker), the Royal Titan the player loots.
 tzhaar fight cave	tztok-jad
 inferno	tzkal-zuk
 fortis colosseum	sol heredit
 lunar chests	lunar chest
-cal'varion	calvar'ion
 barrows chest	barrows chests
 doom	doom of mokhaiotl
 chambers of xeric - challenge mode	chambers of xeric challenge mode

@@ -102,7 +102,7 @@ public class TooltipDataBuilderTest
 			{"Theatre of Blood", "theatre_of_blood", "Theatre of Blood: Hard Mode"},
 			{"Barrows Chests", "barrows_chests", "Barrows chest"},
 			{"Lunar Chests", "moons_of_peril", "Lunar Chest"},
-			{"Cal'varion", "vetion_and_calvarion", "Calvar'ion"},
+			{"Calvar'ion", "vetion_and_calvarion", "Calvar'ion"},
 			{"TzTok-Jad", "the_fight_caves", "TzTok-Jad"},
 		};
 		for (String[] c : cases)
@@ -114,6 +114,14 @@ public class TooltipDataBuilderTest
 			assertEquals(c[2] + " on " + c[0], Map.of(1, 77),
 				builder.buildTooltipData(c[0], c[1], 1, clogWith(categories, obtained)).kills);
 		}
+		// An Entry Mode count isn't the raid card's KC or its hard mode's, so its kill shows on no card.
+		Map<String, List<Integer>> categories = new HashMap<>();
+		categories.put("tombs_of_amascut", Arrays.asList(1, 2));
+		Map<String, List<ClogResult.ClogItem>> obtained = new HashMap<>();
+		obtained.put("tombs_of_amascut", Collections.singletonList(
+			new ClogResult.ClogItem(1, 1, null, 9, "Tombs of Amascut: Entry Mode")));
+		assertTrue(builder.buildTooltipData("Tombs of Amascut", "tombs_of_amascut", 1, clogWith(categories, obtained))
+			.kills.isEmpty());
 	}
 
 	@Test

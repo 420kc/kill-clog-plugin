@@ -8,7 +8,7 @@ import org.junit.Test;
 
 /**
  * pb-names.tsv holds exactly the spellings that reach another boss name: the scroll sections, Lunar Chests, the
- * hiscores' Cal'varion, the chat's Barrows chest and the NPCs an encounter's loot is credited to.
+ * chat's Barrows chest and the NPCs an encounter's loot is credited to.
  */
 public class PbNamesCatalogTest
 {
@@ -20,7 +20,6 @@ public class PbNamesCatalogTest
 		golden.put("inferno", "tzkal-zuk");
 		golden.put("fortis colosseum", "sol heredit");
 		golden.put("lunar chests", "lunar chest");
-		golden.put("cal'varion", "calvar'ion");
 		golden.put("barrows chest", "barrows chests");
 		golden.put("doom", "doom of mokhaiotl");
 		golden.put("chambers of xeric - challenge mode", "chambers of xeric challenge mode");
