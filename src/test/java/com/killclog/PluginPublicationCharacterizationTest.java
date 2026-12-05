@@ -2869,11 +2869,6 @@ public class PluginPublicationCharacterizationTest
 		drainEdt();
 		verify(panel).followWorld("demonic-pacts", league, "demonic-pacts");
 		verify(chat).readLeague("demonic-pacts", league);
-		net.runelite.api.events.ChatMessage kc = new net.runelite.api.events.ChatMessage();
-		kc.setType(net.runelite.api.ChatMessageType.PUBLICCHAT);
-		kc.setMessage("!kc twisted bow");
-		plugin.onChatMessage(kc);
-		verify(chat).handleKcItem(eq(kc), any(), eq(league));
 		world(net.runelite.api.WorldType.MEMBERS);
 		ticks(1);
 		drainEdt();

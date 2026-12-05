@@ -27,7 +27,6 @@ Full page names work. Matching ignores case, apostrophes, and extra spaces; unde
 | `!kclog [page]` | Kill Clog | Collected items and duplicate quantities |
 | `!missing [page]` | Kill Clog | Missing items |
 | `!3a` / `!gilded` | Kill Clog | Third-age / gilded items and duplicate quantities |
-| `!kc [item name]` | Kill Clog extension | The recorded KC of that drop, when available locally |
 | `!log [page]` / `!log missing [page]` | RuneProfile when enabled; Kill Clog fallback otherwise | The owning plugin's Collection Log page output |
 | `!pets` | RuneLite Chat Commands | Unique pet count and icons, without duplicate quantities |
 | `!clues medium` | RuneLite Chat Commands | Completed medium clue count, not Collection Log items |
@@ -187,8 +186,6 @@ The chart is generated from the [page census](../src/test/resources/com/killclog
 With RuneProfile enabled, it keeps `!log` and `!log missing`; use its [page names and aliases](https://runeprofile.com/info/alias). If RuneProfile is enabled but its log-command setting is off, Kill Clog still stands aside. With RuneProfile disabled, those commands use the same pages, shortcuts, and renderer as `!kclog` / `!missing`. No other RuneProfile commands are claimed.
 
 Kill Clog's own outputs require Kill Clog on the client displaying the chat. A recipient without it sees the typed command, not Kill Clog's replacement sprites. The sender's Collection Log data must be available: self commands use the local cache; other-player commands use the same TempleOSRS, RuneProfile, and Killclog.com selection rules as the panel.
-
-`!kc [item name]` is separate from page commands. For example, `!kc Elder venator fang` only expands when a local record includes the KC at which that item dropped. Older items without that record cannot have their drop KC reconstructed. Boss arguments stay with RuneLite.
 
 The six clue tiers and Shared Treasure Trail Rewards are separate pages. There is no new “all clues” aggregate. Skill Clog aggregates are not chat pages; a native page such as Slayer is its native Collection Log page, not the larger curated Skill Clog.
 

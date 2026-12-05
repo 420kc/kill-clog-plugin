@@ -30,11 +30,10 @@ class KillClogChatCommand
 	static final String COMMAND_MISSING = "!missing";
 	static final String COMMAND_THIRD_AGE = "!3a";
 	static final String COMMAND_GILDED = "!gilded";
-	static final String COMMAND_KC = "!kc";
 	static final String COMMAND_LOG_COMPATIBILITY = "!log";
 
-	// The chat types ChatCommandManager itself answers; !kc with an item reads raw chat events, so it keeps to the same
-	// ones, and the chat emojis show in them too.
+	// The chat types ChatCommandManager itself answers; !log read from raw chat events keeps to the same ones, and the
+	// chat emojis show in them too.
 	static final Set<ChatMessageType> PLAYER_CHAT_TYPES = EnumSet.of(
 		ChatMessageType.PUBLICCHAT, ChatMessageType.MODCHAT,
 		ChatMessageType.FRIENDSCHAT, ChatMessageType.PRIVATECHAT,
@@ -294,54 +293,6 @@ class KillClogChatCommand
 		}
 
 		dispatch(chatMessage, delegated, startsWithWord(delegated, COMMAND_MISSING));
-	}
-
-	/**
-	 * !kc with an item's name: the kill count an obtained item arrived on, as "Elder venator fang received on 421 kc".
-	 *
-	 * Never registered with ChatCommandManager: RuneLite's Chat Commands owns "!kc" (the manager keeps one handler per
-	 * command), and its arguments are boss names. Item names are ours, so KillClogPlugin sends the raw chat line here;
-	 * a boss's name, an unknown item and an item with no kill kept are all left alone, and Chat Commands' boss lookup
-	 * keeps working.
-	 *
-	 * Runs on the client thread (it comes from a chat event, not the command manager's executor), so item definitions
-	 * can be read here.
-	 */
-	void handleKcItem(ChatMessage chatMessage, ClogIndex clogIndex, LocalClogCache localClogCache)
-	{
-		if (!PLAYER_CHAT_TYPES.contains(chatMessage.getType()))
-		{
-			return;
-		}
-		String message = chatMessage.getMessage();
-		if (!startsWithWord(message, COMMAND_KC))
-		{
-			return;
-		}
-		String query = message.substring(COMMAND_KC.length() + 1).trim();
-		if (query.isEmpty() || !clogIndex.ensureParsed(client, itemManager))
-		{
-			return;
-		}
-		List<Integer> itemIds = clogIndex.itemIdsForName(ClogUnlockParser.normalizeItemName(query));
-		if (itemIds == null || itemIds.isEmpty())
-		{
-			return;
-		}
-
-		ClogResult.ClogItem item = localClogCache.provenancedItem(resolveTargetRsn(chatMessage), itemIds);
-		if (item == null)
-		{
-			return;
-		}
-		String itemName = itemManager.getItemComposition(item.getId()).getName();
-		replaceText(chatMessage, kcReceivedText(itemName, item.getObtainedAtKc()));
-	}
-
-	/** Provenance is exact by definition: full grouped digits, never the k/m shorthand. */
-	/* package */ static String kcReceivedText(String itemName, int kc)
-	{
-		return itemName + " received on " + TitleTooltip.grouped(kc) + " kc";
 	}
 
 	/** !3a: the 3rd age items received. */

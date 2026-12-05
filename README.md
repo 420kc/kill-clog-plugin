@@ -87,7 +87,6 @@ A Hardcore who died keeps their stats from the moment of death on the Hardcore t
 | `!missing [page]` | Missing items |
 | `!3a` | Third-age progress |
 | `!gilded` | Gilded progress |
-| `!kc [item name]` | KC when the item was obtained, if recorded locally |
 
 Any Collection Log page works, including pages outside the panel, by full name or shorthand (`gotr`, `hydra`): `!kclog pets`, `!kclog mixology`, `!kclog random events`, `!missing medium clues`. Pet totals count unique pets; quantities beside sprites show dupes. The [full page and shortcut chart](docs/chat-commands.md#page-names-and-shorthand) lists every alias. Skill Clog aggregates are not separate chat pages.
 

@@ -547,14 +547,6 @@ public class KillClogPlugin extends Plugin
 			chatEmoji.rewrite(event);
 		}
 
-		// !kc with an item's name says the kill it arrived on. A boss's name is left to Chat Commands' own "!kc"; the
-		// handler ignores it.
-		LocalClogCache kcCache = world.captureCache();
-		if (kcCache != null)
-		{
-			kclogCommand.handleKcItem(event, clogIndex, kcCache);
-		}
-
 		// RuneLite keeps one handler per command, so registering !log here would replace RuneProfile's. The raw chat
 		// line is read instead, and only while RuneProfile is off.
 		String message = event.getMessage();

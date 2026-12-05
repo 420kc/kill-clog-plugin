@@ -939,32 +939,6 @@ public class LocalClogCache
 	}
 
 	/**
-	 * The obtained item carrying obtained-at-kc provenance for this player, or
-	 * null when the item is unobtained or its kc was never captured. Provenance
-	 * is recorded from live unlocks on this client, so only accounts played
-	 * here can resolve.
-	 */
-	public synchronized ClogResult.ClogItem provenancedItem(String playerName, List<Integer> itemIds)
-	{
-		PlayerClogData data = record(playerName);
-		if (data == null || itemIds == null)
-		{
-			return null;
-		}
-		for (List<ClogResult.ClogItem> obtained : data.obtained.values())
-		{
-			for (ClogResult.ClogItem item : obtained)
-			{
-				if (item.getObtainedAtKc() > 0 && itemIds.contains(item.getId()))
-				{
-					return item;
-				}
-			}
-		}
-		return null;
-	}
-
-	/**
 	 * Live-unlock totals update: raises only. The unlock-time varp read can
 	 * lag the chat message by a tick, and lowering here would revert the
 	 * unique bump the merge just made. Chalice sync stays the downward
