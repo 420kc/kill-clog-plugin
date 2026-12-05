@@ -422,4 +422,18 @@ public class ClogResultTest
 			}
 		}
 	}
+
+	@Test
+	public void aRecordThatKeptItsOwnKillKeepsItWhateverTheOtherKept()
+	{
+		ClogResult.ClogItem own = new ClogResult.ClogItem(26241, 1, "2026-12-01", 812, "Vardorvis");
+		for (ClogResult.ClogItem other : Arrays.asList(new ClogResult.ClogItem(26241, 1, null),
+			new ClogResult.ClogItem(26241, 1, null, 90, "Whisperer")))
+		{
+			ClogResult.ClogItem kept = own.withKillOf(other);
+			assertEquals(812, kept.getObtainedAtKc());
+			assertEquals("Vardorvis", kept.getObtainedFrom());
+			assertEquals("2026-12-01", kept.getDate());
+		}
+	}
 }
