@@ -50,7 +50,7 @@ final class TooltipDataBuilder
 
 		List<Integer> itemList = allItems != null ? allItems : new ArrayList<>(obtainedIds);
 		return itemData(displayName, obtainedCount, totalItems, itemList, obtainedIds, obtainedCounts, clogResult)
-			.kills(kills(itemList, clogResult, category))
+			.kills(kills(itemList, clogResult, displayName))
 			.rank(rank)
 			.kc(kc)
 			.pb(pb)
@@ -72,17 +72,26 @@ final class TooltipDataBuilder
 	}
 
 	/**
-	 * The kill each of these items arrived on, for the ones the log kept it for, counted on this page's boss: an item
-	 * several pages list (a Virtus mask, a godsword shard) shows its kill only on the card whose count it was, and a
-	 * count the card doesn't keep (an awakened boss's) shows on none.
+	 * The kill each of these items arrived on, for the ones the log kept it for, counted by this card: its boss's count
+	 * or its raid's hard mode's, matched by the name every lane reaches (the chat's "Whisperer" is the card's "The
+	 * Whisperer"). An item several pages list (a Virtus mask) shows its kill only on the card whose count it was, and a
+	 * count the card doesn't show (an awakened boss's) shows on none.
 	 */
-	private Map<Integer, Integer> kills(List<Integer> items, ClogResult clogResult, String page)
+	private Map<Integer, Integer> kills(List<Integer> items, ClogResult clogResult, String card)
 	{
+		Set<String> counts = new HashSet<>(List.of(PersonalBests.words(card)));
+		for (Raid raid : PanelData.RAIDS)
+		{
+			if (raid.getHard() != null && raid.getSkill() != null && raid.getSkill().getName().equals(card))
+			{
+				counts.add(PersonalBests.words(raid.getHard().getName()));
+			}
+		}
 		Map<Integer, Integer> kills = new HashMap<>();
 		for (ClogResult.ClogItem item : clogResult.allObtained())
 		{
 			if (item.getObtainedAtKc() > 0 && item.getObtainedFrom() != null
-				&& page.equals(ClogService.bossToCategory(item.getObtainedFrom()))
+				&& counts.contains(PersonalBests.words(item.getObtainedFrom()))
 				&& items.contains(canonicalItemId(item.getId())))
 			{
 				kills.putIfAbsent(canonicalItemId(item.getId()), item.getObtainedAtKc());

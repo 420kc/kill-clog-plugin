@@ -201,8 +201,7 @@ final class LiveClogSync
 	 */
 	private static String name(@Nullable String name)
 	{
-		return name == null ? ""
-			: PersonalBests.encounter(name.replaceFirst(" \\([^()]*\\)$", "")).replaceAll("[^a-z0-9]+", " ").trim();
+		return name == null ? "" : PersonalBests.words(name.replaceFirst(" \\([^()]*\\)$", ""));
 	}
 
 	private void warnFirstSync(KillClogChatNotifier chatNotifier)

@@ -91,6 +91,32 @@ public class TooltipDataBuilderTest
 	}
 
 	@Test
+	public void aKillFindsItsCardByTheNameTheChatGivesItsCount()
+	{
+		// card name, its page, the count's name in the kill count message (RuneLite's ChatCommandsPluginTest lines)
+		String[][] cases = {
+			{"The Whisperer", "the_whisperer", "Whisperer"},
+			{"The Gauntlet", "the_gauntlet", "Gauntlet"},
+			{"The Corrupted Gauntlet", "the_gauntlet", "Corrupted Gauntlet"},
+			{"Chambers of Xeric", "chambers_of_xeric", "Chambers of Xeric Challenge Mode"},
+			{"Theatre of Blood", "theatre_of_blood", "Theatre of Blood: Hard Mode"},
+			{"Barrows Chests", "barrows_chests", "Barrows chest"},
+			{"Lunar Chests", "moons_of_peril", "Lunar Chest"},
+			{"Cal'varion", "vetion_and_calvarion", "Calvar'ion"},
+			{"TzTok-Jad", "the_fight_caves", "TzTok-Jad"},
+		};
+		for (String[] c : cases)
+		{
+			Map<String, List<Integer>> categories = new HashMap<>();
+			categories.put(c[1], Arrays.asList(1, 2));
+			Map<String, List<ClogResult.ClogItem>> obtained = new HashMap<>();
+			obtained.put(c[1], Collections.singletonList(new ClogResult.ClogItem(1, 1, null, 77, c[2])));
+			assertEquals(c[2] + " on " + c[0], Map.of(1, 77),
+				builder.buildTooltipData(c[0], c[1], 1, clogWith(categories, obtained)).kills);
+		}
+	}
+
+	@Test
 	public void testBuildTooltipDataMissingCategoryIsNull()
 	{
 		assertNull(builder.buildTooltipData("Zulrah", "zulrah", 1, vorkathClog()));

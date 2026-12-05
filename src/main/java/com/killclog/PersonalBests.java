@@ -199,6 +199,12 @@ final class PersonalBests
 		return ALIASES.getOrDefault(key, key);
 	}
 
+	/** That name in words alone, so a kill count message, a card and a page meet: "tombs of amascut expert mode". */
+	static String words(String name)
+	{
+		return encounter(name).replaceAll("[^a-z0-9]+", " ").trim();
+	}
+
 	/** The name the sync and the server have always filed a boss's times under: lowercase, a mode's colon gone. */
 	static String syncBase(String bossName)
 	{
