@@ -398,4 +398,28 @@ public class ClogResultTest
 		assertEquals(Arrays.asList(1, 2), pages.get("vorkath"));
 		assertEquals(Arrays.asList(1, 2, 3), copy.get("vorkath"));
 	}
+
+	@Test
+	public void laidOnTheGamesPagesAnItemKeepsItsKillWhicheverRecordOfItWins()
+	{
+		int mask = 26241;
+		Map<String, List<Integer>> pages = new HashMap<>();
+		pages.put("vardorvis", Arrays.asList(mask));
+		pages.put("the_whisperer", Arrays.asList(mask));
+		for (boolean datedFirst : new boolean[]{true, false})
+		{
+			ClogResult.ClogItem dated = new ClogResult.ClogItem(mask, 1, "2026-12-01");
+			ClogResult.ClogItem killed = new ClogResult.ClogItem(mask, 1, null, 812, "Vardorvis");
+			Map<String, List<ClogResult.ClogItem>> obtained = new java.util.LinkedHashMap<>();
+			obtained.put(datedFirst ? "vardorvis" : "the_whisperer", Collections.singletonList(datedFirst ? dated : killed));
+			obtained.put(datedFirst ? "the_whisperer" : "vardorvis", Collections.singletonList(datedFirst ? killed : dated));
+			ClogResult laid = new ClogResult("Tester", obtained, pages, new HashMap<>(), null, null).onPages(pages, id -> id);
+			for (ClogResult.ClogItem item : laid.getObtainedItems().get("vardorvis"))
+			{
+				assertEquals("the dated record wins and keeps the kill", "2026-12-01", item.getDate());
+				assertEquals(812, item.getObtainedAtKc());
+				assertEquals("Vardorvis", item.getObtainedFrom());
+			}
+		}
+	}
 }

@@ -201,7 +201,8 @@ public class ClogResult
 			{
 				int id = canonical.applyAsInt(item.id);
 				ClogItem as = item.withId(id);
-				held.merge(id, as, (a, b) -> b.count > a.count || b.count == a.count && a.date == null ? b : a);
+				held.merge(id, as, (a, b) -> b.count > a.count || b.count == a.count && a.date == null
+					? b.withKillOf(a) : a.withKillOf(b));
 			}
 		}
 		Set<Integer> listed = new HashSet<>(held.keySet());
@@ -515,6 +516,12 @@ public class ClogResult
 		public ClogItem(int id, int count, String date)
 		{
 			this(id, count, date, 0, null);
+		}
+
+		/** This record, with the other's kill and its source when this one kept none. */
+		ClogItem withKillOf(ClogItem other)
+		{
+			return obtainedAtKc > 0 ? this : withObtainedAtKc(other.obtainedAtKc).withObtainedFrom(other.obtainedFrom);
 		}
 
 		/**
