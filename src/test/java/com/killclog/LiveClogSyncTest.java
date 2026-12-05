@@ -55,7 +55,7 @@ public class LiveClogSyncTest
 	}
 
 	// Dylan 11/14: "Your Maggot King kill count is: 603." at 8:56:57, the Elder venator fang's "New item added" at
-	// 8:57:00, past the old five ticks, so the fang was saved with no kill count and !kc had nothing to say.
+	// 8:57:00, past the old five ticks, so the fang was saved with no kill count and its card had no kill to show.
 	@Test
 	public void aBossDropSecondsAfterItsKillCarriesTheKill()
 	{
