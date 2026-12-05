@@ -20,6 +20,9 @@ public class ImgTooltip extends TitleTooltip
 	private List<Integer> allItemIds;
 	private Set<Integer> obtainedIds;
 	private Map<Integer, Integer> obtainedCounts;
+	// The kill each item arrived on, named beside the hovered item.
+	@Setter
+	private Map<Integer, Integer> kills = Collections.emptyMap();
 	private TooltipItemSprites itemSprites;
 	// The window holds whole sprite rows and moves a row a notch, so a scrolled grid never shows half a sprite.
 	private final CardBody.Scroll scroll = new CardBody.Scroll(this, CardBody.GRID_WINDOW, CardBody.GRID_CELL);
@@ -40,6 +43,12 @@ public class ImgTooltip extends TitleTooltip
 	CardBody.Scroll scroll()
 	{
 		return scroll;
+	}
+
+	@Override
+	protected int getHeaderHoverKill()
+	{
+		return kills.getOrDefault(itemHover.hoveredItemId(), -1);
 	}
 
 	/**

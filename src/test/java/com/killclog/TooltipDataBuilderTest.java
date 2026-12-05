@@ -63,6 +63,28 @@ public class TooltipDataBuilderTest
 	}
 
 	@Test
+	public void aCardCarriesTheKillEachItemArrivedOnWhereTheLogKeptIt()
+	{
+		Map<String, List<Integer>> categories = new HashMap<>();
+		categories.put("vorkath", Arrays.asList(22106, 21907, 22006));
+		Map<String, List<ClogResult.ClogItem>> obtained = new HashMap<>();
+		obtained.put("vorkath", Arrays.asList(
+			new ClogResult.ClogItem(22106, 2, "2026-11-30", 716, "Vorkath"),
+			new ClogResult.ClogItem(21907, 1, null)));
+		// The same item kept under another page counts on this card too, as its count does.
+		obtained.put("shared", Arrays.asList(new ClogResult.ClogItem(22006, 1, null, 1234, "Vorkath")));
+		ClogResult clog = clogWith(categories, obtained);
+
+		TooltipData card = builder.buildTooltipData("Vorkath", "vorkath", 1, clog);
+		assertEquals(Integer.valueOf(716), card.kills.get(22106));
+		assertNull("no kill kept, none shown", card.kills.get(21907));
+		assertEquals(Integer.valueOf(1234), card.kills.get(22006));
+		assertEquals(Integer.valueOf(716), builder.buildPageData("Page", Arrays.asList(22106), clog).kills.get(22106));
+		assertTrue("an item off the card never rides on it",
+			builder.buildPageData("Page", Arrays.asList(21907), clog).kills.isEmpty());
+	}
+
+	@Test
 	public void testBuildTooltipDataMissingCategoryIsNull()
 	{
 		assertNull(builder.buildTooltipData("Zulrah", "zulrah", 1, vorkathClog()));

@@ -267,6 +267,8 @@ final class CardBody
 	}
 
 	private static final int BAND_PAD = 4;
+	private static final String KILL = "Kill: ";
+	private static final int KILL_GAP = 8;
 
 	/**
 	 * The line a card names its hovered item on, above its sprites between a divider above and one below, so
@@ -297,9 +299,18 @@ final class CardBody
 			String name = c.card.getHeaderHoverLineText();
 			if (name != null && !name.isEmpty())
 			{
+				// The kill the item arrived on sits at the right; the name gives up only what it needs to keep clear of it.
+				int kill = c.card.getHeaderHoverKill();
+				String value = kill > 0 ? TitleTooltip.grouped(kill) : "";
+				int killWidth = kill > 0 ? c.fm.stringWidth(KILL + value) : 0;
+				int baseline = top + 3 + c.fm.getAscent();
 				c.g.setColor(c.card.getHeaderHoverLineColor());
-				c.g.drawString(TitleTooltip.fitHeaderText(c.fm, name, c.w - 2 * c.inset()), c.inset(),
-					top + 3 + c.fm.getAscent());
+				c.g.drawString(TitleTooltip.fitHeaderText(c.fm, name,
+					c.w - 2 * c.inset() - (kill > 0 ? killWidth + KILL_GAP : 0)), c.inset(), baseline);
+				if (kill > 0)
+				{
+					TitleTooltip.drawLabelValue(c.g, c.fm, c.w - c.inset() - killWidth, baseline, KILL, value);
+				}
 			}
 		});
 	}

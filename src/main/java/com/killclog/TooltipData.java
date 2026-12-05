@@ -21,6 +21,9 @@ final class TooltipData
 	final Map<Integer, Integer> obtainedCounts;
 	@Builder.Default
 	final Map<Integer, String> itemNames = Collections.emptyMap();
+	/** The kill each item arrived on, where this PC saw the drop (ClogItem.obtainedAtKc); most items have none. */
+	@Builder.Default
+	final Map<Integer, Integer> kills = Collections.emptyMap();
 	/** The card's lead count for its KC/PB line, synced log or not (a boss's kills), -1 when unknown. */
 	@Builder.Default
 	final int kc = -1;

@@ -67,7 +67,22 @@ final class TooltipDataBuilder
 			.allItemIds(items)
 			.obtainedIds(obtainedIds)
 			.obtainedCounts(obtainedCounts)
-			.itemNames(itemNamesFor(items, clogResult));
+			.itemNames(itemNamesFor(items, clogResult))
+			.kills(kills(items, clogResult));
+	}
+
+	/** The kill each of these items arrived on, for the ones the log kept it for. */
+	private Map<Integer, Integer> kills(List<Integer> items, ClogResult clogResult)
+	{
+		Map<Integer, Integer> kills = new HashMap<>();
+		for (ClogResult.ClogItem item : clogResult.allObtained())
+		{
+			if (item.getObtainedAtKc() > 0 && items.contains(canonicalItemId(item.getId())))
+			{
+				kills.putIfAbsent(canonicalItemId(item.getId()), item.getObtainedAtKc());
+			}
+		}
+		return kills;
 	}
 
 	/**

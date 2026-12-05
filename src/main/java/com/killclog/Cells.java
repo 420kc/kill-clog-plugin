@@ -687,6 +687,7 @@ public class Cells
 		if (data.allItemIds != null)
 		{
 			tip.setItems(data.totalItems, data.allItemIds, data.obtainedIds, data.obtainedCounts, data.itemNames, itemManager);
+			tip.setKills(data.kills);
 		}
 		return true;
 	}

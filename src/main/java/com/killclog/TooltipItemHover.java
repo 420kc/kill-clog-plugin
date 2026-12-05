@@ -68,6 +68,11 @@ final class TooltipItemHover
 		return hoveredItemName;
 	}
 
+	int hoveredItemId()
+	{
+		return hoveredItemId;
+	}
+
 	/** Whether the mouse is on the named box of this section. */
 	boolean hovers(int section, String name)
 	{

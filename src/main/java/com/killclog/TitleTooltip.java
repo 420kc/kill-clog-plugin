@@ -396,6 +396,12 @@ public abstract class TitleTooltip extends NativeTooltip
 		return itemHover.hoveredItemObtained() ? CLOG_GREEN : CLOG_RED;
 	}
 
+	/** The kill the hovered item arrived on, drawn at the band's right; -1 for none. */
+	protected int getHeaderHoverKill()
+	{
+		return -1;
+	}
+
 	static String fitHeaderText(FontMetrics fm, String text, int maxWidth)
 	{
 		if (fm.stringWidth(text) <= maxWidth)
