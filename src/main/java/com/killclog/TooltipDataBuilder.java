@@ -50,6 +50,7 @@ final class TooltipDataBuilder
 
 		List<Integer> itemList = allItems != null ? allItems : new ArrayList<>(obtainedIds);
 		return itemData(displayName, obtainedCount, totalItems, itemList, obtainedIds, obtainedCounts, clogResult)
+			.kills(kills(itemList, clogResult, category))
 			.rank(rank)
 			.kc(kc)
 			.pb(pb)
@@ -67,17 +68,22 @@ final class TooltipDataBuilder
 			.allItemIds(items)
 			.obtainedIds(obtainedIds)
 			.obtainedCounts(obtainedCounts)
-			.itemNames(itemNamesFor(items, clogResult))
-			.kills(kills(items, clogResult));
+			.itemNames(itemNamesFor(items, clogResult));
 	}
 
-	/** The kill each of these items arrived on, for the ones the log kept it for. */
-	private Map<Integer, Integer> kills(List<Integer> items, ClogResult clogResult)
+	/**
+	 * The kill each of these items arrived on, for the ones the log kept it for, counted on this page's boss: an item
+	 * several pages list (a Virtus mask, a godsword shard) shows its kill only on the card whose count it was, and a
+	 * count the card doesn't keep (an awakened boss's) shows on none.
+	 */
+	private Map<Integer, Integer> kills(List<Integer> items, ClogResult clogResult, String page)
 	{
 		Map<Integer, Integer> kills = new HashMap<>();
 		for (ClogResult.ClogItem item : clogResult.allObtained())
 		{
-			if (item.getObtainedAtKc() > 0 && items.contains(canonicalItemId(item.getId())))
+			if (item.getObtainedAtKc() > 0 && item.getObtainedFrom() != null
+				&& page.equals(ClogService.bossToCategory(item.getObtainedFrom()))
+				&& items.contains(canonicalItemId(item.getId())))
 			{
 				kills.putIfAbsent(canonicalItemId(item.getId()), item.getObtainedAtKc());
 			}

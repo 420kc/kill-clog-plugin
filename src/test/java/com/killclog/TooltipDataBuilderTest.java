@@ -63,25 +63,31 @@ public class TooltipDataBuilderTest
 	}
 
 	@Test
-	public void aCardCarriesTheKillEachItemArrivedOnWhereTheLogKeptIt()
+	public void aBossCardCarriesTheKillEachItemArrivedOnWhereTheLogKeptItForThatBoss()
 	{
+		int mask = 26241;
 		Map<String, List<Integer>> categories = new HashMap<>();
 		categories.put("vorkath", Arrays.asList(22106, 21907, 22006));
+		categories.put("the_whisperer", Arrays.asList(mask, 28246));
+		categories.put("vardorvis", Arrays.asList(mask, 28248));
 		Map<String, List<ClogResult.ClogItem>> obtained = new HashMap<>();
 		obtained.put("vorkath", Arrays.asList(
 			new ClogResult.ClogItem(22106, 2, "2026-11-30", 716, "Vorkath"),
-			new ClogResult.ClogItem(21907, 1, null)));
-		// The same item kept under another page counts on this card too, as its count does.
-		obtained.put("shared", Arrays.asList(new ClogResult.ClogItem(22006, 1, null, 1234, "Vorkath")));
+			new ClogResult.ClogItem(21907, 1, null),
+			// A kill another count credited (an awakened fight's) is no kill this card counts.
+			new ClogResult.ClogItem(22006, 1, null, 7, "Vorkath (awakened)")));
+		// An item several bosses list arrives under each of their pages with the one kill that dropped it.
+		ClogResult.ClogItem fromVardorvis = new ClogResult.ClogItem(mask, 1, null, 812, "Vardorvis");
+		obtained.put("the_whisperer", Collections.singletonList(fromVardorvis));
+		obtained.put("vardorvis", Collections.singletonList(fromVardorvis));
 		ClogResult clog = clogWith(categories, obtained);
 
-		TooltipData card = builder.buildTooltipData("Vorkath", "vorkath", 1, clog);
-		assertEquals(Integer.valueOf(716), card.kills.get(22106));
-		assertNull("no kill kept, none shown", card.kills.get(21907));
-		assertEquals(Integer.valueOf(1234), card.kills.get(22006));
-		assertEquals(Integer.valueOf(716), builder.buildPageData("Page", Arrays.asList(22106), clog).kills.get(22106));
-		assertTrue("an item off the card never rides on it",
-			builder.buildPageData("Page", Arrays.asList(21907), clog).kills.isEmpty());
+		TooltipData vorkath = builder.buildTooltipData("Vorkath", "vorkath", 1, clog);
+		assertEquals(Map.of(22106, 716), vorkath.kills);
+		assertEquals(Map.of(mask, 812), builder.buildTooltipData("Vardorvis", "vardorvis", 1, clog).kills);
+		assertTrue("the Whisperer's card never shows Vardorvis's kill beside its own KC",
+			builder.buildTooltipData("The Whisperer", "the_whisperer", 1, clog).kills.isEmpty());
+		assertTrue("a page card isn't a boss's", builder.buildPageData("Page", Arrays.asList(22106), clog).kills.isEmpty());
 	}
 
 	@Test
