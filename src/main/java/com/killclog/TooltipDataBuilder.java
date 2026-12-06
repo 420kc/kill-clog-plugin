@@ -90,9 +90,10 @@ final class TooltipDataBuilder
 		Map<Integer, Integer> kills = new HashMap<>();
 		for (ClogResult.ClogItem item : clogResult.allObtained())
 		{
+			// The name's words last, and only for this card's items: a synced log can hold thousands of kills.
 			if (item.getObtainedAtKc() > 0 && item.getObtainedFrom() != null
-				&& counts.contains(PersonalBests.words(item.getObtainedFrom()))
-				&& items.contains(canonicalItemId(item.getId())))
+				&& items.contains(canonicalItemId(item.getId()))
+				&& counts.contains(PersonalBests.words(item.getObtainedFrom())))
 			{
 				kills.putIfAbsent(canonicalItemId(item.getId()), item.getObtainedAtKc());
 			}
