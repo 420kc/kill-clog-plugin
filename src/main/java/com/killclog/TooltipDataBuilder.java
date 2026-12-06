@@ -88,11 +88,13 @@ final class TooltipDataBuilder
 			}
 		}
 		Map<Integer, Integer> kills = new HashMap<>();
+		// The name's words last, and only for this card's items, looked up in a set: a synced log can hold thousands of
+		// kills, and a card without the game's page list holds as many items as its page in the log.
+		Set<Integer> own = new HashSet<>(items);
 		for (ClogResult.ClogItem item : clogResult.allObtained())
 		{
-			// The name's words last, and only for this card's items: a synced log can hold thousands of kills.
 			if (item.getObtainedAtKc() > 0 && item.getObtainedFrom() != null
-				&& items.contains(canonicalItemId(item.getId()))
+				&& own.contains(canonicalItemId(item.getId()))
 				&& counts.contains(PersonalBests.words(item.getObtainedFrom())))
 			{
 				kills.putIfAbsent(canonicalItemId(item.getId()), item.getObtainedAtKc());
