@@ -94,10 +94,13 @@ public class ClogUnlockHistoryTest
 		obtained.put("vardorvis", new ArrayList<>(List.of(new ClogResult.ClogItem(28276, 1, null),
 			new ClogResult.ClogItem(28281, 1, date, 0, "Vardorvis"))));
 		obtained.put("other", new ArrayList<>(List.of(new ClogResult.ClogItem(28276, 1, date, 812, "Vardorvis"))));
+		// A count kept without its boss is no kill to send.
+		obtained.get("vardorvis").add(new ClogResult.ClogItem(28283, 1, date, 77, null));
 		ClogResult clog = new ClogResult("Tester", obtained, Map.of(), Map.of(), null, null);
 		JsonObject body = (JsonObject) build.invoke(service, 123L, null, clog, Map.of(), Map.of(), -1L);
 		JsonArray payload = body.getAsJsonArray("clog");
-		assertEquals(2, payload.size());
+		assertEquals(3, payload.size());
+		assertFalse(payload.get(2).getAsJsonObject().has("obtained_kc"));
 		JsonObject kept = payload.get(0).getAsJsonObject();
 		assertEquals(28276, kept.get("item_id").getAsInt());
 		assertEquals(812, kept.get("obtained_kc").getAsInt());
@@ -124,9 +127,13 @@ public class ClogUnlockHistoryTest
 	public void aKillWithoutItsBossOrBelowOneReadsAsNone()
 	{
 		String proof = "{\"clog\":{\"items_by_category\":{\"vardorvis\":[{\"item_id\":28276,\"quantity\":1,"
-			+ "\"obtained_kc\":812},{\"item_id\":28281,\"quantity\":1,\"obtained_kc\":-3,\"obtained_from\":\"Vardorvis\"}]}}}";
+			+ "\"obtained_kc\":812},{\"item_id\":28281,\"quantity\":1,\"obtained_kc\":-3,\"obtained_from\":\"Vardorvis\"},"
+			// A count that isn't a number reads as none, and the lookup still stands.
+			+ "{\"item_id\":28283,\"quantity\":1,\"obtained_kc\":\"abc\",\"obtained_from\":\"Vardorvis\"},"
+			+ "{\"item_id\":28285,\"quantity\":1,\"obtained_kc\":true,\"obtained_from\":\"Vardorvis\"}]}}}";
 		List<ClogResult.ClogItem> back = new KillclogService(null, new Gson(), null)
 			.parseProofView("Tester", proof, "tester").getObtainedItems().get("vardorvis");
+		assertEquals(4, back.size());
 		for (ClogResult.ClogItem item : back)
 		{
 			assertEquals(0, item.getObtainedAtKc());

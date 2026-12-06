@@ -673,8 +673,9 @@ public class LocalClogCache
 
 	/**
 	 * Replace an obtained list while carrying forward per-item metadata the
-	 * incoming entries lack. Widget captures and provider results rebuild
-	 * items bare (no date, no obtained-at kc), and a resync must never cost
+	 * incoming entries lack. Widget captures and most provider results rebuild
+	 * items bare (no date, no obtained-at kc; killclog.com's carries the kills its
+	 * sync sent), and a resync must never cost
 	 * a drop its provenance. Incoming values win whenever present.
 	 */
 	private static List<ClogResult.ClogItem> preserveItemMetadata(

@@ -508,8 +508,8 @@ public class ClogResult
 		private final int count;
 		private final String date;
 		// Where the item came from, taken as it unlocked: the game's kill-count message just before the Collection
-		// Log's. 0 and null mean unknown: a site's log, a whole-log walk and files written before this was kept never
-		// carry them.
+		// Log's. 0 and null mean unknown. A player's killclog.com sync carries the ones their client kept (2.8.7);
+		// TempleOSRS's and RuneProfile's logs, a whole-log walk and files written before this was kept never do.
 		private final int obtainedAtKc;
 		private final String obtainedFrom;
 

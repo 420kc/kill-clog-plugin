@@ -368,8 +368,11 @@ public class KillclogService
 						continue;
 					}
 					// The kill it dropped on, where the player's own client saw the drop: their card's hover shows it.
+					// A count that isn't a number is no kill, never a failed lookup.
 					String from = Json.stringField(item, "obtained_from");
-					int kill = from != null ? Json.intField(item, "obtained_kc") : 0;
+					JsonElement kc = item.get("obtained_kc");
+					int kill = from != null && kc != null && kc.isJsonPrimitive() && kc.getAsJsonPrimitive().isNumber()
+						? kc.getAsInt() : 0;
 					obtained.add(new ClogResult.ClogItem(id, qty,
 						ClogDates.local(Json.stringField(item, "obtained_at")), Math.max(kill, 0), kill > 0 ? from : null));
 				}
