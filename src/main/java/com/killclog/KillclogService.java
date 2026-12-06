@@ -332,7 +332,7 @@ public class KillclogService
 	 * { exists, rsn, updated_at, last_changed, unique_obtained, unique_total,
 	 *   pbs: { "Boss Name": seconds },
 	 *   combat_achievements: [{ name, completed, total }],
-	 *   clog: { items_by_category: { cat: [{ item_id, quantity, last_seen_at }] },
+	 *   clog: { items_by_category: { cat: [{ item_id, quantity, obtained_at, obtained_kc?, obtained_from? }] },
 	 *           total_obtained, capitalized_name } }
 	 * }</pre>
 	 *
@@ -367,8 +367,11 @@ public class KillclogService
 						// an item obtained when logs are compared.
 						continue;
 					}
+					// The kill it dropped on, where the player's own client saw the drop: their card's hover shows it.
+					String from = Json.stringField(item, "obtained_from");
+					int kill = from != null ? Json.intField(item, "obtained_kc") : 0;
 					obtained.add(new ClogResult.ClogItem(id, qty,
-						ClogDates.local(Json.stringField(item, "obtained_at"))));
+						ClogDates.local(Json.stringField(item, "obtained_at")), Math.max(kill, 0), kill > 0 ? from : null));
 				}
 				if (obtained.isEmpty())
 				{

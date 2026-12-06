@@ -83,6 +83,58 @@ public class ClogUnlockHistoryTest
 	}
 
 	@Test
+	public void theKillAnItemDroppedOnRidesTheSyncAndComesBackOnALookup() throws Exception
+	{
+		SyncService service = new SyncService(null, new Gson());
+		Method build = SyncService.class.getDeclaredMethod("buildBody", long.class, AccountType.class,
+			ClogResult.class, Map.class, Map.class, long.class);
+		build.setAccessible(true);
+		Map<String, List<ClogResult.ClogItem>> obtained = new HashMap<>();
+		// One item on two pages, its kill kept on the second: the sync sends it once, with the kill.
+		obtained.put("vardorvis", new ArrayList<>(List.of(new ClogResult.ClogItem(28276, 1, null),
+			new ClogResult.ClogItem(28281, 1, date, 0, "Vardorvis"))));
+		obtained.put("other", new ArrayList<>(List.of(new ClogResult.ClogItem(28276, 1, date, 812, "Vardorvis"))));
+		ClogResult clog = new ClogResult("Tester", obtained, Map.of(), Map.of(), null, null);
+		JsonObject body = (JsonObject) build.invoke(service, 123L, null, clog, Map.of(), Map.of(), -1L);
+		JsonArray payload = body.getAsJsonArray("clog");
+		assertEquals(2, payload.size());
+		JsonObject kept = payload.get(0).getAsJsonObject();
+		assertEquals(28276, kept.get("item_id").getAsInt());
+		assertEquals(812, kept.get("obtained_kc").getAsInt());
+		assertEquals("Vardorvis", kept.get("obtained_from").getAsString());
+		// A count of 0 is no kill, whatever its source says.
+		assertFalse(payload.get(1).getAsJsonObject().has("obtained_kc"));
+		assertFalse(payload.get(1).getAsJsonObject().has("obtained_from"));
+
+		JsonObject categories = new JsonObject();
+		categories.add("vardorvis", payload);
+		JsonObject wrapper = new JsonObject();
+		wrapper.add("items_by_category", categories);
+		JsonObject proof = new JsonObject();
+		proof.add("clog", wrapper);
+		List<ClogResult.ClogItem> back = new KillclogService(null, new Gson(), null)
+			.parseProofView("Tester", proof.toString(), "tester").getObtainedItems().get("vardorvis");
+		assertEquals(812, back.get(0).getObtainedAtKc());
+		assertEquals("Vardorvis", back.get(0).getObtainedFrom());
+		assertEquals(0, back.get(1).getObtainedAtKc());
+		assertNull(back.get(1).getObtainedFrom());
+	}
+
+	@Test
+	public void aKillWithoutItsBossOrBelowOneReadsAsNone()
+	{
+		String proof = "{\"clog\":{\"items_by_category\":{\"vardorvis\":[{\"item_id\":28276,\"quantity\":1,"
+			+ "\"obtained_kc\":812},{\"item_id\":28281,\"quantity\":1,\"obtained_kc\":-3,\"obtained_from\":\"Vardorvis\"}]}}}";
+		List<ClogResult.ClogItem> back = new KillclogService(null, new Gson(), null)
+			.parseProofView("Tester", proof, "tester").getObtainedItems().get("vardorvis");
+		for (ClogResult.ClogItem item : back)
+		{
+			assertEquals(0, item.getObtainedAtKc());
+			assertNull(item.getObtainedFrom());
+		}
+	}
+
+	@Test
 	public void sessionGapKeepsEvidenceUntilTheOwnerReturns()
 	{
 		List<PendingClogUnlock> pending = List.of(new PendingClogUnlock(List.of(2991, 2992), date, "owner"));

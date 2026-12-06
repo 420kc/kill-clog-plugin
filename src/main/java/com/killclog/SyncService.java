@@ -335,7 +335,8 @@ class SyncService
 
 	/**
 	 * The request's body, as the server's ingest reads it:
-	 * {@code { account_hash, account_type?, clog: [{item_id, quantity, categories[], obtained_at?}], client_version }}.
+	 * {@code { account_hash, account_type?, clog: [{item_id, quantity, categories[], obtained_at?, obtained_kc?,
+	 * obtained_from?}], client_version }}.
 	 * An item on several pages is one entry; entries go by item id, so the same store always sends the same body.
 	 */
 	private JsonObject buildBody(long accountHash, @Nullable AccountType accountType,
@@ -421,6 +422,10 @@ class SyncService
 				{
 					entry.obtainedAt = date;
 				}
+				if (entry.kill == null && item.getObtainedAtKc() > 0 && item.getObtainedFrom() != null)
+				{
+					entry.kill = item;
+				}
 				if (!entry.categories.contains(category))
 				{
 					entry.categories.add(category);
@@ -435,6 +440,12 @@ class SyncService
 			obj.addProperty("item_id", entry.id);
 			obj.addProperty("quantity", Math.max(entry.quantity, 1));
 			if (entry.obtainedAt != null) obj.addProperty("obtained_at", entry.obtainedAt);
+			// The kill it dropped on, where this PC saw the drop: anyone who looks you up sees it on the card's hover.
+			if (entry.kill != null)
+			{
+				obj.addProperty("obtained_kc", entry.kill.getObtainedAtKc());
+				obj.addProperty("obtained_from", entry.kill.getObtainedFrom());
+			}
 			JsonArray cats = new JsonArray();
 			for (String category : new TreeSet<>(entry.categories))
 			{
@@ -481,6 +492,7 @@ class SyncService
 		final int id;
 		int quantity;
 		String obtainedAt;
+		ClogResult.ClogItem kill;
 		final List<String> categories = new ArrayList<>();
 
 		ItemEntry(int id, int quantity)
