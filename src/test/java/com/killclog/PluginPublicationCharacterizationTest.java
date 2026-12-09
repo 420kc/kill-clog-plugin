@@ -701,6 +701,60 @@ public class PluginPublicationCharacterizationTest
 		assertEquals(10, syncs.size());
 	}
 
+	// A click that landed left the automatic syncs silent for the rest of the wait, a day at the longest.
+	@Test
+	public void aSyncThatLandsEndsTheRestAndOneThatNeverWentChangesNothing() throws Exception
+	{
+		long[] now = {0};
+		((PublicationCoordinator) field("publication")).clock = () -> now[0];
+		String failed = "Collection Log sync failed. Try again later.";
+		when(localClogCache.ownLogReadyForActive()).thenReturn(true);
+		captureListener.run();
+		settle();
+		syncs.get(0).complete(new SyncService.SyncResult(false, false, failed, false, 3_600));
+		settle();
+		now[0] += 1_000;
+		// A click with nothing new to send never reached the server: the rest goes on.
+		syncHandler.run();
+		runClient();
+		settle();
+		syncs.get(1).complete(SyncService.UNCHANGED);
+		settle();
+		captureListener.run();
+		settle();
+		assertEquals(2, syncs.size());
+		// A click that lands ends it there.
+		syncHandler.run();
+		runClient();
+		settle();
+		syncs.get(2).complete(new SyncService.SyncResult(true, false, "Synced"));
+		settle();
+		captureListener.run();
+		settle();
+		assertEquals(4, syncs.size());
+
+		// Nor does one that never went start the waits over: the second failure running still rests two minutes.
+		syncs.get(3).complete(new SyncService.SyncResult(false, false, failed, false, 1));
+		settle();
+		now[0] += 60_000;
+		captureListener.run();
+		settle();
+		syncs.get(4).complete(SyncService.UNCHANGED);
+		settle();
+		captureListener.run();
+		settle();
+		syncs.get(5).complete(new SyncService.SyncResult(false, false, failed, false, 1));
+		settle();
+		now[0] += 119_999;
+		captureListener.run();
+		settle();
+		assertEquals(6, syncs.size());
+		now[0] += 1;
+		captureListener.run();
+		settle();
+		assertEquals(7, syncs.size());
+	}
+
 	@Test
 	public void aRefusalMadeHereRestsNothing() throws Exception
 	{

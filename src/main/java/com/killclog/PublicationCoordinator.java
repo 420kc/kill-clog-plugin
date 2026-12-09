@@ -691,9 +691,11 @@ final class PublicationCoordinator
 			{
 				stoppedSession = push.session.getNumber();
 			}
-			else if (result.ok)
+			// A sync the server took ends the rest; one with nothing new never reached it, so it says nothing.
+			else if (result.ok && result != SyncService.UNCHANGED)
 			{
 				failures = 0;
+				restUntil = 0;
 			}
 			else if (result.retryAfterSeconds > 0)
 			{
