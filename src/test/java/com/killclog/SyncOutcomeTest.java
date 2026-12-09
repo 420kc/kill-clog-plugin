@@ -42,8 +42,10 @@ public class SyncOutcomeTest
 			SyncService.SyncResult result = outcome(code, "{}");
 			assertFalse(result.ok);
 			assertFalse(String.valueOf(code), result.retryAdvised);
-			assertEquals(0, result.retryAfterSeconds);
+			assertEquals("a second at least, so automatic syncs rest on it", 1, result.retryAfterSeconds);
 		}
+		// The server's own Retry-After is the wait.
+		assertEquals(90, service.outcome(new HttpUtil.HttpResult(429, "{}", 90), "Probe", 12, 3).retryAfterSeconds);
 		assertFalse(outcome(451, null).retryAdvised);
 		assertFalse(outcome(409, "{\"error\":\"account_hash_mismatch\"}").retryAdvised);
 	}

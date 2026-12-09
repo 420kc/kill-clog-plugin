@@ -55,6 +55,7 @@ class SyncService
 		final String message;
 		/** Server says another sync holds this player's lock: retry, don't fail. */
 		final boolean retryAdvised;
+		/** The wait a failed request asks for, its own Retry-After or a second at least; 0 when nothing was sent. */
 		final int retryAfterSeconds;
 		/** The server turned this account away for the session (opted out, the name another's, an update needed). */
 		final boolean stopsSession;
@@ -276,7 +277,7 @@ class SyncService
 		boolean restarting = r.code >= 502 && r.code <= 504;
 		return new SyncResult(false, false,
 			"Collection Log sync failed. Try again later.",
-			restarting, restarting ? 15 + ThreadLocalRandom.current().nextInt(16) : 0);
+			restarting, restarting ? 15 + ThreadLocalRandom.current().nextInt(16) : Math.max(1, r.retryAfterSeconds));
 	}
 
 	private int parseRetryAfterSeconds(String body)

@@ -629,6 +629,72 @@ public class PluginPublicationCharacterizationTest
 	}
 
 	@Test
+	public void aFailedSyncRestsTheAutomaticOnesLongerEachTimeAndAClickStillSends() throws Exception
+	{
+		long[] now = {0};
+		((PublicationCoordinator) field("publication")).clock = () -> now[0];
+		String failed = "Collection Log sync failed. Try again later.";
+		when(localClogCache.ownLogReadyForActive()).thenReturn(true);
+		long[] rests = {60_000, 120_000, 240_000, 480_000, 600_000, 600_000};
+		for (int i = 0; i < rests.length; i++)
+		{
+			captureListener.run();
+			settle();
+			assertEquals(i + 1, syncs.size());
+			syncs.get(i).complete(new SyncService.SyncResult(false, false, failed, false, 1));
+			settle();
+			// Every loading screen and capture inside the rest sends nothing and says nothing.
+			now[0] += rests[i] - 1;
+			captureListener.run();
+			captureListener.run();
+			settle();
+			assertEquals(i + 1, syncs.size());
+			now[0] += 1;
+		}
+		verify(chatNotifier, times(rests.length)).send(ChatNotice.SYNC_RESULT, failed);
+		// The server's own wait, when longer, is the rest.
+		captureListener.run();
+		settle();
+		syncs.get(6).complete(new SyncService.SyncResult(false, false, failed, false, 3_600));
+		settle();
+		now[0] += 3_599_999;
+		captureListener.run();
+		settle();
+		assertEquals(7, syncs.size());
+		// A click sends inside the rest; once a sync lands, the next failure rests a minute again.
+		syncHandler.run();
+		runClient();
+		settle();
+		assertEquals(8, syncs.size());
+		syncs.get(7).complete(new SyncService.SyncResult(true, false, "Synced"));
+		settle();
+		now[0] += 1;
+		captureListener.run();
+		settle();
+		syncs.get(8).complete(new SyncService.SyncResult(false, false, failed, false, 1));
+		settle();
+		now[0] += 60_000;
+		captureListener.run();
+		settle();
+		assertEquals(10, syncs.size());
+	}
+
+	@Test
+	public void aRefusalMadeHereRestsNothing() throws Exception
+	{
+		long[] now = {0};
+		((PublicationCoordinator) field("publication")).clock = () -> now[0];
+		when(localClogCache.ownLogReadyForActive()).thenReturn(true);
+		captureListener.run();
+		settle();
+		syncs.get(0).complete(new SyncService.SyncResult(false, false, "Still checking this account. Try again in a moment."));
+		settle();
+		captureListener.run();
+		settle();
+		assertEquals(2, syncs.size());
+	}
+
+	@Test
 	public void aCaptureWhileTheFirstPushIsInTheAirDoesNotShortenTheQuietRetry() throws Exception
 	{
 		when(localClogCache.ownLogReadyForActive()).thenReturn(true);
@@ -650,6 +716,8 @@ public class PluginPublicationCharacterizationTest
 	@Test
 	public void everyEpisodeGetsItsOwnQuietRetry() throws Exception
 	{
+		long[] now = {0};
+		((PublicationCoordinator) field("publication")).clock = () -> now[0];
 		when(localClogCache.ownLogReadyForActive()).thenReturn(true);
 		captureListener.run();
 		settle();
@@ -659,6 +727,8 @@ public class PluginPublicationCharacterizationTest
 		settle();
 		assertEquals(2, syncs.size());
 
+		// Once the failed sync's rest is over.
+		now[0] = 60_000;
 		captureListener.run();
 		settle();
 		assertEquals(3, syncs.size());

@@ -78,6 +78,11 @@ final class PublicationCoordinator
 	// The login the server turned away (opted out, the name another account's, an update needed): its automatic
 	// pushes stop, so the log stops leaving the client, until the next login or a click's attempt.
 	private long stoppedSession = -1;
+	// A sync killclog.com failed rests the automatic ones: a minute, doubling to ten, or as long as the server asked.
+	// While it is down, a push and its failure line would otherwise follow every loading screen. A click still sends,
+	// the next sync that lands ends the doubling, and a refusal made here (no log set up yet) rests nothing.
+	private long restUntil;
+	private int failures;
 	/* package */ java.util.function.LongSupplier clock = System::currentTimeMillis;
 	// The attempt whose line ("syncing...", "retrying...") the row shows, 0 for none: a line comes down only for its own.
 	private volatile int lineAttempt;
@@ -420,7 +425,7 @@ final class PublicationCoordinator
 			return waitingFor(push.forCharacter);
 		}
 		return config.automaticSync() && push.automaticEra == syncGate.automaticEra()
-			&& push.session.getNumber() != stoppedSession;
+			&& push.session.getNumber() != stoppedSession && clock.getAsLong() >= restUntil;
 	}
 
 	/** The settings still want it sent: sync on, and an automatic push with Automatic sync on. Any thread. */
@@ -685,6 +690,15 @@ final class PublicationCoordinator
 			if (result.stopsSession)
 			{
 				stoppedSession = push.session.getNumber();
+			}
+			else if (result.ok)
+			{
+				failures = 0;
+			}
+			else if (result.retryAfterSeconds > 0)
+			{
+				restUntil = clock.getAsLong()
+					+ Math.max(Math.min(600_000L, 60_000L << Math.min(failures++, 4)), result.retryAfterSeconds * 1000L);
 			}
 			if (character)
 			{
