@@ -43,6 +43,7 @@ public class LocalClogCache
 	// down. A lookup fetches fresh either way, so this is a convenience, sized for it.
 	private static final int LOOKUP_CAP = 64;
 	private static final long DEBOUNCE_MS = 500;
+	private static final long RETRY_MS = 5_000;
 	// A name two local accounts both carry maps to nothing.
 	private static final String AMBIGUOUS = "";
 
@@ -1200,7 +1201,8 @@ public class LocalClogCache
 			return;
 		}
 		Filepath dest = folder.join(file);
-		submitDiskWrite(file, () ->
+		Runnable[] save = new Runnable[1];
+		save[0] = () ->
 		{
 			try
 			{
@@ -1211,8 +1213,23 @@ public class LocalClogCache
 			catch (IOException | RuntimeException e)
 			{
 				log.warn("Kill Clog could not save '{}': {}", file, e.getMessage());
+				retry(file, save[0]);
 			}
-		});
+		};
+		submitDiskWrite(file, save[0]);
+	}
+
+	/**
+	 * A save that fails, its file held open by another program most often, waits again as a queued one does: tried
+	 * once more shortly, replaced by any newer save, and written by shutdown's flush. A drop's date and kill can't be
+	 * read from the game a second time.
+	 */
+	private synchronized void retry(String file, Runnable save)
+	{
+		if (pendingByFile.putIfAbsent(file, save) == null)
+		{
+			scheduleFlush(file, save, RETRY_MS);
+		}
 	}
 
 	/** A written snapshot is saved; an older write must not clear a newer one still pending. */
@@ -1267,14 +1284,17 @@ public class LocalClogCache
 	 */
 	private void submitDiskWrite(String file, Runnable task)
 	{
-		boolean wasFirst = pendingByFile.put(file, task) == null;
-		if (!wasFirst)
+		if (pendingByFile.put(file, task) == null)
 		{
-			return;
+			scheduleFlush(file, task, DEBOUNCE_MS);
 		}
+	}
+
+	private void scheduleFlush(String file, Runnable task, long delayMs)
+	{
 		try
 		{
-			diskWriter.schedule(() -> flush(file), DEBOUNCE_MS, TimeUnit.MILLISECONDS);
+			diskWriter.schedule(() -> flush(file), delayMs, TimeUnit.MILLISECONDS);
 		}
 		catch (RejectedExecutionException ignored)
 		{
