@@ -116,6 +116,10 @@ public class LocalClogCacheAtomicTest
 		LocalClogCache cache = new LocalClogCache(failing(), writer);
 		cache.open(() -> TestFolders.folder(directory));
 		assertTrue(StoreLogin.activate(cache, "Tester", 77L));
+		ch.qos.logback.classic.Logger log = (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(LocalClogCache.class);
+		ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent> warnings = new ch.qos.logback.core.read.ListAppender<>();
+		warnings.start();
+		log.addAppender(warnings);
 		fail.set(true);
 		cache.cacheOwnLog(result(2));
 		for (int attempt = 0; attempt < 7; attempt++)
@@ -123,6 +127,7 @@ public class LocalClogCacheAtomicTest
 			writer.runQueued();
 		}
 		assertEquals(List.of(500L, 5_000L, 10_000L, 20_000L, 40_000L, 80_000L, 80_000L, 80_000L), writer.waits);
+		assertEquals("seven failures warn once", 1, warnings.list.size());
 		fail.set(false);
 		writer.runQueued();
 		assertEquals(2, reload(directory).getId());
@@ -132,6 +137,43 @@ public class LocalClogCacheAtomicTest
 		cache.cacheOwnLog(result(3));
 		writer.runQueued();
 		assertEquals("and the next failure starts from the short wait", 5_000L, (long) writer.waits.get(writer.waits.size() - 1));
+		assertEquals("and warns again, as a new trouble", 2, warnings.list.size());
+		log.detachAppender(warnings);
+	}
+
+	// A stop that died partway (out of memory, say) left the store stopping for good: no save that failed after it
+	// was tried again.
+	@Test
+	public void aStopThatDiesPartwayLeavesLaterSavesTheirTries() throws Exception
+	{
+		File directory = temporaryFolder.newFolder();
+		CapturingScheduledDebounceService writer = new CapturingScheduledDebounceService();
+		LocalClogCache cache = new LocalClogCache(failing(), writer);
+		cache.open(() -> TestFolders.folder(directory));
+		assertTrue(StoreLogin.activate(cache, "Tester", 77L));
+		cache.cacheOwnLog(result(1));
+		fail.set(true);
+		duringFailure = () ->
+		{
+			throw new Error("injected");
+		};
+		String died = null;
+		try
+		{
+			cache.shutdown();
+		}
+		catch (Error e)
+		{
+			died = e.getMessage();
+		}
+		assertEquals("injected", died);
+
+		cache.cacheOwnLog(result(2));
+		writer.runQueued();
+		assertTrue("a save that fails now waits for its next try", writer.waiting() > 0);
+		fail.set(false);
+		writer.runQueued();
+		assertEquals(2, reload(directory).getId());
 	}
 
 	// The XP rises every tick of play: the reading that stood is written once, never each higher one after it.

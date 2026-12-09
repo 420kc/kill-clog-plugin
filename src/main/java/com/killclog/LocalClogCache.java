@@ -439,8 +439,14 @@ public class LocalClogCache
 		diskWriter.execute(() ->
 		{
 			stopping = true;
-			queuedFiles().forEach(this::flush);
-			stopping = false;
+			try
+			{
+				queuedFiles().forEach(this::flush);
+			}
+			finally
+			{
+				stopping = false;
+			}
 		});
 	}
 
