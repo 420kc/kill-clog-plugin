@@ -7,7 +7,8 @@
 # Kills: the kill an item dropped on is known only to the player's own sync, so the log shown carries the sync's kills
 # for the items it holds, whichever log won the grid (2.8.8); "none" when there is no sync.
 # Columns: case<TAB>temple<TAB>runeprofile<TAB>killclog<TAB>grid<TAB>recent<TAB>kills
-# A provider cell is "-" (no log), "<items>" (a log without dates) or "<items>@<newest date>".
+# A provider cell is "-" (no log), "<items>" (a log without dates) or "<items>@<newest date>"; "<items>/<stated>" is a
+# log that lists <items> items and says it has <stated>. A log leads by the items it lists, never the count it states.
 runeprofile fuller by one	900@2026-10-01	901	-	runeprofile	temple	none
 runeprofile fuller by six	900@2026-10-01	906	-	runeprofile	temple	none
 temple and runeprofile tied	900@2026-10-01	900	-	temple	temple	none
@@ -22,3 +23,7 @@ temple fullest, killclog newest dates	950@2026-10-01	901	940@2026-10-25	temple	k
 same newest date, temple first	900@2026-10-01	901	890@2026-10-01	runeprofile	temple	killclog
 runeprofile fullest, killclog dated	800@2026-08-01	950	900@2026-09-15	runeprofile	killclog	killclog
 runeprofile dated and newest	900@2026-10-01	901@2026-10-05	-	runeprofile	runeprofile	none
+temple says more than it lists	1/900@2026-10-01	-	3@2026-10-20	killclog	killclog	killclog
+a partial sync says the account's count	900@2026-10-01	-	6/950@2026-10-26	temple	killclog	killclog
+runeprofile says more than it lists	900@2026-10-01	6/950	-	temple	temple	none
+runeprofile lists more than it says	900@2026-10-01	905/890	-	runeprofile	temple	none

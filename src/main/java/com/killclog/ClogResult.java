@@ -380,9 +380,8 @@ public class ClogResult
 		boolean templeSource = either(provider, killclog, ClogResult::isFromTemple);
 		boolean runeProfileSource = either(provider, killclog, ClogResult::isFromRuneProfile);
 		boolean killclogSource = either(provider, killclog, ClogResult::isFromKillclog);
-		// Both sides race on the same measure: distinct itemized coverage. The game's counter describes the account,
-		// not the payload: a six-item partial sync still carries the account's full count, and racing on that number
-		// would let it shrink a complete provider log.
+		// The game's counter describes the account, not the list sent: a six-item partial sync still carries the
+		// account's full count, and racing on that number would let it shrink a complete provider log.
 		if (coverageCount(killclog) >= coverageCount(provider))
 		{
 			return killclog.copyWithProvenance(
@@ -430,7 +429,10 @@ public class ClogResult
 		return result != null && coverageCount(result) * 10L >= result.uniqueObtained * 9L;
 	}
 
-	/** How many different items the log lists, whatever the game's counter says. */
+	/**
+	 * How many different items the log lists, whatever count it states: every race between logs runs on this. An
+	 * item on several pages is one item.
+	 */
 	static int coverageCount(ClogResult result)
 	{
 		Set<Integer> distinct = new HashSet<>();
@@ -451,7 +453,7 @@ public class ClogResult
 		{
 			return temple;
 		}
-		return obtainedCount(rp) > obtainedCount(temple) ? rp : temple;
+		return coverageCount(rp) > coverageCount(temple) ? rp : temple;
 	}
 
 	/** This log's Recent source, of first and second's, whose newest dated item is newest; ties by {@link #rank}. */
@@ -509,13 +511,6 @@ public class ClogResult
 	ClogResult recentItemsSource()
 	{
 		return datedHistory != null ? datedHistory : this;
-	}
-
-	private static int obtainedCount(ClogResult result)
-	{
-		// Different items, not a sum over pages: one item can sit on several pages, and a part of a log that repeats
-		// items must not outcount a truly fuller one.
-		return result.uniqueObtained >= 0 ? result.uniqueObtained : coverageCount(result);
 	}
 
 	@RequiredArgsConstructor

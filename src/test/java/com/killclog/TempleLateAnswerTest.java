@@ -1,7 +1,9 @@
 package com.killclog;
 
 import com.google.gson.Gson;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
@@ -438,11 +440,17 @@ public class TempleLateAnswerTest
 		return result;
 	}
 
-	private static ClogResult result(String name, int uniqueObtained)
+	/** A log that lists as many items as it says it has. */
+	private static ClogResult result(String name, int items)
 	{
-		ClogResult result = new ClogResult(name, Collections.emptyMap(), Collections.emptyMap(), Collections.emptyMap(),
-			null, null);
-		result.setUniqueObtained(uniqueObtained);
+		List<ClogResult.ClogItem> listed = new ArrayList<>();
+		for (int id = 1; id <= items; id++)
+		{
+			listed.add(new ClogResult.ClogItem(id, 1, null));
+		}
+		ClogResult result = new ClogResult(name, Collections.singletonMap("page", listed), Collections.emptyMap(),
+			Collections.emptyMap(), null, null);
+		result.setUniqueObtained(items);
 		return result;
 	}
 }

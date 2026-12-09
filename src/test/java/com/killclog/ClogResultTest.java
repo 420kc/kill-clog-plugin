@@ -56,9 +56,10 @@ public class ClogResultTest
 			AccountType.GROUP_IRONMAN);
 		ClogResult rp = result(
 			"RuneProfileName",
-			7,
+			2,
 			10,
-			Collections.singletonMap("boss", Arrays.asList(new ClogResult.ClogItem(2, 1, null))),
+			Collections.singletonMap("boss", Arrays.asList(new ClogResult.ClogItem(2, 1, null),
+				new ClogResult.ClogItem(3, 1, null))),
 			null,
 			AccountType.HARDCORE_GROUP_IRONMAN);
 
@@ -69,27 +70,30 @@ public class ClogResultTest
 	}
 
 	// The fuller log wins by any margin, as on the website (Dylan 2026-10-27; TempleOSRS's old five-item lead is gone),
-	// and TempleOSRS wins a tie. The shared cases (LogChoiceCasesTest) hold the rest of the rule.
+	// by the items it lists whatever count it states, and TempleOSRS wins a tie. The shared cases (LogChoiceCasesTest)
+	// hold the rest of the rule.
 	@Test
 	public void testFullerProviderWinsByOneAndTempleWinsTie()
 	{
 		ClogResult temple = result(
 			"TempleName",
-			5,
+			1,
 			10,
 			Collections.singletonMap("boss", Arrays.asList(new ClogResult.ClogItem(1, 1, null))),
 			"2026-05-31 12:00:00",
 			AccountType.IRONMAN);
 		ClogResult rp = result(
 			"RuneProfileName",
-			6,
+			1,
 			10,
-			Collections.singletonMap("boss", Arrays.asList(new ClogResult.ClogItem(2, 1, null))),
+			Collections.singletonMap("boss", Arrays.asList(new ClogResult.ClogItem(2, 1, null),
+				new ClogResult.ClogItem(3, 1, null))),
 			null,
 			null);
 
 		assertEquals("RuneProfileName", ClogResult.pickFullerProvider(temple, rp).getPlayerName());
-		rp.setUniqueObtained(5);
+		rp = result("RuneProfileName", 9, 10,
+			Collections.singletonMap("boss", Arrays.asList(new ClogResult.ClogItem(2, 1, null))), null, null);
 		ClogResult tie = ClogResult.pickFullerProvider(temple, rp);
 		assertEquals("TempleName", tie.getPlayerName());
 		assertEquals("2026-05-31 12:00:00", tie.getLastChanged());

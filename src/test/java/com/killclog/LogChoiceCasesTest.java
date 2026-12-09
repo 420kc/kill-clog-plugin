@@ -42,7 +42,10 @@ public class LogChoiceCasesTest
 		}
 	}
 
-	/** A provider cell: "-" no log, "900" a log of 900 items without dates, "900@2026-10-01" with its newest date. */
+	/**
+	 * A provider cell: "-" no log, "900" a log of 900 items without dates, "900@2026-10-01" with its newest date,
+	 * "6/950" a log that lists 6 items and says it has 950.
+	 */
 	private static ClogResult log(String cell, String provider, boolean temple, boolean runeProfile, boolean killclog)
 	{
 		if (cell.equals("-"))
@@ -50,7 +53,8 @@ public class LogChoiceCasesTest
 			return null;
 		}
 		String[] parts = cell.split("@", 2);
-		int items = Integer.parseInt(parts[0]);
+		String[] counts = parts[0].split("/", 2);
+		int items = Integer.parseInt(counts[0]);
 		String newest = parts.length > 1 ? parts[1] + " 12:00:00" : null;
 		List<ClogResult.ClogItem> obtained = new ArrayList<>();
 		List<Integer> ids = new ArrayList<>();
@@ -64,7 +68,7 @@ public class LogChoiceCasesTest
 		}
 		ClogResult result = new ClogResult(provider, Collections.singletonMap("page", obtained),
 			Collections.singletonMap("page", ids), new HashMap<>(), null, null);
-		result.setUniqueObtained(items);
+		result.setUniqueObtained(Integer.parseInt(counts[counts.length - 1]));
 		return result.withSources(temple, runeProfile, killclog);
 	}
 
