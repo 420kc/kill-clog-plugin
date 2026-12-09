@@ -504,20 +504,20 @@ public class LocalClogCacheTest
 		assertTrue(StoreLogin.activate(cache, "Tester", HASH));
 		Map<String, List<Integer>> categories = Map.of("hats", itemList(1, 2));
 		cache.cacheOwnLog(clog("Tester", categories, obtainedItems("hats", 1, 2)));
-		assertFalse("the first look", cache.startOverOnReset("Tester", 50_000, false));
-		assertFalse("XP that grows", cache.startOverOnReset("Tester", 60_000, false));
-		assertFalse("XP that stands", cache.startOverOnReset("Tester", 60_000, false));
-		assertFalse("no reading", cache.startOverOnReset("Tester", 0, false));
-		assertFalse("another name", cache.startOverOnReset("Zezima", 1_154, false));
+		assertFalse("the first look", cache.startOverOnReset("Tester", 50_000, -1, false));
+		assertFalse("XP that grows", cache.startOverOnReset("Tester", 60_000, -1, false));
+		assertFalse("XP that stands", cache.startOverOnReset("Tester", 60_000, -1, false));
+		assertFalse("no reading", cache.startOverOnReset("Tester", 0, -1, false));
+		assertFalse("another name", cache.startOverOnReset("Zezima", 1_154, -1, false));
 		assertEquals(2, cache.ownLogForSync("Tester").getObtainedItems().get("hats").size());
 		assertNull(cache.ownLogForSync("Tester").getRunStartedAt());
 
-		assertTrue("XP that falls is a reset", cache.startOverOnReset("Tester", 1_154, false));
+		assertTrue("XP that falls is a reset", cache.startOverOnReset("Tester", 1_154, -1, false));
 		ClogResult run = cache.ownLogForSync("Tester");
 		assertTrue(run.getObtainedItems().isEmpty());
 		assertNotNull(run.getRunStartedAt());
 		assertEquals("the XP it started at", 1_154, run.getRunStartXp());
-		assertFalse("the new run grows", cache.startOverOnReset("Tester", 1_200, false));
+		assertFalse("the new run grows", cache.startOverOnReset("Tester", 1_200, -1, false));
 
 		StoreLogin.logout(cache);
 		LocalClogCache restarted = onDisk(dir);
@@ -536,8 +536,8 @@ public class LocalClogCacheTest
 		Map<String, List<Integer>> categories = Map.of("hats", itemList(1, 2));
 		cache.cacheOwnLog(clog("Tester", categories, obtainedItems("hats", 1)));
 		assertTrue(cache.ownLogReady("Tester"));
-		cache.startOverOnReset("Tester", 5_000_000, true);
-		assertTrue(cache.startOverOnReset("Tester", 1_154, false));
+		cache.startOverOnReset("Tester", 5_000_000, -1, true);
+		assertTrue(cache.startOverOnReset("Tester", 1_154, -1, false));
 		assertFalse("a fresh run's log, not set up and empty, waits", cache.ownLogReady("Tester"));
 		assertTrue(cache.mergeObtainedItem("Tester", 2, List.of("hats"), categories, 0, null));
 		assertFalse(cache.ownLogSetUp("Tester"));
@@ -551,12 +551,12 @@ public class LocalClogCacheTest
 		LocalClogCache cache = onDisk(dir);
 		assertTrue(StoreLogin.activate(cache, "Tester", HASH));
 		cache.cacheOwnLog(clog("Tester", Map.of("hats", itemList(1, 2)), obtainedItems("hats", 1, 2)));
-		assertFalse("the settle tick keeps its reading", cache.startOverOnReset("Tester", 5_000_000, true));
+		assertFalse("the settle tick keeps its reading", cache.startOverOnReset("Tester", 5_000_000, -1, true));
 		StoreLogin.logout(cache);
 
 		LocalClogCache relogged = onDisk(dir);
 		assertTrue(StoreLogin.activate(relogged, "Tester", HASH));
-		assertTrue(relogged.startOverOnReset("Tester", 1_154, false));
+		assertTrue(relogged.startOverOnReset("Tester", 1_154, -1, false));
 		assertTrue(relogged.ownLogForSync("Tester").getObtainedItems().isEmpty());
 	}
 
@@ -569,12 +569,12 @@ public class LocalClogCacheTest
 		LocalClogCache cache = onDisk(dir);
 		assertTrue(StoreLogin.activate(cache, "Tester", HASH));
 		cache.cacheOwnLog(clog("Tester", Map.of("hats", itemList(1, 2)), obtainedItems("hats", 1, 2)));
-		assertFalse("a reading after the settle tick", cache.startOverOnReset("Tester", 5_000_000, false));
+		assertFalse("a reading after the settle tick", cache.startOverOnReset("Tester", 5_000_000, -1, false));
 		StoreLogin.logout(cache);
 
 		LocalClogCache relogged = onDisk(dir);
 		assertTrue(StoreLogin.activate(relogged, "Tester", HASH));
-		assertTrue(relogged.startOverOnReset("Tester", 1_154, false));
+		assertTrue(relogged.startOverOnReset("Tester", 1_154, -1, false));
 		assertTrue(relogged.ownLogForSync("Tester").getObtainedItems().isEmpty());
 	}
 
@@ -659,6 +659,74 @@ public class LocalClogCacheTest
 		assertEquals("Zulrah", after.getObtainedFrom());
 	}
 
+	private LocalClogCache hardcoreAt(File dir, long xp, int counted) throws Exception
+	{
+		LocalClogCache cache = onDisk(dir);
+		assertTrue(StoreLogin.activate(cache, "Tester", HASH));
+		cache.cacheOwnLog(clog("Tester", Map.of("hats", itemList(1, 2)), obtainedItems("hats", 1, 2)));
+		assertFalse(cache.startOverOnReset("Tester", xp, counted, true));
+		StoreLogin.logout(cache);
+		LocalClogCache relogged = onDisk(dir);
+		assertTrue(StoreLogin.activate(relogged, "Tester", HASH));
+		return relogged;
+	}
+
+	// The run ended and the next one grew past it on another PC: the XP is higher here, and only the log's count says.
+	@Test
+	public void aResetMadeOnAnotherPcIsSeenByTheGamesOwnCount() throws Exception
+	{
+		LocalClogCache cache = hardcoreAt(temporaryFolder.newFolder(), 5_000_000, 50);
+		assertTrue(cache.startOverOnReset("Tester", 6_000_000, 30, true));
+		assertTrue(cache.ownLogForSync("Tester").getObtainedItems().isEmpty());
+		assertNotNull(cache.ownLogForSync("Tester").getRunStartedAt());
+		assertFalse("the new run's count is its own from here", cache.startOverOnReset("Tester", 6_000_100, 31, false));
+		assertTrue("and its own reset is seen the same way", cache.startOverOnReset("Tester", 7_000_000, 0, false));
+	}
+
+	@Test
+	public void aCountASlotOrTwoLowerIsNoReset() throws Exception
+	{
+		LocalClogCache cache = hardcoreAt(temporaryFolder.newFolder(), 5_000_000, 50);
+		assertFalse(cache.startOverOnReset("Tester", 5_000_000, 48, true));
+		assertTrue(cache.startOverOnReset("Tester", 5_000_000, 47, true));
+	}
+
+	// One odd XP reading used to start the log over for good.
+	@Test
+	public void aLowerXpReadingBesideACountThatStandsIsNoReset() throws Exception
+	{
+		LocalClogCache cache = hardcoreAt(temporaryFolder.newFolder(), 5_000_000, 50);
+		assertFalse(cache.startOverOnReset("Tester", 1_154, 50, true));
+		assertEquals(2, cache.ownLogForSync("Tester").getObtainedItems().get("hats").size());
+		assertFalse("the true XP is still the one held", cache.startOverOnReset("Tester", 4_000_000, 50, true));
+		assertTrue("so the real reset is seen: both fall", cache.startOverOnReset("Tester", 1_154, 0, true));
+
+		LocalClogCache small = hardcoreAt(temporaryFolder.newFolder(), 5_000_000, 1);
+		assertFalse(small.startOverOnReset("Tester", 1_154, 1, true));
+		assertTrue("a reset at more XP than the odd reading", small.startOverOnReset("Tester", 2_000, 0, true));
+	}
+
+	@Test
+	public void aCountThatRoseIsKeptForTheNextLoginWithoutTheXpRising() throws Exception
+	{
+		File dir = temporaryFolder.newFolder();
+		LocalClogCache cache = hardcoreAt(dir, 5_000_000, 50);
+		assertFalse(cache.startOverOnReset("Tester", 5_000_000, 60, true));
+		StoreLogin.logout(cache);
+		LocalClogCache relogged = onDisk(dir);
+		assertTrue(StoreLogin.activate(relogged, "Tester", HASH));
+		assertTrue(relogged.startOverOnReset("Tester", 6_000_000, 55, true));
+	}
+
+	// Before the game has said its count, or on a log saved before Kill Clog kept it, the XP decides as it always did.
+	@Test
+	public void withoutACountTheXpDecides() throws Exception
+	{
+		assertTrue(hardcoreAt(temporaryFolder.newFolder(), 5_000_000, 50).startOverOnReset("Tester", 1_154, -1, true));
+		assertTrue(hardcoreAt(temporaryFolder.newFolder(), 5_000_000, -1).startOverOnReset("Tester", 1_154, 0, true));
+		assertFalse(hardcoreAt(temporaryFolder.newFolder(), 5_000_000, -1).startOverOnReset("Tester", 6_000_000, 0, true));
+	}
+
 	// A new run's log takes no provider date from before its reset, the ended run's included.
 	@Test
 	public void aNewRunTakesNoDateFromBeforeItsReset() throws Exception
@@ -667,8 +735,8 @@ public class LocalClogCacheTest
 		assertTrue(StoreLogin.activate(cache, "Tester", HASH));
 		Map<String, List<Integer>> categories = Map.of("hats", itemList(1, 2));
 		cache.cacheOwnLog(clog("Tester", categories, obtainedItems("hats", 1)));
-		cache.startOverOnReset("Tester", 5_000_000, true);
-		assertTrue(cache.startOverOnReset("Tester", 1_154, false));
+		cache.startOverOnReset("Tester", 5_000_000, -1, true);
+		assertTrue(cache.startOverOnReset("Tester", 1_154, -1, false));
 		Map<String, List<ClogResult.ClogItem>> undated = new HashMap<>();
 		undated.put("hats", new java.util.ArrayList<>(List.of(new ClogResult.ClogItem(1, 1, null),
 			new ClogResult.ClogItem(2, 1, null))));

@@ -1137,19 +1137,23 @@ public class LocalClogCache
 	}
 
 	/**
-	 * Hardcore Worlds: a reset sends the character back to Tutorial Island with nothing, so its total XP falls. The
-	 * own log then starts over, dated, and the game's own Collection Log fills it again; true when it did. Read only
-	 * once the world has settled, so a login's stats are all in; {@code save} keeps a higher reading on disk (once a
-	 * login), so a reset across a relog is still seen.
+	 * Hardcore Worlds: a reset sends the character back to Tutorial Island with nothing, so its total XP falls and so
+	 * does the game's own count of its Collection Log ({@code counted}, below zero when the game hasn't said). The
+	 * own log then starts over, dated, and the game's own Collection Log fills it again; true when it did. With both
+	 * counts held, the XP falling beside a count that stands is one odd reading, never a reset; and the count falling
+	 * by itself is a reset made on another PC, whose XP has since passed what this one saw (a slot or two the game
+	 * retires is not one). Read only once the world has settled, so a login's stats are all in; {@code save} keeps a
+	 * higher reading on disk (once a login), so a reset across a relog is still seen.
 	 */
-	public synchronized boolean startOverOnReset(String playerName, long overallXp, boolean save)
+	public synchronized boolean startOverOnReset(String playerName, long overallXp, int counted, boolean save)
 	{
 		PlayerClogData data = ownLog(playerName);
 		if (data == null || overallXp <= 0)
 		{
 			return false;
 		}
-		boolean reset = overallXp < data.overallXp;
+		boolean reset = counted < 0 || data.runCount <= 0 ? overallXp < data.overallXp
+			: counted + 2 < data.runCount || overallXp < data.overallXp && counted < data.runCount;
 		if (reset)
 		{
 			PlayerClogData fresh = new PlayerClogData();
@@ -1166,10 +1170,12 @@ public class LocalClogCache
 			data = fresh;
 		}
 		long before = data.overallXp;
-		data.overallXp = overallXp;
-		// Saved on a reset, once a login on the settle tick when the XP rose, and for the first reading a log gets: a
-		// log set up after its world settled kept 0 on disk, so a reset across the next relog went unseen.
-		if (reset || overallXp > before && (save || before == 0))
+		boolean rose = overallXp > before || counted > data.runCount;
+		data.overallXp = Math.max(before, overallXp);
+		data.runCount = Math.max(data.runCount, counted);
+		// Saved on a reset, once a login on the settle tick when a reading rose, and for the first reading a log gets:
+		// a log set up after its world settled kept 0 on disk, so a reset across the next relog went unseen.
+		if (reset || rose && (save || before == 0))
 		{
 			submitSave(activeHashKey, true, data);
 		}
@@ -1381,6 +1387,7 @@ public class LocalClogCache
 		copy.firstPartySetupComplete = src.firstPartySetupComplete;
 		copy.pendingUnlocks = src.pendingUnlocks != null ? new ArrayList<>(src.pendingUnlocks) : null;
 		copy.overallXp = src.overallXp;
+		copy.runCount = src.runCount;
 		copy.runStartedAt = src.runStartedAt;
 		copy.runStartXp = src.runStartXp;
 		return copy;

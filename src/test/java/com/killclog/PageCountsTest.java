@@ -267,8 +267,8 @@ public class PageCountsTest
 		assertEquals("saved", 50, (int) reloaded.ownLogForSync("Tester").getPageCounts().get(REVS));
 
 		// A Hardcore Worlds reset starts the counts over with the log.
-		reloaded.startOverOnReset("Tester", 5_000_000, true);
-		assertTrue(reloaded.startOverOnReset("Tester", 1_154, false));
+		reloaded.startOverOnReset("Tester", 5_000_000, -1, true);
+		assertTrue(reloaded.startOverOnReset("Tester", 1_154, -1, false));
 		assertTrue(reloaded.ownLogForSync("Tester").getPageCounts().isEmpty());
 	}
 
