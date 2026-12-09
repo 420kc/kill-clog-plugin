@@ -264,7 +264,15 @@ public class LocalClogCache
 		}
 		// Files written before live unlocks bumped lastChanged can hold items
 		// newer than the stamp; heal on load so the notice never trails the shelf.
-		bumpLastChanged(data, newestObtainedDate(data.obtained));
+		try
+		{
+			bumpLastChanged(data, newestObtainedDate(data.obtained));
+		}
+		catch (RuntimeException e)
+		{
+			// A page or item that isn't one is damage too, like bytes that don't parse.
+			return null;
+		}
 		return data;
 	}
 

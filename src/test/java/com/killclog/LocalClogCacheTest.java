@@ -1240,6 +1240,35 @@ public class LocalClogCacheTest
 		return obtained;
 	}
 
+	// A file that parses but holds an empty slot where an item belongs is damaged like any other: it is set aside, and
+	// every other account's log in the folder still loads.
+	@Test
+	public void aSavedLogHoldingAnEmptySlotIsSetAsideAndTheOthersStillLoad() throws Exception
+	{
+		File dir = temporaryFolder.newFolder();
+		LocalClogCache first = onDisk(dir);
+		for (long hash = HASH; hash < HASH + 6; hash++)
+		{
+			assertTrue(StoreLogin.activate(first, "Tester " + hash, hash));
+			first.cacheOwnLog(clog("Tester " + hash, categoryItems("hats", 2978), obtainedItems("hats", 2978)));
+			StoreLogin.logout(first);
+		}
+		java.nio.file.Path file = ownFile(dir, HASH + 2).toPath();
+		String saved = Files.readString(file);
+		String damaged = saved.replaceFirst("\"hats\":\\[\\{[^\\]]*\\]", "\"hats\":[null]");
+		assertFalse(saved.equals(damaged));
+		Files.writeString(file, damaged);
+
+		LocalClogCache cache = onDisk(dir);
+		for (long hash = HASH; hash < HASH + 6; hash++)
+		{
+			assertTrue(StoreLogin.activate(cache, "Tester " + hash, hash));
+			assertEquals(hash != HASH + 2, cache.ownLogHasItems("Tester " + hash));
+			StoreLogin.logout(cache);
+		}
+		assertEquals(1, dir.list((folder, name) -> name.startsWith(".unreadable-")).length);
+	}
+
 	@Test
 	public void aLogDamagedSinceTheFolderLoadedIsSetAsideAtTheNextLogin() throws Exception
 	{
