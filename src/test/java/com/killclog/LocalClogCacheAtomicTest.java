@@ -22,6 +22,8 @@ public class LocalClogCacheAtomicTest
 	public TemporaryFolder temporaryFolder = new TemporaryFolder();
 
 	private final AtomicBoolean fail = new AtomicBoolean();
+	/** Run once, in the middle of the next write that fails. */
+	private Runnable duringFailure;
 
 	/** A Gson whose write of a log dies halfway while {@code fail} is set. */
 	private Gson failing()
@@ -37,6 +39,12 @@ public class LocalClogCacheAtomicTest
 					{
 						out.beginObject().name("partial").value(true);
 						out.flush();
+						Runnable during = duringFailure;
+						duringFailure = null;
+						if (during != null)
+						{
+							during.run();
+						}
 						throw new IOException("injected serialization failure");
 					}
 					delegate.write(out, value);
@@ -96,6 +104,77 @@ public class LocalClogCacheAtomicTest
 		fail.set(false);
 		cache.shutdown();
 		assertEquals(2, reload(directory).getId());
+	}
+
+	// A file that can never be written was tried every five seconds for good, and each plugin stop added a second
+	// round of tries beside the first.
+	@Test
+	public void aSaveThatKeepsFailingWaitsLongerEachTimeUntilOneLands() throws Exception
+	{
+		File directory = temporaryFolder.newFolder();
+		CapturingScheduledDebounceService writer = new CapturingScheduledDebounceService();
+		LocalClogCache cache = new LocalClogCache(failing(), writer);
+		cache.open(() -> TestFolders.folder(directory));
+		assertTrue(StoreLogin.activate(cache, "Tester", 77L));
+		fail.set(true);
+		cache.cacheOwnLog(result(2));
+		for (int attempt = 0; attempt < 7; attempt++)
+		{
+			writer.runQueued();
+		}
+		assertEquals(List.of(500L, 5_000L, 10_000L, 20_000L, 40_000L, 80_000L, 80_000L, 80_000L), writer.waits);
+		fail.set(false);
+		writer.runQueued();
+		assertEquals(2, reload(directory).getId());
+		assertEquals("a save that landed leaves nothing waiting", 0, writer.waiting());
+
+		fail.set(true);
+		cache.cacheOwnLog(result(3));
+		writer.runQueued();
+		assertEquals("and the next failure starts from the short wait", 5_000L, (long) writer.waits.get(writer.waits.size() - 1));
+	}
+
+	@Test
+	public void aPluginStopTriesAFailedSaveOnceMoreAndStartsNoSecondRoundOfTries() throws Exception
+	{
+		File directory = temporaryFolder.newFolder();
+		CapturingScheduledDebounceService writer = new CapturingScheduledDebounceService();
+		LocalClogCache cache = new LocalClogCache(failing(), writer);
+		cache.open(() -> TestFolders.folder(directory));
+		assertTrue(StoreLogin.activate(cache, "Tester", 77L));
+		fail.set(true);
+		cache.cacheOwnLog(result(2));
+		writer.runQueued();
+		assertEquals(1, writer.waiting());
+		for (int stop = 0; stop < 3; stop++)
+		{
+			cache.shutdown();
+			assertEquals("the try already waiting takes it", 1, writer.waiting());
+		}
+		writer.runQueued();
+		assertEquals(1, writer.waiting());
+		fail.set(false);
+		writer.runQueued();
+		assertEquals(2, reload(directory).getId());
+		assertEquals(0, writer.waiting());
+	}
+
+	@Test
+	public void aFailedSaveGivesWayToANewerOneQueuedWhileItWasWriting() throws Exception
+	{
+		File directory = temporaryFolder.newFolder();
+		CapturingScheduledDebounceService writer = new CapturingScheduledDebounceService();
+		LocalClogCache cache = new LocalClogCache(failing(), writer);
+		cache.open(() -> TestFolders.folder(directory));
+		assertTrue(StoreLogin.activate(cache, "Tester", 77L));
+		fail.set(true);
+		cache.cacheOwnLog(result(2));
+		duringFailure = () -> cache.cacheOwnLog(result(3));
+		writer.runQueued();
+		fail.set(false);
+		writer.runQueued();
+		writer.runQueued();
+		assertEquals("the newer log is the one written", 3, reload(directory).getId());
 	}
 
 	private static ClogResult.ClogItem reload(File directory)

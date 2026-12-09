@@ -69,6 +69,8 @@ final class DeferredScheduledExecutorService extends ScheduledThreadPoolExecutor
 final class CapturingScheduledDebounceService extends ScheduledThreadPoolExecutor
 {
 	private final List<Runnable> queued = new ArrayList<>();
+	/** Each timer asked for, by its wait in milliseconds. */
+	final List<Long> waits = new ArrayList<>();
 
 	CapturingScheduledDebounceService()
 	{
@@ -85,7 +87,13 @@ final class CapturingScheduledDebounceService extends ScheduledThreadPoolExecuto
 	public ScheduledFuture<?> schedule(Runnable command, long delay, TimeUnit unit)
 	{
 		queued.add(command);
+		waits.add(unit.toMillis(delay));
 		return new CompletedScheduledFuture();
+	}
+
+	int waiting()
+	{
+		return queued.size();
 	}
 
 	void runQueued()

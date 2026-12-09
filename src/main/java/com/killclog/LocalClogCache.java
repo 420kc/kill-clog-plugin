@@ -87,6 +87,9 @@ public class LocalClogCache
 	// Debounced saves by file: bursts of category navigation collapse to one write.
 	private final Map<String, Runnable> pendingByFile = new HashMap<>();
 	private final Map<String, PlayerClogData> unsavedFiles = new HashMap<>();
+	// A file's failed saves since one last landed, and whether the plugin's stop is the one flushing (disk thread).
+	private final Map<String, Integer> failures = new HashMap<>();
+	private boolean stopping;
 
 	private Runnable ownLogChangedListener;
 	// What the game's count saw arrive this login with no unlock line, for the next full read to date.
@@ -431,7 +434,12 @@ public class LocalClogCache
 	/** Flush accepted saves on the same queue; a new session cannot overtake them. */
 	public void shutdown()
 	{
-		diskWriter.execute(() -> queuedFiles().forEach(this::flush));
+		diskWriter.execute(() ->
+		{
+			stopping = true;
+			queuedFiles().forEach(this::flush);
+			stopping = false;
+		});
 	}
 
 	private synchronized List<String> queuedFiles()
@@ -1244,8 +1252,10 @@ public class LocalClogCache
 			}
 			catch (IOException | RuntimeException e)
 			{
-				log.warn("Kill Clog could not save '{}': {}", file, e.getMessage());
-				retry(file, save[0]);
+				if (retry(file, save[0]) == 1)
+				{
+					log.warn("Kill Clog could not save '{}': {}", file, e.getMessage());
+				}
 			}
 		};
 		submitDiskWrite(file, save[0]);
@@ -1253,21 +1263,25 @@ public class LocalClogCache
 
 	/**
 	 * A save that fails, its file held open by another program most often, waits again as a queued one does: tried
-	 * once more shortly, replaced by any newer save, and written by shutdown's flush. A drop's date and kill can't be
-	 * read from the game a second time.
+	 * again after a wait that doubles to 80 seconds, replaced by any newer save, and written by shutdown's flush,
+	 * whose own failure leaves the wait already running to try next. A drop's date and kill can't be read from the
+	 * game a second time. Answers how many of the file's saves have failed running.
 	 */
-	private synchronized void retry(String file, Runnable save)
+	private synchronized int retry(String file, Runnable save)
 	{
-		if (pendingByFile.putIfAbsent(file, save) == null)
+		int failed = failures.merge(file, 1, Integer::sum);
+		if (pendingByFile.putIfAbsent(file, save) == null && !stopping)
 		{
-			scheduleFlush(file, save, RETRY_MS);
+			scheduleFlush(file, save, RETRY_MS << Math.min(failed - 1, 4));
 		}
+		return failed;
 	}
 
 	/** A written snapshot is saved; an older write must not clear a newer one still pending. */
 	private synchronized void saved(String file, PlayerClogData snapshot)
 	{
 		unsavedFiles.remove(file, snapshot);
+		failures.remove(file);
 	}
 
 	/** A damaged log, moved aside under a name no load reads, so no save writes over the evidence. */
