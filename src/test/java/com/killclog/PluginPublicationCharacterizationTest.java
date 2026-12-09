@@ -1152,6 +1152,19 @@ public class PluginPublicationCharacterizationTest
 		verify(live, times(1)).handleUnlock(any(), anyInt(), anyInt(), any(), any(), any(), any(), any(), any(), anyBoolean());
 	}
 
+	// An unlock heard before any tick said which game this is belongs to none of them.
+	@Test
+	public void anUnlockHeardBeforeTheGameIsKnownIsLeftBehindByAHop() throws Exception
+	{
+		LiveClogSync live = mock(LiveClogSync.class);
+		replace("liveClogSync", live);
+		replace("game", null);
+		unlockMessage();
+		hop();
+		tickAndRunUnlocks();
+		verify(live, never()).handleUnlock(any(), anyInt(), anyInt(), any(), any(), any(), any(), any(), any(), anyBoolean());
+	}
+
 	private static void assertForgotten(LiveClogSync sync)
 	{
 		org.junit.Assert.assertNull(TestViews.field(sync, "last"));
