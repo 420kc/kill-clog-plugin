@@ -583,5 +583,13 @@ public class ClogResult
 			return prior == null ? this : withKillOf(prior).withDate(date != null ? date : prior.date);
 		}
 
+		/** Of two records of one item, the one dated earlier, filled from the other: no reading order decides. */
+		ClogItem earlier(ClogItem other)
+		{
+			String mine = ClogDates.iso(date);
+			String theirs = ClogDates.iso(other.date);
+			return theirs != null && (mine == null || theirs.compareTo(mine) < 0) ? other.filledFrom(this) : filledFrom(other);
+		}
+
 	}
 }

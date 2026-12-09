@@ -577,11 +577,11 @@ public class LocalClogCache
 		data.categories = builds ? new HashMap<>(data.categories) : new HashMap<>();
 
 		// What each held item carries, whichever page holds it: an item keeps its date and kill when the game renames
-		// or moves its page.
+		// or moves its page, and the earlier date where two pages disagree.
 		Map<Integer, ClogResult.ClogItem> held = new HashMap<>();
 		if (existing != null)
 		{
-			existing.obtained.values().forEach(items -> items.forEach(item -> held.merge(item.getId(), item, ClogResult.ClogItem::filledFrom)));
+			existing.obtained.values().forEach(items -> items.forEach(item -> held.merge(item.getId(), item, ClogResult.ClogItem::earlier)));
 		}
 		for (Map.Entry<String, List<ClogResult.ClogItem>> entry
 			: result.getObtainedItems().entrySet())

@@ -425,6 +425,25 @@ public class ClogResultTest
 		assertSame(alone, alone.filledFrom(null));
 	}
 
+	@Test
+	public void ofTwoRecordsOfAnItemTheEarlierDatedLeadsWhicheverIsAskedFirst()
+	{
+		ClogResult.ClogItem early = new ClogResult.ClogItem(1, 1, "2024-01-01 00:00:00");
+		ClogResult.ClogItem late = new ClogResult.ClogItem(1, 1, "2026-06-01 00:00:00", 57, "Zulrah");
+		ClogResult.ClogItem bare = new ClogResult.ClogItem(1, 1, null);
+		ClogResult.ClogItem unreadable = new ClogResult.ClogItem(1, 1, "last month");
+		for (ClogResult.ClogItem led : List.of(early.earlier(late), late.earlier(early)))
+		{
+			assertEquals("2024-01-01 00:00:00", led.getDate());
+			assertEquals("the kill only the other knew", 57, led.getObtainedAtKc());
+		}
+		assertEquals("2026-06-01 00:00:00", bare.earlier(late).getDate());
+		assertEquals("2026-06-01 00:00:00", late.earlier(bare).getDate());
+		assertEquals("a date nothing reads gives way", "2024-01-01 00:00:00", unreadable.earlier(early).getDate());
+		assertEquals("2024-01-01 00:00:00", early.earlier(unreadable).getDate());
+		assertNull(bare.earlier(bare).getDate());
+	}
+
 	// A sync known whole after TempleOSRS's fuller log last changed: what the shared cases can't say of it.
 	private static ClogResult items(String name, int count, String lastChanged)
 	{

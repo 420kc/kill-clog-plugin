@@ -670,6 +670,34 @@ public class LocalClogCacheTest
 		return reset;
 	}
 
+	// Which page a re-read met first decided the date, so a log's date could move later, on the site too.
+	@Test
+	public void anItemDatedTwiceOnTwoPagesKeepsTheEarlierDateOnBoth() throws Exception
+	{
+		for (int pair = 0; pair < 40; pair++)
+		{
+			String first = "a" + pair;
+			String second = "b" + pair * 7;
+			LocalClogCache cache = onDisk(temporaryFolder.newFolder());
+			assertTrue(StoreLogin.activate(cache, "Tester", HASH));
+			Map<String, List<Integer>> pages = Map.of(first, itemList(1), second, itemList(1));
+			Map<String, List<ClogResult.ClogItem>> dated = new HashMap<>();
+			dated.put(first, new ArrayList<>(List.of(new ClogResult.ClogItem(1, 1, "2026-06-01 00:00:00"))));
+			dated.put(second, new ArrayList<>(List.of(new ClogResult.ClogItem(1, 1, "2024-01-01 00:00:00", 57, "Zulrah"))));
+			cache.cacheOwnLog(clog("Tester", pages, dated));
+			Map<String, List<ClogResult.ClogItem>> bare = new HashMap<>();
+			bare.put(first, new ArrayList<>(List.of(new ClogResult.ClogItem(1, 1, null))));
+			bare.put(second, new ArrayList<>(List.of(new ClogResult.ClogItem(1, 1, null))));
+			cache.cacheOwnLog(clog("Tester", pages, bare));
+			for (String page : List.of(first, second))
+			{
+				ClogResult.ClogItem item = cache.ownLogForSync("Tester").getObtainedItems().get(page).get(0);
+				assertEquals(first + " and " + second, "2024-01-01 00:00:00", item.getDate());
+				assertEquals(57, item.getObtainedAtKc());
+			}
+		}
+	}
+
 	private LocalClogCache hardcoreAt(File dir, long xp, int counted) throws Exception
 	{
 		LocalClogCache cache = onDisk(dir);
