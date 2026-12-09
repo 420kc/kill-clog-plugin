@@ -615,7 +615,7 @@ public class ClogWalkTest
 		assertEquals(1, completions);
 		assertTrue(cache.ownLogSetUp("Tester"));
 		assertFalse(cache.ownLogHasItems("Tester"));
-		assertEquals(0, cache.ownLogForSync("Tester").getUniqueObtained());
+		assertEquals("the stale count went too: an empty log states none", -1, cache.ownLogForSync("Tester").getUniqueObtained());
 		assertFalse(cache.ownLogForSync("Tester").getCategoryItems().containsKey("retired"));
 	}
 

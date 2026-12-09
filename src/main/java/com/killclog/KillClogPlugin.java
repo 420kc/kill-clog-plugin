@@ -156,8 +156,8 @@ public class KillClogPlugin extends Plugin
 			store.serve(sessions.current());
 		});
 	private final AdvLogPbs.Watch advLog = new AdvLogPbs.Watch();
-	// The account takes up its own log once per login and per store, latched when the open store says so (its folder
-	// and the account's log arrive on later ticks than the login).
+	// The account takes up its own log once per login, hop or loading screen and per store, latched when the open
+	// store says so (its folder and the account's log arrive on later ticks than the login).
 	private boolean accountActivated;
 	// Whether this login's world is a Hardcore world, copied each tick while running; lookups ask that world's hiscores
 	// beside the regular ones, and a logout, hop or shutdown clears it.

@@ -11,7 +11,7 @@ import okhttp3.OkHttpClient;
 
 /**
  * Sends the logged-in player's own Collection Log to killclog.com
- * ({@code POST https://killclog.com/api/player/<rsn>/sync}). Off until the player turns the sync on
+ * ({@code POST https://killclog.com/api/player/<rsn>/sync/<game>}). Off until the player turns the sync on
  * ({@link KillClogConfig#killclogSync()}).
  *
  * Only the logged-in account can send, and only its own log: what this client captured and unlocked live. Another
@@ -336,8 +336,9 @@ class SyncService
 
 	/**
 	 * The request's body, as the server's ingest reads it:
-	 * {@code { account_hash, account_type?, clog: [{item_id, quantity, categories[], obtained_at?, obtained_kc?,
-	 * obtained_from?}], client_version }}.
+	 * {@code { account_hash, account_type?, unique_obtained?, unique_total?, activities?, pbs?, pbs_detailed?, clog:
+	 * [{item_id, quantity, categories[], obtained_at?, obtained_kc?, obtained_from?}], client_version, clan? }}, and
+	 * on a Hardcore Worlds world {@code world, run_started_at, run_start_xp?}. The caller adds the rest.
 	 * An item on several pages is one entry; entries go by item id, so the same store always sends the same body.
 	 */
 	private JsonObject buildBody(long accountHash, @Nullable AccountType accountType,

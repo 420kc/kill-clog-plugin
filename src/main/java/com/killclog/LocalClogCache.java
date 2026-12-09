@@ -486,9 +486,8 @@ public class LocalClogCache
 	}
 
 	/**
-	 * Provider-lane write (Temple/RuneProfile snapshots for looked-up names).
-	 * Never marks the own log and never fires the sync trigger: provider data
-	 * lands in the display cache but can never ride a killclog.com push.
+	 * A looked-up player's log, kept for display: it lands among the lookups, never in an own log, so it can never
+	 * ride a killclog.com push.
 	 */
 	public synchronized void cacheResult(ClogResult result)
 	{
@@ -502,9 +501,8 @@ public class LocalClogCache
 	}
 
 	/**
-	 * A walk landing in your own log (the Collection Log Search walk). Marks every
-	 * obtained item as client-observed and fires the sync trigger - the
-	 * largest payload of all must schedule a push like any other capture.
+	 * A walk landing in your own log (the Collection Log Search walk): the log is set up from here, and the capture
+	 * listener schedules its push like any other capture's.
 	 */
 	public synchronized void cacheOwnLog(ClogResult result)
 	{
@@ -534,7 +532,6 @@ public class LocalClogCache
 
 		PlayerClogData data = existing != null ? shallowCopy(existing) : new PlayerClogData();
 		data.playerName = name;
-		data.lastUpdated = Instant.now().toString();
 		data.uniqueObtained = result.getUniqueObtained();
 		data.uniqueTotal = result.getUniqueTotal();
 		if (ownLog && data.uniqueTotal <= 0 && existing != null)
@@ -791,7 +788,6 @@ public class LocalClogCache
 		if (changed)
 		{
 			sessionFinds.named(System.currentTimeMillis());
-			data.lastUpdated = Instant.now().toString();
 			submitSave(activeHashKey, true, data);
 			log.debug("Merged live clog item {} for '{}'", itemId, playerName);
 			notifyOwnLogChanged();
@@ -927,7 +923,6 @@ public class LocalClogCache
 
 		if (changed)
 		{
-			data.lastUpdated = Instant.now().toString();
 			submitSave(slot, self, data);
 			log.debug("Merged provider dates into local clog cache for '{}'", playerName);
 		}
@@ -1111,12 +1106,12 @@ public class LocalClogCache
 		}
 		ClogResult result = new ClogResult(data.playerName, obtainedCopy, ClogResult.copyPages(data.categories), itemNames,
 			data.lastChanged, data.providerAccountType);
-		// A sync sends a counted zero; the panel shows only a real count.
-		if (data.uniqueObtained > (sync ? -1 : 0))
+		// Only a real count: a zero is one the game hasn't said, to the panel and to a sync alike.
+		if (data.uniqueObtained > 0)
 		{
 			result.setUniqueObtained(data.uniqueObtained);
 		}
-		if (data.uniqueTotal > (sync ? -1 : 0))
+		if (data.uniqueTotal > 0)
 		{
 			result.setUniqueTotal(data.uniqueTotal);
 		}
@@ -1165,7 +1160,6 @@ public class LocalClogCache
 			fresh.runStartedAt = Instant.now().toString();
 			fresh.runStartXp = overallXp;
 			sessionFinds.reset();
-			fresh.lastUpdated = fresh.runStartedAt;
 			own.put(activeHashKey, fresh);
 			data = fresh;
 		}
@@ -1373,7 +1367,6 @@ public class LocalClogCache
 	{
 		PlayerClogData copy = new PlayerClogData();
 		copy.playerName = src.playerName;
-		copy.lastUpdated = src.lastUpdated;
 		copy.lastChanged = src.lastChanged;
 		copy.ownerHash = src.ownerHash;
 		copy.providerAccountType = src.providerAccountType;

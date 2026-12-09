@@ -6,7 +6,6 @@ import java.util.*;
 class PlayerClogData
 {
 	String playerName;
-	String lastUpdated;
 	String lastChanged;
 	// The account whose own log this is, by its hash: a file loads only under its own name, <hash>.json
 	// (LocalClogCache.load), so a name change can't move a log to another account. Null for a lookup.
