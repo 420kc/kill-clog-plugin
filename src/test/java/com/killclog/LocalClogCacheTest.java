@@ -612,6 +612,30 @@ public class LocalClogCacheTest
 		assertEquals("2018-01-05 09:00:00", ownDates(cache).get(1));
 	}
 
+	// A run's log is short of the provider's for a while after a reset, and its own dates say which are the run's.
+	@Test
+	public void aHardcoreWorldsRunIsJudgedByItsDatesNeverByWhatItLacks() throws Exception
+	{
+		LocalClogCache cache = onDisk(temporaryFolder.newFolder());
+		assertTrue(StoreLogin.activate(cache, "Tester", HASH));
+		cache.cacheOwnLog(clog("Tester", categoryItems("hats", 1, 2), obtainedItems("hats", 1, 2)));
+		assertFalse(stood(cache, "Tester", 5_000_000, -1));
+		assertTrue(stood(cache, "Tester", 1_154, -1));
+		cache.cacheOwnLog(clog("Tester", categoryItems("hats", 1, 2), obtainedItems("hats", 1, 2)));
+		assertTrue(cache.ownLogSetUp("Tester"));
+		String sinceTheReset = java.time.format.DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm:ss")
+			.withZone(java.time.ZoneOffset.UTC).format(java.time.Instant.now().plusSeconds(60));
+		List<ClogResult.ClogItem> items = new ArrayList<>(List.of(new ClogResult.ClogItem(1, 1, sinceTheReset),
+			new ClogResult.ClogItem(2, 1, "2019-03-02 10:00:00")));
+		for (int id = 100; id < 126; id++)
+		{
+			items.add(new ClogResult.ClogItem(id, 1, "2017-06-01 08:00:00"));
+		}
+		assertTrue(cache.mergeProviderDates("Tester", Map.of("hats", items), Collections.emptySet()));
+		assertEquals("a date since the reset is the run's", sinceTheReset, ownDates(cache).get(1));
+		assertNull("one from before it is the ended run's", ownDates(cache).get(2));
+	}
+
 	// A log this PC has only seen drops for, never read whole, can't judge an answer: it takes the dates as before.
 	@Test
 	public void aLogNeverReadWholeTakesTheAnswersDates() throws Exception
