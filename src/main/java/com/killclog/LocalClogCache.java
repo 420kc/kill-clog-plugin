@@ -852,6 +852,25 @@ public class LocalClogCache
 	}
 
 	/**
+	 * Whether a provider's answer for your name is another account's log. Your log, once read whole, holds everything
+	 * your account does, so an answer listing many items it lacks is another account's: the name changed hands and the
+	 * provider still holds its last owner's log. None of its dates are yours, and nor is a figure worked out from it
+	 * (TempleOSRS's EHC). A Hardcore Worlds run is judged by its dates instead (mergeProviderDates).
+	 */
+	public synchronized boolean anothersLog(String playerName, Map<String, List<ClogResult.ClogItem>> providerItems)
+	{
+		PlayerClogData data = ready && serving(playerName) ? own.get(activeHashKey) : null;
+		if (data == null || !data.firstPartySetupComplete || data.runStartedAt != null)
+		{
+			return false;
+		}
+		Set<Integer> held = new HashSet<>();
+		data.obtained.values().forEach(items -> items.forEach(item -> held.add(item.getId())));
+		return providerItems.values().stream().flatMap(List::stream).map(ClogResult.ClogItem::getId)
+			.filter(id -> !held.contains(id)).distinct().count() > FOREIGN_ITEMS;
+	}
+
+	/**
 	 * Overlay provider dates onto cached items that have none. Membership and
 	 * counts never change here: the chalice and live merges own those. This
 	 * heals the recents shelf for items merged before live-unlock dating
@@ -868,23 +887,9 @@ public class LocalClogCache
 		boolean self = serving(playerName);
 		String slot = self ? activeHashKey : cacheKey(playerName);
 		PlayerClogData data = self ? own.get(slot) : lookups.get(slot);
-		if (data == null)
+		if (data == null || anothersLog(playerName, providerItems))
 		{
 			return false;
-		}
-
-		// Your log, once read whole, holds everything your account does, so an answer listing many items it lacks is
-		// another account's: the name changed hands and the provider still holds its last owner's log. None of its
-		// dates are yours. (A Hardcore Worlds run is judged by its dates below instead.)
-		if (self && data.firstPartySetupComplete && data.runStartedAt == null)
-		{
-			Set<Integer> held = new HashSet<>();
-			data.obtained.values().forEach(items -> items.forEach(item -> held.add(item.getId())));
-			if (providerItems.values().stream().flatMap(List::stream).map(ClogResult.ClogItem::getId)
-				.filter(id -> !held.contains(id)).distinct().count() > FOREIGN_ITEMS)
-			{
-				return false;
-			}
 		}
 		// A Hardcore Worlds run's log takes no date from before its reset: the provider may still hold the ended run's,
 		// in an answer asked before the reset too.

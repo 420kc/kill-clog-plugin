@@ -454,11 +454,16 @@ public class ClogService
 					return false;
 				}
 				double[] figures = templeFigures(player, yourStats);
-				note(normalizedName, t -> t.ownFigures = figures);
 				if (player.obtainedItems != null)
 				{
+					// Another account's log gives you no dates, and its EHC is that log's; the EHP is your name's.
+					if (localClogCache.anothersLog(playerName, player.obtainedItems))
+					{
+						figures[1] = -1;
+					}
 					localClogCache.mergeProviderDates(playerName, player.obtainedItems, player.checkStamps);
 				}
+				note(normalizedName, t -> t.ownFigures = figures);
 				note(normalizedName, t -> t.datesAnswered = t.held = System.currentTimeMillis());
 				return true;
 			})

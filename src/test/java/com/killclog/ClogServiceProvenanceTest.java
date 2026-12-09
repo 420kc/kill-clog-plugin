@@ -154,6 +154,41 @@ public class ClogServiceProvenanceTest
 	}
 
 	@Test
+	public void yourOwnCardShowsNoEhcFromAnotherAccountsLog() throws Exception
+	{
+		// A name that changed hands: TempleOSRS still holds its last owner's log, and its EHC is that log's. Its EHP
+		// comes from its stats for the name, yours.
+		String stats = "{\"data\":{\"info\":{},\"Overall_ehp\":27.4}}";
+		ClogService service = activeService("New Owner", null, lastOwnersLog(26), stats, new AtomicInteger(),
+			new AtomicInteger());
+		ClogResult first = service.lookup("New Owner").join();
+		assertEquals(27.4, first.getTempleEhp(), 1e-9);
+		assertEquals(-1, first.getTempleEhc(), 0);
+		assertNull("and none of its dates", first.getObtainedItems().get("zulrah").get(0).getDate());
+		// A log rebuilt without a lookup (a local capture, the log opened) is the same.
+		assertEquals(27.4, service.getCachedResult("New Owner").getTempleEhp(), 1e-9);
+		assertEquals(-1, service.getCachedResult("New Owner").getTempleEhc(), 0);
+
+		// As many items as the game files under second ids is still your own account's answer, EHC and all.
+		ClogResult own = activeService("Same Owner", null, lastOwnersLog(25), stats, new AtomicInteger(),
+			new AtomicInteger()).lookup("Same Owner").join();
+		assertEquals(27.4, own.getTempleEhp(), 1e-9);
+		assertEquals(781.2, own.getTempleEhc(), 1e-9);
+	}
+
+	/** A TempleOSRS answer listing your one item and {@code others} your log lacks, with an EHC of 781.2. */
+	private static String lastOwnersLog(int others)
+	{
+		StringBuilder items = new StringBuilder("{\"id\":1,\"count\":1,\"date\":\"2018-01-05 09:00:00\"}");
+		for (int id = 100; id < 100 + others; id++)
+		{
+			items.append(",{\"id\":").append(id).append(",\"count\":1,\"date\":\"2017-06-01 08:00:00\"}");
+		}
+		return "{\"data\":{\"last_changed\":\"2018-01-05 09:00:00\",\"ehc\":781.2,\"ehc_im\":800.0,\"items\":{\"zulrah\":["
+			+ items + "]}}}";
+	}
+
+	@Test
 	public void yourOwnLogNeverWaitsLongForItsDates() throws Exception
 	{
 		// 10/23: at login the date check took longer than every source's 7 s, the own log timed out with it, and the
