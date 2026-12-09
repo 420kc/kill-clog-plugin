@@ -14,8 +14,8 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 
 /**
- * Runs cases/log-choice.tsv, the one copy of the answers for which provider's log a lookup shows and whose dates fill
- * Recent. killclog-api runs the same rows against the website's rule, so the plugin and killclog.com can't disagree.
+ * Runs cases/log-choice.tsv, the one copy of the answers for which provider's log a lookup shows, whose dates fill
+ * Recent and whose kills it carries. killclog-api runs the same rows against the website's rule, so the plugin and killclog.com agree on every case here.
  */
 public class LogChoiceCasesTest
 {
@@ -37,6 +37,8 @@ public class LogChoiceCasesTest
 			List<ClogResult.ClogItem> recent = LookupQueries.getRecentItems(shown, 4);
 			String recentFrom = recent.isEmpty() ? "none" : from(shown, recent.get(0));
 			assertEquals(name + ": recent", row[5], recentFrom);
+			boolean kills = shown != null && shown.allObtained().stream().anyMatch(ClogResult.ClogItem::hasKill);
+			assertEquals(name + ": kills", row[6], kills ? "killclog" : "none");
 		}
 	}
 
@@ -54,9 +56,11 @@ public class LogChoiceCasesTest
 		List<Integer> ids = new ArrayList<>();
 		for (int i = 1; i <= items; i++)
 		{
-			// Every provider's items share ids, so coverage compares like for like; only the newest carries the date.
+			// Every provider's items share ids, so coverage compares like for like; only the newest carries the date,
+			// and only the sync knows a kill (its first item's).
 			ids.add(i);
-			obtained.add(new ClogResult.ClogItem(i, 1, i == items ? newest : null));
+			obtained.add(new ClogResult.ClogItem(i, 1, i == items ? newest : null, killclog && i == 1 ? 7 : 0,
+				killclog && i == 1 ? "Zulrah" : null));
 		}
 		ClogResult result = new ClogResult(provider, Collections.singletonMap("page", obtained),
 			Collections.singletonMap("page", ids), new HashMap<>(), null, null);
@@ -87,7 +91,7 @@ public class LogChoiceCasesTest
 					continue;
 				}
 				String[] row = line.split("\t", -1);
-				assertEquals("six columns: " + line, 6, row.length);
+				assertEquals("seven columns: " + line, 7, row.length);
 				rows.add(row);
 			}
 		}

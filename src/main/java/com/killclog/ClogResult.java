@@ -278,9 +278,9 @@ public class ClogResult
 	}
 
 	/**
-	 * Keeps TempleOSRS's figures, the synced clan and Combat Achievements, the gamble count and the page counts when
-	 * the other side of a combine carried them and this didn't: only the player's own sync knows the counts, so a
-	 * provider's fuller log mustn't drop them.
+	 * Keeps TempleOSRS's figures, the synced clan and Combat Achievements, the gamble count, the page counts and the
+	 * kills ({@link #withKillsFrom}) when the other side of a combine carried them and this didn't: only the player's
+	 * own sync knows the counts and the kills, so a provider's fuller log mustn't drop them.
 	 */
 	private ClogResult carryFrom(ClogResult other)
 	{
@@ -301,7 +301,7 @@ public class ClogResult
 			syncedClanKnown = other.syncedClanKnown;
 			syncedClanTitle = other.syncedClanTitle;
 		}
-		return this;
+		return other != null ? withKillsFrom(other) : this;
 	}
 
 	public boolean isItemResolved(int id)

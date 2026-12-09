@@ -79,7 +79,8 @@ final class LookupFanout
 
 	/**
 	 * A log with a sync's kills ({@link ClogResult#withKillsFrom}), only when it is your own as this client keeps it:
-	 * what the game showed you stands, so nothing else of your sync reaches it.
+	 * what the game showed you stands, so nothing else of your sync reaches it. Any other log takes a sync's kills
+	 * where logs are combined, never here.
 	 */
 	private static ClogResult lent(@Nullable ClogResult log, @Nullable ClogResult sync)
 	{

@@ -361,6 +361,24 @@ public class ClogResultTest
 	}
 
 	@Test
+	public void aFullerProviderLogKeepsTheSyncsKills()
+	{
+		// A fresh install's sync holds few items, so TempleOSRS's log leads; the kills the sync knows still show.
+		ClogResult temple = new ClogResult("Friend", Map.of("page", List.of(new ClogResult.ClogItem(1, 1, null),
+			new ClogResult.ClogItem(2, 1, null), new ClogResult.ClogItem(3, 1, null))), Map.of(), new HashMap<>(), null, null)
+			.withSources(true, false, false);
+		ClogResult sync = new ClogResult("Friend", Map.of("page", List.of(
+			new ClogResult.ClogItem(1, 1, null, 3116, "The Corrupted Gauntlet"))), Map.of(), new HashMap<>(), null, null)
+			.withSources(false, false, true);
+		sync.setHighGambles(7);
+		ClogResult picked = ClogResult.pickFullest(temple, sync);
+		assertEquals(3, picked.allObtained().size());
+		assertEquals(3116, picked.allObtained().get(0).getObtainedAtKc());
+		assertEquals("and what else only the sync knows comes with them", 7, picked.getHighGambles());
+		assertEquals("the cached answers stay as they came", 0, temple.allObtained().get(0).getObtainedAtKc());
+	}
+
+	@Test
 	public void aSyncLendsALogOnlyTheKillsItLacks()
 	{
 		ClogResult own = new ClogResult("Me", Map.of("page", List.of(new ClogResult.ClogItem(1, 1, "2026-01-01", 0, null),
