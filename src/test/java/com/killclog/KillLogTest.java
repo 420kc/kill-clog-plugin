@@ -312,6 +312,30 @@ public class KillLogTest
 	}
 
 	@Test
+	public void aNewPersonalBestRetiresThePageReadingEvenInsideTheSameShownSecond()
+	{
+		// Precise timing off: the page holds 1:04.20 and the new record is 1:03.60, one tick faster, both shown "1:04".
+		// Only "new personal best" says the reading is the record it beat.
+		page("zulrah", 64.2);
+		game(1, "Your Zulrah kill count is: <col=ff0000>900</col>.");
+		game(1, "Fight duration: <col=ff0000>1:04</col> (new personal best)");
+		verify(configManager).unsetRSProfileConfiguration("killclog", "pagepb.zulrah");
+		verify(configManager).setRSProfileConfiguration("killclog", "livepb.zulrah", 64.0);
+	}
+
+	@Test
+	public void aRaidsNewPersonalBestInsideTheSameShownSecondLeavesThePageReading()
+	{
+		// A team size's new record says nothing certain of the page's fastest at any size within one shown second.
+		page("theatre of blood", 1200.6);
+		doReturn(1).when(client).getVarbitValue(VarbitID.TOB_CLIENT_P0);
+		doReturn(1).when(client).getVarbitValue(VarbitID.TOB_CLIENT_P1);
+		game(1, "Theatre of Blood completion time: <col=ff0000>20:01</col> (new personal best)");
+		game(1, "Your completed Theatre of Blood count is: <col=ff0000>12</col>.");
+		verify(configManager, never()).unsetRSProfileConfiguration(anyString(), anyString());
+	}
+
+	@Test
 	public void aRecordIsTheSameWithOrWithoutItsTenths()
 	{
 		assertEquals(true, PbRecord.sameRecord(64.8, 65.0));

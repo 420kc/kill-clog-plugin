@@ -163,15 +163,16 @@ final class KillLog
 	 * A kill states the game's record as it is now, a new PB or the one already held. A log page reading that differs
 	 * from it is older (a PB set since, or set while the page was closed, on another client or in a release that kept
 	 * no such rule), so it gives way until the page is next opened; it would otherwise win over this kill
-	 * (PbRecord.pick). The same record shown without its tenths is the same record. A team size's kill states only
-	 * that size's record, while the page shows the fastest of any size (a raid's), so only a faster one
-	 * makes the page's older.
+	 * (PbRecord.pick). The same record shown without its tenths is the same record, unless the kill set a new PB: then
+	 * the reading is the record it beat, a tick slower inside one shown second. A team size's kill states only that
+	 * size's record, while the page shows the fastest of any size (a raid's), so only a faster one makes the page's
+	 * older.
 	 */
 	private void retirePageReading(boolean teamSized)
 	{
 		String page = ClogPbs.KEY_PREFIX + PersonalBests.encounter(boss);
 		Double read = configManager.getRSProfileConfiguration(AdvLogPbs.CONFIG_GROUP, page, double.class);
-		if (read != null && !PbRecord.sameRecord(read, pb) && (!teamSized || pb < read))
+		if (read != null && (!PbRecord.sameRecord(read, pb) && (!teamSized || pb < read) || fresh && !teamSized))
 		{
 			configManager.unsetRSProfileConfiguration(AdvLogPbs.CONFIG_GROUP, page);
 		}
