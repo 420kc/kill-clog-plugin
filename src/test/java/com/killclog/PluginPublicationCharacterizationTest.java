@@ -1116,14 +1116,39 @@ public class PluginPublicationCharacterizationTest
 	}
 
 	@Test
-	public void anUnlockHeardJustBeforeAHopNeverLandsInTheNextWorldsLog() throws Exception
+	public void aHopOntoAHardcoreWorldLeavesTheMainGamesKillsBehind() throws Exception
+	{
+		LiveClogSync sync = (LiveClogSync) field("liveClogSync");
+		ticks(1);
+		sync.rememberKill(new ClogUnlockParser.KillContext("Maggot King", 603), 1000);
+		world(net.runelite.api.WorldType.MEMBERS, net.runelite.api.WorldType.HARDCORE_MAIN);
+		hop();
+		ticks(1);
+		assertForgotten(sync);
+	}
+
+	// Every hop dropped it, a hop inside the same game too, where the item then waited for the next reading of the
+	// log and came back without its moment or its kill.
+	@Test
+	public void anUnlockHeardJustBeforeAHopLandsOnlyInItsOwnGamesLog() throws Exception
 	{
 		LiveClogSync live = mock(LiveClogSync.class);
 		replace("liveClogSync", live);
+		ticks(1);
 		unlockMessage();
 		hop();
 		tickAndRunUnlocks();
-		verify(live, never()).handleUnlock(any(), anyInt(), anyInt(), any(), any(), any(), any(), any(), any(), anyBoolean());
+		verify(live).handleUnlock(any(), anyInt(), anyInt(), any(), any(), any(), eq(localClogCache), any(), any(), anyBoolean());
+
+		unlockMessage();
+		world(net.runelite.api.WorldType.MEMBERS, net.runelite.api.WorldType.HARDCORE_MAIN);
+		hop();
+		tickAndRunUnlocks();
+		unlockMessage();
+		announceLeague();
+		hop();
+		tickAndRunUnlocks();
+		verify(live, times(1)).handleUnlock(any(), anyInt(), anyInt(), any(), any(), any(), any(), any(), any(), anyBoolean());
 	}
 
 	private static void assertForgotten(LiveClogSync sync)

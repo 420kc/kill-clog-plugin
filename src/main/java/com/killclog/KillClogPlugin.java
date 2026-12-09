@@ -512,10 +512,19 @@ public class KillClogPlugin extends Plugin
 		else if (event.getGameState() == GameState.HOPPING)
 		{
 			markLocalHiscoresDirty();
-			// A walk never spans two worlds: the next one may be a different game. Nor does an unlock heard since the
-			// last tick: it would land in the next world's log.
+			// A walk never spans two worlds: the next one may be a different game. An unlock heard since the last tick
+			// is filed on the next world's first tick only if that world is the same game, never in another game's log.
 			clogWalk.reset();
+			List<Runnable> heard = new ArrayList<>(unlocks);
+			String from = game;
 			unlocks.clear();
+			unlocks.add(() ->
+			{
+				if (from != null && from.equals(game))
+				{
+					heard.forEach(Runnable::run);
+				}
+			});
 		}
 		// A region load stays on the same world; everything else may change it.
 		if (event.getGameState() != GameState.LOGGED_IN && event.getGameState() != GameState.LOADING)
