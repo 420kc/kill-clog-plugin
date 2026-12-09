@@ -578,6 +578,70 @@ public class LocalClogCacheTest
 		assertTrue(relogged.ownLogForSync("Tester").getObtainedItems().isEmpty());
 	}
 
+	/** A provider's answer for the name: items 1 and 2 dated, beside {@code others} items the own log doesn't hold. */
+	private static Map<String, List<ClogResult.ClogItem>> answerWith(int others)
+	{
+		List<ClogResult.ClogItem> items = new ArrayList<>(List.of(new ClogResult.ClogItem(1, 1, "2018-01-05 09:00:00"),
+			new ClogResult.ClogItem(2, 1, "2019-03-02 10:00:00")));
+		for (int id = 100; id < 100 + others; id++)
+		{
+			items.add(new ClogResult.ClogItem(id, 1, "2017-06-01 08:00:00"));
+		}
+		return Map.of("hats", items);
+	}
+
+	private static Map<Integer, String> ownDates(LocalClogCache cache)
+	{
+		Map<Integer, String> dates = new HashMap<>();
+		cache.ownLogForSync("Tester").getObtainedItems().get("hats").forEach(item -> dates.put(item.getId(), item.getDate()));
+		return dates;
+	}
+
+	// A name that changed hands: the provider still holds its last owner's log, and none of its dates are yours.
+	@Test
+	public void anAnswerListingManyItemsYourWholeLogLacksGivesYouNoDates() throws Exception
+	{
+		LocalClogCache cache = onDisk(temporaryFolder.newFolder());
+		assertTrue(StoreLogin.activate(cache, "Tester", HASH));
+		cache.cacheOwnLog(clog("Tester", categoryItems("hats", 1, 2), obtainedItems("hats", 1, 2)));
+		assertFalse(cache.mergeProviderDates("Tester", answerWith(26), Collections.emptySet()));
+		assertNull(ownDates(cache).get(1));
+		assertNull(ownDates(cache).get(2));
+		// As many as the game files under second ids is still your own account's answer.
+		assertTrue(cache.mergeProviderDates("Tester", answerWith(25), Collections.emptySet()));
+		assertEquals("2018-01-05 09:00:00", ownDates(cache).get(1));
+	}
+
+	// A log this PC has only seen drops for, never read whole, can't judge an answer: it takes the dates as before.
+	@Test
+	public void aLogNeverReadWholeTakesTheAnswersDates() throws Exception
+	{
+		File dir = temporaryFolder.newFolder();
+		LocalClogCache first = onDisk(dir);
+		assertTrue(StoreLogin.activate(first, "Tester", HASH));
+		first.cacheOwnLog(clog("Tester", categoryItems("hats", 1, 2), obtainedItems("hats", 1, 2)));
+		java.nio.file.Path file = ownFile(dir, HASH).toPath();
+		String saved = Files.readString(file);
+		assertTrue(saved.contains("\"firstPartySetupComplete\":true"));
+		Files.writeString(file, saved.replace("\"firstPartySetupComplete\":true", "\"firstPartySetupComplete\":false"));
+		LocalClogCache cache = onDisk(dir);
+		assertTrue(StoreLogin.activate(cache, "Tester", HASH));
+		assertTrue(cache.mergeProviderDates("Tester", answerWith(200), Collections.emptySet()));
+	}
+
+	@Test
+	public void aProviderDateFillsOnlyAnItemHeldWithoutOne() throws Exception
+	{
+		LocalClogCache cache = onDisk(temporaryFolder.newFolder());
+		assertTrue(StoreLogin.activate(cache, "Tester", HASH));
+		Map<String, List<ClogResult.ClogItem>> own = new HashMap<>();
+		own.put("hats", new ArrayList<>(List.of(new ClogResult.ClogItem(1, 1, "2026-11-30 21:15:00"), new ClogResult.ClogItem(2, 1, null))));
+		cache.cacheOwnLog(clog("Tester", categoryItems("hats", 1, 2), own));
+		assertTrue(cache.mergeProviderDates("Tester", answerWith(0), Collections.emptySet()));
+		assertEquals("the date held stays", "2026-11-30 21:15:00", ownDates(cache).get(1));
+		assertEquals("2019-03-02 10:00:00", ownDates(cache).get(2));
+	}
+
 	// A new run's log takes no provider date from before its reset, the ended run's included.
 	@Test
 	public void aNewRunTakesNoDateFromBeforeItsReset() throws Exception
