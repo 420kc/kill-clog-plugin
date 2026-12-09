@@ -214,6 +214,19 @@ public class KillclogServiceTest
 	}
 
 	@Test
+	public void theDayASyncWasLastKnownWholeIsReadAndAnythingElseIsNoDay()
+	{
+		String clog = "\"clog\":{\"items_by_category\":{\"zulrah\":[{\"item_id\":12921,\"quantity\":1}]}}";
+		assertEquals("2026-11-24T00:00:00Z",
+			service.parseProofView("a", "{\"whole_on\":\"2026-11-24\"," + clog + "}", "a").wholeOn);
+		for (String day : new String[]{"null", "\"\"", "\"soon\"", "\"2026-13-40\"", "\"2999-01-01\"", "20261124", "[1]"})
+		{
+			assertNull(day, service.parseProofView("a", "{\"whole_on\":" + day + "," + clog + "}", "a").wholeOn);
+		}
+		assertNull(service.parseProofView("a", "{" + clog + "}", "a").wholeOn);
+	}
+
+	@Test
 	public void testParseProofViewRejectsMalformed()
 	{
 		assertNull(service.parseProofView("x", "{\"exists\":false}", "x"));

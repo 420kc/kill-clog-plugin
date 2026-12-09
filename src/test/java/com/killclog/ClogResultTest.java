@@ -1,5 +1,6 @@
 package com.killclog;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -422,6 +423,70 @@ public class ClogResultTest
 			new ClogResult.ClogItem(1, 2, "2025-05-05", 40, "Zulrah"), new ClogResult.ClogItem(1, 2, null).filledFrom(earlier));
 		ClogResult.ClogItem alone = new ClogResult.ClogItem(1, 2, null);
 		assertSame(alone, alone.filledFrom(null));
+	}
+
+	// A sync known whole after TempleOSRS's fuller log last changed: what the shared cases can't say of it.
+	private static ClogResult items(String name, int count, String lastChanged)
+	{
+		List<ClogResult.ClogItem> held = new ArrayList<>();
+		for (int id = 1; id <= count; id++)
+		{
+			held.add(new ClogResult.ClogItem(id, 1, null));
+		}
+		return result(name, count, 10, Collections.singletonMap("boss", held), lastChanged, null);
+	}
+
+	private static ClogResult wholeSync(int count, String day)
+	{
+		ClogResult sync = items("Sync", count, null);
+		sync.wholeOn = day;
+		return sync.withSources(false, false, true);
+	}
+
+	@Test
+	public void anOutdatedTempleLogLeadsNothingAndItsOwnFiguresStay()
+	{
+		ClogResult temple = items("Temple", 5, "2026-11-08 11:00:00").withSources(true, false, false);
+		temple.setTempleEhp(420.5);
+		temple.setTempleEhc(69.25);
+
+		ClogResult shown = ClogResult.pickFullest(ClogResult.pickFullerProvider(temple, null),
+			wholeSync(2, "2026-11-24T00:00:00Z"));
+
+		assertEquals("Sync", shown.getPlayerName());
+		assertEquals(2, shown.allObtained().size());
+		assertFalse("as a lookup TempleOSRS had no log for", shown.isFromTemple());
+		assertTrue(shown.isFromKillclog());
+		assertEquals(420.5, shown.getTempleEhp(), 0);
+		assertEquals(69.25, shown.getTempleEhc(), 0);
+		// Handed in without the provider race too, and the inputs are as they were.
+		assertEquals("Sync", ClogResult.pickFullest(temple, wholeSync(2, "2026-11-24T00:00:00Z")).getPlayerName());
+		assertEquals(5, temple.allObtained().size());
+		assertTrue(temple.isFromTemple());
+	}
+
+	@Test
+	public void whatThisPcCapturedIsNeverJudgedOutdated()
+	{
+		ClogResult local = items("Local", 5, "2026-11-08 11:00:00").withLocalSource(true);
+		ClogResult sync = wholeSync(2, "2026-11-24T00:00:00Z");
+
+		assertEquals("Local", ClogResult.pickFullest(local, sync).getPlayerName());
+		assertEquals("Local", ClogResult.pickFullest(ClogResult.pickFullerProvider(local, null), sync).getPlayerName());
+	}
+
+	@Test
+	public void aLastChangeNothingReadsLeavesTheFullestLogLeading()
+	{
+		ClogResult sync = wholeSync(2, "2026-11-24T00:00:00Z");
+		for (String changed : new String[]{null, "", "last month", "2026-11-08", "1999-01-01 00:00:00", "2026-11-24 00:00:00"})
+		{
+			ClogResult temple = items("Temple", 5, changed).withSources(true, false, false);
+			assertEquals(String.valueOf(changed), "Temple", ClogResult.pickFullest(temple, sync).getPlayerName());
+		}
+		// A time with its zone reads as itself.
+		assertEquals("Sync", ClogResult.pickFullest(
+			items("Temple", 5, "2026-11-24T02:00:00+03:00").withSources(true, false, false), sync).getPlayerName());
 	}
 
 	private static ClogResult result(

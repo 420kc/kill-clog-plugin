@@ -44,7 +44,8 @@ public class LogChoiceCasesTest
 
 	/**
 	 * A provider cell: "-" no log, "900" a log of 900 items without dates, "900@2026-10-01" with its newest date,
-	 * "6/950" a log that lists 6 items and says it has 950.
+	 * "6/950" a log that lists 6 items and says it has 950. "~2026-11-08" ends a cell: the day TempleOSRS's log last
+	 * changed, as TempleOSRS writes a time, or the day the sync was last known whole, as killclog.com's is read.
 	 */
 	private static ClogResult log(String cell, String provider, boolean temple, boolean runeProfile, boolean killclog)
 	{
@@ -52,7 +53,9 @@ public class LogChoiceCasesTest
 		{
 			return null;
 		}
-		String[] parts = cell.split("@", 2);
+		String[] days = cell.split("~", 2);
+		String day = days.length > 1 ? days[1] : null;
+		String[] parts = days[0].split("@", 2);
 		String[] counts = parts[0].split("/", 2);
 		int items = Integer.parseInt(counts[0]);
 		String newest = parts.length > 1 ? parts[1] + " 12:00:00" : null;
@@ -67,8 +70,9 @@ public class LogChoiceCasesTest
 				killclog && i == 1 ? "Zulrah" : null));
 		}
 		ClogResult result = new ClogResult(provider, Collections.singletonMap("page", obtained),
-			Collections.singletonMap("page", ids), new HashMap<>(), null, null);
+			Collections.singletonMap("page", ids), new HashMap<>(), temple && day != null ? day + " 12:00:00" : null, null);
 		result.setUniqueObtained(Integer.parseInt(counts[counts.length - 1]));
+		result.wholeOn = killclog && day != null ? day + "T00:00:00Z" : null;
 		return result.withSources(temple, runeProfile, killclog);
 	}
 

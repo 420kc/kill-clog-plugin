@@ -339,7 +339,7 @@ public class KillclogService
 	 * Reads a proof-view answer into a {@link ClogResult}. Its shape:
 	 *
 	 * <pre>{@code
-	 * { exists, rsn, updated_at, last_changed, unique_obtained, unique_total,
+	 * { exists, rsn, updated_at, last_changed, whole_on, unique_obtained, unique_total,
 	 *   pbs: { "Boss Name": seconds },
 	 *   combat_achievements: [{ name, completed, total }],
 	 *   clog: { items_by_category: { cat: [{ item_id, quantity, obtained_at, obtained_kc?, obtained_from? }] },
@@ -347,7 +347,8 @@ public class KillclogService
 	 * }</pre>
 	 *
 	 * Page names come back as the plugin sent them, so none is renamed. Of the dates, only when an item was obtained is
-	 * read; when the server saw a sync is kept apart.
+	 * read; when the server saw a sync is kept apart. {@code whole_on} is the day the log was last known whole, which
+	 * decides whether a fuller TempleOSRS log is the account's ({@link ClogResult#pickFullest}).
 	 */
 	@Nullable
 	ClogResult parseProofView(String playerName, String json, String key)
@@ -435,6 +436,7 @@ public class KillclogService
 				ClogDates.local(Json.stringField(root, "last_changed")),
 				AccountType.fromProviderValue(Json.stringField(root, "account_type"))
 			);
+			result.wholeOn = ClogDates.iso(Json.stringField(root, "whole_on") + "T00:00:00Z");
 			// The obtained count decides which log leads, so it must be believable: a total under the ceiling and a
 			// count within it. A count without a credible total is dropped, and coverage falls back to the distinct items
 			// read; a believable total alone still serves as the denominator.

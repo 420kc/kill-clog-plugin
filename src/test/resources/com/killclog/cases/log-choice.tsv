@@ -6,9 +6,15 @@
 # sync, then RuneProfile. A log with no dates never fills Recent.
 # Kills: the kill an item dropped on is known only to the player's own sync, so the log shown carries the sync's kills
 # for the items it holds, whichever log won the grid (2.8.8); "none" when there is no sync.
+# A sync known whole (Dylan, 2026-12-08): TempleOSRS's log is no log while it is the fuller provider's, fuller than
+# the player's own sync, and last changed on an earlier day than that sync was last known whole. It lists more than
+# the game counted afterwards, so it is a name's last owner's or an ended run's: the sync races RuneProfile's log
+# alone, and that TempleOSRS log fills no Recent. RuneProfile's log carries no day of its last change.
 # Columns: case<TAB>temple<TAB>runeprofile<TAB>killclog<TAB>grid<TAB>recent<TAB>kills
 # A provider cell is "-" (no log), "<items>" (a log without dates) or "<items>@<newest date>"; "<items>/<stated>" is a
 # log that lists <items> items and says it has <stated>. A log leads by the items it lists, never the count it states.
+# "~<day>" ends a cell: on TempleOSRS's, the day its log last changed; on Kill Clog's, the day the sync was last
+# known whole (killclog.com's whole_on: the record lists every item the account has counted).
 runeprofile fuller by one	900@2026-10-01	901	-	runeprofile	temple	none
 runeprofile fuller by six	900@2026-10-01	906	-	runeprofile	temple	none
 temple and runeprofile tied	900@2026-10-01	900	-	temple	temple	none
@@ -27,3 +33,15 @@ temple says more than it lists	1/900@2026-10-01	-	3@2026-10-20	killclog	killclog
 a partial sync says the account's count	900@2026-10-01	-	6/950@2026-10-26	temple	killclog	killclog
 runeprofile says more than it lists	900@2026-10-01	6/950	-	temple	temple	none
 runeprofile lists more than it says	900@2026-10-01	905/890	-	runeprofile	temple	none
+a whole sync outdates temple	478@2026-11-01~2026-11-08	-	9@2026-11-20~2026-11-24	killclog	killclog	killclog
+an outdated temple fills no Recent	478@2026-11-01~2026-11-08	-	9~2026-11-24	killclog	none	killclog
+temple changed the day before the sync was whole	478@2026-11-01~2026-11-23	-	9@2026-11-20~2026-11-24	killclog	killclog	killclog
+temple changed the day the sync was whole	478@2026-11-01~2026-11-24	-	9@2026-11-20~2026-11-24	temple	killclog	killclog
+temple changed after the sync was whole	478@2026-11-28~2026-11-30	-	9@2026-11-20~2026-11-24	temple	temple	killclog
+temple with no day of its last change	478@2026-11-01	-	9@2026-11-20~2026-11-24	temple	killclog	killclog
+a sync never known whole	478@2026-11-01~2026-11-08	-	9@2026-11-20	temple	killclog	killclog
+an older temple no fuller than the sync	9@2026-11-01~2026-11-08	-	9~2026-11-24	killclog	temple	killclog
+an outdated temple leaves runeprofile to race	478@2026-11-01~2026-11-08	20	9@2026-11-20~2026-11-24	runeprofile	killclog	killclog
+an outdated temple, the sync fuller than runeprofile	478@2026-11-01~2026-11-08	5	9@2026-11-20~2026-11-24	killclog	killclog	killclog
+runeprofile the fuller provider, temple stays	478@2026-11-07~2026-11-08	500	9~2026-11-24	runeprofile	temple	killclog
+an outdated temple tied with runeprofile	20@2026-11-01~2026-11-08	20	9@2026-11-20~2026-11-24	runeprofile	killclog	killclog
