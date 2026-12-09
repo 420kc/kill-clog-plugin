@@ -164,6 +164,8 @@ public class KillClogPlugin extends Plugin
 	private volatile boolean onHardcoreWorld;
 	// Whether this login has been on the main game: the main store keeps it from then on (serveMainStore).
 	private boolean mainReached;
+	// The game this login's last tick was in (main, a League, Hardcore Worlds, or unknown); null until its first tick.
+	private String game;
 
 	private final ClogSessionState sessionState = new ClogSessionState();
 	@Inject
@@ -496,6 +498,7 @@ public class KillClogPlugin extends Plugin
 			clogWalk.reset();
 			liveClogSync.reset();
 			unlocks.clear();
+			game = null;
 			// Read the game's own structure again at once, for lookups made before the next login.
 			clogIndex.clear();
 			clogIndex.ensureParsed(client, itemManager);
@@ -509,8 +512,10 @@ public class KillClogPlugin extends Plugin
 		else if (event.getGameState() == GameState.HOPPING)
 		{
 			markLocalHiscoresDirty();
-			// A walk never spans two worlds: the next one may be a different game.
+			// A walk never spans two worlds: the next one may be a different game. Nor does an unlock heard since the
+			// last tick: it would land in the next world's log.
 			clogWalk.reset();
+			unlocks.clear();
 		}
 		// A region load stays on the same world; everything else may change it.
 		if (event.getGameState() != GameState.LOGGED_IN && event.getGameState() != GameState.LOADING)
@@ -755,6 +760,16 @@ public class KillClogPlugin extends Plugin
 			sessionState.requestCaRead();
 		}
 		followWorld();
+		// A hop into another game leaves the last one's kills behind: they never credit an item there.
+		String now = world.mode() + "/" + onHardcoreWorld;
+		if (!now.equals(game))
+		{
+			if (game != null)
+			{
+				liveClogSync.reset();
+			}
+			game = now;
+		}
 		long hardcoreXp = world.hardcoreXp(client.getWorldType(), client::getOverallExperience);
 
 		// The account takes up its own log, following any name change (the server moves its own copy on the next sync).

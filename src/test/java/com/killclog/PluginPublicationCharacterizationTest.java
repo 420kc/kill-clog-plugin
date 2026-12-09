@@ -1021,6 +1021,35 @@ public class PluginPublicationCharacterizationTest
 		plugin.startUp();
 	}
 
+	@Test
+	public void aHopIntoAnotherGameLeavesTheLastOnesKillsBehind() throws Exception
+	{
+		LiveClogSync sync = (LiveClogSync) field("liveClogSync");
+		ticks(1);
+		sync.rememberKill(new ClogUnlockParser.KillContext("Maggot King", 603), 1000);
+		sync.credit("Maggot King", List.of("Elder venator fang"), 1000);
+		// A hop inside the same game keeps them: the drop can still be on its way.
+		hop();
+		ticks(1);
+		org.junit.Assert.assertNotNull(TestViews.field(sync, "last"));
+
+		announceLeague();
+		hop();
+		ticks(1);
+		assertForgotten(sync);
+	}
+
+	@Test
+	public void anUnlockHeardJustBeforeAHopNeverLandsInTheNextWorldsLog() throws Exception
+	{
+		LiveClogSync live = mock(LiveClogSync.class);
+		replace("liveClogSync", live);
+		unlockMessage();
+		hop();
+		tickAndRunUnlocks();
+		verify(live, never()).handleUnlock(any(), anyInt(), anyInt(), any(), any(), any(), any(), any(), any(), anyBoolean());
+	}
+
 	private static void assertForgotten(LiveClogSync sync)
 	{
 		org.junit.Assert.assertNull(TestViews.field(sync, "last"));
