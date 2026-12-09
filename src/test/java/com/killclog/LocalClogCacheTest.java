@@ -642,6 +642,23 @@ public class LocalClogCacheTest
 		assertEquals("2019-03-02 10:00:00", ownDates(cache).get(2));
 	}
 
+	// A page's key comes from the game's name for it, so a renamed page is a new key holding the same items.
+	@Test
+	public void anItemKeepsItsDateAndKillWhenItsPageIsRenamed() throws Exception
+	{
+		LocalClogCache cache = onDisk(temporaryFolder.newFolder());
+		assertTrue(StoreLogin.activate(cache, "Tester", HASH));
+		cache.cacheOwnLog(clog("Tester", categoryItems("old_page", 1, 2), obtainedItems("old_page", 1)));
+		assertTrue(cache.mergeObtainedItem("Tester", 2, List.of("old_page"), categoryItems("old_page", 1, 2), 57, "Zulrah"));
+		ClogResult.ClogItem before = cache.ownLogForSync("Tester").getObtainedItems().get("old_page").get(1);
+		assertNotNull(before.getDate());
+		cache.cacheOwnLog(clog("Tester", categoryItems("new_page", 1, 2), obtainedItems("new_page", 1, 2)));
+		ClogResult.ClogItem after = cache.ownLogForSync("Tester").getObtainedItems().get("new_page").get(1);
+		assertEquals(before.getDate(), after.getDate());
+		assertEquals(57, after.getObtainedAtKc());
+		assertEquals("Zulrah", after.getObtainedFrom());
+	}
+
 	// A new run's log takes no provider date from before its reset, the ended run's included.
 	@Test
 	public void aNewRunTakesNoDateFromBeforeItsReset() throws Exception

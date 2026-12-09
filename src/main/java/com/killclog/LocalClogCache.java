@@ -563,12 +563,17 @@ public class LocalClogCache
 		data.obtained = builds ? new HashMap<>(data.obtained) : new HashMap<>();
 		data.categories = builds ? new HashMap<>(data.categories) : new HashMap<>();
 
+		// What each held item carries, whichever page holds it: an item keeps its date and kill when the game renames
+		// or moves its page.
+		Map<Integer, ClogResult.ClogItem> held = new HashMap<>();
+		if (existing != null)
+		{
+			existing.obtained.values().forEach(items -> items.forEach(item -> held.merge(item.getId(), item, ClogResult.ClogItem::filledFrom)));
+		}
 		for (Map.Entry<String, List<ClogResult.ClogItem>> entry
 			: result.getObtainedItems().entrySet())
 		{
-			String cat = entry.getKey();
-			data.obtained.put(cat, preserveItemMetadata(entry.getValue(),
-				existing != null ? existing.obtained.get(cat) : null, checkStamps));
+			data.obtained.put(entry.getKey(), preserveItemMetadata(entry.getValue(), held, checkStamps));
 		}
 		// Page lists are the catalog's, shared and never changed in place.
 		data.categories.putAll(result.getCategoryItems());
@@ -682,20 +687,11 @@ public class LocalClogCache
 	 * a drop its provenance. Incoming values win whenever present.
 	 */
 	private static List<ClogResult.ClogItem> preserveItemMetadata(
-		List<ClogResult.ClogItem> incoming, List<ClogResult.ClogItem> existing, Set<String> checkStamps)
+		List<ClogResult.ClogItem> incoming, Map<Integer, ClogResult.ClogItem> priorById, Set<String> checkStamps)
 	{
 		if (incoming == null)
 		{
 			return new ArrayList<>();
-		}
-		if (existing == null || existing.isEmpty())
-		{
-			return new ArrayList<>(incoming);
-		}
-		Map<Integer, ClogResult.ClogItem> priorById = new HashMap<>();
-		for (ClogResult.ClogItem item : existing)
-		{
-			priorById.putIfAbsent(item.getId(), item);
 		}
 		List<ClogResult.ClogItem> merged = new ArrayList<>(incoming.size());
 		for (ClogResult.ClogItem item : incoming)
