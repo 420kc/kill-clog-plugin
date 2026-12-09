@@ -183,7 +183,8 @@ public class LookupHoldTest
 				order.add(method.getName());
 				return null;
 			});
-		LookupSession session = new LookupSession(hiscores, clogs, runeProfile, null,
+		LookupSession session = new LookupSession(hiscores, clogs, runeProfile,
+			org.mockito.Mockito.mock(KillclogService.class),
 			new KillClogConfig()
 			{
 			}, listener);

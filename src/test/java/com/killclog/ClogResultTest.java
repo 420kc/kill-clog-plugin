@@ -360,6 +360,36 @@ public class ClogResultTest
 		assertTrue(picked.isFromKillclog());
 	}
 
+	@Test
+	public void aSyncLendsALogOnlyTheKillsItLacks()
+	{
+		ClogResult own = new ClogResult("Me", Map.of("page", List.of(new ClogResult.ClogItem(1, 1, "2026-01-01", 0, null),
+			new ClogResult.ClogItem(2, 3, null, 50, "Zulrah"))), Map.of(), new HashMap<>(), null, null)
+			.withLocalSource(true);
+		ClogResult sync = new ClogResult("Other", Map.of("elsewhere", List.of(
+			new ClogResult.ClogItem(1, 9, "2025-05-05", 3116, "The Corrupted Gauntlet"),
+			new ClogResult.ClogItem(2, 3, null, 99, "Vorkath"), new ClogResult.ClogItem(3, 1, null, 5, "Scorpia"),
+			// A second record of an item never moves the kill the first one gave.
+			new ClogResult.ClogItem(1, 9, null, 7, "Zulrah"))),
+			Map.of(), new HashMap<>(), "2026-12-08", AccountType.IRONMAN).withSources(false, false, true);
+		sync.setUniqueObtained(900);
+		ClogResult shown = own.withKillsFrom(sync);
+		assertEquals(Map.of("page", List.of(new ClogResult.ClogItem(1, 1, "2026-01-01", 3116, "The Corrupted Gauntlet"),
+			new ClogResult.ClogItem(2, 3, null, 50, "Zulrah"))), shown.getObtainedItems());
+		assertEquals("Me", shown.getPlayerName());
+		assertEquals(-1, shown.getUniqueObtained());
+		assertNull(shown.getLastChanged());
+		assertNull(shown.getProviderAccountType());
+		assertTrue(shown.isFromLocal());
+		assertFalse("lending a kill makes the sync no source of the log", shown.isFromKillclog());
+		assertEquals("the log lent to is never changed", 0, own.allObtained().get(0).getObtainedAtKc());
+		assertSame("nothing to lend leaves the log as it was", shown, shown.withKillsFrom(sync));
+
+		ClogResult marked = own.withSources(true, true, true).withKillsFrom(sync);
+		assertTrue("a copy keeps every source its log had",
+			marked.isFromTemple() && marked.isFromRuneProfile() && marked.isFromKillclog() && marked.isFromLocal());
+	}
+
 	private static ClogResult result(
 		String name,
 		int obtainedCount,

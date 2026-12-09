@@ -55,6 +55,39 @@ public class LookupSessionTest
 	}
 
 	@Test
+	public void yourCachedLogShowsWithTheKillsYourSyncHolds() throws Exception
+	{
+		HiscoreService hiscores = org.mockito.Mockito.mock(HiscoreService.class);
+		HiscoreResult row = org.mockito.Mockito.mock(HiscoreResult.class);
+		org.mockito.Mockito.when(hiscores.getCached("Me")).thenReturn(row);
+		ClogService clogs = org.mockito.Mockito.mock(ClogService.class);
+		org.mockito.Mockito.when(clogs.keepsOwnLog("Me")).thenReturn(true);
+		// The log's own lookup never answers here, so what shows is the log held as the lookup began.
+		org.mockito.Mockito.when(clogs.lookup("Me")).thenReturn(new CompletableFuture<>());
+		org.mockito.Mockito.when(clogs.getCachedResult("Me")).thenReturn(new ClogResult("Me",
+			java.util.Map.of("page", java.util.List.of(new ClogResult.ClogItem(1, 1, null))), Collections.emptyMap(),
+			Collections.emptyMap(), null, null).withLocalSource(true));
+		KillclogService killclog = org.mockito.Mockito.mock(KillclogService.class);
+		org.mockito.Mockito.when(killclog.lookupClog("Me")).thenReturn(new CompletableFuture<>());
+		org.mockito.Mockito.when(killclog.cachedClog("Me")).thenReturn(new ClogResult("Me",
+			java.util.Map.of("page", java.util.List.of(new ClogResult.ClogItem(1, 1, null, 3116, "The Corrupted Gauntlet"))),
+			Collections.emptyMap(), Collections.emptyMap(), null, null));
+		LookupSession.Listener listener = org.mockito.Mockito.mock(LookupSession.Listener.class);
+		LookupSession session = new LookupSession(hiscores, clogs, org.mockito.Mockito.mock(RuneProfileService.class),
+			killclog, new KillClogConfig()
+			{
+			}, listener);
+		SwingUtilities.invokeAndWait(() -> session.start("Me", "Me", AccountType.REGULAR));
+		Thread.sleep(900);
+		org.mockito.ArgumentCaptor<ClogResult> shown = org.mockito.ArgumentCaptor.forClass(ClogResult.class);
+		SwingUtilities.invokeAndWait(() -> org.mockito.Mockito.verify(listener).onCachedResult(
+			org.mockito.ArgumentMatchers.eq("Me"), org.mockito.ArgumentMatchers.same(row), shown.capture(),
+			org.mockito.ArgumentMatchers.eq(AccountType.REGULAR)));
+		assertEquals(3116, shown.getValue().allObtained().get(0).getObtainedAtKc());
+		SwingUtilities.invokeAndWait(session::cancelInFlight);
+	}
+
+	@Test
 	public void aLeagueCaptureRefreshesYourLeagueLogNotYourMainOne() throws Exception
 	{
 		HiscoreService hiscores = org.mockito.Mockito.mock(HiscoreService.class);
@@ -411,7 +444,7 @@ public class LookupSessionTest
 		KillClogConfig config = new KillClogConfig()
 		{
 		};
-		LookupSession session = new LookupSession(hiscores, clogs, runeProfile, null,
+		LookupSession session = new LookupSession(hiscores, clogs, runeProfile, org.mockito.Mockito.mock(KillclogService.class),
 			config, listener);
 		holder[0] = session;
 		ClogResult partial = new ClogResult("Missing", Collections.emptyMap(),

@@ -150,6 +150,16 @@ public class KillclogService
 		});
 	}
 
+	/**
+	 * A player's synced log as last fetched, with no request made; null when none is held, or when the sync list held
+	 * now doesn't name them, so a sync withdrawn since lends nothing.
+	 */
+	@Nullable
+	ClogResult cachedClog(String playerName)
+	{
+		return isSynced(playerName) ? clogs.values.get(modeKey(GameMode.MAIN, playerName)) : null;
+	}
+
 	/** Drop everything cached of a player's sync: log, freshness, bests. */
 	private void evictSynced(String key)
 	{
@@ -367,7 +377,7 @@ public class KillclogService
 						// an item obtained when logs are compared.
 						continue;
 					}
-					// The kill it dropped on, where the player's own client saw the drop: their card's hover shows it.
+					// The kill it dropped on, where the player's profile holds one: their card's hover shows it.
 					// A count that isn't a number is no kill, never a failed lookup.
 					String from = Json.stringField(item, "obtained_from");
 					JsonElement kc = item.get("obtained_kc");

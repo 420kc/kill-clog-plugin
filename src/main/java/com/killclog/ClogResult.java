@@ -250,6 +250,26 @@ public class ClogResult
 		return copy;
 	}
 
+	/**
+	 * This log, on a copy, with the other's kill on each item it holds with none; this one when that changes nothing.
+	 * Only kills cross: a sync can hold a kill this log never saw (one added to the player's profile by hand, or seen
+	 * on another PC), while the log keeps its own items, counts, dates and sources.
+	 */
+	ClogResult withKillsFrom(ClogResult other)
+	{
+		Map<Integer, ClogItem> kills = new HashMap<>();
+		for (ClogItem item : other.allObtained())
+		{
+			if (item.hasKill())
+			{
+				kills.putIfAbsent(item.id, item);
+			}
+		}
+		Map<String, List<ClogItem>> obtained = copyPages(obtainedItems);
+		obtained.values().forEach(items -> items.replaceAll(item -> item.withKillOf(kills.getOrDefault(item.id, item))));
+		return obtained.equals(obtainedItems) ? this : new ClogResult(this, providerAccountType, obtained, categoryItems);
+	}
+
 	ClogResult withLocalSource(boolean local)
 	{
 		ClogResult copy = withSources(fromTemple, fromRuneProfile, fromKillclog);
@@ -508,8 +528,9 @@ public class ClogResult
 		private final int count;
 		private final String date;
 		// Where the item came from, taken as it unlocked: the game's kill-count message just before the Collection
-		// Log's. 0 and null mean unknown. A player's killclog.com sync carries the ones their client kept (2.8.7);
-		// TempleOSRS's and RuneProfile's logs, a whole-log walk and files written before this was kept never do.
+		// Log's. 0 and null mean unknown. A player's killclog.com sync carries the ones their profile holds (2.8.7),
+		// their clients' and any added to it; TempleOSRS's and RuneProfile's logs, a whole-log walk and files written
+		// before this was kept never do.
 		private final int obtainedAtKc;
 		private final String obtainedFrom;
 

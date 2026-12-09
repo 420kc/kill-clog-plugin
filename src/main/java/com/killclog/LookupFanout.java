@@ -35,10 +35,10 @@ final class LookupFanout
 	@Getter(AccessLevel.PACKAGE)
 	private volatile boolean inFlight = false;
 
-	// Swing thread only: the League these lookups read (null: the main game) and the player's own open log for it. A
-	// League is read from the League hiscores and killclog.com only.
+	// Set on the Swing thread: the League these lookups read (null: the main game) and the player's own open log for
+	// it. A League is read from the League hiscores and killclog.com only.
 	@Getter(AccessLevel.PACKAGE)
-	@Nullable private String league;
+	@Nullable private volatile String league;
 	@Nullable private LocalClogCache leagueLog;
 	// The game's own pages once the client has read the log: every log a lookup shows is laid on them.
 	@Setter(AccessLevel.PACKAGE)
@@ -63,8 +63,27 @@ final class LookupFanout
 	@Nullable
 	ClogResult ownLog(String player)
 	{
-		return onGamePages(league == null ? clogService.getCachedResult(player)
+		return shown(player, league == null ? clogService.getCachedResult(player)
 			: leagueLog != null ? clogService.localResult(leagueLog, player) : null);
+	}
+
+	/**
+	 * A player's log as a lookup shows it: on the game's own pages, your own main-game log first taking the kills
+	 * your sync holds for it ({@link #lent}).
+	 */
+	@Nullable
+	ClogResult shown(String player, @Nullable ClogResult log)
+	{
+		return onGamePages(league == null ? lent(log, killclogService.cachedClog(player)) : log);
+	}
+
+	/**
+	 * A log with a sync's kills ({@link ClogResult#withKillsFrom}), only when it is your own as this client keeps it:
+	 * what the game showed you stands, so nothing else of your sync reaches it.
+	 */
+	private static ClogResult lent(@Nullable ClogResult log, @Nullable ClogResult sync)
+	{
+		return log != null && sync != null && log.isFromLocal() ? log.withKillsFrom(sync) : log;
 	}
 
 	/** Whether this player syncs to Kill Clog, by its sync list. */
@@ -75,7 +94,7 @@ final class LookupFanout
 
 	/** A log on the game's own pages ({@link ClogIndex#laid}). */
 	@Nullable
-	ClogResult onGamePages(@Nullable ClogResult clog)
+	private ClogResult onGamePages(@Nullable ClogResult clog)
 	{
 		ClogIndex index = clogIndex;
 		return index != null ? index.laid(clog) : clog;
@@ -161,9 +180,10 @@ final class LookupFanout
 
 	/**
 	 * The player's log from every source at once, chosen as {@link ClogProviderFanout} rules; a League's comes from
-	 * killclog.com alone. Where this client keeps your own log, RuneProfile and killclog.com aren't asked for it: what
-	 * the game showed you stands. A failure is logged and, when {@code onError} is given, told on the Swing thread
-	 * while the lookup is current; the panel's lookup uses it to show a hiscore it was holding for the log.
+	 * killclog.com alone. Where this client keeps your own log, what the game showed you stands: RuneProfile isn't
+	 * asked for it, and your sync, asked once your log has shown, lends it only kills ({@link #shown}). A failure is
+	 * logged and, when {@code onError} is given, told on the Swing thread while the lookup is current; the panel's
+	 * lookup uses it to show a hiscore it was holding for the log.
 	 */
 	void fetchClog(String player, boolean isSelf, int stamp,
 		Consumer<ClogResult> onResult, @Nullable Runnable onError)
@@ -176,7 +196,7 @@ final class LookupFanout
 		CompletableFuture<Void> delivered = (answers != null ? answers.first
 			: ClogProviderFanout.bounded(own ? clogService.lookupLocal(leagueLog, player)
 			: killclogService.lookupClog(player, league)))
-			.thenApply(this::onGamePages)
+			.thenApply(log -> shown(player, log))
 			.thenAccept(result -> onEdtIfCurrent(stamp, () -> onResult.accept(result)))
 			.exceptionally(ex ->
 			{
@@ -190,13 +210,29 @@ final class LookupFanout
 		if (answers != null)
 		{
 			// A late TempleOSRS answer lands in the open lookup after the first, never before it.
-			delivered.thenCompose(done -> answers.late).thenApply(this::onGamePages).thenAccept(late ->
+			delivered.thenCompose(done -> answers.late).thenApply(log -> shown(player, log)).thenAccept(late ->
 			{
 				if (late != null)
 				{
 					onEdtIfCurrent(stamp, () -> onResult.accept(late));
 				}
 			});
+		}
+		if (own && answers != null)
+		{
+			// Your sync's answer draws your log again only when it changed a kill on it since the lookup began; one
+			// that never comes leaves the kills last held.
+			ClogResult held = killclogService.cachedClog(player);
+			delivered.thenCompose(done -> ClogProviderFanout.bounded(killclogService.lookupClog(player)))
+				.thenRun(() -> onEdtIfCurrent(stamp, () ->
+				{
+					ClogResult log = clogService.getCachedResult(player);
+					ClogResult now = lent(log, killclogService.cachedClog(player));
+					if (log != null && !lent(log, held).allObtained().equals(now.allObtained()))
+					{
+						onResult.accept(onGamePages(now));
+					}
+				}));
 		}
 	}
 

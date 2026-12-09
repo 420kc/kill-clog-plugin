@@ -69,7 +69,8 @@ public class LookupCachedHoldTest
 				order.add(method.getName());
 				return null;
 			});
-		return new LookupSession(hiscores, clogService, runeProfile, null,
+		return new LookupSession(hiscores, clogService, runeProfile,
+			org.mockito.Mockito.mock(KillclogService.class),
 			new KillClogConfig()
 			{
 			}, listener);

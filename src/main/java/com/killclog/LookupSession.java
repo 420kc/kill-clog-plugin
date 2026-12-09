@@ -171,7 +171,7 @@ public class LookupSession
 
 		// The shared cache holds main-game rows only.
 		final HiscoreResult cachedHiscore = fanout.getLeague() == null ? hiscoreService.getCached(player) : null;
-		final ClogResult cachedClog = fanout.onGamePages(clogService.getCachedResult(player));
+		final ClogResult cachedClog = fanout.shown(player, clogService.getCachedResult(player));
 		if (cachedHiscore != null && !hiscoreService.isStale(player))
 		{
 			startClogLookup(player, isSelf, thisLookup);

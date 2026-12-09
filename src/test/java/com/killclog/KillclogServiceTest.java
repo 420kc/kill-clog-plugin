@@ -369,11 +369,17 @@ public class KillclogServiceTest
 		String json = "{\"rsn\":\"420 kc\",\"pbs\":{\"Zulrah\":58.2},"
 			+ "\"clog\":{\"items_by_category\":{\"zulrah\":[{\"item_id\":1,\"quantity\":1}]}}}";
 		assertNotNull(service.onProofViewResponse(200, json, "420 kc", "420 kc"));
+		assertNull("no list yet, nothing lent", service.cachedClog("420 kc"));
+		Set<String> listed = java.util.concurrent.ConcurrentHashMap.newKeySet();
+		listed.add("420 kc");
+		setField("syncIndex", listed);
+		assertNotNull("held, and the list names them", service.cachedClog("420 KC"));
 
 		// Fresh index that no longer lists the player (opt-out purge upstream).
 		Set<String> index = java.util.concurrent.ConcurrentHashMap.newKeySet();
 		index.add("someone else");
 		setField("syncIndex", index);
+		assertNull("a withdrawn sync lends nothing, before any lookup has evicted it", service.cachedClog("420 kc"));
 		setField("indexFetchedAt", System.currentTimeMillis());
 		// Age the cached result past its TTL so the lookup reaches the gate.
 		((HttpUtil.Lane<?>) getField("clogs")).fetched.put("420 kc", System.currentTimeMillis() - 6 * 60 * 1000);

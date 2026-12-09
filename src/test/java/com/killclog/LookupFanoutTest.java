@@ -76,6 +76,7 @@ public class LookupFanoutTest
 		verify(hiscores, never()).lookup(any(), any());
 		verify(clogs, never()).lookup(any());
 		verify(killclog, never()).lookupClog("Friend");
+		verify(killclog, never()).cachedClog(any());
 		verifyNoInteractions(runeProfile);
 
 		when(hiscores.lookup("Friend", null)).thenReturn(new CompletableFuture<>());
@@ -115,10 +116,17 @@ public class LookupFanoutTest
 		LocalClogCache own = mock(LocalClogCache.class);
 		ClogResult main = mock(ClogResult.class);
 		ClogResult league = mock(ClogResult.class);
+		KillclogService killclog = mock(KillclogService.class);
+		ClogResult sync = mock(ClogResult.class);
+		ClogResult lent = mock(ClogResult.class);
 		when(clogs.getCachedResult("Me")).thenReturn(main);
 		when(clogs.localResult(own, "Me")).thenReturn(league);
-		LookupFanout fanout = new LookupFanout(null, clogs, null, null);
-		assertSame(main, fanout.ownLog("Me"));
+		when(killclog.cachedClog("Me")).thenReturn(sync);
+		when(main.isFromLocal()).thenReturn(true);
+		when(main.withKillsFrom(sync)).thenReturn(lent);
+		LookupFanout fanout = new LookupFanout(null, clogs, null, killclog);
+		assertSame("with the kills your sync last lent it, asking nothing", lent, fanout.ownLog("Me"));
+		verify(killclog, never()).lookupClog(any());
 		fanout.readLeague("demonic-pacts", own);
 		assertSame(league, fanout.ownLog("Me"));
 		fanout.readLeague("demonic-pacts", null);
@@ -131,6 +139,190 @@ public class LookupFanoutTest
 		when(own.toClogResult(any(), any())).thenReturn(logged);
 		assertTrue(real.localResult(own, "Me").isFromLocal());
 		assertNull("another player's name never reads your log", real.localResult(own, "Other"));
+	}
+
+	@Test
+	public void yourOwnLogTakesYourSyncsKillsAndDrawsAgainOnlyWhenTheyChange() throws Exception
+	{
+		ClogService clogs = mock(ClogService.class);
+		KillclogService killclog = mock(KillclogService.class);
+		RuneProfileService runeProfile = mock(RuneProfileService.class);
+		ClogResult own = oneItem(0, null);
+		java.util.concurrent.atomic.AtomicReference<ClogResult> held = new java.util.concurrent.atomic.AtomicReference<>();
+		when(clogs.keepsOwnLog("Me")).thenReturn(true);
+		when(clogs.lookup("Me")).thenReturn(CompletableFuture.completedFuture(own));
+		when(clogs.getCachedResult("Me")).thenReturn(own);
+		when(killclog.cachedClog("Me")).thenAnswer(asked -> held.get());
+		LookupFanout fanout = new LookupFanout(null, clogs, runeProfile, killclog);
+		List<Integer> drawn = new ArrayList<>();
+		java.util.function.Consumer<ClogResult> draw = log -> drawn.add(log.allObtained().get(0).getObtainedAtKc());
+		long kept = ClogProviderFanout.providerTimeoutSeconds;
+		ClogProviderFanout.providerTimeoutSeconds = 1;
+		try
+		{
+			when(killclog.lookupClog("Me")).thenReturn(CompletableFuture.completedFuture(null));
+			fanout.fetchClog("Me", true, fanout.begin(), draw, null);
+			drain();
+			assertEquals("a sync with nothing for you draws nothing more", List.of(0), drawn);
+
+			CompletableFuture<ClogResult> added = new CompletableFuture<>();
+			when(killclog.lookupClog("Me")).thenReturn(added);
+			ClogIndex pages = mock(ClogIndex.class);
+			when(pages.laid(any())).thenAnswer(laid -> laid.getArgument(0));
+			fanout.setClogIndex(pages);
+			fanout.fetchClog("Me", true, fanout.begin(), draw, null);
+			drain();
+			assertEquals("your log never waits for your sync", List.of(0, 0), drawn);
+			held.set(oneItem(3116, "The Corrupted Gauntlet").withSources(false, false, true));
+			added.complete(held.get());
+			drain();
+			assertEquals("its kill draws your log again", List.of(0, 0, 3116), drawn);
+			verify(pages).laid(org.mockito.ArgumentMatchers.argThat(
+				log -> log != null && log.allObtained().get(0).getObtainedAtKc() == 3116));
+
+			when(killclog.lookupClog("Me")).thenReturn(CompletableFuture.completedFuture(held.get()));
+			fanout.fetchClog("Me", true, fanout.begin(), draw, null);
+			drain();
+			assertEquals("the kill held shows from the first draw, and the same answer draws nothing",
+				List.of(0, 0, 3116, 3116), drawn);
+			assertEquals("a refresh keeps it", 3116, fanout.ownLog("Me").allObtained().get(0).getObtainedAtKc());
+
+			when(killclog.lookupClog("Me")).thenReturn(new CompletableFuture<>());
+			fanout.fetchClog("Me", true, fanout.begin(), draw, null);
+			Thread.sleep(1300);
+			drain();
+			assertEquals("a sync that never answers leaves it on", List.of(0, 0, 3116, 3116, 3116), drawn);
+
+			CompletableFuture<ClogResult> undone = new CompletableFuture<>();
+			when(killclog.lookupClog("Me")).thenReturn(undone);
+			fanout.fetchClog("Me", true, fanout.begin(), draw, null);
+			drain();
+			held.set(oneItem(0, null));
+			undone.complete(held.get());
+			drain();
+			assertEquals("a kill taken back off the profile leaves your card when the sync next answers",
+				List.of(0, 0, 3116, 3116, 3116, 3116, 0), drawn);
+
+			CompletableFuture<ClogResult> stale = new CompletableFuture<>();
+			when(killclog.lookupClog("Me")).thenReturn(stale);
+			fanout.fetchClog("Me", true, fanout.begin(), draw, null);
+			drain();
+			fanout.begin();
+			held.set(oneItem(7, "Zulrah"));
+			stale.complete(held.get());
+			drain();
+			assertEquals("an answer for a lookup that's been replaced draws nothing", 8, drawn.size());
+			verifyNoInteractions(runeProfile);
+		}
+		finally
+		{
+			ClogProviderFanout.providerTimeoutSeconds = kept;
+			fanout.invalidate();
+		}
+	}
+
+	@Test
+	public void aSyncsAnswerDrawsNothingUnlessYourOwnLogIsStillTheOneServed() throws Exception
+	{
+		ClogResult anotherStores = new ClogResult("Me", java.util.Map.of("page", List.of(new ClogResult.ClogItem(1, 1, null))),
+			java.util.Map.of(), java.util.Map.of(), null, null);
+		java.util.concurrent.atomic.AtomicReference<Throwable> thrown = new java.util.concurrent.atomic.AtomicReference<>();
+		SwingUtilities.invokeAndWait(() -> Thread.currentThread().setUncaughtExceptionHandler((thread, error) -> thrown.set(error)));
+		// No log set up yet, and a store that stopped serving you (a logout) before your sync answered.
+		for (ClogResult stored : new ClogResult[]{null, anotherStores})
+		{
+			ClogService clogs = mock(ClogService.class);
+			KillclogService killclog = mock(KillclogService.class);
+			java.util.concurrent.atomic.AtomicReference<ClogResult> held = new java.util.concurrent.atomic.AtomicReference<>();
+			CompletableFuture<ClogResult> answer = new CompletableFuture<>();
+			when(clogs.keepsOwnLog("Me")).thenReturn(true);
+			when(clogs.lookup("Me")).thenReturn(CompletableFuture.completedFuture(oneItem(0, null)));
+			when(clogs.getCachedResult("Me")).thenReturn(stored);
+			when(killclog.cachedClog("Me")).thenAnswer(asked -> held.get());
+			when(killclog.lookupClog("Me")).thenReturn(answer);
+			LookupFanout fanout = new LookupFanout(null, clogs, mock(RuneProfileService.class), killclog);
+			List<ClogResult> drawn = new ArrayList<>();
+			fanout.fetchClog("Me", true, fanout.begin(), drawn::add, null);
+			drain();
+			held.set(oneItem(3116, "The Corrupted Gauntlet"));
+			answer.complete(held.get());
+			drain();
+			assertEquals(1, drawn.size());
+			assertEquals("nor is a site's copy of your name lent a kill", stored == null ? null : 0,
+				stored == null ? null : (Integer) fanout.ownLog("Me").allObtained().get(0).getObtainedAtKc());
+		}
+		SwingUtilities.invokeAndWait(() -> Thread.currentThread().setUncaughtExceptionHandler(null));
+		assertNull("and nothing throws on the Swing thread", thrown.get());
+	}
+
+	@Test
+	public void someoneElsesSyncIsAskedOnceAsOneOfTheirSources() throws Exception
+	{
+		ClogService clogs = mock(ClogService.class);
+		RuneProfileService runeProfile = mock(RuneProfileService.class);
+		KillclogService killclog = mock(KillclogService.class);
+		ClogResult theirs = new ClogResult("Friend", java.util.Map.of("page", List.of(new ClogResult.ClogItem(1, 1, null))),
+			java.util.Map.of(), java.util.Map.of(), null, null);
+		when(clogs.lookup("Friend")).thenReturn(CompletableFuture.completedFuture(theirs));
+		when(runeProfile.lookupClog("Friend")).thenReturn(CompletableFuture.completedFuture(null));
+		when(killclog.lookupClog("Friend")).thenReturn(CompletableFuture.completedFuture(null));
+		LookupFanout fanout = new LookupFanout(null, clogs, runeProfile, killclog);
+		List<ClogResult> drawn = new ArrayList<>();
+		fanout.fetchClog("Friend", false, fanout.begin(), drawn::add, null);
+		drain();
+		assertEquals(1, drawn.size());
+		// Only your own lookup asks again once the log has shown.
+		verify(killclog).lookupClog("Friend");
+		fanout.invalidate();
+	}
+
+	@Test
+	public void yourOwnLogLandingLateTakesTheKillsHeldThen() throws Exception
+	{
+		ClogService clogs = mock(ClogService.class);
+		KillclogService killclog = mock(KillclogService.class);
+		CompletableFuture<ClogResult> slow = new CompletableFuture<>();
+		java.util.concurrent.atomic.AtomicReference<ClogResult> held = new java.util.concurrent.atomic.AtomicReference<>();
+		when(clogs.keepsOwnLog("Me")).thenReturn(true);
+		when(clogs.lookup("Me")).thenReturn(slow);
+		when(killclog.cachedClog("Me")).thenAnswer(asked -> held.get());
+		when(killclog.lookupClog("Me")).thenReturn(new CompletableFuture<>());
+		LookupFanout fanout = new LookupFanout(null, clogs, mock(RuneProfileService.class), killclog);
+		List<Integer> drawn = new ArrayList<>();
+		long kept = ClogProviderFanout.providerTimeoutSeconds;
+		ClogProviderFanout.providerTimeoutSeconds = 1;
+		try
+		{
+			fanout.fetchClog("Me", true, fanout.begin(),
+				log -> drawn.add(log == null ? -1 : log.allObtained().get(0).getObtainedAtKc()), null);
+			verify(killclog, never()).lookupClog("Me");
+			Thread.sleep(1300);
+			drain();
+			assertEquals("past its wait, no log yet", List.of(-1), drawn);
+			verify(killclog).lookupClog("Me");
+			held.set(oneItem(3116, "The Corrupted Gauntlet"));
+			slow.complete(oneItem(0, null));
+			drain();
+			assertEquals("the kill your sync brought meanwhile is on it", List.of(-1, 3116), drawn);
+		}
+		finally
+		{
+			ClogProviderFanout.providerTimeoutSeconds = kept;
+			fanout.invalidate();
+		}
+	}
+
+	private static ClogResult oneItem(int kill, String boss)
+	{
+		return new ClogResult("Me", java.util.Map.of("page", List.of(new ClogResult.ClogItem(1, 1, null, kill, boss))),
+			java.util.Map.of(), java.util.Map.of(), null, null).withLocalSource(true);
+	}
+
+	private static void drain() throws Exception
+	{
+		SwingUtilities.invokeAndWait(() ->
+		{
+		});
 	}
 
 	@Test
