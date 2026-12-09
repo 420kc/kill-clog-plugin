@@ -518,10 +518,16 @@ public class ClogResult
 			this(id, count, date, 0, null);
 		}
 
+		/** Whether the item kept the kill it arrived on: a count and the boss it was counted for. */
+		boolean hasKill()
+		{
+			return obtainedAtKc > 0 && obtainedFrom != null;
+		}
+
 		/** This record, with the other's kill and its source when this one kept none. */
 		ClogItem withKillOf(ClogItem other)
 		{
-			return obtainedAtKc > 0 ? this : withObtainedAtKc(other.obtainedAtKc).withObtainedFrom(other.obtainedFrom);
+			return hasKill() ? this : withObtainedAtKc(other.obtainedAtKc).withObtainedFrom(other.obtainedFrom);
 		}
 
 		/**
@@ -530,8 +536,7 @@ public class ClogResult
 		 */
 		ClogItem filledFrom(ClogItem prior)
 		{
-			return prior == null ? this : new ClogItem(id, count, date != null ? date : prior.date,
-				obtainedAtKc > 0 ? obtainedAtKc : prior.obtainedAtKc, obtainedFrom != null ? obtainedFrom : prior.obtainedFrom);
+			return prior == null ? this : withKillOf(prior).withDate(date != null ? date : prior.date);
 		}
 
 	}

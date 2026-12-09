@@ -93,8 +93,7 @@ final class TooltipDataBuilder
 		Set<Integer> own = new HashSet<>(items);
 		for (ClogResult.ClogItem item : clogResult.allObtained())
 		{
-			if (item.getObtainedAtKc() > 0 && item.getObtainedFrom() != null
-				&& own.contains(canonicalItemId(item.getId()))
+			if (item.hasKill() && own.contains(canonicalItemId(item.getId()))
 				&& counts.contains(PersonalBests.words(item.getObtainedFrom())))
 			{
 				kills.putIfAbsent(canonicalItemId(item.getId()), item.getObtainedAtKc());

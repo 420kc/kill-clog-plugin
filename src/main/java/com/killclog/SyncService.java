@@ -422,7 +422,7 @@ class SyncService
 				{
 					entry.obtainedAt = date;
 				}
-				if (entry.kill == null && item.getObtainedAtKc() > 0 && item.getObtainedFrom() != null)
+				if (entry.kill == null && item.hasKill())
 				{
 					entry.kill = item;
 				}
