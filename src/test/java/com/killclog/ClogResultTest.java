@@ -463,7 +463,7 @@ public class ClogResultTest
 	}
 
 	@Test
-	public void anOutdatedTempleLogLeadsNothingAndItsOwnFiguresStay()
+	public void anOutdatedTempleLogLeadsNothingAndTakesItsEhcWithIt()
 	{
 		ClogResult temple = items("Temple", 13, "2026-11-08 11:00:00").withSources(true, false, false);
 		temple.setTempleEhp(420.5);
@@ -476,12 +476,20 @@ public class ClogResultTest
 		assertEquals(2, shown.allObtained().size());
 		assertFalse("as a lookup TempleOSRS had no log for", shown.isFromTemple());
 		assertTrue(shown.isFromKillclog());
+		// EHP is from TempleOSRS's stats for the name; EHC is its figure for the log just set aside.
 		assertEquals(420.5, shown.getTempleEhp(), 0);
-		assertEquals(69.25, shown.getTempleEhc(), 0);
+		assertEquals(-1, shown.getTempleEhc(), 0);
+		// The same log changed since the sync was whole leads, and keeps both.
+		ClogResult newer = items("Temple", 13, "2026-11-30 11:00:00").withSources(true, false, false);
+		newer.setTempleEhp(420.5);
+		newer.setTempleEhc(69.25);
+		assertEquals(69.25, ClogResult.pickFullest(ClogResult.pickFullerProvider(newer, null),
+			wholeSync(2, "2026-11-24T00:00:00Z")).getTempleEhc(), 0);
 		// Handed in without the provider race too, and the inputs are as they were.
 		assertEquals("Sync", ClogResult.pickFullest(temple, wholeSync(2, "2026-11-24T00:00:00Z")).getPlayerName());
 		assertEquals(13, temple.allObtained().size());
 		assertTrue(temple.isFromTemple());
+		assertEquals(69.25, temple.getTempleEhc(), 0);
 	}
 
 	@Test

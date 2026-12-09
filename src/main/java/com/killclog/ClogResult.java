@@ -401,10 +401,13 @@ public class ClogResult
 				killclog.fromTemple, killclog.fromRuneProfile, killclog.fromKillclog, null)
 				.withDatedHistory(killclog, null);
 		}
-		// An outdated TempleOSRS log is no log: the sync races what RuneProfile has, and TempleOSRS's own figures stay.
+		// An outdated TempleOSRS log is no log: the sync races what RuneProfile has. TempleOSRS's EHC is its figure for
+		// that log and goes with it; its EHP comes from its stats for the name, and stays.
 		if (killclog.outdates(provider))
 		{
-			return pickFullest(provider.led, killclog).carryFrom(provider);
+			ClogResult shown = pickFullest(provider.led, killclog).carryFrom(provider);
+			shown.templeEhc = -1;
+			return shown;
 		}
 		boolean templeSource = either(provider, killclog, ClogResult::isFromTemple);
 		boolean runeProfileSource = either(provider, killclog, ClogResult::isFromRuneProfile);
