@@ -612,6 +612,21 @@ public class LocalClogCacheTest
 		assertEquals("2018-01-05 09:00:00", ownDates(cache).get(1));
 	}
 
+	// Only your own log is read whole from the game: a looked-up player's stored log is their provider's answer, and
+	// a fuller answer for them is just a newer one.
+	@Test
+	public void anotherPlayersAnswerIsNeverJudgedAsTheirNamesLastOwners() throws Exception
+	{
+		LocalClogCache cache = onDisk(temporaryFolder.newFolder());
+		assertTrue(StoreLogin.activate(cache, "Tester", HASH));
+		cache.cacheOwnLog(clog("Tester", categoryItems("hats", 1, 2), obtainedItems("hats", 1, 2)));
+		cache.cacheResult(clog("Someone Else", categoryItems("hats", 1, 2), obtainedItems("hats", 1, 2)));
+		assertTrue(cache.anothersLog("Tester", answerWith(26)));
+		assertFalse(cache.anothersLog("Someone Else", answerWith(26)));
+		assertFalse(cache.anothersLog(null, answerWith(26)));
+		assertTrue(cache.mergeProviderDates("Someone Else", answerWith(26), Collections.emptySet()));
+	}
+
 	// A run's log is short of the provider's for a while after a reset, and its own dates say which are the run's.
 	@Test
 	public void aHardcoreWorldsRunIsJudgedByItsDatesNeverByWhatItLacks() throws Exception
