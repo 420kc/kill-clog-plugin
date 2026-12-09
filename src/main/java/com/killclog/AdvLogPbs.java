@@ -239,8 +239,8 @@ final class AdvLogPbs
 	}
 
 	/**
-	 * Read the loaded Counters scroll and keep every PB it holds, the faster of it and the one already kept. Returns
-	 * how many were new or faster. Client thread (widgets and config).
+	 * Read the loaded Counters scroll and keep every PB it holds: the game's record as it is now, in place of the one
+	 * kept. Returns how many were new or changed. Client thread (widgets and config).
 	 */
 	int harvest(Client client)
 	{
@@ -265,19 +265,23 @@ final class AdvLogPbs
 				recorded++;
 			}
 		}
-		// Both counts, always: a second visit rightly records nothing (the time kept is already as fast), and a bare
-		// zero would look the same as a scroll that was never read.
-		log.debug("adventure log harvest: {} lines, parsed {} pbs, {} new or improved",
+		// Both counts, always: a second visit rightly records nothing (the scroll says what is kept), and a bare zero
+		// would look the same as a scroll that was never read.
+		log.debug("adventure log harvest: {} lines, parsed {} pbs, {} new or changed",
 			text.length, parsed.size(), recorded);
 		return recorded;
 	}
 
-	/** Min-wins write into the plugin's own store; true when it changed. */
+	/**
+	 * Keeps the scroll's time in the plugin's own store, slower or faster than the one kept (a record the game reset,
+	 * as a Hardcore Worlds run's end does, can't outlast the scroll); true when it changed. A whole second the scroll
+	 * shows for the tenths time kept is the same record, and the tenths stay.
+	 */
 	private boolean record(String key, double seconds)
 	{
 		Double prev = configManager.getRSProfileConfiguration(
 			CONFIG_GROUP, KEY_PREFIX + key, double.class);
-		if (prev != null && prev > 0 && prev <= seconds)
+		if (prev != null && (prev == seconds || seconds == Math.rint(seconds) && PbRecord.sameRecord(prev, seconds)))
 		{
 			return false;
 		}

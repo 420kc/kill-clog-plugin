@@ -1,9 +1,19 @@
 package com.killclog;
 
 import java.util.Map;
+import net.runelite.api.Client;
+import net.runelite.api.gameval.InterfaceID;
+import net.runelite.api.widgets.Widget;
+import net.runelite.client.config.ConfigManager;
 import net.runelite.client.util.Text;
 import org.junit.Test;
 import static org.junit.Assert.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 public class AdvLogPbsTest
 {
@@ -99,6 +109,42 @@ public class AdvLogPbsTest
 		// KC-only sections contribute nothing.
 		assertFalse(pbs.containsKey("chompy hunting"));
 		assertEquals(12, pbs.size());
+	}
+
+	@Test
+	public void theScrollIsTheGamesRecordNowAndReplacesTheTimeKept()
+	{
+		Client client = mock(Client.class);
+		ConfigManager config = mock(ConfigManager.class);
+		String[] lines = {
+			"Zulrah", "Fastest kill: <col=ffffff>0:47</col>", "",
+			"Vorkath", "Fastest kill: <col=ffffff>1:02.40</col>", "",
+			"Kraken", "Fastest kill: <col=ffffff>0:31.80</col>", "",
+			"TzHaar Fight Cave", "Fastest run: <col=ffffff>33:53</col>", "",
+			"Tempoross", "Fastest run: <col=ffffff>3:54</col>",
+		};
+		Widget[] children = new Widget[lines.length];
+		for (int i = 0; i < lines.length; i++)
+		{
+			children[i] = mock(Widget.class);
+			when(children[i].getText()).thenReturn(lines[i]);
+		}
+		Widget scroll = mock(Widget.class);
+		when(scroll.getStaticChildren()).thenReturn(children);
+		when(client.getWidget(InterfaceID.Journalscroll.TEXTLAYER)).thenReturn(scroll);
+		// Kept: Zulrah's 0:46.80, which the scroll shows without its tenths; Vorkath's 1:00.00 from a run since ended
+		// (a Hardcore Worlds reset), which the game no longer holds; Kraken's 0:32, told now with its tenths; the Fight
+		// Caves as the scroll has them; nothing for Tempoross.
+		when(config.getRSProfileConfiguration("killclog", "advlogpb.zulrah", double.class)).thenReturn(46.8);
+		when(config.getRSProfileConfiguration("killclog", "advlogpb.vorkath", double.class)).thenReturn(60.0);
+		when(config.getRSProfileConfiguration("killclog", "advlogpb.kraken", double.class)).thenReturn(32.0);
+		when(config.getRSProfileConfiguration("killclog", "advlogpb.tztok-jad", double.class)).thenReturn(2033.0);
+
+		assertEquals(3, new AdvLogPbs(config).harvest(client));
+		verify(config).setRSProfileConfiguration("killclog", "advlogpb.vorkath", 62.4);
+		verify(config).setRSProfileConfiguration("killclog", "advlogpb.kraken", 31.8);
+		verify(config).setRSProfileConfiguration("killclog", "advlogpb.tempoross", 234.0);
+		verify(config, times(3)).setRSProfileConfiguration(anyString(), anyString(), any());
 	}
 
 	@Test
