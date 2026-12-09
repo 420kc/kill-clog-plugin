@@ -361,15 +361,16 @@ public class ClogResult
 
 	/**
 	 * Whether this sync shows TempleOSRS's fuller log to be no log of the account's: one that last changed on an
-	 * earlier day than the sync was last known whole lists more than the game counted afterwards, so it is a name's
-	 * last owner's or an ended run's (cases/log-choice.tsv). RuneProfile's log carries no day of its last change, and
-	 * what this PC captured is never judged.
+	 * earlier day than the sync was last known whole and lists over ten items more than the game counted afterwards
+	 * is a name's last owner's or an ended run's (cases/log-choice.tsv). Ten or fewer is no sign: the game's own count
+	 * runs one short on some accounts, and a provider files some items under two ids. RuneProfile's log carries no day
+	 * of its last change, and what this PC captured is never judged.
 	 */
 	private boolean outdates(ClogResult provider)
 	{
 		String changed = ClogDates.iso(provider.lastChanged);
 		return wholeOn != null && changed != null && changed.compareTo(wholeOn) < 0 && !provider.fromLocal
-			&& coverageCount(provider) > coverageCount(this);
+			&& coverageCount(provider) > coverageCount(this) + 10;
 	}
 
 	/**

@@ -465,7 +465,7 @@ public class ClogResultTest
 	@Test
 	public void anOutdatedTempleLogLeadsNothingAndItsOwnFiguresStay()
 	{
-		ClogResult temple = items("Temple", 5, "2026-11-08 11:00:00").withSources(true, false, false);
+		ClogResult temple = items("Temple", 13, "2026-11-08 11:00:00").withSources(true, false, false);
 		temple.setTempleEhp(420.5);
 		temple.setTempleEhc(69.25);
 
@@ -480,14 +480,14 @@ public class ClogResultTest
 		assertEquals(69.25, shown.getTempleEhc(), 0);
 		// Handed in without the provider race too, and the inputs are as they were.
 		assertEquals("Sync", ClogResult.pickFullest(temple, wholeSync(2, "2026-11-24T00:00:00Z")).getPlayerName());
-		assertEquals(5, temple.allObtained().size());
+		assertEquals(13, temple.allObtained().size());
 		assertTrue(temple.isFromTemple());
 	}
 
 	@Test
 	public void whatThisPcCapturedIsNeverJudgedOutdated()
 	{
-		ClogResult local = items("Local", 5, "2026-11-08 11:00:00").withLocalSource(true);
+		ClogResult local = items("Local", 13, "2026-11-08 11:00:00").withLocalSource(true);
 		ClogResult sync = wholeSync(2, "2026-11-24T00:00:00Z");
 
 		assertEquals("Local", ClogResult.pickFullest(local, sync).getPlayerName());
@@ -500,12 +500,12 @@ public class ClogResultTest
 		ClogResult sync = wholeSync(2, "2026-11-24T00:00:00Z");
 		for (String changed : new String[]{null, "", "last month", "2026-11-08", "1999-01-01 00:00:00", "2026-11-24 00:00:00"})
 		{
-			ClogResult temple = items("Temple", 5, changed).withSources(true, false, false);
+			ClogResult temple = items("Temple", 13, changed).withSources(true, false, false);
 			assertEquals(String.valueOf(changed), "Temple", ClogResult.pickFullest(temple, sync).getPlayerName());
 		}
 		// A time with its zone reads as itself.
 		assertEquals("Sync", ClogResult.pickFullest(
-			items("Temple", 5, "2026-11-24T02:00:00+03:00").withSources(true, false, false), sync).getPlayerName());
+			items("Temple", 13, "2026-11-24T02:00:00+03:00").withSources(true, false, false), sync).getPlayerName());
 	}
 
 	private static ClogResult result(
