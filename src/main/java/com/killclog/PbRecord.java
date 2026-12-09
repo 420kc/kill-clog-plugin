@@ -28,6 +28,8 @@ final class PbRecord
 	Integer scale;
 	String timer;
 	Integer kc;
+	// When a Collection Log page's reading was taken, in seconds; null for one an earlier release kept.
+	Long readAt;
 
 	/** A kill's labels as KillLog keeps them beside its time. */
 	static String tag(double seconds, String team, String scale, String timer, String kc)
@@ -102,7 +104,10 @@ final class PbRecord
 		return kept.source == Source.LIVE && seen.source != Source.LIVE ? kept : seen;
 	}
 
-	/** This record told with its tenths: the same source and labels, at the exact time. */
+	/**
+	 * This record told with its tenths: the same source and labels, at the exact time. Never a page's reading, which
+	 * is exact already, so no reading date comes along.
+	 */
 	private PbRecord at(double exact)
 	{
 		PbRecord pb = new PbRecord(exact, source);

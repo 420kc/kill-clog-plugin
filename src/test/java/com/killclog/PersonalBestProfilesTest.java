@@ -84,6 +84,44 @@ public class PersonalBestProfilesTest
 	}
 
 	@Test
+	public void aPageReadingGoesToTheSyncWithWhenItWasReadAndAKillWithItsLabels()
+	{
+		ConfigManager config = mock(ConfigManager.class);
+		when(config.getRSProfileKey()).thenReturn("main");
+		StoredPbs.stub(config, new Object[][]{
+			{AdvLogPbs.CONFIG_GROUP, "rsprofile.main", ClogPbs.KEY_PREFIX + "zulrah", 55.8},
+			// A reading kept by an earlier release has no date.
+			{AdvLogPbs.CONFIG_GROUP, "rsprofile.main", ClogPbs.KEY_PREFIX + "vorkath", 62.4},
+			{AdvLogPbs.CONFIG_GROUP, "rsprofile.main", KillLog.KEY_PREFIX + "kraken", 31.8},
+			{AdvLogPbs.CONFIG_GROUP, "rsprofile.main", AdvLogPbs.KEY_PREFIX + "hespori", 40.2}});
+		when(config.getConfiguration(AdvLogPbs.CONFIG_GROUP, "rsprofile.main", ClogPbs.READ_PREFIX + "zulrah",
+			(java.lang.reflect.Type) long.class)).thenReturn(1_765_300_000L);
+		// A date left by a reading a kill has since retired belongs to no time, a kill's or the adventure log's.
+		for (String retired : List.of("kraken", "hespori"))
+		{
+			when(config.getConfiguration(AdvLogPbs.CONFIG_GROUP, "rsprofile.main", ClogPbs.READ_PREFIX + retired,
+				(java.lang.reflect.Type) long.class)).thenReturn(1_765_200_000L);
+		}
+		when(config.getConfiguration(AdvLogPbs.CONFIG_GROUP, "rsprofile.main", KillLog.TAG_PREFIX + "kraken"))
+			.thenReturn("31.8|1||kill|412");
+		PersonalBests store = new PersonalBests(config, List.of("rsprofile.main"));
+		Map<String, PbRecord> detailed = new LinkedHashMap<>();
+		for (String boss : List.of("Zulrah", "Vorkath", "Kraken", "Hespori"))
+		{
+			detailed.putAll(store.records(boss));
+		}
+		ClogResult clog = new ClogResult("Tester", Map.of("boss", List.of(new ClogResult.ClogItem(1, 1, null))),
+			Map.of("boss", List.of(1)), Map.of(), null, null);
+		String body = new SyncService(null, new com.google.gson.Gson()).requestBody(42L, null, clog, Map.of(), detailed,
+			"main", -1, null);
+		assertEquals("{\"hespori\":{\"seconds\":40.2,\"source\":\"advlog\"},"
+				+ "\"kraken\":{\"seconds\":31.8,\"source\":\"live\",\"team\":1,\"timer\":\"kill\",\"kc\":412},"
+				+ "\"vorkath\":{\"seconds\":62.4,\"source\":\"clog\"},"
+				+ "\"zulrah\":{\"seconds\":55.8,\"source\":\"clog\",\"read_at\":1765300000}}",
+			new com.google.gson.Gson().fromJson(body, com.google.gson.JsonObject.class).get("pbs_detailed").toString());
+	}
+
+	@Test
 	public void aTeamSizesTimeSaysWhichAsKillclogComDoes()
 	{
 		// RuneLite keeps a raid's best at any size beside each size's own: the size names the time.

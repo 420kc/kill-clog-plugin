@@ -391,7 +391,7 @@ class SyncService
 		// The same bests under Chat Commands' variant key with team sizes kept apart ("chambers of xeric solo" and
 		// "... 5 players"), since solo and team runs rank separately; the collapsed map above stays for display. Each
 		// carries where this client saw it: "store" from RuneLite's own pb store, "advlog" from the Adventure Log's
-		// Counters scroll, "clog" from the Collection Log's line, "live" from a kill seen.
+		// Counters scroll, "clog" from the Collection Log's line (with when it was read), "live" from a kill seen.
 		if (detailedPersonalBests != null && !detailedPersonalBests.isEmpty())
 		{
 			JsonObject detailed = new JsonObject();
@@ -405,6 +405,7 @@ class SyncService
 				if (pb.scale != null) record.addProperty("scale", pb.scale);
 				if (pb.timer != null) record.addProperty("timer", pb.timer);
 				if (pb.kc != null) record.addProperty("kc", pb.kc);
+				if (pb.readAt != null) record.addProperty("read_at", pb.readAt);
 				detailed.add(entry.getKey(), record);
 			}
 			root.add("pbs_detailed", detailed);

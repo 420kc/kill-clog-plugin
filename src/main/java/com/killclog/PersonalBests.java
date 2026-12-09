@@ -270,12 +270,24 @@ final class PersonalBests
 		return list;
 	}
 
-	/** A kept time as the sync sends it; a kill's time with the labels Kill Clog kept beside it. */
+	/**
+	 * A kept time as the sync sends it: a kill's time with the labels Kill Clog kept beside it, a page's reading with
+	 * when it was read.
+	 */
 	private PbRecord record(Kept time)
 	{
-		return time.lane != Lane.LIVE ? new PbRecord(time.seconds, time.lane.source)
-			: PbRecord.live(time.seconds, configManager.getConfiguration(time.lane.group, time.profile,
+		if (time.lane == Lane.LIVE)
+		{
+			return PbRecord.live(time.seconds, configManager.getConfiguration(time.lane.group, time.profile,
 				KillLog.TAG_PREFIX + time.key));
+		}
+		PbRecord pb = new PbRecord(time.seconds, time.lane.source);
+		if (time.lane == Lane.CLOG)
+		{
+			pb.readAt = configManager.getConfiguration(time.lane.group, time.profile, ClogPbs.READ_PREFIX + time.key,
+				(java.lang.reflect.Type) long.class);
+		}
+		return pb;
 	}
 
 	// The plain key first, then solo, then each team size by its players.

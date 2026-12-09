@@ -14,6 +14,7 @@ import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.startsWith;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -109,6 +110,21 @@ public class ClogPbsTest
 		sends(VarPlayerID.COLLECTION_PERSONAL_BEST_TRANSMIT, 104);
 		draws(3);
 		verify(configManager, times(1)).setRSProfileConfiguration("killclog", "pagepb.vorkath", 62.4);
+	}
+
+	@Test
+	public void aReadingIsKeptWithWhenItWasRead()
+	{
+		long before = System.currentTimeMillis() / 1000;
+		page("Vorkath", "Obtained: <col=ffff00>5/6</col>", "Personal Best: <col=ffffff>1:02.40</col>");
+		sends(VarPlayerID.COLLECTION_PERSONAL_BEST_TRANSMIT, 104);
+		draws(1);
+		verify(configManager).setRSProfileConfiguration("killclog", "pagepb.vorkath", 62.4);
+		// In whole seconds, under a name no reader of the times lists.
+		verify(configManager).setRSProfileConfiguration(eq("killclog"), eq("pageread.vorkath"),
+			org.mockito.ArgumentMatchers.<Object>argThat(at -> at instanceof Long && (Long) at >= before
+				&& (Long) at <= System.currentTimeMillis() / 1000));
+		assertTrue(!ClogPbs.READ_PREFIX.startsWith(ClogPbs.KEY_PREFIX));
 	}
 
 	@Test
@@ -242,7 +258,7 @@ public class ClogPbsTest
 		page("Alchemical Hydra", "Obtained: <col=ffff00>10/11</col>", "Personal Best: <col=ffffff>1:41.40</col>");
 		draws(1);
 		verify(configManager).setRSProfileConfiguration("killclog", "pagepb.alchemical hydra", 101.4);
-		verify(configManager, times(1)).setRSProfileConfiguration(anyString(), anyString(), any());
+		verify(configManager, times(1)).setRSProfileConfiguration(anyString(), startsWith("pagepb."), any());
 	}
 
 	@Test
@@ -428,7 +444,7 @@ public class ClogPbsTest
 		sends(VarPlayerID.COLLECTION_PERSONAL_BEST_TRANSMIT, 169);
 		drawsNow(1);
 		ticks();
-		verify(configManager, times(3)).setRSProfileConfiguration(anyString(), anyString(), any());
+		verify(configManager, times(3)).setRSProfileConfiguration(anyString(), startsWith("pagepb."), any());
 	}
 
 	@Test
@@ -591,7 +607,7 @@ public class ClogPbsTest
 		verify(configManager).setRSProfileConfiguration("killclog", "pagepb.sol heredit", 2047.2);
 		verify(configManager).setRSProfileConfiguration("killclog", "pagepb.gauntlet", 366.6);
 		verify(configManager).setRSProfileConfiguration("killclog", "pagepb.corrupted gauntlet", 504.6);
-		verify(configManager, times(4)).setRSProfileConfiguration(anyString(), anyString(), any());
+		verify(configManager, times(4)).setRSProfileConfiguration(anyString(), startsWith("pagepb."), any());
 	}
 
 	@Test

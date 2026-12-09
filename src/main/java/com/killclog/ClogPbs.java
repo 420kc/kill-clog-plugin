@@ -30,13 +30,16 @@ import net.runelite.client.util.Text;
  *
  * A page count (PageCounts) is read by the same two guards.
  *
- * Times are kept under "pagepb.". The older "clogpb." keys could hold another page's time, so they are never read or
- * sent, and each account's are cleared the first time it reads a page.
+ * Times are kept under "pagepb.", each with when it was read under "pageread.": two PCs on one account each keep
+ * their own reading of a page, and the sync sends the date so the later reading stays. The older "clogpb." keys
+ * could hold another page's time, so they are never read or sent, and each account's are cleared the first time it
+ * reads a page.
  */
 final class ClogPbs
 {
 	/* package */ static final String KEY_PREFIX = "pagepb.";
 	/* package */ static final String OLD_PREFIX = "clogpb.";
+	/* package */ static final String READ_PREFIX = "pageread.";
 
 	// Pages whose Personal Best line doesn't yet say which encounter it times (the Nightmare's or Phosani's; which
 	// delve): their times are never read, their counts are.
@@ -251,6 +254,8 @@ final class ClogPbs
 		{
 			clearOldTimes();
 			configManager.setRSProfileConfiguration(AdvLogPbs.CONFIG_GROUP, KEY_PREFIX + key, seconds);
+			configManager.setRSProfileConfiguration(AdvLogPbs.CONFIG_GROUP, READ_PREFIX + key,
+				System.currentTimeMillis() / 1000);
 		}
 	}
 
