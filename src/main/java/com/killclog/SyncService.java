@@ -337,8 +337,9 @@ class SyncService
 	/**
 	 * The request's body, as the server's ingest reads it:
 	 * {@code { account_hash, account_type?, unique_obtained?, unique_total?, activities?, pbs?, pbs_detailed?, clog:
-	 * [{item_id, quantity, categories[], obtained_at?, obtained_kc?, obtained_from?}], client_version, clan? }}, and
-	 * on a Hardcore Worlds world {@code world, run_started_at, run_start_xp?}. The caller adds the rest.
+	 * [{item_id, quantity, categories[], obtained_at?, obtained_kc?, obtained_from?}], client_version, clan?,
+	 * page_counts? }}, and on a Hardcore Worlds world {@code world, run_started_at, run_start_xp?}. The caller adds
+	 * the rest.
 	 * An item on several pages is one entry; entries go by item id, so the same store always sends the same body.
 	 */
 	private JsonObject buildBody(long accountHash, @Nullable AccountType accountType,
