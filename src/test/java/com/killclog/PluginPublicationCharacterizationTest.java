@@ -456,6 +456,28 @@ public class PluginPublicationCharacterizationTest
 		assertEquals(1, syncs.size());
 	}
 
+	// A reset is read from the XP and the game's own count of the log, and a count read before the log's size says
+	// nothing: handed over as zero it would read as every item gone.
+	@Test
+	public void aHardcoreWorldHandsItsXpAndTheGamesCountOfTheLogEachSettledTick() throws Exception
+	{
+		world(net.runelite.api.WorldType.MEMBERS, net.runelite.api.WorldType.HARDCORE_MAIN);
+		when(client.getOverallExperience()).thenReturn(5_000_000L);
+		when(client.getVarpValue(VarPlayerID.COLLECTION_COUNT)).thenReturn(5);
+		ticks(12);
+		verify(localClogCache, atLeastOnce()).startOverOnReset(any(), eq(5_000_000L), eq(-1));
+		verify(localClogCache, never()).startOverOnReset(any(), anyLong(), eq(5));
+
+		when(client.getVarpValue(VarPlayerID.COLLECTION_COUNT_MAX)).thenReturn(10);
+		ticks(1);
+		verify(localClogCache).startOverOnReset(any(), eq(5_000_000L), eq(5));
+		verify(chatNotifier, never()).send(eq(ChatNotice.SYNC_RESULT), org.mockito.ArgumentMatchers.contains("started your Collection Log over"));
+
+		when(localClogCache.startOverOnReset(any(), anyLong(), anyInt())).thenReturn(true);
+		ticks(1);
+		verify(chatNotifier).send(eq(ChatNotice.SYNC_RESULT), org.mockito.ArgumentMatchers.contains("started your Collection Log over"));
+	}
+
 	// The Hardcore Worlds reading is each push's own, taken as it gathers, so a login on another world
 	// never sends the last login's "world": "hardcore" or its XP.
 	@Test

@@ -30,8 +30,8 @@ class PlayerClogData
 	 */
 	boolean firstPartySetupComplete;
 	// Hardcore Worlds: the character's total XP and the game's own Collection Log count as last seen there, and when
-	// a reset started this log over and at what XP (null and 0 for the first run). Both only ever grow, so a fall is
-	// a reset.
+	// a reset started this log over and at what XP (null and 0 for the first run). Both are the highest reading that
+	// stood, and a reset is read against them (LocalClogCache.startOverOnReset).
 	long overallXp;
 	int runCount;
 	String runStartedAt;

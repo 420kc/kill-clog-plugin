@@ -1131,24 +1131,40 @@ public class LocalClogCache
 		return result;
 	}
 
+	// Hardcore Worlds: how many readings running have agreed, whose log they were, their count and their XP.
+	private static final int STOOD = 5;
+	private int stood;
+	private PlayerClogData read;
+	private int readCount;
+	private final long[] readXp = new long[STOOD];
+
 	/**
 	 * Hardcore Worlds: a reset sends the character back to Tutorial Island with nothing, so its total XP falls and so
 	 * does the game's own count of its Collection Log ({@code counted}, below zero when the game hasn't said). The
-	 * own log then starts over, dated, and the game's own Collection Log fills it again; true when it did. With both
-	 * counts held, the XP falling beside a count that stands is one odd reading, never a reset; and the count falling
-	 * by itself is a reset made on another PC, whose XP has since passed what this one saw (a slot or two the game
-	 * retires is not one). Read only once the world has settled, so a login's stats are all in; {@code save} keeps a
-	 * higher reading on disk (once a login), so a reset across a relog is still seen.
+	 * own log then starts over, dated, and the game's own Collection Log fills it again; true when it did. Either
+	 * fall is a reset: the XP below the highest kept, or the count more than two below it, which is a reset made on
+	 * another PC whose XP has since passed what this one saw (a slot or two the game retires is not one). One reading
+	 * decides nothing, low or high: {@link #STOOD} ticks running must show the same count and no lower XP. The XP
+	 * that fell is then the highest of them, and the XP kept the lowest. The first reading of a streak to stand is
+	 * saved when it is higher, so a reset across a relog is still seen. Read only once the world has settled.
 	 */
-	public synchronized boolean startOverOnReset(String playerName, long overallXp, int counted, boolean save)
+	public synchronized boolean startOverOnReset(String playerName, long overallXp, int counted)
 	{
 		PlayerClogData data = ownLog(playerName);
 		if (data == null || overallXp <= 0)
 		{
 			return false;
 		}
-		boolean reset = counted < 0 || data.runCount <= 0 ? overallXp < data.overallXp
-			: counted + 2 < data.runCount || overallXp < data.overallXp && counted < data.runCount;
+		stood = data == read && counted == readCount && overallXp >= readXp[(stood - 1) % STOOD] ? stood + 1 : 1;
+		read = data;
+		readCount = counted;
+		readXp[(stood - 1) % STOOD] = overallXp;
+		if (stood < STOOD)
+		{
+			return false;
+		}
+		long xp = readXp[stood % STOOD];
+		boolean reset = overallXp < data.overallXp || counted >= 0 && data.runCount > 0 && counted + 2 < data.runCount;
 		if (reset)
 		{
 			PlayerClogData fresh = new PlayerClogData();
@@ -1158,18 +1174,15 @@ public class LocalClogCache
 			fresh.categories = new HashMap<>();
 			fresh.obtained = new HashMap<>();
 			fresh.runStartedAt = Instant.now().toString();
-			fresh.runStartXp = overallXp;
+			fresh.runStartXp = xp;
 			sessionFinds.reset();
 			own.put(activeHashKey, fresh);
 			data = fresh;
 		}
-		long before = data.overallXp;
-		boolean rose = overallXp > before || counted > data.runCount;
-		data.overallXp = Math.max(before, overallXp);
+		boolean rose = xp > data.overallXp || counted > data.runCount;
+		data.overallXp = Math.max(data.overallXp, xp);
 		data.runCount = Math.max(data.runCount, counted);
-		// Saved on a reset, once a login on the settle tick when a reading rose, and for the first reading a log gets:
-		// a log set up after its world settled kept 0 on disk, so a reset across the next relog went unseen.
-		if (reset || rose && (save || before == 0))
+		if (reset || rose && stood == STOOD)
 		{
 			submitSave(activeHashKey, true, data);
 		}

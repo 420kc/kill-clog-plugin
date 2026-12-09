@@ -194,9 +194,9 @@ public class FirstFindsTest
 	public void aNewHardcoreRunStartsFromItsOwnCount()
 	{
 		read(1);
-		assertFalse(cache.startOverOnReset("Tester", 1000, -1, true));
+		assertFalse(LocalClogCacheTest.stood(cache, "Tester", 1000, -1));
 		count(2);
-		assertTrue(cache.startOverOnReset("Tester", 10, -1, true));
+		assertTrue(LocalClogCacheTest.stood(cache, "Tester", 10, -1));
 		read(2);
 		assertNull(date(2));
 	}

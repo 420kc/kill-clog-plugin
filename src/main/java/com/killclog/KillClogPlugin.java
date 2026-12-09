@@ -781,7 +781,7 @@ public class KillClogPlugin extends Plugin
 			accountActivated = true;
 			ownLogServing(activeCache, session.getName());
 		}
-		ownLogLines(session, hardcoreXp, settledNow);
+		ownLogLines(session, hardcoreXp);
 		recheckAccountType(session);
 		if (sessionState.pendingCaRead() && captureLocalCa())
 		{
@@ -795,12 +795,12 @@ public class KillClogPlugin extends Plugin
 	}
 
 	/** A Hardcore Worlds reset starts your log over, and a name change takes it along; each says so in chat. */
-	private void ownLogLines(Session session, long hardcoreXp, boolean settledNow)
+	private void ownLogLines(Session session, long hardcoreXp)
 	{
 		String hardcoreName = session.getName();
 		// The log's size arrives with its count, so a count read before either did says nothing.
 		int counted = client.getVarpValue(VarPlayerID.COLLECTION_COUNT_MAX) > 0 ? client.getVarpValue(VarPlayerID.COLLECTION_COUNT) : -1;
-		if (hardcoreXp > 0 && localClogCache.startOverOnReset(hardcoreName, hardcoreXp, counted, settledNow))
+		if (hardcoreXp > 0 && localClogCache.startOverOnReset(hardcoreName, hardcoreXp, counted))
 		{
 			chatNotifier.send(ChatNotice.SYNC_RESULT, "Kill Clog started your Collection Log over for your new run.");
 			// This tick's counter reads went to the run that ended: the fresh log takes the new run's, gambles too.
