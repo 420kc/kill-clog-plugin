@@ -465,6 +465,7 @@ public class PluginPublicationCharacterizationTest
 		when(client.getOverallExperience()).thenReturn(5_000_000L);
 		when(client.getVarpValue(VarPlayerID.COLLECTION_COUNT)).thenReturn(5);
 		ticks(12);
+		verify(localClogCache, atLeastOnce()).startOverOnReset(any(), eq(0L), anyInt());
 		verify(localClogCache, atLeastOnce()).startOverOnReset(any(), eq(5_000_000L), eq(-1));
 		verify(localClogCache, never()).startOverOnReset(any(), anyLong(), eq(5));
 

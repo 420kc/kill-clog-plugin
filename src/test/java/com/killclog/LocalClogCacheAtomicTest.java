@@ -134,6 +134,28 @@ public class LocalClogCacheAtomicTest
 		assertEquals("and the next failure starts from the short wait", 5_000L, (long) writer.waits.get(writer.waits.size() - 1));
 	}
 
+	// The XP rises every tick of play: the reading that stood is written once, never each higher one after it.
+	@Test
+	public void aRiseAfterTheReadingThatStoodWritesNothing() throws Exception
+	{
+		File directory = temporaryFolder.newFolder();
+		CapturingScheduledDebounceService writer = new CapturingScheduledDebounceService();
+		LocalClogCache cache = new LocalClogCache(failing(), writer);
+		cache.open(() -> TestFolders.folder(directory));
+		assertTrue(StoreLogin.activate(cache, "Tester", 77L));
+		cache.cacheOwnLog(result(2));
+		writer.runQueued();
+		assertEquals(0, writer.waiting());
+		assertFalse(LocalClogCacheTest.stood(cache, "Tester", 5_000_000, 1));
+		assertEquals("the reading that stood is kept", 1, writer.waiting());
+		writer.runQueued();
+		for (int tick = 1; tick <= 20; tick++)
+		{
+			assertFalse(cache.startOverOnReset("Tester", 5_000_000 + tick, 1));
+		}
+		assertEquals(0, writer.waiting());
+	}
+
 	@Test
 	public void aPluginStopTriesAFailedSaveOnceMoreAndStartsNoSecondRoundOfTries() throws Exception
 	{

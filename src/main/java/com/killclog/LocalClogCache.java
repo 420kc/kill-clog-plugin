@@ -1156,13 +1156,15 @@ public class LocalClogCache
 	 * another PC whose XP has since passed what this one saw (a slot or two the game retires is not one). One reading
 	 * decides nothing, low or high: {@link #STOOD} ticks running must show the same count and no lower XP. The XP
 	 * that fell is then the highest of them, and the XP kept the lowest. The first reading of a streak to stand is
-	 * saved when it is higher, so a reset across a relog is still seen. Read only once the world has settled.
+	 * saved when it is higher, so a reset across a relog is still seen. A tick with no reading ({@code overallXp} zero
+	 * or less: the world has not settled) ends the streak.
 	 */
 	public synchronized boolean startOverOnReset(String playerName, long overallXp, int counted)
 	{
-		PlayerClogData data = ownLog(playerName);
-		if (data == null || overallXp <= 0)
+		PlayerClogData data = overallXp > 0 ? ownLog(playerName) : null;
+		if (data == null)
 		{
+			read = null;
 			return false;
 		}
 		stood = data == read && counted == readCount && overallXp >= readXp[(stood - 1) % STOOD] ? stood + 1 : 1;

@@ -809,7 +809,7 @@ public class KillClogPlugin extends Plugin
 		String hardcoreName = session.getName();
 		// The log's size arrives with its count, so a count read before either did says nothing.
 		int counted = client.getVarpValue(VarPlayerID.COLLECTION_COUNT_MAX) > 0 ? client.getVarpValue(VarPlayerID.COLLECTION_COUNT) : -1;
-		if (hardcoreXp > 0 && localClogCache.startOverOnReset(hardcoreName, hardcoreXp, counted))
+		if (localClogCache.startOverOnReset(hardcoreName, hardcoreXp, counted))
 		{
 			chatNotifier.send(ChatNotice.SYNC_RESULT, "Kill Clog started your Collection Log over for your new run.");
 			// This tick's counter reads went to the run that ended: the fresh log takes the new run's, gambles too.

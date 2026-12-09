@@ -791,6 +791,22 @@ public class LocalClogCacheTest
 		assertFalse("once", cache.startOverOnReset("Tester", 1_161, 0));
 	}
 
+	// Four odd readings before a hop and one after it were five running: the ticks between, while the world had not
+	// settled, handed nothing over and broke no streak.
+	@Test
+	public void aTickWithNoReadingEndsTheStreak() throws Exception
+	{
+		LocalClogCache cache = hardcoreAt(temporaryFolder.newFolder(), 5_000_000, 50);
+		for (int tick = 0; tick < 4; tick++)
+		{
+			assertFalse(cache.startOverOnReset("Tester", 1_154, 0));
+		}
+		assertFalse("the world has not settled", cache.startOverOnReset("Tester", 0, -1));
+		assertFalse("the next reading is the first of its own streak", cache.startOverOnReset("Tester", 1_154, 0));
+		assertEquals(2, cache.ownLogForSync("Tester").getObtainedItems().get("hats").size());
+		assertTrue("and five running still say so", stood(cache, "Tester", 1_154, 0));
+	}
+
 	// 2.8.7 saw this one; a count that had to fall too missed it for good, and the next walk dated the new run's
 	// items from the ended one.
 	@Test
