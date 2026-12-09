@@ -401,6 +401,58 @@ public class LookupOutageTest
 	}
 
 	@Test
+	public void aFailedSourceRestsThirtySecondsThenIsAskedAgain() throws Exception
+	{
+		OkHttpClient client = client(url -> new Object[]{503, ""});
+		RuneProfileService runeProfile = new RuneProfileService(client, new Gson(), null);
+		assertNull(get(runeProfile.lookupClog("Marni")));
+		assertEquals(1, hits("/collection-log"));
+		assertNull(get(runeProfile.lookupClog("Marni")));
+		assertEquals("inside the wait, no request", 1, hits("/collection-log"));
+		HttpUtil.Lane<ClogResult> lane = TestViews.field(runeProfile, "clogs");
+		lane.failed.replaceAll((name, at) -> at - 31_000);
+		assertNull(get(runeProfile.lookupClog("Marni")));
+		assertEquals("thirty seconds on, asked again", 2, hits("/collection-log"));
+	}
+
+	@Test
+	public void templeAndRuneProfileAreAskedDirectly() throws Exception
+	{
+		OkHttpClient client = client(url -> null);
+		get(new ClogService(client, new Gson(), LocalClogCacheTest.ready()).lookup("Marni"));
+		get(new RuneProfileService(client, new Gson(), null).lookupClog("Marni"));
+		assertTrue(hits("https://templeosrs.com/api/") > 0);
+		assertTrue(hits("https://api.runeprofile.com/v1/accounts/") > 0);
+		assertEquals("never through killclog.com", 0, hits("killclog.com"));
+	}
+
+	@Test
+	public void templesLateAnswerStillMeetsThePlayersOwnSync() throws Exception
+	{
+		CompletableFuture<ClogResult> temple = new CompletableFuture<>();
+		ClogResult sync = TestViews.log("Synced", Map.of("zulrah", 5), Map.of("zulrah", 5));
+		ClogProviderFanout.Answers answers = ClogProviderFanout.answers(false, () -> temple,
+			() -> CompletableFuture.completedFuture(null), () -> CompletableFuture.completedFuture(sync));
+		assertEquals(5, ClogResult.coverageCount(get(answers.first)));
+		temple.complete(TestViews.log("From Temple", Map.of("zulrah", 5), Map.of("zulrah", 2)));
+		assertEquals("the fuller sync still leads", 5, ClogResult.coverageCount(get(answers.late)));
+	}
+
+	@Test
+	public void aHiscoreAnswerIsAskedForAgainAfterTwoMinutes()
+	{
+		HiscoreService service = new HiscoreService(null, new Gson());
+		HiscoreResult result = service.parseHiscoreBody(HiscoreParsingTest.OVERALL_ONLY, AccountType.REGULAR);
+		long now = System.currentTimeMillis();
+		service.cacheResult("Marni", result, false, now - 119_000);
+		assertFalse(service.isStale("Marni"));
+		service.cacheResult("Marni", result, false, now - 121_000);
+		assertTrue(service.isStale("marni"));
+		assertNotNull("still shown while it is asked for again", service.getCached("Marni"));
+		assertTrue("a name never looked up", service.isStale("Zezima"));
+	}
+
+	@Test
 	public void aLookupThatHearsThereIsNoLogDoesNotPutTheKeptCopyBack() throws Exception
 	{
 		// The copy from an earlier session is still kept when the panel asks, with hiscores it already holds: that
