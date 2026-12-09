@@ -390,6 +390,18 @@ public class ClogResultTest
 			marked.isFromTemple() && marked.isFromRuneProfile() && marked.isFromKillclog() && marked.isFromLocal());
 	}
 
+	@Test
+	public void anItemFilledFromAnEarlierRecordKeepsItsOwnDateAndKill()
+	{
+		ClogResult.ClogItem earlier = new ClogResult.ClogItem(1, 1, "2025-05-05", 40, "Zulrah");
+		assertEquals(new ClogResult.ClogItem(1, 2, "2026-01-01", 99, "Vorkath"),
+			new ClogResult.ClogItem(1, 2, "2026-01-01", 99, "Vorkath").filledFrom(earlier));
+		assertEquals("what it doesn't know comes from the earlier record, the count and its boss together",
+			new ClogResult.ClogItem(1, 2, "2025-05-05", 40, "Zulrah"), new ClogResult.ClogItem(1, 2, null).filledFrom(earlier));
+		ClogResult.ClogItem alone = new ClogResult.ClogItem(1, 2, null);
+		assertSame(alone, alone.filledFrom(null));
+	}
+
 	private static ClogResult result(
 		String name,
 		int obtainedCount,
