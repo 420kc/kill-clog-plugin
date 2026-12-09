@@ -733,6 +733,12 @@ public class ClogService
 	 */
 	public CompletableFuture<String> lookupRsn(String playerName)
 	{
+		// A TempleOSRS that just couldn't be reached for this player isn't asked for their name either.
+		Temple seen = temple(RsnInputPolicy.key(playerName));
+		if (seen.unreached && within(seen.failed, HttpUtil.Lane.FAILURE_TTL_MS))
+		{
+			return CompletableFuture.completedFuture(null);
+		}
 		return fetchStats(URLEncoder.encode(playerName, StandardCharsets.UTF_8))
 			.thenApply(stats -> stats != null ? stats.canonicalName : null);
 	}

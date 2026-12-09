@@ -374,6 +374,33 @@ public class LookupOutageTest
 	}
 
 	@Test
+	public void aTempleThatCouldNotBeReachedIsNotAskedForTheNameEither() throws Exception
+	{
+		OkHttpClient down = client(url -> new Object[]{503, ""});
+		ClogService service = new ClogService(down, new Gson(), LocalClogCacheTest.ready());
+		assertNull(get(service.lookup("Marni")));
+		int asked = hits("player_stats");
+		assertNull(get(service.lookupRsn("Marni")));
+		assertEquals("inside the wait, no request", asked, hits("player_stats"));
+		get(service.lookupRsn("Zezima"));
+		assertEquals("another player is still asked about", asked + 1, hits("player_stats"));
+		Map<String, Object> seen = TestViews.field(service, "temple");
+		long failed = TestViews.field(seen.get("marni"), "failed");
+		TestViews.set(seen.get("marni"), "failed", failed - 31_000L);
+		get(service.lookupRsn("Marni"));
+		assertEquals("half a minute on, the name is asked for again", asked + 2, hits("player_stats"));
+
+		// Its answer that a player has no log is an answer: their name is still asked for.
+		hits.clear();
+		OkHttpClient noLog = client(url -> url.contains("player_collection_log") ? new Object[]{200, NO_LOG} : null);
+		ClogService answered = new ClogService(noLog, new Gson(), LocalClogCacheTest.ready());
+		assertNull(get(answered.lookup("Marni")));
+		int before = hits("player_stats");
+		get(answered.lookupRsn("Marni"));
+		assertEquals(before + 1, hits("player_stats"));
+	}
+
+	@Test
 	public void aLookupThatHearsThereIsNoLogDoesNotPutTheKeptCopyBack() throws Exception
 	{
 		// The copy from an earlier session is still kept when the panel asks, with hiscores it already holds: that
