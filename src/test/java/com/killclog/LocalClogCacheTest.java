@@ -1456,6 +1456,32 @@ public class LocalClogCacheTest
 		assertTrue("and the copy in memory still serves", cache.ownLogHasItems("Tester"));
 	}
 
+	// A page of the log's own list that is no list loaded, then failed every sync and every look at the log.
+	@Test
+	public void aSavedLogWhoseListOfPagesIsDamagedIsSetAsideToo() throws Exception
+	{
+		for (String page : new String[]{"null", "[2978,null]"})
+		{
+			File dir = temporaryFolder.newFolder();
+			LocalClogCache cache = onDisk(dir);
+			assertTrue(StoreLogin.activate(cache, "Tester", HASH));
+			cache.cacheOwnLog(clog("Tester", categoryItems("hats", 2978), obtainedItems("hats", 2978)));
+			StoreLogin.logout(cache);
+			File file = ownFile(dir, HASH);
+			String saved = Files.readString(file.toPath());
+			// The list of pages comes before the obtained items in a saved log, so the first "hats" is its page.
+			int at = saved.indexOf("\"hats\":[2978]");
+			assertTrue(saved, at > 0 && saved.indexOf("\"categories\"") < at && at < saved.indexOf("\"obtained\""));
+			Files.writeString(file.toPath(), saved.substring(0, at) + "\"hats\":" + page + saved.substring(at + 13));
+
+			LocalClogCache reloaded = onDisk(dir);
+			assertTrue(StoreLogin.activate(reloaded, "Tester", HASH));
+			assertEquals(page, 1, dir.list((folder, name) -> name.startsWith(".unreadable-")).length);
+			assertFalse(reloaded.ownLogHasItems("Tester"));
+			assertNull("as a log never saved: nothing left to fail on", reloaded.toClogResult("Tester", Map.of()));
+		}
+	}
+
 	@Test
 	public void aFreshReadOfALogRenamedOnAnotherClientLeavesTheOldNameToNobody() throws Exception
 	{

@@ -270,10 +270,12 @@ public class LocalClogCache
 		try
 		{
 			bumpLastChanged(data, newestObtainedDate(data.obtained));
+			data.categories.values().forEach(page -> page.forEach(Integer::intValue));
 		}
 		catch (RuntimeException e)
 		{
-			// A page or item that isn't one is damage too, like bytes that don't parse.
+			// A page or item that isn't one, obtained or in the log's own list, is damage too, like bytes that don't
+			// parse.
 			return null;
 		}
 		return data;
