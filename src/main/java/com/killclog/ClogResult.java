@@ -134,6 +134,9 @@ public class ClogResult
 		this.uniqueTotal = source.uniqueTotal;
 		this.highGambles = source.highGambles;
 		this.pageCounts = new HashMap<>(source.pageCounts);
+		this.fromTemple = source.fromTemple;
+		this.fromRuneProfile = source.fromRuneProfile;
+		this.fromKillclog = source.fromKillclog;
 		this.fromLocal = source.fromLocal;
 		this.templeEhp = source.templeEhp;
 		this.templeEhc = source.templeEhc;
@@ -244,9 +247,6 @@ public class ClogResult
 		});
 		ClogResult copy = new ClogResult(this, providerAccountType, obtained, categories);
 		copy.uniqueTotal = Math.max(uniqueTotal, slots.size());
-		copy.fromTemple = fromTemple;
-		copy.fromRuneProfile = fromRuneProfile;
-		copy.fromKillclog = fromKillclog;
 		return copy;
 	}
 
