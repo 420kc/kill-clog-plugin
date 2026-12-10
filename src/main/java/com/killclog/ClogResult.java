@@ -189,6 +189,12 @@ public class ClogResult
 			temple, runeProfile, killclog, providerAccountType);
 	}
 
+	/** This log with the account type its site's profile names, on a copy; itself when there is none to give. */
+	ClogResult withAccountType(AccountType type)
+	{
+		return type == null ? this : new ClogResult(this, type);
+	}
+
 	/**
 	 * This log on the game's own pages: each page the game has lists the game's items and holds every item the log
 	 * has, wherever the source filed it, as the game counts an item on every page that lists it. TempleOSRS files

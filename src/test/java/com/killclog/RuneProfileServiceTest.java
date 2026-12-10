@@ -136,6 +136,7 @@ public class RuneProfileServiceTest
 		clogCache().put("cached", cached);
 		longCache("clogFetchTimes").put("cached", 0L);
 		longCache("clogNotFoundTimes").put("cached", System.currentTimeMillis());
+		longCache("summaryNotFoundTimes").put("cached", System.currentTimeMillis());
 
 		assertSame(cached, service.lookupClog("cached").join());
 	}
@@ -226,7 +227,7 @@ public class RuneProfileServiceTest
 			+ "]}"
 			+ "]}"
 			+ "]}";
-		ClogResult r = service.parseCollectionLogOutcome("TestPlayer", json, null).result;
+		ClogResult r = service.parseCollectionLogOutcome("TestPlayer", json).result;
 		assertNotNull(r);
 		assertTrue(r.isFromRuneProfile());
 		assertFalse(r.isFromTemple());
@@ -262,7 +263,7 @@ public class RuneProfileServiceTest
 			+ "]}"
 			+ "]}"
 			+ "]}";
-		ClogResult r = service.parseCollectionLogOutcome("multi", json, null).result;
+		ClogResult r = service.parseCollectionLogOutcome("multi", json).result;
 		assertNotNull(r);
 		assertEquals(2, r.getCategoryItems().size());
 		assertTrue(r.getCategoryItems().containsKey("vorkath"));
@@ -283,7 +284,7 @@ public class RuneProfileServiceTest
 			+ "]}"
 			+ "]}"
 			+ "]}";
-		assertNull(service.parseCollectionLogOutcome("dry", json, null).result);
+		assertNull(service.parseCollectionLogOutcome("dry", json).result);
 	}
 
 	@Test
@@ -296,7 +297,7 @@ public class RuneProfileServiceTest
 			+ "]}"
 			+ "]}"
 			+ "]}";
-		ClogResult result = service.parseCollectionLogOutcome("inconsistent-root", json, null).result;
+		ClogResult result = service.parseCollectionLogOutcome("inconsistent-root", json).result;
 		assertNotNull(result);
 		assertTrue(result.isFromRuneProfile());
 		assertEquals(1, result.getObtainedItems().get("cerberus").size());
@@ -307,7 +308,7 @@ public class RuneProfileServiceTest
 	{
 		String json = "{\"obtained\":1,\"total\":5,\"tabs\":[{\"name\":\"Bosses\",\"pages\":[{\"name\":\"Zilyana\",\"items\":["
 			+ "{\"id\":{},\"name\":\"A\",\"quantity\":1},{\"id\":2,\"name\":\"B\",\"quantity\":1}]}]}]}";
-		assertNull(service.parseCollectionLogOutcome("garbled", json, null).result);
+		assertNull(service.parseCollectionLogOutcome("garbled", json).result);
 	}
 
 	@Test
@@ -320,7 +321,7 @@ public class RuneProfileServiceTest
 			+ "]}"
 			+ "]}"
 			+ "]}";
-		assertNull(service.parseCollectionLogOutcome("invalid", json, null).result);
+		assertNull(service.parseCollectionLogOutcome("invalid", json).result);
 	}
 
 	@Test
@@ -706,25 +707,12 @@ public class RuneProfileServiceTest
 			+ "]}"
 			+ "]}"
 			+ "]}";
-		ClogResult r = service.parseCollectionLogOutcome("names", json, null).result;
+		ClogResult r = service.parseCollectionLogOutcome("names", json).result;
 		assertNotNull(r);
 		// Item 12921 has a name and is considered resolved.
 		assertTrue(r.isItemResolved(12921));
 		// Item 12922 has no name field and remains unresolved.
 		assertFalse(r.isItemResolved(12922));
-	}
-
-	@Test
-	public void testParseClogProviderAccountType()
-	{
-		String json = "{\"obtained\":1,\"total\":10,\"tabs\":["
-			+ "{\"name\":\"Bosses\",\"pages\":["
-			+ "{\"name\":\"Graardor\",\"items\":[{\"id\":1,\"name\":\"B\",\"quantity\":1}]}"
-			+ "]}"
-			+ "]}";
-		ClogResult r = service.parseCollectionLogOutcome("gim", json, AccountType.GROUP_IRONMAN).result;
-		assertNotNull(r);
-		assertEquals(AccountType.GROUP_IRONMAN, r.getProviderAccountType());
 	}
 
 	@Test
@@ -735,7 +723,7 @@ public class RuneProfileServiceTest
 			+ "{\"name\":\"Graardor\",\"items\":[{\"id\":1,\"name\":\"B\",\"quantity\":1}]}"
 			+ "]}"
 			+ "]}";
-		ClogResult r = service.parseCollectionLogOutcome("nodate", json, null).result;
+		ClogResult r = service.parseCollectionLogOutcome("nodate", json).result;
 		assertNotNull(r);
 		assertNull(r.getLastChanged());
 		assertNull(r.getProviderAccountType());
@@ -744,7 +732,7 @@ public class RuneProfileServiceTest
 	@Test
 	public void testParseClogEmptyTabs()
 	{
-		assertNull(service.parseCollectionLogOutcome("empty", "{\"obtained\":0,\"total\":0,\"tabs\":[]}", null).result);
+		assertNull(service.parseCollectionLogOutcome("empty", "{\"obtained\":0,\"total\":0,\"tabs\":[]}").result);
 	}
 
 	@Test
@@ -755,26 +743,26 @@ public class RuneProfileServiceTest
 			+ "{\"name\":\"Cerberus\",\"items\":[]}"
 			+ "]}"
 			+ "]}";
-		assertNull(service.parseCollectionLogOutcome("empty-page", json, null).result);
+		assertNull(service.parseCollectionLogOutcome("empty-page", json).result);
 	}
 
 	@Test
 	public void testParseClogMissingTabs()
 	{
-		assertNull(service.parseCollectionLogOutcome("none", "{\"obtained\":0,\"total\":0}", null).result);
+		assertNull(service.parseCollectionLogOutcome("none", "{\"obtained\":0,\"total\":0}").result);
 	}
 
 	@Test
 	public void testParseClogTabsNotArray()
 	{
-		assertNull(service.parseCollectionLogOutcome("bad", "{\"tabs\":{}}", null).result);
+		assertNull(service.parseCollectionLogOutcome("bad", "{\"tabs\":{}}").result);
 	}
 
 	@Test
 	public void testParseClogGarbage()
 	{
-		assertNull(service.parseCollectionLogOutcome("x", "not json at all", null).result);
-		assertNull(service.parseCollectionLogOutcome("x", "", null).result);
+		assertNull(service.parseCollectionLogOutcome("x", "not json at all").result);
+		assertNull(service.parseCollectionLogOutcome("x", "").result);
 	}
 
 	@Test
@@ -786,7 +774,7 @@ public class RuneProfileServiceTest
 			+ "{\"name\":\"Zilyana\",\"items\":[42,{\"id\":1,\"name\":\"A\",\"quantity\":1}]}"
 			+ "]}"
 			+ "]}";
-		ClogResult r = service.parseCollectionLogOutcome("partial", json, null).result;
+		ClogResult r = service.parseCollectionLogOutcome("partial", json).result;
 		assertNotNull(r);
 		assertEquals(1, r.getObtainedItems().get("zilyana").size());
 	}
@@ -800,7 +788,7 @@ public class RuneProfileServiceTest
 			+ "{\"items\":[{\"id\":1,\"name\":\"X\",\"quantity\":1}]}"
 			+ "]}"
 			+ "]}";
-		ClogResult r = service.parseCollectionLogOutcome("nopage", json, null).result;
+		ClogResult r = service.parseCollectionLogOutcome("nopage", json).result;
 		// No valid pages means empty categories, so parsing returns null.
 		assertNull(r);
 	}

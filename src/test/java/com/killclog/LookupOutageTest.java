@@ -23,6 +23,8 @@ public class LookupOutageTest
 	private static final String RUNEPROFILE_LOG = "{\"obtained\":1,\"total\":1700,\"tabs\":[{\"name\":\"Bosses\","
 		+ "\"pages\":[{\"name\":\"Zulrah\",\"items\":[{\"id\":1,\"name\":\"x\",\"quantity\":1}]}]}]}";
 
+	private static final String GROUP_PROFILE = "{\"accountType\":{\"key\":\"GROUP_IRONMAN\"}}";
+
 	@Rule
 	public TemporaryFolder temporaryFolder = new TemporaryFolder();
 
@@ -57,6 +59,18 @@ public class LookupOutageTest
 	{
 		return "{\"data\":{\"player_name_with_capitalization\":\"" + name + "\",\"game_mode\":0,"
 			+ "\"last_changed\":\"2026-09-06 12:00:00\",\"items\":{" + items + "}}}";
+	}
+
+	private static void pause(int ms)
+	{
+		try
+		{
+			Thread.sleep(ms);
+		}
+		catch (InterruptedException e)
+		{
+			Thread.currentThread().interrupt();
+		}
 	}
 
 	@Test
@@ -248,6 +262,115 @@ public class LookupOutageTest
 		assertFalse(session.logUnanswered("Zezima"));
 		when(runeProfile.clogUnanswered("Zezima")).thenReturn(true);
 		assertTrue(session.logUnanswered("Zezima"));
+	}
+
+	@Test
+	public void aRuneProfileLogTakesItsAccountTypeFromTheProfileWhicheverLandsFirst() throws Exception
+	{
+		for (int profileDelay : new int[]{0, 400})
+		{
+			OkHttpClient client = client(url ->
+			{
+				boolean log = url.endsWith("/collection-log");
+				pause(log ? 150 : profileDelay);
+				return new Object[]{200, log ? RUNEPROFILE_LOG : GROUP_PROFILE};
+			});
+			ClogResult log = get(new RuneProfileService(client, new Gson(), null).lookupClog("Foo"));
+			assertEquals("profile after " + profileDelay + " ms", AccountType.GROUP_IRONMAN, log.getProviderAccountType());
+		}
+		// A profile that fails or has no such player never holds the log back.
+		for (int code : new int[]{503, 404})
+		{
+			OkHttpClient client = client(url -> url.endsWith("/collection-log") ? new Object[]{200, RUNEPROFILE_LOG}
+				: new Object[]{code, ""});
+			ClogResult log = get(new RuneProfileService(client, new Gson(), null).lookupClog("Foo"));
+			assertNotNull("profile " + code, log);
+			assertNull(log.getProviderAccountType());
+		}
+	}
+
+	@Test
+	public void aSlowOrFailedProfileNeverCostsTheLogAndLendsItsTypeOnceHeld() throws Exception
+	{
+		long wait = RuneProfileService.profileWaitMs;
+		assertTrue("under the panel's hold, so the card draws once", wait < LookupSession.CLOG_HOLD_MS);
+		RuneProfileService.profileWaitMs = 200;
+		try
+		{
+			int[] profile = {200};
+			int[] delay = {900};
+			int[] logDelay = {0};
+			OkHttpClient client = client(url ->
+			{
+				if (url.endsWith("/collection-log"))
+				{
+					pause(logDelay[0]);
+					return new Object[]{200, RUNEPROFILE_LOG};
+				}
+				pause(delay[0]);
+				return new Object[]{profile[0], GROUP_PROFILE};
+			});
+			RuneProfileService runeProfile = new RuneProfileService(client, new Gson(), null);
+			// The profile is slower than a log waits for it: the log comes without a type, not later and not lost.
+			long asked = System.currentTimeMillis();
+			ClogResult first = get(runeProfile.lookupClog("Foo"));
+			assertNotNull(first);
+			assertNull(first.getProviderAccountType());
+			assertTrue("not held for the profile", System.currentTimeMillis() - asked < 800);
+			// Once the profile is held, the same kept log reads with its type: the log is not asked for again.
+			pause(1100);
+			assertEquals(AccountType.GROUP_IRONMAN, get(runeProfile.lookupClog("Foo")).getProviderAccountType());
+			assertEquals(1, hits("/collection-log"));
+
+			// A profile call that fails leaves the log without a type only until the profile loads.
+			delay[0] = 0;
+			profile[0] = 503;
+			RuneProfileService other = new RuneProfileService(client, new Gson(), null);
+			assertNull(get(other.lookupClog("Bar")).getProviderAccountType());
+			HttpUtil.Lane<?> profiles = TestViews.field(other, "summaries");
+			profiles.failed.replaceAll((name, at) -> at - 31_000);
+			// (A held log whose own site is resting after a failure still needs its profile.)
+			HttpUtil.Lane<?> logs = TestViews.field(other, "clogs");
+			logs.failed.put("bar", System.currentTimeMillis());
+			profile[0] = 200;
+			assertEquals(AccountType.GROUP_IRONMAN, get(other.lookupClog("Bar")).getProviderAccountType());
+			// And a profile held from before still lends its type, however old: a log read asks for one only when none
+			// is held (the lookup itself keeps it fresh).
+			int profileAsks = hits("/accounts/Bar") - hits("/collection-log");
+			profiles.fetched.replaceAll((name, at) -> at - 86_400_000L);
+			profile[0] = 503;
+			assertEquals(AccountType.GROUP_IRONMAN, get(other.lookupClog("Bar")).getProviderAccountType());
+			assertEquals(profileAsks, hits("/accounts/Bar") - hits("/collection-log"));
+
+			// The wait counts from when the lookup began, not from when the log came: a log slower than the wait is
+			// handed over as it lands.
+			RuneProfileService.profileWaitMs = 600;
+			logDelay[0] = 700;
+			delay[0] = 2500;
+			asked = System.currentTimeMillis();
+			assertNotNull(get(new RuneProfileService(client, new Gson(), null).lookupClog("Late")));
+			assertTrue("handed over as it lands", System.currentTimeMillis() - asked < 1100);
+		}
+		finally
+		{
+			RuneProfileService.profileWaitMs = wait;
+		}
+	}
+
+	@Test
+	public void aLogKnownToBeMissingAsksForNoProfile() throws Exception
+	{
+		RuneProfileService runeProfile = new RuneProfileService(client(url -> null), new Gson(), null);
+		// A player RuneProfile has nothing for: the first read asks for the log and, beside it, the profile.
+		assertNull(get(runeProfile.lookupClog("Foo")));
+		assertNull(get(runeProfile.lookup("Foo")));
+		assertEquals(2, hits("/accounts/Foo"));
+		// While the log's miss stands a read asks for neither, however long ago the profile's own miss was: a chat
+		// command reads the log alone, as often as it is typed.
+		HttpUtil.Lane<?> profiles = TestViews.field(runeProfile, "summaries");
+		profiles.notFound.replaceAll((name, at) -> 0L);
+		assertNull(get(runeProfile.lookupClog("Foo")));
+		assertEquals(2, hits("/accounts/Foo"));
 	}
 
 	@Test
@@ -453,18 +576,6 @@ public class LookupOutageTest
 		assertFalse(cache.keepsLookup("Main"));
 		assertTrue(cache.keepsLookup("Foo"));
 		assertFalse(cache.keepsLookup("Nobody"));
-	}
-
-	private static void pause(int ms)
-	{
-		try
-		{
-			Thread.sleep(ms);
-		}
-		catch (InterruptedException e)
-		{
-			Thread.currentThread().interrupt();
-		}
 	}
 
 	@Test

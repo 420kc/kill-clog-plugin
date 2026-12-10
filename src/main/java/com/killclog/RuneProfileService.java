@@ -2,7 +2,7 @@ package com.killclog;
 
 import com.google.gson.*;
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.*;
 import javax.annotation.Nullable;
 import javax.inject.*;
 import lombok.*;
@@ -249,8 +249,26 @@ public class RuneProfileService
 	public CompletableFuture<ClogResult> lookupClog(String playerName)
 	{
 		String key = RsnInputPolicy.key(playerName);
-		return clogs.lookup(key, () -> startClogLookup(playerName, key));
+		// The account type is the profile's, so a log takes it from the profile as held at each read. (Kept on the
+		// log as it landed, a log that came first went five minutes without one, and a group ironman's EHB used a
+		// main's rates.) With no profile held, one is asked for beside the log, unless the log is known to be missing,
+		// and waited for profileWaitMs from now and no longer: a slow one never costs the lookup a log that came.
+		CompletableFuture<RuneProfileSummary> profile = held(playerName) != null
+			|| clogs.resting(key) && clogs.values.get(key) == null ? CompletableFuture.completedFuture(null)
+			: lookupSummary(playerName).copy().completeOnTimeout(null, profileWaitMs, TimeUnit.MILLISECONDS);
+		return clogs.lookup(key, () -> startClogLookup(playerName, key)).thenCompose(clog -> clog == null
+			? CompletableFuture.<ClogResult>completedFuture(null) : profile.thenApply(waited ->
+			{
+				RuneProfileSummary held = held(playerName);
+				return held != null ? clog.withAccountType(held.accountType) : clog;
+			}));
 	}
+
+	/**
+	 * How long a log waits for its profile, in milliseconds: less than the panel waits for a log before it draws the
+	 * hiscores alone ({@link LookupSession#CLOG_HOLD_MS}), so the card still draws once. Tests shorten it.
+	 */
+	static long profileWaitMs = 2000;
 
 	/** Whether RuneProfile's log for this player hasn't loaded: its last ask failed, where a 404 says there is none. */
 	boolean clogUnanswered(String playerName)
@@ -260,8 +278,6 @@ public class RuneProfileService
 
 	private CompletableFuture<ClogResult> startClogLookup(String playerName, String key)
 	{
-		lookupSummary(playerName);
-
 		return HttpUtil.httpGet(httpClient, BASE_URL + HttpUtil.pathSegment(playerName) + CLOG_SUFFIX).thenApply(resp ->
 		{
 			if (resp.code == 404)
@@ -272,9 +288,7 @@ public class RuneProfileService
 			{
 				return clogs.fail(key);
 			}
-			RuneProfileSummary summary = summaries.fresh(key);
-			AccountType accountType = summary != null ? summary.accountType : null;
-			ClogParseOutcome parsed = parseCollectionLogOutcome(playerName, resp.body, accountType);
+			ClogParseOutcome parsed = parseCollectionLogOutcome(playerName, resp.body);
 			if (parsed.state == ClogParseState.NOT_SYNCED)
 			{
 				// RuneProfile can return a complete all-zero catalog instead of 404
@@ -306,8 +320,7 @@ public class RuneProfileService
 	 * An item with {@code quantity > 0} is obtained. A page's name becomes the plugin's own name for it, the names
 	 * TempleOSRS's pages and the boss grid go by.
 	 */
-	ClogParseOutcome parseCollectionLogOutcome(String playerName, String json,
-		@Nullable AccountType providerAccountType)
+	ClogParseOutcome parseCollectionLogOutcome(String playerName, String json)
 	{
 		try
 		{
@@ -392,7 +405,7 @@ public class RuneProfileService
 				categoryItems,
 				itemNames,
 				null,   // no lastChanged from RuneProfile clog endpoint
-				providerAccountType
+				null    // nor an account type: the profile names it (lookupClog)
 			).withSources(false, true, false);
 			result.setUniqueObtained(rootObtained);
 			result.setUniqueTotal(rootTotal);
