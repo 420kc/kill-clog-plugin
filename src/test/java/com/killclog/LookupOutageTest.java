@@ -1,13 +1,17 @@
 package com.killclog;
 
 import com.google.gson.Gson;
+import java.io.File;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import okhttp3.*;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import static org.junit.Assert.*;
+import static org.mockito.Mockito.*;
 
 /**
  * What a lookup does when a source is down, slow, or says there is nothing, and how long it rests one. No request
@@ -15,6 +19,11 @@ import static org.junit.Assert.*;
  */
 public class LookupOutageTest
 {
+	private static final String NO_LOG = "{\"error\":{\"Code\":402,\"Message\":\"Player has not synced\"}}";
+
+	@Rule
+	public TemporaryFolder temporaryFolder = new TemporaryFolder();
+
 	private final Map<String, AtomicInteger> hits = new ConcurrentHashMap<>();
 
 	private int hits(String part)
@@ -40,6 +49,12 @@ public class LookupOutageTest
 	private static <T> T get(CompletableFuture<T> future) throws Exception
 	{
 		return future.get(5, TimeUnit.SECONDS);
+	}
+
+	private static String templeLog(String name, String items)
+	{
+		return "{\"data\":{\"player_name_with_capitalization\":\"" + name + "\",\"game_mode\":0,"
+			+ "\"last_changed\":\"2026-09-06 12:00:00\",\"items\":{" + items + "}}}";
 	}
 
 	@Test
@@ -76,5 +91,265 @@ public class LookupOutageTest
 		// TempleOSRS's list alone is a page list too, before the client has read the log.
 		TestViews.set(temple, "cachedCategories", Collections.singletonMap("zulrah", Arrays.asList(1, 2, 3)));
 		assertNotNull(get(new KillclogService(client, new Gson(), temple).lookupClog("Marni")));
+	}
+
+	@Test
+	public void templesAnswerThatThereIsNoLogLetsTheCopyGo() throws Exception
+	{
+		File dir = temporaryFolder.newFolder();
+		LocalClogCache cache = LocalClogCacheTest.onDisk(dir);
+		Object[][] answer = {{200, templeLog("Foo", "\"zulrah\":[{\"id\":1,\"count\":1},{\"id\":2,\"count\":1}]")}};
+		OkHttpClient client = client(url -> url.contains("player_collection_log") ? answer[0] : null);
+		assertEquals(2, ClogResult.coverageCount(get(new ClogService(client, new Gson(), cache).lookup("Foo"))));
+		assertTrue(new File(dir, "lookups/foo.json").exists());
+
+		// TempleOSRS not reached: the copy stands in, and the log reads as one that hasn't loaded.
+		answer[0] = new Object[]{503, ""};
+		ClogService down = new ClogService(client, new Gson(), cache);
+		assertEquals(2, ClogResult.coverageCount(get(down.lookup("Foo"))));
+		assertEquals("inside the wait too", 2, ClogResult.coverageCount(get(down.lookup("Foo"))));
+		assertTrue(down.templeUnanswered("Foo"));
+
+		// The name is now someone TempleOSRS has no log for: its answer stands, and the copy goes.
+		answer[0] = new Object[]{200, NO_LOG};
+		ClogService later = new ClogService(client, new Gson(), cache);
+		assertNull("whatever an earlier lookup left", get(later.lookup("Foo")));
+		assertNull("and inside the wait that follows", get(later.lookup("Foo")));
+		assertFalse(later.templeUnanswered("Foo"));
+		assertFalse("nothing of the last owner's is left to stand in later", cache.hasDataFor("Foo"));
+		assertFalse("its file goes too", new File(dir, "lookups/foo.json").exists());
+	}
+
+	@Test
+	public void yourOtherCharactersLogStandsWhenTempleHasNone() throws Exception
+	{
+		// Read from the game on this PC and never on TempleOSRS: it is no site's copy, so that answer takes nothing.
+		LocalClogCache cache = LocalClogCacheTest.ready();
+		assertTrue(StoreLogin.activate(cache, "Alt", 78L));
+		cache.cacheOwnLog(LocalClogCacheTest.clog("Alt", LocalClogCacheTest.categoryItems("hats", 1, 2),
+			LocalClogCacheTest.obtainedItems("hats", 1)));
+		StoreLogin.logout(cache);
+		assertTrue(StoreLogin.activate(cache, "Main", 79L));
+		OkHttpClient client = client(url -> url.contains("player_collection_log") ? new Object[]{200, NO_LOG} : null);
+		ClogService service = new ClogService(client, new Gson(), cache);
+		assertEquals(1, ClogResult.coverageCount(get(service.lookup("Alt"))));
+		assertEquals("inside the wait too", 1, ClogResult.coverageCount(get(service.lookup("Alt"))));
+	}
+
+	@Test
+	public void aLookupThatHearsThereIsNoLogDoesNotPutTheKeptCopyBack() throws Exception
+	{
+		// The copy from an earlier session is still kept when the panel asks, with hiscores it already holds: that
+		// path shows what is kept, 600 ms in, while the sites are asked. TempleOSRS answers that the name has no log,
+		// before the copy would show and after it would have.
+		for (int templeMs : new int[]{0, 900})
+		{
+			File dir = temporaryFolder.newFolder();
+			LocalClogCache cache = LocalClogCacheTest.onDisk(dir);
+			Object[][] answer = {{200, templeLog("Foo", "\"zulrah\":[{\"id\":1,\"count\":1},{\"id\":2,\"count\":1}]")}};
+			int[] delay = {0};
+			OkHttpClient client = client(url ->
+			{
+				if (!url.contains("player_collection_log"))
+				{
+					return null;
+				}
+				pause(delay[0]);
+				return answer[0];
+			});
+			assertNotNull(get(new ClogService(client, new Gson(), cache).lookup("Foo")));
+			answer[0] = new Object[]{200, NO_LOG};
+			delay[0] = templeMs;
+			ClogService temple = new ClogService(client, new Gson(), cache);
+			LookupSession.Listener card = mock(LookupSession.Listener.class);
+			LookupSession session = new LookupSession(heldHiscores(), temple, runeProfile(CompletableFuture.completedFuture(null)),
+				noSync(), mock(KillClogConfig.class), card);
+			assertTrue("kept as the lookup begins", cache.hasDataFor("Foo"));
+			LookupTestFixture.edt(() -> session.start("Foo", "Blue", AccountType.REGULAR));
+			Thread.sleep(1500);
+			ClogResult[] shown = new ClogResult[1];
+			LookupTestFixture.edt(() -> shown[0] = session.getClogResult());
+			assertNull("the last owner's log is not shown", shown[0]);
+			assertFalse(cache.hasDataFor("Foo"));
+			// Drawn once, with no log: the copy is not shown while TempleOSRS is still being asked about the name.
+			verify(card).onCachedResult(any(), any(), any(), any());
+			verify(card).onCachedResult(eq("Foo"), notNull(), isNull(), isNull());
+		}
+	}
+
+	@Test
+	public void aKeptLogStillShowsEarlyWhenTempleHasAnsweredOrItWasReadFromTheGame() throws Exception
+	{
+		int[] delay = {0};
+		int[] code = {200};
+		OkHttpClient client = client(url ->
+		{
+			if (!url.contains("player_collection_log"))
+			{
+				return null;
+			}
+			pause(delay[0]);
+			return new Object[]{code[0], templeLog("Foo", "\"zulrah\":[{\"id\":1,\"count\":1}]")};
+		});
+		// TempleOSRS has answered with the log and another site is slow: the copy shows 600 ms in.
+		ClogService answered = new ClogService(client, new Gson(), LocalClogCacheTest.onDisk(temporaryFolder.newFolder()));
+		assertNotNull(get(answered.lookup("Foo")));
+		LookupSession.Listener card = mock(LookupSession.Listener.class);
+		LookupSession session = new LookupSession(heldHiscores(), answered, runeProfile(new CompletableFuture<>()), noSync(),
+			mock(KillClogConfig.class), card);
+		LookupTestFixture.edt(() -> session.start("Foo", "Blue", AccountType.REGULAR));
+		Thread.sleep(1200);
+		LookupTestFixture.edt(() -> verify(card).onCachedResult(eq("Foo"), notNull(), notNull(), isNull()));
+
+		// Your own log, read from the game, shows as early while TempleOSRS, which failed before, is asked for its dates
+		// again: no answer of TempleOSRS's takes your log away.
+		LocalClogCache own = LocalClogCacheTest.ready();
+		assertTrue(StoreLogin.activate(own, "Main", 79L));
+		own.cacheOwnLog(LocalClogCacheTest.clog("Main", LocalClogCacheTest.categoryItems("hats", 1, 2),
+			LocalClogCacheTest.obtainedItems("hats", 1)));
+		code[0] = 503;
+		ClogService yours = new ClogService(client, new Gson(), own);
+		assertNotNull(get(yours.lookup("Main")));
+		assertTrue(yours.templeUnanswered("Main"));
+		Map<String, Object> seen = TestViews.field(yours, "temple");
+		TestViews.set(seen.get("main"), "datesAsked", 0L);
+		delay[0] = 1800;
+		LookupSession.Listener yourCard = mock(LookupSession.Listener.class);
+		LookupSession yourSession = new LookupSession(heldHiscores(), yours, runeProfile(new CompletableFuture<>()),
+			noSync(), mock(KillClogConfig.class), yourCard);
+		LookupTestFixture.edt(() -> yourSession.start("Main", "Main", AccountType.REGULAR));
+		Thread.sleep(1200);
+		LookupTestFixture.edt(() -> verify(yourCard).onCachedResult(eq("Main"), notNull(), notNull(), any()));
+
+		// Your other character's log, read from the game on this PC, shows as early while TempleOSRS is slow.
+		LocalClogCache alts = LocalClogCacheTest.ready();
+		assertTrue(StoreLogin.activate(alts, "Alt", 78L));
+		alts.cacheOwnLog(LocalClogCacheTest.clog("Alt", LocalClogCacheTest.categoryItems("hats", 1, 2),
+			LocalClogCacheTest.obtainedItems("hats", 1)));
+		StoreLogin.logout(alts);
+		assertTrue(StoreLogin.activate(alts, "Main", 79L));
+		LookupSession.Listener altCard = mock(LookupSession.Listener.class);
+		LookupSession altSession = new LookupSession(heldHiscores(), new ClogService(client, new Gson(), alts),
+			runeProfile(new CompletableFuture<>()), noSync(), mock(KillClogConfig.class), altCard);
+		LookupTestFixture.edt(() -> altSession.start("Alt", "Main", AccountType.REGULAR));
+		Thread.sleep(1200);
+		LookupTestFixture.edt(() -> verify(altCard).onCachedResult(eq("Alt"), notNull(), notNull(), isNull()));
+
+		// Your own name with only TempleOSRS's copy kept (this PC never read that log from the game) waits like anyone's:
+		// TempleOSRS's answer may let it go.
+		code[0] = 200;
+		delay[0] = 0;
+		LocalClogCache unbound = LocalClogCacheTest.onDisk(temporaryFolder.newFolder());
+		assertNotNull(get(new ClogService(client, new Gson(), unbound).lookup("Foo")));
+		OkHttpClient noLog = client(url ->
+		{
+			if (!url.contains("player_collection_log"))
+			{
+				return null;
+			}
+			pause(900);
+			return new Object[]{200, NO_LOG};
+		});
+		LookupSession.Listener ownCopyCard = mock(LookupSession.Listener.class);
+		LookupSession ownCopy = new LookupSession(heldHiscores(), new ClogService(noLog, new Gson(), unbound),
+			runeProfile(CompletableFuture.completedFuture(null)), noSync(), mock(KillClogConfig.class), ownCopyCard);
+		LookupTestFixture.edt(() -> ownCopy.start("Foo", "Foo", AccountType.REGULAR));
+		Thread.sleep(1500);
+		LookupTestFixture.edt(() ->
+		{
+			verify(ownCopyCard).onCachedResult(any(), any(), any(), any());
+			verify(ownCopyCard).onCachedResult(eq("Foo"), notNull(), isNull(), any());
+		});
+		assertFalse(unbound.hasDataFor("Foo"));
+	}
+
+	/** Hiscores the panel already holds for any name, so a lookup takes its fast path. */
+	private static HiscoreService heldHiscores()
+	{
+		return new HiscoreService(null, null)
+		{
+			@Override
+			public HiscoreResult getCached(String name)
+			{
+				return LookupTestFixture.hiscore(5);
+			}
+
+			@Override
+			public boolean isStale(String name)
+			{
+				return false;
+			}
+		};
+	}
+
+	/** A RuneProfile whose Combat Achievements never come and whose log is the one given. */
+	private static RuneProfileService runeProfile(CompletableFuture<ClogResult> log)
+	{
+		return new RuneProfileService(null, null, null)
+		{
+			@Override
+			public CompletableFuture<CombatAchievementResult> lookup(String name)
+			{
+				return new CompletableFuture<>();
+			}
+
+			@Override
+			public CompletableFuture<ClogResult> lookupClog(String name)
+			{
+				return log;
+			}
+		};
+	}
+
+	/** A killclog.com with no sync for anyone. */
+	private static KillclogService noSync()
+	{
+		return new KillclogService(null, null, null)
+		{
+			@Override
+			public CompletableFuture<ClogResult> lookupClog(String player)
+			{
+				return CompletableFuture.completedFuture(null);
+			}
+		};
+	}
+
+	@Test
+	public void onlyALookupsCopyIsOneTheSiteCanLetGo()
+	{
+		LocalClogCache cache = LocalClogCacheTest.ready();
+		assertTrue(StoreLogin.activate(cache, "Alt", 78L));
+		cache.cacheOwnLog(LocalClogCacheTest.clog("Alt", LocalClogCacheTest.categoryItems("hats", 1, 2),
+			LocalClogCacheTest.obtainedItems("hats", 1)));
+		StoreLogin.logout(cache);
+		assertTrue(StoreLogin.activate(cache, "Main", 79L));
+		cache.cacheOwnLog(LocalClogCacheTest.clog("Main", LocalClogCacheTest.categoryItems("hats", 1, 2),
+			LocalClogCacheTest.obtainedItems("hats", 1)));
+		assertFalse(cache.keepsLookup("Alt"));
+		assertFalse(cache.keepsLookup("Main"));
+
+		// A TempleOSRS copy kept under each name: your other character's copy is what the store serves for it, so it
+		// waits on TempleOSRS; yours is not, since your own log is served; a stranger's is.
+		for (String name : new String[]{"Alt", "Main", "Foo"})
+		{
+			cache.cacheResult(LocalClogCacheTest.clog(name, LocalClogCacheTest.categoryItems("hats", 1, 2),
+				LocalClogCacheTest.obtainedItems("hats", 2)));
+		}
+		assertTrue(cache.keepsLookup("Alt"));
+		assertFalse(cache.keepsLookup("Main"));
+		assertTrue(cache.keepsLookup("Foo"));
+		assertFalse(cache.keepsLookup("Nobody"));
+	}
+
+	private static void pause(int ms)
+	{
+		try
+		{
+			Thread.sleep(ms);
+		}
+		catch (InterruptedException e)
+		{
+			Thread.currentThread().interrupt();
+		}
 	}
 }

@@ -171,7 +171,6 @@ public class LookupSession
 
 		// The shared cache holds main-game rows only.
 		final HiscoreResult cachedHiscore = fanout.getLeague() == null ? hiscoreService.getCached(player) : null;
-		final ClogResult cachedClog = fanout.shown(player, clogService.getCachedResult(player));
 		if (cachedHiscore != null && !hiscoreService.isStale(player))
 		{
 			startClogLookup(player, isSelf, thisLookup);
@@ -182,6 +181,11 @@ public class LookupSession
 					return;
 				}
 				fanout.settle();
+				// The kept log as it is now, unless it is a TempleOSRS copy TempleOSRS hasn't answered about: its answer
+				// can let the copy go, and one drawn before it would stay on the card. (When TempleOSRS can't be reached,
+				// the lookup brings the copy itself.) A log this PC read from the game shows at once.
+				final ClogResult cachedClog = clogService.copyAwaitsTemple(player) ? null
+					: fanout.shown(player, clogService.getCachedResult(player));
 				revealWithClog(thisLookup, cachedClog != null, () ->
 				{
 					showHiscore(player, cachedHiscore);

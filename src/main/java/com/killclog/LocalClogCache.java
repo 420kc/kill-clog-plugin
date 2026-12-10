@@ -501,6 +501,23 @@ public class LocalClogCache
 		return hash != null ? own.get(hash) : null;
 	}
 
+	/** A lookup's copy let go, its file with it: its site now says the player has no log. An own log is untouched. */
+	synchronized void forgetLookup(String name)
+	{
+		PlayerClogData gone = lookups.remove(cacheKey(name));
+		if (gone != null)
+		{
+			forgetLookupFile(gone.playerName);
+		}
+	}
+
+	/** Whether the log kept for this player is a lookup's copy, which their site can let go ({@link #forgetLookup}). */
+	synchronized boolean keepsLookup(String name)
+	{
+		PlayerClogData data = record(name);
+		return data != null && data == lookups.get(cacheKey(name));
+	}
+
 	/**
 	 * A looked-up player's log, kept for display: it lands among the lookups, never in an own log, so it can never
 	 * ride a killclog.com push.

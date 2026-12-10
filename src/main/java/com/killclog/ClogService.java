@@ -342,8 +342,14 @@ public class ClogService
 						return result;
 					}
 
-					// TempleOSRS lane failed. Remember timestamp and fall back to local cache.
+					// No log came. Remember when. TempleOSRS's answer that the player has none lets the copy kept from an
+					// earlier lookup go (a name's next owner would wear the last owner's log); only a TempleOSRS that
+					// wasn't reached is stood in for by it. A log this PC read from the game for the name stands either way.
 					note(normalizedName, t -> t.failed = System.currentTimeMillis());
+					if (!temple(normalizedName).unreached)
+					{
+						localClogCache.forgetLookup(playerName);
+					}
 					if (localClogCache.hasDataFor(playerName))
 					{
 						log.debug("TempleOSRS unavailable, using cached data for: {}", playerName);
@@ -364,6 +370,12 @@ public class ClogService
 		}
 		String key = RsnInputPolicy.key(playerName);
 		return templeLanes.containsKey(key) || temple(key).unreached;
+	}
+
+	/** Whether this player's kept log is TempleOSRS's copy and TempleOSRS hasn't answered about them: it may let it go. */
+	boolean copyAwaitsTemple(String playerName)
+	{
+		return templeUnanswered(playerName) && localClogCache.keepsLookup(playerName);
 	}
 
 	/** The clog endpoint reports game_mode 0 for GIMs: the stats endpoint's type wins when the clog's says nothing more. */
