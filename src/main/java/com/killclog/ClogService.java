@@ -598,12 +598,6 @@ public class ClogService
 		return new PlayerClogData(canonicalName, result, lastChanged, accountType, data, stamps);
 	}
 
-	/** True once the global category catalog has loaded. */
-	public boolean hasCatalog()
-	{
-		return cachedCategories != null;
-	}
-
 	/** Every category key in the loaded catalog, or empty when it hasn't loaded. */
 	public java.util.Set<String> getCatalogCategoryKeys()
 	{

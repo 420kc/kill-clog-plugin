@@ -122,10 +122,10 @@ public class KillclogService
 	CompletableFuture<ClogResult> lookupClog(String playerName, String mode)
 	{
 		String key = modeKey(mode, playerName);
-		// Until TempleOSRS's page list has loaded (a moment at startup), a synced log just fetched could show wrong
-		// totals, so killclog.com isn't asked yet and what is cached answers. The other sites keep answering, and
-		// nothing counts against the breaker.
-		if (clogs.hold(key) || clogService != null && !clogService.hasCatalog())
+		// Until there is a page list to lay it on (the game's own once the client has read the log, else TempleOSRS's,
+		// a moment at startup), a synced log just fetched could show wrong totals, so killclog.com isn't asked yet and
+		// what is cached answers. The other sites keep answering, and nothing counts against the breaker.
+		if (clogs.hold(key) || clogService != null && pageKeys().isEmpty())
 		{
 			return CompletableFuture.completedFuture(clogs.values.get(key));
 		}
