@@ -231,10 +231,10 @@ public class LookupSession
 		startClogLookup(player, isSelf, thisLookup);
 	}
 
-	/** Whether this player's log hasn't loaded yet, rather than isn't there ({@link ClogService#templeUnanswered}). */
+	/** Whether this player's log hasn't loaded yet, rather than isn't there ({@link LookupFanout#logUnanswered}). */
 	boolean logUnanswered(@Nullable String player)
 	{
-		return clogService.templeUnanswered(player);
+		return fanout.logUnanswered(player);
 	}
 
 	/** The hiscore this lookup shows, its name kept in the search history. */

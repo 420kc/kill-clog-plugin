@@ -112,6 +112,15 @@ final class HttpUtil
 			return fresh(key) != null || resting(key);
 		}
 
+		/**
+		 * Whether a name's last ask failed or is still out, or the breaker is open: not loaded, where a miss says there
+		 * is none.
+		 */
+		boolean unanswered(String key)
+		{
+			return failed.containsKey(key) || inFlight.containsKey(key) || breaker.isOpen();
+		}
+
 		/** True while a name is not asked about: a recent miss or failure, or the breaker open. */
 		boolean resting(String key)
 		{
@@ -143,6 +152,7 @@ final class HttpUtil
 		T missing(String key, long restMs)
 		{
 			// Stamped as if missed earlier, so the one not-found check rests it just restMs.
+			failed.remove(key);
 			notFound.put(key, System.currentTimeMillis() - notFoundTtlMs + restMs);
 			prune(notFound, notFoundTtlMs);
 			return values.get(key);
@@ -152,6 +162,7 @@ final class HttpUtil
 		synchronized T ok(String key, T value)
 		{
 			values.put(key, value);
+			failed.remove(key);
 			fetched.put(key, System.currentTimeMillis());
 			evictStalest(values, fetched);
 			return value;

@@ -252,6 +252,12 @@ public class RuneProfileService
 		return clogs.lookup(key, () -> startClogLookup(playerName, key));
 	}
 
+	/** Whether RuneProfile's log for this player hasn't loaded: its last ask failed, where a 404 says there is none. */
+	boolean clogUnanswered(String playerName)
+	{
+		return clogs.unanswered(RsnInputPolicy.key(playerName));
+	}
+
 	private CompletableFuture<ClogResult> startClogLookup(String playerName, String key)
 	{
 		lookupSummary(playerName);

@@ -20,6 +20,8 @@ import static org.mockito.Mockito.*;
 public class LookupOutageTest
 {
 	private static final String NO_LOG = "{\"error\":{\"Code\":402,\"Message\":\"Player has not synced\"}}";
+	private static final String RUNEPROFILE_LOG = "{\"obtained\":1,\"total\":1700,\"tabs\":[{\"name\":\"Bosses\","
+		+ "\"pages\":[{\"name\":\"Zulrah\",\"items\":[{\"id\":1,\"name\":\"x\",\"quantity\":1}]}]}]}";
 
 	@Rule
 	public TemporaryFolder temporaryFolder = new TemporaryFolder();
@@ -134,6 +136,118 @@ public class LookupOutageTest
 		ClogService service = new ClogService(client, new Gson(), cache);
 		assertEquals(1, ClogResult.coverageCount(get(service.lookup("Alt"))));
 		assertEquals("inside the wait too", 1, ClogResult.coverageCount(get(service.lookup("Alt"))));
+	}
+
+	@Test
+	public void aSourceThatFailedReadsAsNotLoadedAndAMissAsNotThere() throws Exception
+	{
+		int[] code = {503};
+		OkHttpClient client = client(url -> url.contains("runeprofile") ? new Object[]{code[0], RUNEPROFILE_LOG} : null);
+		RuneProfileService runeProfile = new RuneProfileService(client, new Gson(), null);
+		HttpUtil.Lane<ClogResult> lane = TestViews.field(runeProfile, "clogs");
+		assertFalse(runeProfile.clogUnanswered("Marni"));
+		assertNull(get(runeProfile.lookupClog("Marni")));
+		assertTrue("its log call failed: not loaded", runeProfile.clogUnanswered("marni"));
+		assertFalse("other players are untouched", runeProfile.clogUnanswered("Zezima"));
+		// The mark outlasts the wait: nothing has answered since.
+		lane.failed.replaceAll((name, at) -> at - HttpUtil.Lane.FAILURE_TTL_MS - 1000);
+		assertTrue(runeProfile.clogUnanswered("Marni"));
+		// It answers that it has no such player: a miss, and the mark goes.
+		code[0] = 404;
+		assertNull(get(runeProfile.lookupClog("Marni")));
+		assertFalse("a 404 is an answer", runeProfile.clogUnanswered("Marni"));
+		// It fails again, then answers with the log: an answer too.
+		lane.notFound.clear();
+		code[0] = 503;
+		assertNull(get(runeProfile.lookupClog("Marni")));
+		assertTrue(runeProfile.clogUnanswered("Marni"));
+		lane.failed.replaceAll((name, at) -> at - HttpUtil.Lane.FAILURE_TTL_MS - 1000);
+		code[0] = 200;
+		assertNotNull(get(runeProfile.lookupClog("Marni")));
+		assertFalse("the log came", runeProfile.clogUnanswered("Marni"));
+	}
+
+	@Test
+	public void killclogNotAnsweringReadsAsNotLoaded() throws Exception
+	{
+		int[] index = {503};
+		int[] proof = {503};
+		String[] names = {"marni"};
+		OkHttpClient client = client(url -> url.contains("/player/sync-index")
+			? new Object[]{index[0], "{\"names\":[\"" + names[0] + "\"]}"}
+			: url.contains("/proof-view") ? new Object[]{proof[0], ""} : null);
+		ClogService temple = new ClogService(client, new Gson(), LocalClogCacheTest.ready());
+		KillclogService killclog = new KillclogService(client, new Gson(), temple);
+		ClogIndex pages = new ClogIndex();
+		TestViews.publish(pages, Collections.singletonMap("zulrah", Arrays.asList(1, 2, 3)), new HashMap<>());
+		TestViews.set(killclog, "clogIndex", pages);
+		assertFalse(killclog.unanswered("Marni", null));
+		// The list of synced players can't be fetched: nobody is known to have synced or not.
+		assertNull(get(killclog.lookupClog("Marni")));
+		assertTrue(killclog.unanswered("Marni", null));
+		assertTrue(killclog.unanswered("Zezima", null));
+		// The list answers, and a name it lacks never synced: that is an answer.
+		index[0] = 200;
+		TestViews.set(killclog, "indexFailedAt", System.currentTimeMillis() - HttpUtil.Lane.FAILURE_TTL_MS - 1000);
+		assertNull(get(killclog.lookupClog("Zezima")));
+		assertFalse(killclog.unanswered("Zezima", null));
+		// A synced player's own log failing is theirs alone, and a League's is asked about apart.
+		assertNull(get(killclog.lookupClog("Marni")));
+		assertTrue(killclog.unanswered("Marni", null));
+		assertFalse(killclog.unanswered("Zezima", null));
+		assertFalse(killclog.unanswered("Marni", "some-league"));
+		// With a list held, one failed check of it leaves its answers standing: the lookup itself reads that list.
+		index[0] = 503;
+		TestViews.set(killclog, "indexFetchedAt", 0L);
+		assertNull(get(killclog.lookupClog("Zezima")));
+		assertEquals("the check was made", 3, hits("/player/sync-index"));
+		assertFalse(killclog.unanswered("Zezima", null));
+		// A League's log failing is the League's alone, and its answer that there is none takes the mark away.
+		assertNull(get(killclog.lookupClog("Marni", "some-league")));
+		assertTrue(killclog.unanswered("Marni", "some-league"));
+		HttpUtil.Lane<ClogResult> lane = TestViews.field(killclog, "clogs");
+		lane.failed.replaceAll((name, at) -> at - HttpUtil.Lane.FAILURE_TTL_MS - 1000);
+		proof[0] = 404;
+		assertNull(get(killclog.lookupClog("Marni", "some-league")));
+		assertFalse(killclog.unanswered("Marni", "some-league"));
+		// A player whose log failed and who then left the list (an opt-out, a rename) has been answered about too.
+		proof[0] = 503;
+		assertTrue(killclog.unanswered("Marni", null));
+		names[0] = "zezima";
+		index[0] = 200;
+		TestViews.set(killclog, "indexFailedAt", 0L);
+		assertNull(get(killclog.lookupClog("Marni")));
+		assertFalse(killclog.unanswered("Marni", null));
+	}
+
+	@Test
+	public void theCardAsksEverySourceWhetherTheLogHasLoaded()
+	{
+		ClogService temple = mock(ClogService.class);
+		RuneProfileService runeProfile = mock(RuneProfileService.class);
+		KillclogService killclog = mock(KillclogService.class);
+		LookupFanout fanout = new LookupFanout(null, temple, runeProfile, killclog);
+		assertFalse(fanout.logUnanswered("Marni"));
+		assertFalse(fanout.logUnanswered(null));
+		when(runeProfile.clogUnanswered("Marni")).thenReturn(true);
+		assertTrue("RuneProfile's failure alone", fanout.logUnanswered("Marni"));
+		when(runeProfile.clogUnanswered("Marni")).thenReturn(false);
+		when(killclog.unanswered("Marni", null)).thenReturn(true);
+		assertTrue("killclog.com's alone", fanout.logUnanswered("Marni"));
+		when(killclog.unanswered("Marni", null)).thenReturn(false);
+		when(temple.templeUnanswered("Marni")).thenReturn(true);
+		assertTrue("TempleOSRS's alone, as before", fanout.logUnanswered("Marni"));
+		// A League is read from killclog.com alone: what the other sites said of the main game says nothing of it.
+		fanout.readLeague("some-league", null);
+		assertFalse(fanout.logUnanswered("Marni"));
+		when(killclog.unanswered("Marni", "some-league")).thenReturn(true);
+		assertTrue(fanout.logUnanswered("Marni"));
+		// The card asks through its lookup: every source there too.
+		LookupSession session = new LookupSession(mock(HiscoreService.class), temple, runeProfile, killclog,
+			mock(KillClogConfig.class), mock(LookupSession.Listener.class));
+		assertFalse(session.logUnanswered("Zezima"));
+		when(runeProfile.clogUnanswered("Zezima")).thenReturn(true);
+		assertTrue(session.logUnanswered("Zezima"));
 	}
 
 	@Test
@@ -351,5 +465,50 @@ public class LookupOutageTest
 		{
 			Thread.currentThread().interrupt();
 		}
+	}
+
+	@Test
+	public void aLogStillOnItsWayOrASiteBeingSkippedReadsAsNotLoaded() throws Exception
+	{
+		int[] code = {200};
+		CompletableFuture<Void> held = new CompletableFuture<>();
+		OkHttpClient client = client(url ->
+		{
+			if (code[0] == 200)
+			{
+				held.join();
+			}
+			return new Object[]{code[0], url.endsWith("/collection-log") ? RUNEPROFILE_LOG : "{}"};
+		});
+		RuneProfileService runeProfile = new RuneProfileService(client, new Gson(), null);
+		// Its answer still out when a lookup's wait ends: the log hasn't loaded, which says nothing of the player.
+		CompletableFuture<ClogResult> slow = runeProfile.lookupClog("Marni");
+		assertTrue(runeProfile.clogUnanswered("Marni"));
+		held.complete(null);
+		assertNotNull(get(slow));
+		assertFalse(runeProfile.clogUnanswered("Marni"));
+		// Enough failures in a row and RuneProfile is skipped for a while: a name not asked about meanwhile hasn't
+		// loaded either.
+		code[0] = 503;
+		for (String name : new String[]{"A", "B", "C", "D", "E"})
+		{
+			assertNull(get(runeProfile.lookupClog(name)));
+		}
+		assertTrue(runeProfile.clogUnanswered("Zezima"));
+
+		// killclog.com's list of synced players still on its way, with none held yet, reads the same.
+		CompletableFuture<Void> list = new CompletableFuture<>();
+		OkHttpClient slowList = client(url ->
+		{
+			list.join();
+			return new Object[]{200, "{\"names\":[\"zezima\"]}"};
+		});
+		KillclogService killclog = new KillclogService(slowList, new Gson(), null);
+		assertFalse("before anything is asked", killclog.unanswered("Marni", null));
+		CompletableFuture<ClogResult> asked = killclog.lookupClog("Marni");
+		assertTrue(killclog.unanswered("Marni", null));
+		list.complete(null);
+		assertNull(get(asked));
+		assertFalse("the list came and does not name them", killclog.unanswered("Marni", null));
 	}
 }

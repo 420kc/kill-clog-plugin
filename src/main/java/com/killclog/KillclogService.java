@@ -151,6 +151,16 @@ public class KillclogService
 	}
 
 	/**
+	 * Whether killclog.com hasn't answered about this player: no sync list is held and its fetch failed or is still out,
+	 * or their own log's did. A list that is held answers for every name, as the lookup itself reads it.
+	 */
+	boolean unanswered(String playerName, @Nullable String league)
+	{
+		return syncIndex == null && (indexFailedAt > 0 || !indexInFlight.isEmpty())
+			|| clogs.unanswered(modeKey(league != null ? league : GameMode.MAIN, playerName));
+	}
+
+	/**
 	 * A player's synced log as last fetched, with no request made; null when none is held, or when the sync list held
 	 * now doesn't name them, so a sync withdrawn since lends nothing.
 	 */
@@ -160,11 +170,12 @@ public class KillclogService
 		return isSynced(playerName) ? clogs.values.get(modeKey(GameMode.MAIN, playerName)) : null;
 	}
 
-	/** Drop everything cached of a player's sync: log, freshness, bests. */
+	/** Drop everything cached of a player's sync: log, freshness, bests, and a failed ask's mark (this is an answer). */
 	private void evictSynced(String key)
 	{
 		clogs.values.remove(key);
 		clogs.fetched.remove(key);
+		clogs.failed.remove(key);
 		pbCache.remove(key);
 	}
 

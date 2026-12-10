@@ -59,6 +59,17 @@ final class LookupFanout
 		return league == null ? clogService.keepsOwnLog(player) : leagueLog != null;
 	}
 
+	/**
+	 * Whether this player's log hasn't loaded, rather than isn't there: a site asked for it hasn't answered since it
+	 * failed. A League is read from killclog.com alone.
+	 */
+	boolean logUnanswered(@Nullable String player)
+	{
+		return player != null && (league == null
+			&& (clogService.templeUnanswered(player) || runeProfileService.clogUnanswered(player))
+			|| killclogService.unanswered(player, league));
+	}
+
 	/** Your own log for the game these lookups read, as it is now. */
 	@Nullable
 	ClogResult ownLog(String player)
