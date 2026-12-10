@@ -44,8 +44,6 @@ public class LocalClogCache
 	private static final int LOOKUP_CAP = 64;
 	private static final long DEBOUNCE_MS = 500;
 	private static final long RETRY_MS = 5_000;
-	// More unheld items than the game files under second ids (19); your own account's answer lists none.
-	private static final int FOREIGN_ITEMS = 25;
 	// A name two local accounts both carry maps to nothing.
 	private static final String AMBIGUOUS = "";
 
@@ -883,8 +881,7 @@ public class LocalClogCache
 		}
 		Set<Integer> held = new HashSet<>();
 		data.obtained.values().forEach(items -> items.forEach(item -> held.add(item.getId())));
-		return providerItems.values().stream().flatMap(List::stream).map(ClogResult.ClogItem::getId)
-			.filter(id -> !held.contains(id)).distinct().count() > FOREIGN_ITEMS;
+		return ClogResult.listsAnothersItems(held, providerItems);
 	}
 
 	/**

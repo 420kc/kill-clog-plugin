@@ -95,8 +95,6 @@ public class ClogResult
 	 * log's own. Always a single provider's log, never a combine.
 	 */
 	private ClogResult datedHistory;
-	/** On {@link #pickFullerProvider}'s answer, the provider's log it led: a sync that outdates the answer races that. */
-	private ClogResult led;
 
 	public ClogResult(
 		String playerName,
@@ -356,27 +354,61 @@ public class ClogResult
 		// Where the log came from is what each was marked with, never the place it was handed in: your own log can sit
 		// where TempleOSRS's would.
 		ClogResult loser = winner == temple ? rp : temple;
-		ClogResult picked = winner.copyWithProvenance(either(temple, rp, ClogResult::isFromTemple),
+		return winner.copyWithProvenance(either(temple, rp, ClogResult::isFromTemple),
 			either(temple, rp, ClogResult::isFromRuneProfile), either(temple, rp, ClogResult::isFromKillclog),
 			loser != null ? loser.providerAccountType : null)
 			.withLocalSource(either(temple, rp, ClogResult::isFromLocal)).carryFrom(loser)
 			.withDatedHistory(temple, rp);
-		picked.led = loser;
-		return picked;
 	}
 
 	/**
-	 * Whether this sync shows TempleOSRS's fuller log to be no log of the account's: one that last changed on an
-	 * earlier day than the sync was last known whole and lists over ten items more than the game counted afterwards
-	 * is a name's last owner's or an ended run's (cases/log-choice.tsv). Ten or fewer is no sign: the game's own count
-	 * runs one short on some accounts, and a provider files some items under two ids. RuneProfile's log carries no day
-	 * of its last change, and what this PC captured is never judged.
+	 * Whether this sync shows TempleOSRS's log to be another account's: it last changed on an earlier day than the sync
+	 * was last known whole, and lists items that whole log lacks ({@link #listsAnothersItems}), so it is a name's last
+	 * owner's or an ended run's (cases/log-choice.tsv). A log TempleOSRS changed since may hold drops the sync hasn't
+	 * sent yet. RuneProfile's log carries no day of its last change, and what this PC captured is never judged.
 	 */
-	private boolean outdates(ClogResult provider)
+	private boolean outdates(ClogResult temple)
 	{
-		String changed = ClogDates.iso(provider.lastChanged);
-		return wholeOn != null && changed != null && changed.compareTo(wholeOn) < 0 && !provider.fromLocal
-			&& coverageCount(provider) > coverageCount(this) + 10;
+		String changed = ClogDates.iso(temple.lastChanged);
+		if (wholeOn == null || changed == null || changed.compareTo(wholeOn) >= 0 || temple.fromLocal)
+		{
+			return false;
+		}
+		Set<Integer> whole = new HashSet<>();
+		allObtained().forEach(item -> whole.add(item.getId()));
+		return listsAnothersItems(whole, temple.obtainedItems);
+	}
+
+	/**
+	 * Whether a provider's log lists more than {@link #FOREIGN_ITEMS} items a whole log of the account lacks: a whole
+	 * log holds every item the account has, so those are another account's. The one rule for a name's last owner's
+	 * log, on your own card ({@link LocalClogCache#anothersLog}) and in every lookup ({@link #pick}).
+	 */
+	static boolean listsAnothersItems(Set<Integer> whole, Map<String, List<ClogItem>> provider)
+	{
+		return provider.values().stream().flatMap(List::stream).map(ClogItem::getId)
+			.filter(id -> !whole.contains(id)).distinct().count() > FOREIGN_ITEMS;
+	}
+
+	// More unheld items than the game and the providers file under second ids (19 measured), and fewer than the
+	// smallest last owner's log seen (77, 12/9).
+	static final int FOREIGN_ITEMS = 25;
+
+	/**
+	 * The log a lookup shows of TempleOSRS's, RuneProfile's and the player's own sync's: the fuller provider's
+	 * ({@link #pickFullerProvider}), then the fullest with the sync ({@link #pickFullest}). Another account's
+	 * TempleOSRS log ({@link #outdates}) is no log first, wherever it would place: it neither races nor fills Recent,
+	 * and its EHC, its figure for that log, goes with it; its EHP comes from its stats for the name, and stays.
+	 */
+	public static ClogResult pick(ClogResult temple, ClogResult rp, ClogResult killclog)
+	{
+		if (killclog == null || temple == null || !killclog.outdates(temple))
+		{
+			return pickFullest(pickFullerProvider(temple, rp), killclog);
+		}
+		ClogResult shown = pickFullest(pickFullerProvider(null, rp), killclog).carryFrom(temple);
+		shown.templeEhc = -1;
+		return shown;
 	}
 
 	/**
@@ -406,14 +438,6 @@ public class ClogResult
 			return killclog.copyWithProvenance(
 				killclog.fromTemple, killclog.fromRuneProfile, killclog.fromKillclog, null)
 				.withDatedHistory(killclog, null);
-		}
-		// An outdated TempleOSRS log is no log: the sync races what RuneProfile has. TempleOSRS's EHC is its figure for
-		// that log and goes with it; its EHP comes from its stats for the name, and stays.
-		if (killclog.outdates(provider))
-		{
-			ClogResult shown = pickFullest(provider.led, killclog).carryFrom(provider);
-			shown.templeEhc = -1;
-			return shown;
 		}
 		boolean templeSource = either(provider, killclog, ClogResult::isFromTemple);
 		boolean runeProfileSource = either(provider, killclog, ClogResult::isFromRuneProfile);

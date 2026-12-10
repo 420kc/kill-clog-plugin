@@ -359,7 +359,7 @@ public class KillclogService
 	 *
 	 * Page names come back as the plugin sent them, so none is renamed. Of the dates, only when an item was obtained is
 	 * read; when the server saw a sync is kept apart. {@code whole_on} is the day the log was last known whole, which
-	 * decides whether a fuller TempleOSRS log is the account's ({@link ClogResult#pickFullest}).
+	 * decides whether an older TempleOSRS log is the account's ({@link ClogResult#pick}).
 	 */
 	@Nullable
 	ClogResult parseProofView(String playerName, String json, String key)

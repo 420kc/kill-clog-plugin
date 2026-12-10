@@ -465,11 +465,11 @@ public class ClogResultTest
 	@Test
 	public void anOutdatedTempleLogLeadsNothingAndTakesItsEhcWithIt()
 	{
-		ClogResult temple = items("Temple", 13, "2026-11-08 11:00:00").withSources(true, false, false);
+		ClogResult temple = items("Temple", 30, "2026-11-08 11:00:00").withSources(true, false, false);
 		temple.setTempleEhp(420.5);
 		temple.setTempleEhc(69.25);
 
-		ClogResult shown = ClogResult.pickFullest(ClogResult.pickFullerProvider(temple, null),
+		ClogResult shown = ClogResult.pick(temple, null,
 			wholeSync(2, "2026-11-24T00:00:00Z"));
 
 		assertEquals("Sync", shown.getPlayerName());
@@ -480,26 +480,60 @@ public class ClogResultTest
 		assertEquals(420.5, shown.getTempleEhp(), 0);
 		assertEquals(-1, shown.getTempleEhc(), 0);
 		// The same log changed since the sync was whole leads, and keeps both.
-		ClogResult newer = items("Temple", 13, "2026-11-30 11:00:00").withSources(true, false, false);
+		ClogResult newer = items("Temple", 30, "2026-11-30 11:00:00").withSources(true, false, false);
 		newer.setTempleEhp(420.5);
 		newer.setTempleEhc(69.25);
-		assertEquals(69.25, ClogResult.pickFullest(ClogResult.pickFullerProvider(newer, null),
+		assertEquals(69.25, ClogResult.pick(newer, null,
 			wholeSync(2, "2026-11-24T00:00:00Z")).getTempleEhc(), 0);
-		// Handed in without the provider race too, and the inputs are as they were.
-		assertEquals("Sync", ClogResult.pickFullest(temple, wholeSync(2, "2026-11-24T00:00:00Z")).getPlayerName());
-		assertEquals(13, temple.allObtained().size());
+		// The inputs are as they were.
+		assertEquals(30, temple.allObtained().size());
 		assertTrue(temple.isFromTemple());
 		assertEquals(69.25, temple.getTempleEhc(), 0);
 	}
 
 	@Test
+	public void anItemListedOnTwoPagesCountsOnce()
+	{
+		// 13 items the sync lacks, each on two pages: 13, not 26, so not another account's.
+		Map<String, List<ClogResult.ClogItem>> pages = new HashMap<>();
+		for (String page : Arrays.asList("boss", "raid"))
+		{
+			List<ClogResult.ClogItem> listed = new ArrayList<>();
+			for (int id = 1001; id <= 1013; id++)
+			{
+				listed.add(new ClogResult.ClogItem(id, 1, null));
+			}
+			pages.put(page, listed);
+		}
+		ClogResult temple = result("Temple", 13, 10, pages, "2026-11-08 11:00:00", null)
+			.withSources(true, false, false);
+		temple.setTempleEhc(69.25);
+
+		ClogResult shown = ClogResult.pick(temple, null, wholeSync(2, "2026-11-24T00:00:00Z"));
+
+		assertTrue(shown.isFromTemple());
+		assertEquals(69.25, shown.getTempleEhc(), 0);
+	}
+
+	@Test
+	public void anotherAccountsTempleLogNamesNoAccountType()
+	{
+		ClogResult temple = result("Temple", 30, 10, items("Temple", 30, null).getObtainedItems(),
+			"2026-11-08 11:00:00", AccountType.HARDCORE_IRONMAN).withSources(true, false, false);
+
+		assertNull(ClogResult.pick(temple, null, wholeSync(2, "2026-11-24T00:00:00Z")).getProviderAccountType());
+		// The sync's own type stays.
+		ClogResult typed = wholeSync(2, "2026-11-24T00:00:00Z").withAccountType(AccountType.IRONMAN);
+		assertEquals(AccountType.IRONMAN, ClogResult.pick(temple, null, typed).getProviderAccountType());
+	}
+
+	@Test
 	public void whatThisPcCapturedIsNeverJudgedOutdated()
 	{
-		ClogResult local = items("Local", 13, "2026-11-08 11:00:00").withLocalSource(true);
+		ClogResult local = items("Local", 30, "2026-11-08 11:00:00").withLocalSource(true);
 		ClogResult sync = wholeSync(2, "2026-11-24T00:00:00Z");
 
-		assertEquals("Local", ClogResult.pickFullest(local, sync).getPlayerName());
-		assertEquals("Local", ClogResult.pickFullest(ClogResult.pickFullerProvider(local, null), sync).getPlayerName());
+		assertEquals("Local", ClogResult.pick(local, null, sync).getPlayerName());
 	}
 
 	@Test
@@ -508,12 +542,12 @@ public class ClogResultTest
 		ClogResult sync = wholeSync(2, "2026-11-24T00:00:00Z");
 		for (String changed : new String[]{null, "", "last month", "2026-11-08", "1999-01-01 00:00:00", "2026-11-24 00:00:00"})
 		{
-			ClogResult temple = items("Temple", 13, changed).withSources(true, false, false);
-			assertEquals(String.valueOf(changed), "Temple", ClogResult.pickFullest(temple, sync).getPlayerName());
+			ClogResult temple = items("Temple", 30, changed).withSources(true, false, false);
+			assertEquals(String.valueOf(changed), "Temple", ClogResult.pick(temple, null, sync).getPlayerName());
 		}
 		// A time with its zone reads as itself.
-		assertEquals("Sync", ClogResult.pickFullest(
-			items("Temple", 13, "2026-11-24T02:00:00+03:00").withSources(true, false, false), sync).getPlayerName());
+		assertEquals("Sync", ClogResult.pick(
+			items("Temple", 30, "2026-11-24T02:00:00+03:00").withSources(true, false, false), null, sync).getPlayerName());
 	}
 
 	private static ClogResult result(

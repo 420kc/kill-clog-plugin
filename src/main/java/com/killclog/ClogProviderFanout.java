@@ -77,7 +77,7 @@ final class ClogProviderFanout
 		CompletableFuture<ClogResult> late = first.thenCompose(shown -> templeInTime.join() != null
 			? CompletableFuture.completedFuture(null)
 			: templeAnswer.exceptionally(ex -> null).thenApply(answer -> answer == null ? null
-				: ClogResult.pickFullest(ClogResult.pickFullerProvider(answer, rp.join()), kc.join())));
+				: ClogResult.pick(answer, rp.join(), kc.join())));
 		return new Answers(first, late);
 	}
 
@@ -94,37 +94,15 @@ final class ClogProviderFanout
 		}
 	}
 
-	static CompletableFuture<ClogResult> chooseFullerProvider(
-		CompletableFuture<ClogResult> temple,
-		CompletableFuture<ClogResult> runeProfile)
-	{
-		return chooseFullerProvider(temple, runeProfile, providerTimeoutSeconds, TimeUnit.SECONDS);
-	}
-
-	/**
-	 * All three sources: the fuller of TempleOSRS's and RuneProfile's logs ({@link ClogResult#pickFullerProvider}),
-	 * then the player's own killclog.com sync on coverage: the fullest leads, and a tie goes to the sync ({@link
-	 * ClogResult#pickFullest}).
-	 */
+	/** All three sources, each within the time every provider gets, as {@link ClogResult#pick} shows them. */
 	static CompletableFuture<ClogResult> chooseFullest(
 		CompletableFuture<ClogResult> temple,
 		CompletableFuture<ClogResult> runeProfile,
 		CompletableFuture<ClogResult> killclog)
 	{
-		return chooseFullerProvider(temple, runeProfile)
-			.thenCombine(
-				providerOrNull(killclog, providerTimeoutSeconds, TimeUnit.SECONDS),
-				ClogResult::pickFullest);
-	}
-
-	static CompletableFuture<ClogResult> chooseFullerProvider(
-		CompletableFuture<ClogResult> temple,
-		CompletableFuture<ClogResult> runeProfile,
-		long timeout,
-		TimeUnit unit)
-	{
-		return providerOrNull(temple, timeout, unit)
-			.thenCombine(providerOrNull(runeProfile, timeout, unit), ClogResult::pickFullerProvider);
+		CompletableFuture<ClogResult> rp = bounded(runeProfile);
+		CompletableFuture<ClogResult> kc = bounded(killclog);
+		return bounded(temple).thenCompose(t -> rp.thenCombine(kc, (r, k) -> ClogResult.pick(t, r, k)));
 	}
 
 	/** One provider's answer within the time every provider gets, or none. */

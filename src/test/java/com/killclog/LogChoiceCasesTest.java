@@ -31,7 +31,7 @@ public class LogChoiceCasesTest
 			ClogResult rp = log(row[2], "runeprofile", false, true, false);
 			ClogResult kc = log(row[3], "killclog", false, false, true);
 
-			ClogResult shown = ClogResult.pickFullest(ClogResult.pickFullerProvider(temple, rp), kc);
+			ClogResult shown = ClogResult.pick(temple, rp, kc);
 
 			assertEquals(name + ": grid", row[4], shown == null ? "none" : shown.getPlayerName());
 			List<ClogResult.ClogItem> recent = LookupQueries.getRecentItems(shown, 4);
@@ -44,7 +44,8 @@ public class LogChoiceCasesTest
 
 	/**
 	 * A provider cell: "-" no log, "900" a log of 900 items without dates, "900@2026-10-01" with its newest date,
-	 * "6/950" a log that lists 6 items and says it has 950. "~2026-11-08" ends a cell: the day TempleOSRS's log last
+	 * "6/950" a log that lists 6 items and says it has 950, "311!77" one whose last 77 items no other log holds.
+	 * "~2026-11-08" ends a cell: the day TempleOSRS's log last
 	 * changed, as TempleOSRS writes a time, or the day the sync was last known whole, as killclog.com's is read.
 	 */
 	private static ClogResult log(String cell, String provider, boolean temple, boolean runeProfile, boolean killclog)
@@ -57,7 +58,9 @@ public class LogChoiceCasesTest
 		String day = days.length > 1 ? days[1] : null;
 		String[] parts = days[0].split("@", 2);
 		String[] counts = parts[0].split("/", 2);
-		int items = Integer.parseInt(counts[0]);
+		String[] own = counts[0].split("!", 2);
+		int items = Integer.parseInt(own[0]);
+		int unshared = own.length > 1 ? Integer.parseInt(own[1]) : 0;
 		String newest = parts.length > 1 ? parts[1] + " 12:00:00" : null;
 		List<ClogResult.ClogItem> obtained = new ArrayList<>();
 		List<Integer> ids = new ArrayList<>();
@@ -65,13 +68,14 @@ public class LogChoiceCasesTest
 		{
 			// Every provider's items share ids, so coverage compares like for like; only the newest carries the date,
 			// and only the sync knows a kill (its first item's).
-			ids.add(i);
-			obtained.add(new ClogResult.ClogItem(i, 1, i == items ? newest : null, killclog && i == 1 ? 7 : 0,
+			int id = i > items - unshared ? 100_000 + i : i;
+			ids.add(id);
+			obtained.add(new ClogResult.ClogItem(id, 1, i == items ? newest : null, killclog && i == 1 ? 7 : 0,
 				killclog && i == 1 ? "Zulrah" : null));
 		}
 		ClogResult result = new ClogResult(provider, Collections.singletonMap("page", obtained),
 			Collections.singletonMap("page", ids), new HashMap<>(), temple && day != null ? day + " 12:00:00" : null, null);
-		result.setUniqueObtained(Integer.parseInt(counts[counts.length - 1]));
+		result.setUniqueObtained(counts.length > 1 ? Integer.parseInt(counts[1]) : items);
 		result.wholeOn = killclog && day != null ? day + "T00:00:00Z" : null;
 		return result.withSources(temple, runeProfile, killclog);
 	}
