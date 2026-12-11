@@ -207,6 +207,19 @@ public class PlayerPortraitsTest
 	}
 
 	@Test
+	public void anEtagThatCannotBeAHeaderIsLeftOffTheNextCheck() throws IOException
+	{
+		// OkHttp refuses a header that isn't plain ASCII, so an odd one would have thrown on the next lookup.
+		OkHttpClient client = client();
+		PlayerPortraits portraits = portraits(client);
+		portraits.lookedUp(clog("420 kc", true));
+		requests(client, 1);
+		answer(portraits, "420 kc", 200, png(56, 200), "\"v\u00e9\"");
+		portraits.lookedUp(clog("420 kc", true));
+		assertNull(requests(client, 2).get(1).header("If-None-Match"));
+	}
+
+	@Test
 	public void aWithdrawalIsGoneFromTheNextLookup() throws IOException
 	{
 		for (int code : new int[] {404, 451})

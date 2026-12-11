@@ -226,13 +226,13 @@ final class HttpUtil
 	/**
 	 * A GET whose successful body is bytes, at most {@code maxBytes} of them; anything larger is dropped. The server
 	 * answers it, never RuneLite's disk cache. With {@code ifNoneMatch}, an unchanged resource answers 304 with no
-	 * body.
+	 * body; one that isn't plain ASCII can't be a header, so it asks without.
 	 */
 	static CompletableFuture<BytesResult> httpGetBytes(OkHttpClient client, String url, int maxBytes,
 		@Nullable String ifNoneMatch)
 	{
 		Request.Builder request = request(url).header("Cache-Control", "no-cache");
-		if (ifNoneMatch != null)
+		if (ifNoneMatch != null && ifNoneMatch.matches("[ -~]+"))
 		{
 			request.header("If-None-Match", ifNoneMatch);
 		}
