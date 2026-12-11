@@ -337,7 +337,8 @@ final class ProfileAppearanceService
 		if (delay == 0 && (response.code == 429 || response.code == 503)) delay = 2;
 		java.time.Instant until = java.time.Instant.now().plusSeconds(delay + 60).truncatedTo(java.time.temporal.ChronoUnit.MINUTES);
 		PublishResult result = new PublishResult(Outcome.FAILED, failure.message
-			+ (delay >= 60 ? " Retry after " + displayTime(until.toString()) + "." : ""));
+			+ (delay >= 60 ? " Retry after " + java.time.format.DateTimeFormatter.ofPattern("MMM d, HH:mm z", java.util.Locale.ENGLISH)
+				.withZone(java.time.ZoneId.systemDefault()).format(until) + "." : ""));
 		return "publish".equals(operation) ? holdRetry(attempt, result, delay) : CompletableFuture.completedFuture(result);
 	}
 
@@ -345,21 +346,6 @@ final class ProfileAppearanceService
 	{
 		retryHold = new RetryHold(attempt.accountHash, System.currentTimeMillis() + seconds * 1000L, result);
 		return CompletableFuture.completedFuture(result);
-	}
-
-	@Nullable
-	private static String displayTime(@Nullable String value)
-	{
-		try
-		{
-			return java.time.format.DateTimeFormatter.ofPattern("MMM d, HH:mm z", java.util.Locale.ENGLISH)
-				.withZone(java.time.ZoneId.systemDefault()).format(java.time.Instant.parse(value));
-		}
-		catch (RuntimeException e)
-		{
-			// Never taken: the caller passes Instant's own text, which always reads back.
-			return null;
-		}
 	}
 
 	private JsonObject parse(@Nullable String body)
