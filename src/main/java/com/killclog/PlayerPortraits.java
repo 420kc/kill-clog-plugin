@@ -17,7 +17,7 @@ import okhttp3.OkHttpClient;
  * draws it in the game's own style, with their follower beside them, and serves it at
  * {@code /api/player/{rsn}/portrait/large}. Only lookups that came back from the player's own Kill Clog
  * sync or the local player's own log ask for one ({@link #portraitName}), so nobody else costs a
- * request.
+ * request; your own log asks only while you sync.
  *
  * <p>Every lookup re-checks the portrait (an unchanged one answers 304 with no body), and a portrait
  * shows only once the server has confirmed it for that lookup: a player who withdraws or deletes
@@ -40,12 +40,15 @@ class PlayerPortraits
 	private static final byte[] PNG_SIGNATURE = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n'};
 
 	private final OkHttpClient httpClient;
+	private final KillClogConfig config;
 	final HttpUtil.Lane<Portrait> lane = new HttpUtil.Lane<>(new CircuitBreaker("killclog.com portraits"),
 		HttpUtil.Lane.RESULT_TTL_MS, NOT_FOUND_TTL_MS);
 	// Names whose held portrait the server confirmed since their latest lookup.
 	private final Set<String> confirmed = ConcurrentHashMap.newKeySet();
 	// Each player's latest lookup, and the lookup the request now out for them was sent for.
 	private final Map<String, Integer> generations = new ConcurrentHashMap<>();
+	// Names whose latest lookup asks nothing: your own log with Sync off.
+	private final Set<String> quiet = ConcurrentHashMap.newKeySet();
 	private final Map<String, Integer> asked = new ConcurrentHashMap<>();
 
 	/** A portrait and the ETag it was served with, for the next lookup's re-check. */
@@ -73,7 +76,17 @@ class PlayerPortraits
 					&& !lane.values.containsKey(other));
 			}
 			confirmed.remove(key);
-			ask(name);
+			// With Sync off your own log asks nothing, and still hides what it last showed until a check confirms it; an
+			// answer for an earlier lookup then asks nothing for it either.
+			if (askable(clog) != null)
+			{
+				quiet.remove(key);
+				ask(name);
+			}
+			else
+			{
+				quiet.add(key);
+			}
 		}
 	}
 
@@ -95,7 +108,7 @@ class PlayerPortraits
 	@Nullable
 	BufferedImage forSummary(@Nullable ClogResult clog)
 	{
-		String name = portraitName(clog);
+		String name = askable(clog);
 		if (name == null)
 		{
 			return null;
@@ -123,6 +136,12 @@ class PlayerPortraits
 		}
 		String name = clog.getPlayerName();
 		return name == null || name.trim().isEmpty() ? null : name.trim();
+	}
+
+	@Nullable
+	private String askable(@Nullable ClogResult clog)
+	{
+		return clog != null && !clog.isFromKillclog() && !config.killclogSync() ? null : portraitName(clog);
 	}
 
 	/** Sends a check for the player's latest lookup, unless one is already out or the name is resting. */
@@ -172,7 +191,7 @@ class PlayerPortraits
 			{
 				lane.missing(key);
 			}
-			else
+			else if (!quiet.contains(key))
 			{
 				ask(name);
 			}
@@ -200,7 +219,7 @@ class PlayerPortraits
 			confirmed.add(key);
 			confirmed.retainAll(lane.values.keySet());
 		}
-		else
+		else if (!quiet.contains(key))
 		{
 			ask(name);
 		}

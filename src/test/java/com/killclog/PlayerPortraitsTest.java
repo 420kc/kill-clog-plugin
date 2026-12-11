@@ -42,6 +42,18 @@ public class PlayerPortraitsTest
 			null, null).withSources(false, true, false);
 	}
 
+	private static PlayerPortraits portraits(OkHttpClient client)
+	{
+		return portraits(client, true);
+	}
+
+	private static PlayerPortraits portraits(OkHttpClient client, boolean sync)
+	{
+		KillClogConfig config = mock(KillClogConfig.class);
+		when(config.killclogSync()).thenReturn(sync);
+		return new PlayerPortraits(client, config);
+	}
+
 	private static OkHttpClient client()
 	{
 		OkHttpClient client = mock(OkHttpClient.class);
@@ -88,7 +100,7 @@ public class PlayerPortraitsTest
 		// Dylan 11/14: RuneProfile characters no longer show, so a player only RuneProfile or TempleOSRS knows costs no
 		// request and their name never reaches killclog.com; a lookup with no log has no name to ask with.
 		OkHttpClient client = client();
-		PlayerPortraits portraits = new PlayerPortraits(client);
+		PlayerPortraits portraits = portraits(client);
 		portraits.lookedUp(null);
 		portraits.lookedUp(clog("Zezima", false));
 		assertNull(portraits.forSummary(clog("Zezima", false)));
@@ -108,15 +120,74 @@ public class PlayerPortraitsTest
 	public void theLocalPlayersOwnLogAsksToo()
 	{
 		OkHttpClient client = client();
-		new PlayerPortraits(client).lookedUp(clog("420 kc", false).withLocalSource(true));
+		portraits(client).lookedUp(clog("420 kc", false).withLocalSource(true));
 		requests(client, 1);
+	}
+
+	@Test
+	public void withSyncOffYourOwnLogNeverSendsYourName()
+	{
+		// With Sync off, your own log never asks for your character.
+		OkHttpClient client = client();
+		PlayerPortraits portraits = portraits(client, false);
+		portraits.lookedUp(clog("420 kc", false).withLocalSource(true));
+		assertNull(portraits.forSummary(clog("420 kc", false).withLocalSource(true)));
+		verify(client, never()).newCall(any(Request.class));
+		// A syncer's own answer still asks: their sync put them on that list.
+		portraits.lookedUp(clog("Lynx Titan", true));
+		requests(client, 1);
+		// So does your own log when killclog.com answered the lookup too: that lookup already named you there.
+		OkHttpClient answered = client();
+		portraits(answered, false).lookedUp(clog("420 kc", true).withLocalSource(true));
+		requests(answered, 1);
+	}
+
+	@Test
+	public void aLookupWithSyncOffStillHidesTheCharacterItLastShowed() throws IOException
+	{
+		OkHttpClient client = client();
+		KillClogConfig config = mock(KillClogConfig.class);
+		when(config.killclogSync()).thenReturn(true);
+		PlayerPortraits portraits = new PlayerPortraits(client, config);
+		ClogResult own = clog("420 kc", false).withLocalSource(true);
+		portraits.lookedUp(own);
+		answer(portraits, PlayerPortraits.key("420 kc"), 200, png(56, 80), "\"v1\"");
+		assertNotNull(portraits.forSummary(own));
+		when(config.killclogSync()).thenReturn(false);
+		portraits.lookedUp(own);
+		when(config.killclogSync()).thenReturn(true);
+		assertNull("held until killclog.com confirms it again", portraits.forSummary(own));
+		requests(client, 2);
+	}
+
+	@Test
+	public void anAnswerForAnEarlierLookupNeverAsksForOneMadeWithSyncOff() throws IOException
+	{
+		OkHttpClient client = client();
+		KillClogConfig config = mock(KillClogConfig.class);
+		when(config.killclogSync()).thenReturn(true);
+		PlayerPortraits portraits = new PlayerPortraits(client, config);
+		ClogResult own = clog("420 kc", false).withLocalSource(true);
+		String key = PlayerPortraits.key("420 kc");
+		portraits.lookedUp(own);
+		when(config.killclogSync()).thenReturn(false);
+		portraits.lookedUp(own);
+		answer(portraits, key, 404, null, null);
+		requests(client, 1);
+		// And for an answer that found one.
+		when(config.killclogSync()).thenReturn(true);
+		portraits.lookedUp(own);
+		when(config.killclogSync()).thenReturn(false);
+		portraits.lookedUp(own);
+		answer(portraits, key, 200, png(56, 80), "\"v1\"");
+		requests(client, 2);
 	}
 
 	@Test
 	public void aPortraitShowsOnlyOnceTheServerConfirmsItForTheLookup() throws IOException
 	{
 		OkHttpClient client = client();
-		PlayerPortraits portraits = new PlayerPortraits(client);
+		PlayerPortraits portraits = portraits(client);
 		String key = PlayerPortraits.key("420 kc");
 		portraits.lookedUp(clog("420 kc", true));
 		assertNull("not before the answer", portraits.forSummary(clog("420 kc", true)));
@@ -138,7 +209,7 @@ public class PlayerPortraitsTest
 	{
 		for (int code : new int[] {404, 451})
 		{
-			PlayerPortraits portraits = new PlayerPortraits(client());
+			PlayerPortraits portraits = portraits(client());
 			String key = PlayerPortraits.key("420 kc");
 			portraits.lookedUp(clog("420 kc", true));
 			answer(portraits, key, 200, png(56, 80), "\"v1\"");
@@ -152,7 +223,7 @@ public class PlayerPortraitsTest
 	@Test
 	public void aFailedReCheckWithholdsTheHeldPortrait() throws IOException
 	{
-		PlayerPortraits portraits = new PlayerPortraits(client());
+		PlayerPortraits portraits = portraits(client());
 		String key = PlayerPortraits.key("420 kc");
 		portraits.lookedUp(clog("420 kc", true));
 		answer(portraits, key, 200, png(56, 80), "\"v1\"");
@@ -167,7 +238,7 @@ public class PlayerPortraitsTest
 	public void aMissIsNotAskedAgainStraightAwayButSoonerThanAProviderMiss()
 	{
 		OkHttpClient client = client();
-		PlayerPortraits portraits = new PlayerPortraits(client);
+		PlayerPortraits portraits = portraits(client);
 		String key = PlayerPortraits.key("CBC");
 		answer(portraits, key, 404, null, null);
 		portraits.lookedUp(clog("CBC", true));
@@ -183,7 +254,7 @@ public class PlayerPortraitsTest
 	public void publishingAsksForTheNewCharacterAtOnceWhateverMissCameBefore() throws IOException
 	{
 		OkHttpClient client = client();
-		PlayerPortraits portraits = new PlayerPortraits(client);
+		PlayerPortraits portraits = portraits(client);
 		String key = PlayerPortraits.key("Sexy Kyle");
 		ClogResult own = clog("Sexy Kyle", false).withLocalSource(true);
 		// Their own summary asked before they published: no character yet, and the miss rests.
@@ -202,7 +273,7 @@ public class PlayerPortraitsTest
 	public void overlappingLookupsTrustOnlyTheLatestAnswer() throws IOException
 	{
 		OkHttpClient client = client();
-		PlayerPortraits portraits = new PlayerPortraits(client);
+		PlayerPortraits portraits = portraits(client);
 		portraits.lookedUp(clog("420 kc", true));
 		answer(portraits, "420 kc", 200, png(56, 80), "\"v1\"");
 		assertNotNull(portraits.forSummary(clog("420 kc", true)));
@@ -224,7 +295,7 @@ public class PlayerPortraitsTest
 	public void aNewPortraitFromAnOlderLookupWaitsForTheLatestCheck() throws IOException
 	{
 		OkHttpClient client = client();
-		PlayerPortraits portraits = new PlayerPortraits(client);
+		PlayerPortraits portraits = portraits(client);
 		portraits.lookedUp(clog("CBC", true));
 		portraits.lookedUp(clog("CBC", true));
 		answer(portraits, "CBC", 200, png(62, 80), "\"v2\"");
@@ -237,7 +308,7 @@ public class PlayerPortraitsTest
 	@Test
 	public void lookupCountsStayBounded()
 	{
-		PlayerPortraits portraits = new PlayerPortraits(client());
+		PlayerPortraits portraits = portraits(client());
 		for (int i = 0; i < PlayerPortraits.MAX_GENERATIONS + 50; i++)
 		{
 			portraits.lookedUp(clog("player " + i, true));
@@ -276,7 +347,7 @@ public class PlayerPortraitsTest
 	public void aPublishOutranksACheckSentBeforeIt()
 	{
 		OkHttpClient client = client();
-		PlayerPortraits portraits = new PlayerPortraits(client);
+		PlayerPortraits portraits = portraits(client);
 		portraits.lookedUp(clog("Zezima", true));
 		Integer beforePublish = TestViews.askedFor(portraits, "Zezima");
 		assertNotNull(beforePublish);
