@@ -114,6 +114,8 @@ public class PlayerPortraitsTest
 		assertEquals("https://killclog.com/api/player/Lynx%20Titan/portrait/large", request.url().toString());
 		assertEquals(HttpUtil.USER_AGENT, request.header("User-Agent"));
 		assertNull("nothing held yet, so nothing to re-check", request.header("If-None-Match"));
+		// The server answers, never a copy RuneLite's disk cache kept for a minute.
+		assertEquals("no-cache", request.header("Cache-Control"));
 	}
 
 	@Test
