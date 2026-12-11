@@ -310,6 +310,78 @@ public class ProfileAppearanceFlowTest
 	}
 
 	@Test
+	public void aBusyAnswerWithoutRetryAfterHoldsTwoSecondsAndAFailedDeleteNeverHoldsAPublish() throws Exception
+	{
+		AtomicInteger calls = new AtomicInteger();
+		try (Harness h = new Harness(chain ->
+		{
+			calls.incrementAndGet();
+			return chain.request().url().encodedPath().endsWith("/delete")
+				? response(chain, 503, "{\"error\":\"player_busy\"}")
+				: response(chain, 429, "{\"error\":\"rate_limited\"}");
+		}))
+		{
+			assertEquals(ProfileAppearanceService.Outcome.FAILED, h.delete().get(3, TimeUnit.SECONDS).outcome);
+			ProfileAppearanceService.PublishResult busy = h.publish().get(3, TimeUnit.SECONDS);
+			assertEquals(ProfileAppearanceService.Outcome.FAILED, busy.outcome);
+			assertFalse("two seconds is too soon to name a time", busy.message.contains("Retry after"));
+			assertEquals("the delete held nothing", 2, calls.get());
+			h.publish().get(3, TimeUnit.SECONDS);
+			assertEquals("the publish's own failure holds", 2, calls.get());
+			Thread.sleep(2100);
+			h.publish().get(3, TimeUnit.SECONDS);
+			assertEquals("for two seconds, not a minute", 3, calls.get());
+		}
+	}
+
+	@Test
+	public void aWaitUnderAMinuteNamesNoTimeAndALongerOneNamesTheMinuteItHasPassed() throws Exception
+	{
+		java.util.concurrent.atomic.AtomicReference<String> wait = new java.util.concurrent.atomic.AtomicReference<>("59");
+		try (Harness h = new Harness(chain -> response(chain, 429, "{\"error\":\"rate_limited\"}").newBuilder()
+			.header("Retry-After", wait.get()).build()))
+		{
+			assertFalse(h.publish().get(3, TimeUnit.SECONDS).message.contains("Retry after"));
+			// Another account's publish is never held by this one's.
+			h.account.set(2);
+			h.service.captureOriginalAppearance(h.player);
+			wait.set("60");
+			java.time.Instant before = java.time.Instant.now();
+			String message = h.service.publishCurrent(new Session(2, "Test player", 2), () -> true).get(3, TimeUnit.SECONDS).message;
+			java.time.Instant after = java.time.Instant.now();
+			assertTrue(message, message.contains("Retry after " + named(before, 60)) || message.contains("Retry after " + named(after, 60)));
+		}
+	}
+
+	/** The minute a wait of {@code seconds} from {@code start} has passed by, as a failed publish names it. */
+	private static String named(java.time.Instant start, int seconds)
+	{
+		return java.time.format.DateTimeFormatter.ofPattern("MMM d, HH:mm z", java.util.Locale.ENGLISH)
+			.withZone(java.time.ZoneId.systemDefault())
+			.format(start.plusSeconds(seconds + 60).truncatedTo(java.time.temporal.ChronoUnit.MINUTES));
+	}
+
+	@Test
+	public void aLostRemovalNeverHoldsAPublish() throws Exception
+	{
+		AtomicInteger publishes = new AtomicInteger();
+		try (Harness h = new Harness(chain ->
+		{
+			if (chain.request().url().encodedPath().endsWith("/delete"))
+			{
+				throw new java.io.IOException("test connection loss");
+			}
+			publishes.incrementAndGet();
+			return response(chain, 200, READY);
+		}))
+		{
+			assertEquals(ProfileAppearanceService.Outcome.FAILED, h.delete().get(3, TimeUnit.SECONDS).outcome);
+			assertEquals(ProfileAppearanceService.Outcome.PUBLISHED, h.publish().get(3, TimeUnit.SECONDS).outcome);
+			assertEquals(1, publishes.get());
+		}
+	}
+
+	@Test
 	public void lostPublishResponseIsUnknownAndDoesNotAutomaticallyRetry() throws Exception
 	{
 		AtomicInteger calls = new AtomicInteger();

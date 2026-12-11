@@ -324,11 +324,15 @@ final class ProfileAppearanceService
 			return holdRetry(attempt, new PublishResult(Outcome.UNKNOWN,
 				"The connection was interrupted. Your character may have updated. Check your profile before retrying."), 10);
 		}
+		// A busy answer without a Retry-After waits out the server's two-second gate. A wait under a minute names no time;
+		// a longer one names the minute it has passed by. Only a failed publish holds the next publish: a failed removal
+		// held it, showing the removal's message.
 		int delay = response.retryAfterSeconds;
-		if (delay == 0 && (response.code == 429 || response.code == 503)) delay = 60;
+		if (delay == 0 && (response.code == 429 || response.code == 503)) delay = 2;
+		java.time.Instant until = java.time.Instant.now().plusSeconds(delay + 60).truncatedTo(java.time.temporal.ChronoUnit.MINUTES);
 		PublishResult result = new PublishResult(Outcome.FAILED, failure.message
-			+ (delay > 0 ? " Retry after " + displayTime(java.time.Instant.now().plusSeconds(delay).toString()) + "." : ""));
-		return holdRetry(attempt, result, delay);
+			+ (delay >= 60 ? " Retry after " + displayTime(until.toString()) + "." : ""));
+		return "publish".equals(operation) ? holdRetry(attempt, result, delay) : CompletableFuture.completedFuture(result);
 	}
 
 	private CompletableFuture<PublishResult> holdRetry(PublishAttempt attempt, PublishResult result, int seconds)
