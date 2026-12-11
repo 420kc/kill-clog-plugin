@@ -105,6 +105,24 @@ public class HiscoreResult
 		return view;
 	}
 
+	/** This row with a boss's count as the game just stated it, when that is higher: the hiscores catch up later. */
+	HiscoreResult withKill(String bossName, int kc)
+	{
+		if (kc <= getKc(bossName))
+		{
+			return this;
+		}
+		Map<String, Integer> kills = new LinkedHashMap<>(bossKills);
+		kills.put(bossName, kc);
+		HiscoreResult view = new HiscoreResult(accountType, hiscoreTable, kills, bossRanks, activityScores,
+			activityRanks, skillLevels, skillRanks, skillXps, totalLevel, totalXp, combatLevelExact, overallRank);
+		view.rankDataAvailable = rankDataAvailable;
+		view.frozen = frozen;
+		view.ironmanNow = ironmanNow;
+		view.diedAsHardcore = diedAsHardcore;
+		return view;
+	}
+
 	/** A display-only projection. A missing table blanks ranks, never stats or identity. */
 	HiscoreResult withRanks(HiscoreResult ranks)
 	{

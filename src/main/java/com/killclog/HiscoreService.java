@@ -48,6 +48,17 @@ public class HiscoreService
 	//   5. If collection-log provider category keys differ, add to BOSS_CATEGORY_OVERRIDES in ClogService
 	private static final String[] BOSS_NAMES = catalogNames("boss");
 
+	// Each boss under the one name a kill count message's spelling reaches too (PersonalBests.words).
+	private static final Map<String, String> BOSS_BY_WORDS = new HashMap<>();
+
+	static
+	{
+		for (String boss : BOSS_NAMES)
+		{
+			BOSS_BY_WORDS.put(PersonalBests.words(boss), boss);
+		}
+	}
+
 	/** Rows of the bundled hiscore-layout.tsv with this kind. */
 	private static String[] catalogNames(String kind)
 	{
@@ -83,6 +94,13 @@ public class HiscoreService
 	static String[] bossNames()
 	{
 		return BOSS_NAMES;
+	}
+
+	/** The hiscore boss a kill count message names, or null when the hiscores have no row for it. */
+	@Nullable
+	static String bossFor(String messageBoss)
+	{
+		return BOSS_BY_WORDS.get(PersonalBests.words(messageBoss));
 	}
 
 	// Stale-while-revalidate cache.
@@ -227,6 +245,10 @@ public class HiscoreService
 	private static final long HOP_SETTLE_MS = 10_000;
 
 	private final ConcurrentHashMap<String, Long> dirtySince = new ConcurrentHashMap<>();
+	// The kill counts the game stated this session on main-game worlds, by player: every main-game row of theirs this
+	// service keeps carries the higher of the game's count and the hiscores', which catch up later. A Hardcore Worlds
+	// kill raises the cached row alone, so a refetch reads the hiscores and a run's reset never meets an older count.
+	private final ConcurrentHashMap<String, Map<String, Integer>> liveKills = new ConcurrentHashMap<>();
 
 	private final OkHttpClient httpClient;
 	private final Gson gson;
@@ -276,15 +298,43 @@ public class HiscoreService
 		// The world as the lookup starts decides its boards and keeps its answer, even when it lands after a hop.
 		boolean hardcoreWorld = onHardcoreWorld.getAsBoolean();
 		return attemptLookup(playerName, knownType, hardcoreWorld).thenApply(result ->
-		{
-			if (result != null) cacheResult(playerName, result, hardcoreWorld, System.currentTimeMillis());
-			return result;
-		});
+			result != null ? cacheResult(playerName, result, hardcoreWorld, System.currentTimeMillis()) : null);
 	}
 
-	/* package */ synchronized void cacheResult(String playerName, HiscoreResult result, boolean hardcoreWorld, long now)
+	/**
+	 * A kill count the game just stated for this player on the world they're on. Returns their cached row raised to
+	 * it, or null when none for this world is cached or it already says as much.
+	 */
+	@Nullable
+	/* package */ synchronized HiscoreResult liveKill(String playerName, String boss, int kc)
+	{
+		boolean hardcoreWorld = onHardcoreWorld.getAsBoolean();
+		String key = RsnInputPolicy.key(playerName);
+		if (!hardcoreWorld)
+		{
+			liveKills.computeIfAbsent(key, k -> new ConcurrentHashMap<>()).merge(boss, kc, Math::max);
+		}
+		CachedResult cached = cache.get(key);
+		HiscoreResult raised = cached != null && cached.hardcoreWorld == hardcoreWorld
+			? cached.result.withKill(boss, kc) : null;
+		if (raised == null || raised == cached.result)
+		{
+			return null;
+		}
+		cache.put(key, new CachedResult(raised, hardcoreWorld, cached.timestamp));
+		return raised;
+	}
+
+	/** Keeps the row, raised to the game's kill counts this session, and returns what it kept. */
+	/* package */ synchronized HiscoreResult cacheResult(String playerName, HiscoreResult result, boolean hardcoreWorld,
+		long now)
 	{
 		String key = RsnInputPolicy.key(playerName);
+		Map<String, Integer> kills = hardcoreWorld ? Map.of() : liveKills.getOrDefault(key, Map.of());
+		for (Map.Entry<String, Integer> kill : kills.entrySet())
+		{
+			result = result.withKill(kill.getKey(), kill.getValue());
+		}
 		cache.put(key, new CachedResult(result, hardcoreWorld, now));
 		if (cache.size() > HttpUtil.CACHE_CAP)
 		{
@@ -297,6 +347,7 @@ public class HiscoreService
 		{
 			clearMarkIfSettled(key, markedAt, now);
 		}
+		return result;
 	}
 
 	// A hop can re-mark between a fetch reading the mark and clearing it; the

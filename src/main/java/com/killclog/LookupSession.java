@@ -370,6 +370,18 @@ public class LookupSession
 		listener.onClogResult(player, local, true, fanout.version());
 	}
 
+	/** Raises your own shown row to a boss's count as the game just stated it; true when that changed it. */
+	boolean liveKill(String player, @Nullable String localRsn, String boss, int kc)
+	{
+		HiscoreResult raised = hiscoreResult != null ? hiscoreResult.withKill(boss, kc) : null;
+		if (raised == hiscoreResult || !showsYou(player, localRsn) || fanout.getLeague() != null)
+		{
+			return false;
+		}
+		hiscoreResult = raised;
+		return true;
+	}
+
 	/** Abandon any lookup in flight: its stamp goes stale, so whatever it still has in the air draws nothing. */
 	public void cancelInFlight()
 	{

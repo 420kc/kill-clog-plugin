@@ -1086,6 +1086,18 @@ public class KillClogPanel extends PluginPanel
 		lookupSession.refreshLocalClog(name, localRsn);
 	}
 
+	/** A kill count the game just stated redraws your own profile's cells with it, as a live unlock does. */
+	void liveKill(String name, String boss, int kc)
+	{
+		HiscoreResult before = lookupSession.getNativeHiscoreResult();
+		if (lookupSession.liveKill(name, localRsn, boss, kc))
+		{
+			rankSelector.raised(before, lookupSession.getNativeHiscoreResult());
+			cells.rebuildPrimaryTooltips();
+			renderResults();
+		}
+	}
+
 	/** The Player Summary's clan and its title icon; set by the plugin at startup. */
 	void setClans(PlayerClans clans)
 	{

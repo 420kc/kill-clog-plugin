@@ -580,6 +580,7 @@ public class KillClogPlugin extends Plugin
 			if (kill != null)
 			{
 				liveClogSync.rememberKill(kill, client.getTickCount());
+				liveKill(kill);
 			}
 		}
 
@@ -602,6 +603,18 @@ public class KillClogPlugin extends Plugin
 			{
 				unlocks.add(() -> handleCollectionLogUnlock(broadcast.itemName, broadcast.obtained, broadcast.total));
 			}
+		}
+	}
+
+	/** The boss's count on your own profile follows the game's, so no relog waits on the hiscores. */
+	private void liveKill(ClogUnlockParser.KillContext kill)
+	{
+		String boss = HiscoreService.bossFor(kill.boss);
+		String name = sessions.current().getName();
+		if (boss != null && name != null && world.mainSettled())
+		{
+			hiscoreService.liveKill(name, boss, kill.kc);
+			SwingUtilities.invokeLater(() -> panel.liveKill(name, boss, kill.kc));
 		}
 	}
 

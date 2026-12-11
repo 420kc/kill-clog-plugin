@@ -136,6 +136,17 @@ final class RankSelector extends JPanel
 		return selected != null ? selected : blue != null ? RankLeaderboard.nativeOf(blue) : null;
 	}
 
+	/** The player's row raised by a kill keeps the board view and notice it had. */
+	void raised(HiscoreResult from, HiscoreResult to)
+	{
+		if (blue != from) return;
+		blue = to;
+		HiscoreResult view = views.remove(from);
+		if (view != null) views.put(to, view == from ? to : view);
+		String notice = notices.remove(from);
+		if (notice != null) notices.put(to, notice);
+	}
+
 	HiscoreResult view(HiscoreResult result)
 	{
 		if (!enabled || result == null) return result;
@@ -203,8 +214,9 @@ final class RankSelector extends JPanel
 	{
 		boolean missing = row == null && absent.test(name, table);
 		HiscoreResult view = base.withRow(row != null ? row : missing ? NOTHING : UNANSWERED);
-		views.put(base, view);
-		notices.put(base, row == null ? missing ? "Not on this leaderboard" : "Unavailable; click to retry"
+		// Keyed on the row shown now: a kill may have raised it while this board was loading.
+		views.put(blue, view);
+		notices.put(blue, row == null ? missing ? "Not on this leaderboard" : "Unavailable; click to retry"
 			: view.isFrozen() ? "Stats frozen on this leaderboard" : "");
 	}
 
