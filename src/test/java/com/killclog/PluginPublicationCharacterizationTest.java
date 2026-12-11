@@ -2608,6 +2608,21 @@ public class PluginPublicationCharacterizationTest
 		publishHandler.run();
 		settle();
 		assertTrue("a League appearance never publishes", publishes.isEmpty());
+		// And says why, rather than a bare failure to click again.
+		verify(panel).showCharacterPublishStatus(CharacterStatus.FAILED, true,
+			"Characters are published and removed from the main game only.");
+	}
+
+	@Test
+	public void aWorldNotKnownYetNamesNoReason() throws Exception
+	{
+		world(net.runelite.api.WorldType.MEMBERS);
+		gameState = GameState.CONNECTION_LOST;
+		publishHandler.run();
+		settle();
+		verify(panel).showCharacterPublishStatus(eq(CharacterStatus.FAILED), eq(true), org.mockito.ArgumentMatchers.isNull());
+		verify(panel, never()).showCharacterPublishStatus(any(), anyBoolean(),
+			eq("Characters are published and removed from the main game only."));
 	}
 
 	@Test

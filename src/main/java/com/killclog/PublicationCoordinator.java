@@ -713,7 +713,7 @@ final class PublicationCoordinator
 					}
 					else
 					{
-						failCharacterPublish(push.forCharacter);
+						failCharacterPublish(push.forCharacter, null);
 					}
 				}
 			}
@@ -942,10 +942,14 @@ final class PublicationCoordinator
 			{
 				return;
 			}
-			if (!characterPublishingEnabled() || !session.loggedIn() || !sessions.isCurrent(session)
-				|| !GameMode.MAIN.equals(mode.get()))
+			String world = mode.get();
+			boolean main = GameMode.MAIN.equals(world);
+			if (!characterPublishingEnabled() || !session.loggedIn() || !sessions.isCurrent(session) || !main)
 			{
-				owner.execute(() -> failCharacterPublish(generation));
+				// Only a League names the reason: a world Kill Clog keeps no store for, or one not known yet (a loading
+				// screen, a lost connection), has no mode.
+				owner.execute(() -> failCharacterPublish(generation,
+					main || world == null ? null : "Characters are published and removed from the main game only."));
 				return;
 			}
 			request.start(session, new ProfileAppearanceService.Authorization()
@@ -1001,7 +1005,7 @@ final class PublicationCoordinator
 	{
 		if (error != null || result == null)
 		{
-			failCharacterPublish(generation);
+			failCharacterPublish(generation, null);
 		}
 		else if (finishCharacter(generation))
 		{
@@ -1010,11 +1014,11 @@ final class PublicationCoordinator
 	}
 
 	/** The attempt is over and failed: the slot frees and the row says so, only while the attempt is still current. */
-	private void failCharacterPublish(int generation)
+	private void failCharacterPublish(int generation, String message)
 	{
 		if (finishCharacter(generation))
 		{
-			showCharacterPublishStatus(generation, CharacterStatus.FAILED, true);
+			showCharacterPublishStatus(generation, CharacterStatus.FAILED, true, message);
 		}
 	}
 
@@ -1052,7 +1056,7 @@ final class PublicationCoordinator
 	{
 		if (takeWaiting(generation))
 		{
-			failCharacterPublish(generation);
+			failCharacterPublish(generation, null);
 		}
 	}
 
@@ -1067,7 +1071,7 @@ final class PublicationCoordinator
 		}
 		catch (RuntimeException e)
 		{
-			failCharacterPublish(generation);
+			failCharacterPublish(generation, null);
 		}
 	}
 
