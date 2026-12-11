@@ -52,7 +52,6 @@ public class KillClogConfigStructureTest
 		expected.add("cardBorderColor");
 		expected.add("cardScrollbarColor");
 		expected.add("shareClan");
-		expected.add("sidebarPriority");
 		expected.add("activityTrayToggle");
 		assertEquals(expected, keys);
 	}
@@ -69,7 +68,7 @@ public class KillClogConfigStructureTest
 		assertEquals("Open/close the activity tray by clicking the divider. When disabled, the tray stays open.",
 			item.description());
 		assertEquals(Arrays.asList("autoLookupOnLogin", "enableComparison", "showLeaderboardSelector",
-			"activityTrayToggle", "sidebarPriority", "chatNewClogMessages", "showChatEmojis"),
+			"activityTrayToggle", "chatNewClogMessages", "showChatEmojis"),
 			keysInSection(KillClogConfig.generalSection));
 	}
 
@@ -127,18 +126,6 @@ public class KillClogConfigStructureTest
 			.getAnnotation(ConfigItem.class);
 		assertEquals(KillClogConfig.generalSection, item.section());
 		assertEquals("Show Leaderboard Selector", item.name());
-	}
-
-	@Test
-	public void sidebarPriorityKeepsTodaysPlaceUnderGeneral() throws Exception
-	{
-		assertEquals("the priority Kill Clog always had, so nobody's sidebar moves", 6, new KillClogConfig()
-		{
-		}.sidebarPriority());
-		ConfigItem item = KillClogConfig.class.getDeclaredMethod("sidebarPriority")
-			.getAnnotation(ConfigItem.class);
-		assertEquals(KillClogConfig.generalSection, item.section());
-		assertEquals("Sidebar Priority", item.name());
 	}
 
 	@Test

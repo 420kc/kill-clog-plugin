@@ -12,7 +12,7 @@ public interface KillClogConfig extends Config
 {
 	@ConfigSection(
 		name = "General",
-		description = "Lookups, comparison, the sidebar icon and chat",
+		description = "Lookups, comparison and chat",
 		position = 1,
 		closedByDefault = true
 	)
@@ -89,18 +89,6 @@ public interface KillClogConfig extends Config
 	default boolean activityTrayToggle()
 	{
 		return false;
-	}
-
-	@ConfigItem(
-		keyName = "sidebarPriority",
-		name = "Sidebar Priority",
-		description = "Where the Kill Clog icon sits in RuneLite's sidebar. Lower numbers sit higher",
-		section = generalSection,
-		position = 4
-	)
-	default int sidebarPriority()
-	{
-		return 6;
 	}
 
 	@ConfigSection(

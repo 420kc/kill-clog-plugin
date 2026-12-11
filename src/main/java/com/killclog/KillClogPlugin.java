@@ -132,8 +132,7 @@ public class KillClogPlugin extends Plugin
 
 	private NavigationButton navButton;
 	// Whether the plugin is running, set by start and shutdown under this lock, so a step on another thread that ends after
-	// shutdown can't undo it: the sidebar button's swaps (a priority change on a profile switch's thread can't put the
-	// icon back; the toolbar queues each step onto Swing as it's called) and the tick's copy of the Hardcore world flag.
+	// shutdown can't undo it: the tick's copy of the Hardcore world flag.
 	private final Object lifecycleLock = new Object();
 	private boolean running;
 	private PlayerClans playerClans;
@@ -1045,20 +1044,6 @@ public class KillClogPlugin extends Plugin
 			syncSettings.enforce();
 			characterPublishFollowsSettings();
 		}
-		else if ("sidebarPriority".equals(event.getKey()))
-		{
-			// RuneLite places an icon by its priority only as it's added, so the icon moves by leaving and coming
-			// back; the toolbar runs both on Swing's thread, in this order.
-			synchronized (lifecycleLock)
-			{
-				if (running)
-				{
-					clientToolbar.removeNavigation(navButton);
-					navButton = sidebarButton();
-					clientToolbar.addNavigation(navButton);
-				}
-			}
-		}
 		else if ("shareClan".equals(event.getKey()) && config.killclogSync())
 		{
 			// Share Clan takes effect at once, either way: off, killclog.com stops naming the clan now rather than at
@@ -1074,7 +1059,8 @@ public class KillClogPlugin extends Plugin
 		return NavigationButton.builder()
 			.tooltip("Kill Clog")
 			.icon(getIcon())
-			.priority(config.sidebarPriority())
+			// Kill Clog's place until a player drags the icon elsewhere: RuneLite's sidebar is reordered by hand.
+			.priority(6)
 			.panel(panel)
 			.build();
 	}

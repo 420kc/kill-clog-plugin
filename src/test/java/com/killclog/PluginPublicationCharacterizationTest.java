@@ -88,13 +88,6 @@ public class PluginPublicationCharacterizationTest
 		boolean character = true;
 		boolean automatic = true;
 		boolean clan = true;
-		int sidebar = 6;
-
-		@Override
-		public int sidebarPriority()
-		{
-			return sidebar;
-		}
 
 		@Override
 		public boolean shareClan()
@@ -3256,35 +3249,11 @@ public class PluginPublicationCharacterizationTest
 	}
 
 	@Test
-	public void sidebarPriorityMovesTheIconByTakingItOutAndBack() throws Exception
+	public void theIconSitsWhereKillClogAlwaysHas() throws Exception
 	{
-		net.runelite.client.ui.ClientToolbar toolbar = (net.runelite.client.ui.ClientToolbar) field("clientToolbar");
-		net.runelite.client.ui.NavigationButton before = (net.runelite.client.ui.NavigationButton) field("navButton");
-		assertEquals("today's place by default, so nobody's sidebar moves", 6, before.getPriority());
-
-		config.sidebar = -3;
-		configChanged("sidebarPriority");
-
-		net.runelite.client.ui.NavigationButton after = (net.runelite.client.ui.NavigationButton) field("navButton");
-		assertEquals(-3, after.getPriority());
-		assertTrue("the same panel comes back", before.getPanel() == after.getPanel());
-		org.mockito.InOrder order = org.mockito.Mockito.inOrder(toolbar);
-		order.verify(toolbar).removeNavigation(before);
-		order.verify(toolbar).addNavigation(after);
-	}
-
-	@Test
-	public void aSidebarPriorityChangeAfterShutdownLeavesTheIconOut() throws Exception
-	{
-		net.runelite.client.ui.ClientToolbar toolbar = (net.runelite.client.ui.ClientToolbar) field("clientToolbar");
-		plugin.shutDown();
-		clearInvocations(toolbar);
-
-		config.sidebar = -3;
-		configChanged("sidebarPriority");
-
-		verify(toolbar, never()).addNavigation(any());
-		plugin.startUp();
+		// RuneLite's sidebar is reordered by hand, so Kill Clog only sets where it starts; a player who set a priority
+		// starts here too, until they drag the icon.
+		assertEquals(6, ((net.runelite.client.ui.NavigationButton) field("navButton")).getPriority());
 	}
 
 	/** The flag lookups read, as the plugin hands it to the hiscores. */
