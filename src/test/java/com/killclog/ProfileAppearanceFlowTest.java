@@ -382,6 +382,36 @@ public class ProfileAppearanceFlowTest
 	}
 
 	@Test
+	public void aRemovalThatLandsEndsAPublishsHold() throws Exception
+	{
+		AtomicInteger publishes = new AtomicInteger();
+		try (Harness h = new Harness(chain ->
+		{
+			if (chain.request().url().encodedPath().endsWith("/delete"))
+			{
+				return response(chain, 200, "{\"deleted\":true}");
+			}
+			publishes.incrementAndGet();
+			return response(chain, 503, "{\"error\":\"appearance_render_failed\"}").newBuilder()
+				.header("Retry-After", "60").build();
+		}))
+		{
+			assertEquals(ProfileAppearanceService.Outcome.FAILED, h.publish().get(3, TimeUnit.SECONDS).outcome);
+			h.publish().get(3, TimeUnit.SECONDS);
+			assertEquals("held a minute", 1, publishes.get());
+			h.account.set(2);
+			assertEquals(ProfileAppearanceService.Outcome.DELETED,
+				h.service.deleteCurrent(new Session(2, "Test player", 2), () -> true).get(3, TimeUnit.SECONDS).outcome);
+			h.account.set(1);
+			h.publish().get(3, TimeUnit.SECONDS);
+			assertEquals("another account's removal leaves the hold", 1, publishes.get());
+			assertEquals(ProfileAppearanceService.Outcome.DELETED, h.delete().get(3, TimeUnit.SECONDS).outcome);
+			h.publish().get(3, TimeUnit.SECONDS);
+			assertEquals("the next publish is sent", 2, publishes.get());
+		}
+	}
+
+	@Test
 	public void lostPublishResponseIsUnknownAndDoesNotAutomaticallyRetry() throws Exception
 	{
 		AtomicInteger calls = new AtomicInteger();

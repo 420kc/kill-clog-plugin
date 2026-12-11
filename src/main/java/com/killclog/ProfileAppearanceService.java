@@ -145,6 +145,12 @@ final class ProfileAppearanceService
 			{
 				if (response.code == 200 && flag(json, "deleted"))
 				{
+					// Your character is gone: your publish's hold from before says nothing true about it any more.
+					RetryHold hold = retryHold;
+					if (hold != null && hold.account == attempt.accountHash)
+					{
+						retryHold = null;
+					}
 					return completed(Outcome.DELETED);
 				}
 				// No synced profile here, so no character on killclog.com: nothing to remove.
