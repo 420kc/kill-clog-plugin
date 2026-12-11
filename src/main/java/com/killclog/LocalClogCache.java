@@ -90,6 +90,9 @@ public class LocalClogCache
 	private boolean stopping;
 
 	private Runnable ownLogChangedListener;
+	// Copies of items your log holds, from loot since the log was last read: shown, never synced. A read, a new login
+	// or a Hardcore run's reset clears them, so the game's own count replaces them.
+	private final Map<Integer, Integer> liveDupes = new HashMap<>();
 	// What the game's count saw arrive this login with no unlock line, for the next full read to date.
 	private final SessionFinds sessionFinds = new SessionFinds();
 
@@ -306,6 +309,7 @@ public class LocalClogCache
 		{
 			activeHashKey = null;
 			readThisSession.clear();
+			liveDupes.clear();
 			pendingRenameNotice = null;
 			sessionFinds.reset();
 		}
@@ -552,6 +556,10 @@ public class LocalClogCache
 		{
 			// Captures wait for the account's own log, as they always waited for its identity.
 			return;
+		}
+		if (ownLog)
+		{
+			liveDupes.clear();
 		}
 		// Only an account's own captures enter its own log; provider results, the
 		// logged-in player's included, stay lookups. That is the whole trust rule.
@@ -1125,18 +1133,36 @@ public class LocalClogCache
 	public synchronized ClogResult toClogResult(String playerName, Map<Integer, String> itemNames)
 	{
 		PlayerClogData data = record(playerName);
-		return data != null ? result(data, itemNames != null ? itemNames : new HashMap<>(), false) : null;
+		return data != null ? result(data, itemNames != null ? itemNames : new HashMap<>(),
+			data == ownLog(playerName) ? liveDupes : Map.of()) : null;
+	}
+
+	/** A copy of an item your log already holds, as it drops: true when the panel shows one more. */
+	public synchronized boolean addLiveDupe(String playerName, int itemId, int quantity, List<String> pages)
+	{
+		if (ownLog(playerName) == null || !hasObtainedItem(playerName, itemId, pages))
+		{
+			return false;
+		}
+		liveDupes.merge(itemId, quantity, Integer::sum);
+		return true;
 	}
 
 	/** Defensive copies, since callers may mutate their maps. A sync payload drops empty categories. */
-	private static ClogResult result(PlayerClogData data, Map<Integer, String> itemNames, boolean sync)
+	private static ClogResult result(PlayerClogData data, Map<Integer, String> itemNames, Map<Integer, Integer> dupes)
 	{
+		boolean sync = dupes == null;
 		Map<String, List<ClogResult.ClogItem>> obtainedCopy = new HashMap<>();
 		for (Map.Entry<String, List<ClogResult.ClogItem>> entry : data.obtained.entrySet())
 		{
 			if (!sync || !entry.getValue().isEmpty())
 			{
-				obtainedCopy.put(entry.getKey(), new ArrayList<>(entry.getValue()));
+				List<ClogResult.ClogItem> items = new ArrayList<>(entry.getValue());
+				if (!sync)
+				{
+					items.replaceAll(item -> item.withCount(item.getCount() + dupes.getOrDefault(item.getId(), 0)));
+				}
+				obtainedCopy.put(entry.getKey(), items);
 			}
 		}
 		ClogResult result = new ClogResult(data.playerName, obtainedCopy, ClogResult.copyPages(data.categories), itemNames,
@@ -1213,6 +1239,7 @@ public class LocalClogCache
 			fresh.runStartedAt = Instant.now().toString();
 			fresh.runStartXp = xp;
 			sessionFinds.reset();
+			liveDupes.clear();
 			own.put(activeHashKey, fresh);
 			data = fresh;
 		}
@@ -1244,7 +1271,7 @@ public class LocalClogCache
 	public synchronized ClogResult ownLogForSync(String playerName)
 	{
 		PlayerClogData data = ownLog(playerName);
-		return data != null ? result(data, new HashMap<>(), true) : null;
+		return data != null ? result(data, new HashMap<>(), null) : null;
 	}
 
 	// Disk I/O, always on the diskWriter thread: queued under the monitor, written outside it.

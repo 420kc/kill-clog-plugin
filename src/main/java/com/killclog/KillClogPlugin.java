@@ -631,9 +631,18 @@ public class KillClogPlugin extends Plugin
 	public void onServerNpcLoot(ServerNpcLoot event)
 	{
 		List<String> items = new ArrayList<>(event.getItems().size());
+		String name = sessions.current().getName();
+		LocalClogCache cache = world.mainSettled() ? world.captureCache() : null;
+		boolean dupe = false;
 		for (ItemStack item : event.getItems())
 		{
 			items.add(itemManager.getItemComposition(item.getId()).getName());
+			int id = clogIndex.canonicalItemId(itemManager.canonicalize(item.getId()));
+			dupe |= cache != null && cache.addLiveDupe(name, id, item.getQuantity(), clogIndex.categoryKeysForItem(id));
+		}
+		if (dupe)
+		{
+			SwingUtilities.invokeLater(() -> panel.refreshLocalClog(name));
 		}
 		liveClogSync.credit(Text.removeTags(event.getComposition().getName()), items, client.getTickCount());
 	}

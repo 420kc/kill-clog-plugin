@@ -1073,6 +1073,93 @@ public class PluginPublicationCharacterizationTest
 	}
 
 	@Test
+	public void aDropOfAnItemYourLogHoldsCountsOnceMoreOnTheMainGameOnly() throws Exception
+	{
+		// Each NPC drop reaches the log as its slot (a noted drop as its item), counted by its stack, and the panel shows
+		// it. A League's drops are the League character's.
+		ClogIndex index = mock(ClogIndex.class);
+		when(index.isParsed()).thenReturn(true);
+		when(index.canonicalItemId(anyInt())).thenAnswer(call -> call.getArgument(0));
+		when(index.canonicalItemId(13273)).thenReturn(25624);
+		when(index.categoryKeysForItem(12922)).thenReturn(List.of("zulrah"));
+		when(index.categoryKeysForItem(25624)).thenReturn(List.of("abyssal_sire"));
+		replace("clogIndex", index);
+		net.runelite.client.game.ItemManager items = (net.runelite.client.game.ItemManager) field("itemManager");
+		net.runelite.api.ItemComposition fang = mock(net.runelite.api.ItemComposition.class);
+		when(fang.getName()).thenReturn("Tanzanite fang");
+		when(items.getItemComposition(anyInt())).thenReturn(fang);
+		when(items.canonicalize(anyInt())).thenAnswer(call -> call.getArgument(0));
+		when(items.canonicalize(12923)).thenReturn(12922);
+		when(localClogCache.addLiveDupe(any(), anyInt(), anyInt(), any())).thenReturn(true);
+		net.runelite.api.NPCComposition zulrah = mock(net.runelite.api.NPCComposition.class);
+		when(zulrah.getName()).thenReturn("Zulrah");
+		ticks(20);
+		assertTrue(((WorldSession) field("world")).mainSettled());
+		clearInvocations(panel);
+
+		// Every held item of a loot counts, an item the game files under another slot (an Unsired) as that slot.
+		plugin.onServerNpcLoot(new net.runelite.client.events.ServerNpcLoot(zulrah,
+			List.of(new net.runelite.client.game.ItemStack(12923, 2), new net.runelite.client.game.ItemStack(13273, 1))));
+		drainEdt();
+		verify(localClogCache).addLiveDupe(RSN, 12922, 2, List.of("zulrah"));
+		verify(localClogCache).addLiveDupe(RSN, 25624, 1, List.of("abyssal_sire"));
+		verify(panel).refreshLocalClog(RSN);
+		verify(panel, never()).onWalkComplete(any());
+
+		// Until a hop's world settles, its loot counts nowhere.
+		clearInvocations(localClogCache, panel);
+		hop();
+		ticks(1);
+		plugin.onServerNpcLoot(new net.runelite.client.events.ServerNpcLoot(zulrah,
+			List.of(new net.runelite.client.game.ItemStack(12923, 1))));
+		drainEdt();
+		verify(localClogCache, never()).addLiveDupe(any(), anyInt(), anyInt(), any());
+		ticks(20);
+
+		clearInvocations(localClogCache, panel);
+		LocalClogCache league = announceLeague();
+		when(league.addLiveDupe(any(), anyInt(), anyInt(), any())).thenReturn(true);
+		hop();
+		ticks(20);
+		plugin.onServerNpcLoot(new net.runelite.client.events.ServerNpcLoot(zulrah,
+			List.of(new net.runelite.client.game.ItemStack(12923, 1))));
+		drainEdt();
+		assertTrue(((WorldSession) field("world")).settled());
+		verify(localClogCache, never()).addLiveDupe(any(), anyInt(), anyInt(), any());
+		verify(league, never()).addLiveDupe(any(), anyInt(), anyInt(), any());
+		verify(panel, never()).refreshLocalClog(any());
+
+		// A Hardcore World is the main game's, its log the same store: its drops count.
+		when(((KillclogService) field("killclogService")).activeLeague()).thenReturn(null);
+		world(net.runelite.api.WorldType.MEMBERS, net.runelite.api.WorldType.HARDCORE_MAIN);
+		hop();
+		ticks(20);
+		plugin.onServerNpcLoot(new net.runelite.client.events.ServerNpcLoot(zulrah,
+			List.of(new net.runelite.client.game.ItemStack(12923, 1))));
+		drainEdt();
+		verify(localClogCache).addLiveDupe(RSN, 12922, 1, List.of("zulrah"));
+	}
+
+	@Test
+	public void aDropTheCacheDoesNotCountLeavesThePanelAlone() throws Exception
+	{
+		ClogIndex index = mock(ClogIndex.class);
+		when(index.isParsed()).thenReturn(true);
+		replace("clogIndex", index);
+		net.runelite.api.ItemComposition bones = mock(net.runelite.api.ItemComposition.class);
+		when(bones.getName()).thenReturn("Bones");
+		when(((net.runelite.client.game.ItemManager) field("itemManager")).getItemComposition(anyInt())).thenReturn(bones);
+		net.runelite.api.NPCComposition goblin = mock(net.runelite.api.NPCComposition.class);
+		when(goblin.getName()).thenReturn("Goblin");
+		ticks(20);
+		clearInvocations(panel);
+		plugin.onServerNpcLoot(new net.runelite.client.events.ServerNpcLoot(goblin,
+			List.of(new net.runelite.client.game.ItemStack(526, 1))));
+		drainEdt();
+		verify(panel, never()).refreshLocalClog(any());
+	}
+
+	@Test
 	public void theLastKillEndsWithItsAccountAndWithThePlugin() throws Exception
 	{
 		// 11/15 reviews: the login screen forgets the kill, so the next account's unlocks never take it, and so does a

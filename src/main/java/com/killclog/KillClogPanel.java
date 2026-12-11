@@ -1083,6 +1083,12 @@ public class KillClogPanel extends PluginPanel
 			doLookup();
 			return;
 		}
+		refreshLocalClog(name);
+	}
+
+	/** Redraws your own log where it shows, as a drop of an item it holds does; never a lookup. */
+	void refreshLocalClog(String name)
+	{
 		lookupSession.refreshLocalClog(name, localRsn);
 	}
 

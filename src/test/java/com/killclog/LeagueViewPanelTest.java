@@ -494,6 +494,22 @@ public class LeagueViewPanelTest
 	}
 
 	@Test
+	public void aDropWithNothingShownLeavesTheSearchAndTheSitesAlone() throws Exception
+	{
+		// After a search that found no one, nothing shows: a drop's redraw never starts a lookup of you, as a log
+		// read's first setup does.
+		SwingUtilities.invokeAndWait(() ->
+		{
+			panel.setLoggedInPlayer("My Name", AccountType.REGULAR);
+			panel.setPlayerName("Nobod");
+			panel.refreshLocalClog("My Name");
+		});
+		verify(hiscores, org.mockito.Mockito.never()).lookup(eq("My Name"), any());
+		verify(clogs, org.mockito.Mockito.never()).lookup(any());
+		assertEquals("Nobod", field(panel, "searchBar", net.runelite.client.ui.components.IconTextField.class).getText());
+	}
+
+	@Test
 	public void everyNameInALeagueViewWearsTheLeaguesBadge() throws Exception
 	{
 		javax.swing.ImageIcon badge = field(panel, "leagueBadge", javax.swing.ImageIcon.class);

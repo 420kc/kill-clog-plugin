@@ -442,6 +442,95 @@ public class LocalClogCacheTest
 		assertFalse(cache.hasObtainedItem("Fast 07", 2, itemListAsStrings("venenatis")));
 	}
 
+	// ── live duplicates ──
+
+	@Test
+	public void aDuplicateShowsOnYourLogAndNeverInASync() throws Exception
+	{
+		LocalClogCache cache = memory("Tester");
+		Map<String, List<Integer>> categories = new HashMap<>(categoryItems("zulrah", 1, 2));
+		categories.put("all_pets", itemList(1));
+		Map<String, List<ClogResult.ClogItem>> obtained = new HashMap<>(obtainedItems("zulrah", 1));
+		obtained.putAll(obtainedItems("all_pets", 1));
+		cache.cacheOwnLog(clog("Tester", categories, obtained));
+
+		assertTrue(cache.addLiveDupe("Tester", 1, 3, List.of("zulrah", "all_pets")));
+		assertTrue(cache.addLiveDupe("Tester", 1, 1, List.of("zulrah", "all_pets")));
+		ClogResult shown = cache.toClogResult("Tester", Collections.emptyMap());
+		assertEquals("the stack counts, added to what the log held", 5, count(shown, "zulrah", 1));
+		assertEquals("one count for the item, on every page that holds it", 5, count(shown, "all_pets", 1));
+		assertEquals("a sync carries only the game's own count", 1, count(cache.ownLogForSync("Tester"), "zulrah", 1));
+
+		assertFalse("an item the log lacks waits for the game's unlock",
+			cache.addLiveDupe("Tester", 2, 1, List.of("zulrah")));
+		assertEquals(1, cache.toClogResult("Tester", Collections.emptyMap()).getObtainedItems().get("zulrah").size());
+		assertFalse("another name never counts on your log", cache.addLiveDupe("Zezima", 1, 1, List.of("zulrah")));
+		assertFalse(cache.addLiveDupe(null, 1, 1, List.of("zulrah")));
+	}
+
+	@Test
+	public void aReadOfTheLogReplacesTheDuplicatesWithTheGamesCount() throws Exception
+	{
+		LocalClogCache cache = memory("Tester");
+		Map<String, List<Integer>> categories = categoryItems("zulrah", 1);
+		cache.cacheOwnLog(clog("Tester", categories, obtainedItems("zulrah", 1)));
+		assertTrue(cache.addLiveDupe("Tester", 1, 4, List.of("zulrah")));
+		cache.cacheOwnLog(clog("Zezima", categories, obtainedItems("zulrah", 1)));
+		assertEquals("a capture refused replaces nothing", 5,
+			count(cache.toClogResult("Tester", Collections.emptyMap()), "zulrah", 1));
+		cache.cacheOwnLog(clog("Tester", categories, obtainedItems("zulrah", 1)));
+		assertEquals("a read finding the log unchanged replaces them too", 1,
+			count(cache.toClogResult("Tester", Collections.emptyMap()), "zulrah", 1));
+		assertTrue(cache.addLiveDupe("Tester", 1, 4, List.of("zulrah")));
+		Map<String, List<ClogResult.ClogItem>> read = new HashMap<>();
+		read.put("zulrah", new ArrayList<>(List.of(new ClogResult.ClogItem(1, 3, null))));
+		cache.cacheOwnLog(clog("Tester", categories, read));
+		assertEquals(3, count(cache.toClogResult("Tester", Collections.emptyMap()), "zulrah", 1));
+	}
+
+	@Test
+	public void duplicatesStayWithTheirAccountAndNeverReachALookup() throws Exception
+	{
+		LocalClogCache cache = memory("Tester");
+		Map<String, List<Integer>> categories = categoryItems("zulrah", 1);
+		cache.cacheOwnLog(clog("Tester", categories, obtainedItems("zulrah", 1)));
+		cache.cacheResult(clog("Zezima", categories, obtainedItems("zulrah", 1)));
+		assertTrue(cache.addLiveDupe("Tester", 1, 2, List.of("zulrah")));
+		assertFalse("a lookup's copy never counts", cache.addLiveDupe("Zezima", 1, 1, List.of("zulrah")));
+		cache.cacheResult(clog("Zezima", categories, obtainedItems("zulrah", 1)));
+		assertEquals("a lookup landing keeps them", 3, count(cache.toClogResult("Tester", Collections.emptyMap()), "zulrah", 1));
+		assertEquals("a lookup holding the same item shows its own count", 1,
+			count(cache.toClogResult("Zezima", Collections.emptyMap()), "zulrah", 1));
+
+		StoreLogin.logout(cache);
+		assertTrue(StoreLogin.activate(cache, "Tester", HASH));
+		assertEquals("a new login starts from the log's count", 1,
+			count(cache.toClogResult("Tester", Collections.emptyMap()), "zulrah", 1));
+	}
+
+	@Test
+	public void aHardcoreRunsResetTakesItsDuplicatesWithIt() throws Exception
+	{
+		LocalClogCache cache = onDisk(temporaryFolder.newFolder());
+		assertTrue(StoreLogin.activate(cache, "Tester", HASH));
+		Map<String, List<Integer>> categories = categoryItems("hats", 1, 2);
+		cache.cacheOwnLog(clog("Tester", categories, obtainedItems("hats", 1)));
+		assertFalse(stood(cache, "Tester", 5_000_000, -1));
+		assertTrue(cache.addLiveDupe("Tester", 1, 400, List.of("hats")));
+		assertFalse(stood(cache, "Tester", 5_000_100, -1));
+		assertEquals("a run that goes on keeps them", 401, count(cache.toClogResult("Tester", Collections.emptyMap()), "hats", 1));
+		assertTrue(stood(cache, "Tester", 1_154, -1));
+		assertTrue(cache.mergeObtainedItem("Tester", 1, List.of("hats"), categories, 0, null));
+		assertEquals("the new run's first copy is its only one", 1,
+			count(cache.toClogResult("Tester", Collections.emptyMap()), "hats", 1));
+	}
+
+	private static int count(ClogResult result, String page, int itemId)
+	{
+		return result.getObtainedItems().get(page).stream().filter(item -> item.getId() == itemId)
+			.findFirst().orElseThrow().getCount();
+	}
+
 	@Test
 	public void onlyTheServedNameReachesItsOwnLog() throws Exception
 	{
