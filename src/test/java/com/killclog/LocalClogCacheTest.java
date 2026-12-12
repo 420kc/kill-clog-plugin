@@ -1736,10 +1736,12 @@ public class LocalClogCacheTest
 				replaced = false;
 				if (key != null)
 				{
-					// The save writes a temporary file beside it first: only an event for the account's file itself.
+					// The save writes a temporary file beside it first: only an event for the account's file itself, or
+					// the folder's word that it dropped events, which could have been that one.
 					for (WatchEvent<?> event : key.pollEvents())
 					{
-						replaced |= own.getName().equals(String.valueOf(event.context()));
+						replaced |= event.kind() == StandardWatchEventKinds.OVERFLOW
+							|| own.getName().equals(String.valueOf(event.context()));
 					}
 					key.reset();
 				}
