@@ -300,7 +300,6 @@ final class PanelStatusRow
 		}
 	}
 
-	/** The character control's notice, failure, hover and glow, gone. */
 	/** The chalice's feedback, tooltip, hover and glow, as before any sync. */
 	private void clearSyncState()
 	{
@@ -310,6 +309,7 @@ final class PanelStatusRow
 		syncGlow.clear();
 	}
 
+	/** The character control's notice, failure, hover and glow, gone. */
 	private void clearCharacterState()
 	{
 		characterFeedback.reset();

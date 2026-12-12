@@ -546,7 +546,6 @@ public class Cells
 
 	// Helpers
 
-	/** Standard grid-cell label styling (used by every cell on the panel). */
 	/** A label whose card the given rule builds each time the label opens one. */
 	static JLabel opening(Function<JLabel, JToolTip> card)
 	{
@@ -560,6 +559,7 @@ public class Cells
 		};
 	}
 
+	/** Standard grid-cell label styling (used by every cell on the panel). */
 	public static void styleLabel(JLabel label, String tooltipText)
 	{
 		label.setFont(FontManager.getRunescapeSmallFont());
