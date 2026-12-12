@@ -59,7 +59,7 @@ public class SummaryCardsTest
 				mock(UnsyncedClogCatalog.class), () -> null, () -> "--");
 			SkillsTooltip tip = (SkillsTooltip) built.buildSkills(owner);
 			assertSame(links, TestViews.field(tip, "links"));
-			CardBody.ClickRows hours = TestViews.field(tip, "hourRows");
+			CardBody.ClickRows hours = tip.tiles;
 			for (boolean shift : new boolean[]{false, true})
 			{
 				hours.shift = shift;

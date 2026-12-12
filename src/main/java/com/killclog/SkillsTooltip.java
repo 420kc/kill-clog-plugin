@@ -1,5 +1,7 @@
 package com.killclog;
 
+import java.awt.*;
+import java.awt.event.*;
 import javax.annotation.Nullable;
 import net.runelite.api.Experience;
 import net.runelite.client.util.LinkBrowser;
@@ -22,15 +24,6 @@ public class SkillsTooltip extends TitleTooltip
 	// The player's TempleOSRS page, which the Efficient Hours lines open (null when the name isn't known).
 	@Nullable
 	private String temple;
-	private final CardBody.ClickRows hourRows = new CardBody.ClickRows(this, (e, row) ->
-	{
-		if (temple != null && linkOpens(e))
-		{
-			LinkBrowser.browse(temple);
-			hideTooltipTree(this);
-			e.consume();
-		}
-	});
 	private boolean templeRows;
 
 	/** {@code templeRows}: show Temple's rows, "--" where this player has none, so a comparison pair lines up. */
@@ -61,17 +54,31 @@ public class SkillsTooltip extends TitleTooltip
 		card.titled("Efficient Hours");
 		if (templeRows)
 		{
-			card.add(hours(0, "Played: ", ehp)).add(hours(1, "Clogged: ", ehc));
+			card.add(hours("Played: ", ehp)).add(hours("Clogged: ", ehc));
 		}
-		return card.add(hours(2, "Bossed: ", ehb));
+		return card.add(hours("Bossed: ", ehb));
 	}
 
-	private CardBody.Part hours(int row, String label, double value)
+	/** An Efficient Hours line: it opens the player's TempleOSRS page, lit white while hovered, as the card's tiles do. */
+	private CardBody.Part hours(String label, double value)
 	{
 		String text = ehbText(value);
-		return CardBody.clickRow(hourRows, row, c -> c.fm.stringWidth(label + text), (c, y, hovered) ->
+		return CardBody.row(NativeTooltip.LINE_HEIGHT, c -> c.fm.stringWidth(label + text), (c, y) ->
+		{
+			boolean hovered = tiles.opens(c, new Rectangle(0, y, Integer.MAX_VALUE, NativeTooltip.LINE_HEIGHT), this::openTemple);
 			drawLabelValue(c.g, c.fm, c.inset(), y + c.fm.getAscent(), label, text,
-				hovered && temple != null && linkLit(hourRows) ? NativeTooltip.valueColor : labelColor, ink(text)));
+				hovered && temple != null && linkLit(tiles) ? NativeTooltip.valueColor : labelColor, ink(text));
+		});
+	}
+
+	private void openTemple(MouseEvent e)
+	{
+		if (temple != null && linkOpens(e))
+		{
+			LinkBrowser.browse(temple);
+			hideTooltipTree(this);
+			e.consume();
+		}
 	}
 
 	/** XP left until every skill is 99: 0 once maxed, -1 when a skill isn't on the hiscores. */

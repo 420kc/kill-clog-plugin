@@ -85,7 +85,7 @@ public class SkillsTooltipTest
 			tip.setData(hiscores(24_000_000L, 12_345), onTemple, true);
 			tip.setLinks(links);
 			// The pointer still on Bossed, where the first paint laid its row down.
-			CardBody.ClickRows hours = TestViews.field(tip, "hourRows");
+			CardBody.ClickRows hours = tip.tiles;
 			TestViews.paint(tip);
 			java.util.Map<Integer, java.awt.Rectangle> boxes = TestViews.field(hours, "boxes");
 			TestViews.set(hours, "pointer", new java.awt.Point(20, boxes.get(2).y + 2));

@@ -33,12 +33,6 @@ final class CardBody
 		void paint(Ctx c, int y);
 	}
 
-	/** Paints a clickable row at y, white while hovered. */
-	interface RowPainter
-	{
-		void paint(Ctx c, int y, boolean hovered);
-	}
-
 	/** What a part sees: its card, the small and bold fonts, and while painting the surface and width. */
 	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 	static final class Ctx
@@ -360,15 +354,6 @@ final class CardBody
 					}
 				}
 			});
-	}
-
-	/** One row that opens something: it answers hover in white and a left press with its key. */
-	static Part clickRow(ClickRows rows, int key, ToIntFunction<Ctx> width, RowPainter painter)
-	{
-		return row(NativeTooltip.LINE_HEIGHT, width, (c, y) ->
-		{
-			painter.paint(c, y, rows.spanShown(c, y, NativeTooltip.LINE_HEIGHT, key));
-		});
 	}
 
 	static final int RAIL_WIDTH = 3;
@@ -715,15 +700,6 @@ final class CardBody
 			};
 			card.addMouseMotionListener(mouse);
 			card.addMouseListener(mouse);
-		}
-
-		/**
-		 * Lays down only what shows of a row, so one scrolled out of view can't be pressed; whether the still
-		 * mouse is on it.
-		 */
-		boolean spanShown(Ctx c, int y, int height, int key)
-		{
-			return boxShown(c, new Rectangle(0, y, Integer.MAX_VALUE, height), key);
 		}
 
 		/** Lays down a tile with what a press on it does; whether the still mouse is on it. */
