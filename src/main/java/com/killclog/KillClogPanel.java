@@ -1118,25 +1118,17 @@ public class KillClogPanel extends PluginPanel
 	public void setNameAutocompleter(NameAutocompleter autocompleter)
 	{
 		lookupSession.setNameAutocompleter(autocompleter);
-		for (Component c : searchBar.getComponents())
+		// Any NameAutocompleter already attached comes off first. A plugin reload (toggled off and on, a Hub update)
+		// runs startUp again on the same panel, and stacked listeners would fire the autocomplete twice a keystroke,
+		// inserting a suggestion both as the highlighted suggestion and as typed text.
+		for (KeyListener kl : searchTextField.getKeyListeners())
 		{
-			if (c instanceof FlatTextField)
+			if (kl instanceof NameAutocompleter)
 			{
-				JTextField textField = ((FlatTextField) c).getTextField();
-				// Any NameAutocompleter already attached comes off first. A plugin reload (toggled off and on, a Hub
-				// update) runs startUp again on the same panel, and stacked listeners would fire the autocomplete twice
-				// a keystroke, inserting a suggestion both as the highlighted suggestion and as typed text.
-				for (KeyListener kl : textField.getKeyListeners())
-				{
-					if (kl instanceof NameAutocompleter)
-					{
-						textField.removeKeyListener(kl);
-					}
-				}
-				textField.addKeyListener(autocompleter);
-				break;
+				searchTextField.removeKeyListener(kl);
 			}
 		}
+		searchTextField.addKeyListener(autocompleter);
 	}
 
 	public void setClogIndex(ClogIndex clogIndex)
