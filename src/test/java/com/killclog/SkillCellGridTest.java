@@ -6,6 +6,7 @@ import java.awt.Graphics2D;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionListener;
 import java.awt.image.BufferedImage;
+import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -477,8 +478,13 @@ public class SkillCellGridTest
 
 	private static ComparisonController bareComparison(KillClogConfig config)
 	{
+		// A panel with no badges on its header, its blue player named Blue.
 		return new ComparisonController(null, null, null, null, null,
-			config, new TooltipController(config), null, new UnsyncedClogCatalog(null), null);
+			config, new TooltipController(config), null, new UnsyncedClogCatalog(null),
+			(ComparisonController.Listener) Proxy.newProxyInstance(
+				SkillCellGridTest.class.getClassLoader(), new Class<?>[]{ComparisonController.Listener.class},
+				(proxy, method, args) -> method.getName().equals("comparisonBlueName") ? "Blue"
+					: method.getReturnType() == JLabel.class ? new JLabel() : null));
 	}
 
 	private static void paint(TitleTooltip tooltip)

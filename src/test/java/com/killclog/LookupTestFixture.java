@@ -91,9 +91,6 @@ final class LookupTestFixture
 		edt(() ->
 		{
 			primary.adoptState(hiscore(1), clog("Blue"), ca(1), "Blue");
-			comparison.setRenderTarget((ComparisonController.CellRenderTarget) Proxy.newProxyInstance(
-				getClass().getClassLoader(), new Class<?>[]{ComparisonController.CellRenderTarget.class},
-				(proxy, method, args) -> method.getName().equals("playerName") ? new JLabel("Blue") : null));
 		});
 	}
 
@@ -102,6 +99,11 @@ final class LookupTestFixture
 		return type.cast(Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{type},
 			(proxy, method, args) ->
 			{
+				// The panel's widgets the comparison draws on are no events: the header names the blue player.
+				if (method.getDeclaringClass() == ComparisonController.CellRenderTarget.class)
+				{
+					return method.getName().equals("playerName") ? new JLabel("Blue") : null;
+				}
 				if (!SwingUtilities.isEventDispatchThread()) throw new AssertionError("callback outside EDT");
 				events.merge(method.getName(), 1, Integer::sum);
 				order.add(method.getName());

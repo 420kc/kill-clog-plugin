@@ -11,7 +11,6 @@ import javax.annotation.Nullable;
 import javax.swing.*;
 import lombok.*;
 import net.runelite.client.hiscore.HiscoreSkill;
-import net.runelite.client.ui.ColorScheme;
 
 /**
  * A comparison with a second player, the rival, in red beside the looked-up player's blue: its lookup of the rival's
@@ -24,8 +23,8 @@ import net.runelite.client.ui.ColorScheme;
  */
 public class ComparisonController
 {
-	/** What a comparison tells the panel, always on the Swing thread. */
-	public interface Listener
+	/** What a comparison tells the panel, always on the Swing thread, and the panel's widgets it draws on. */
+	public interface Listener extends CellRenderTarget
 	{
 		/** A comparison began: the cells are this controller's to draw until it ends. */
 		void onComparisonEnter(String redRsn);
@@ -74,6 +73,9 @@ public class ComparisonController
 
 		/** Restore the clog info cell to single-player display. */
 		void restoreClogCellForCompare(@Nullable ClogResult clog);
+
+		/** The blue side's name, never empty: a player with nothing synced still has one. */
+		String comparisonBlueName();
 	}
 
 	// Constants
@@ -89,10 +91,6 @@ public class ComparisonController
 	private final TooltipDataBuilder tooltipDataBuilder;
 	private final UnsyncedClogCatalog unsyncedCatalog;
 	private final Listener listener;
-	@Nullable private CellRenderTarget renderTarget;
-	// The panel's identity-row name rule; label text is only the fallback.
-	@Setter
-	private Supplier<String> blueNameSupplier = () -> null;
 	@Nullable private Cells cells;
 
 	// State
@@ -186,12 +184,6 @@ public class ComparisonController
 		fanout.readLeague(league, leagueLog);
 	}
 
-	/** Wire the panel-side hook target. Late-bound because the controller is built before the panel's labels exist. */
-	public void setRenderTarget(@Nullable CellRenderTarget renderTarget)
-	{
-		this.renderTarget = renderTarget;
-	}
-
 	@Setter
 	// Follows Virtual Levels' virtual total setting; display only, never ranking.
 	private Supplier<Boolean> virtualTotalLevel = () -> false;
@@ -281,7 +273,7 @@ public class ComparisonController
 		}
 
 		final int thisLookup = fanout.begin();
-		String blueName = renderTarget != null ? renderTarget.playerName().getText().trim() : "";
+		String blueName = listener.playerName().getText().trim();
 		boolean blueIsSelf = RsnInputPolicy.sameName(localRsn, blueName);
 		boolean redIsSelf = RsnInputPolicy.sameName(localRsn, redPlayer);
 		boolean samePlayer = RsnInputPolicy.sameName(blueName, redPlayer);
@@ -369,9 +361,9 @@ public class ComparisonController
 		// the search bar the next name may already be typed into.
 		boolean late = comparisonMode && compared.generation == player.generation;
 		compared = player;
-		if (renderTarget != null && player.clog != null)
+		if (player.clog != null)
 		{
-			renderTarget.preloadClogItemNames(player.clog);
+			listener.preloadClogItemNames(player.clog);
 		}
 		if (late)
 		{
@@ -467,22 +459,10 @@ public class ComparisonController
 	public JToolTip wrapSideBySide(JComponent owner, JToolTip blueTip, JToolTip redTip)
 	{
 		TitleTooltip.scrollTogether(blueTip, redTip);
-		String blueName = blueNameSupplier.get();
-		if (blueName == null || blueName.trim().isEmpty())
-		{
-			blueName = renderTarget != null ? renderTarget.playerName().getText().trim() : "";
-		}
-		if (blueName.isEmpty())
-		{
-			blueName = "Blue";
-		}
 		String redName = compared.rsn != null ? compared.rsn : "Red";
-		SideBySideTooltip tip = new SideBySideTooltip(blueName, blueTip, redName, redTip);
-		if (renderTarget != null)
-		{
-			// Reuse displayed account identity, never the selected rank leaderboard.
-			tip.setAccountBadges(renderTarget.playerName().getIcon(), renderTarget.clogInfoLabel().getIcon());
-		}
+		SideBySideTooltip tip = new SideBySideTooltip(listener.comparisonBlueName(), blueTip, redName, redTip);
+		// Reuse displayed account identity, never the selected rank leaderboard.
+		tip.setAccountBadges(listener.playerName().getIcon(), listener.clogInfoLabel().getIcon());
 		tip.setComponent(owner);
 		return tip;
 	}
@@ -559,9 +539,7 @@ public class ComparisonController
 	{
 		clearCompareCell(label);
 		label.setHorizontalAlignment(JLabel.LEADING);
-		Color infoColor = renderTarget != null ? renderTarget.getInfoColor()
-			: ColorScheme.LIGHT_GRAY_COLOR;
-		Cells.showCount(label, val, infoColor);
+		Cells.showCount(label, val, listener.getInfoColor());
 	}
 
 	/**
@@ -569,12 +547,8 @@ public class ComparisonController
 	 */
 	public void updateInfoBar()
 	{
-		if (renderTarget == null)
-		{
-			return;
-		}
-		JLabel playerName = renderTarget.playerName();
-		JLabel clogInfoLabel = renderTarget.clogInfoLabel();
+		JLabel playerName = listener.playerName();
+		JLabel clogInfoLabel = listener.clogInfoLabel();
 		if (comparisonMode)
 		{
 			playerName.setForeground(KillClogColors.COMPARE_BLUE);
@@ -585,16 +559,16 @@ public class ComparisonController
 			clogInfoLabel.setIcon(null);
 			clogInfoLabel.setHorizontalAlignment(JLabel.RIGHT);
 			// The looked-up player's name keeps the identity the panel settled on, RuneLite's own type included.
-			AccountDisplay blue = renderTarget.primaryIdentity();
-			renderTarget.applyBadge(playerName, blue != null ? blue
+			AccountDisplay blue = listener.primaryIdentity();
+			listener.applyBadge(playerName, blue != null ? blue
 				: LookupQueries.accountDisplay(lookupSession.getHiscoreResult(), lookupSession.getNativeClogResult()));
-			renderTarget.applyBadge(clogInfoLabel, compareAccountDisplay());
+			listener.applyBadge(clogInfoLabel, compareAccountDisplay());
 		}
 		else
 		{
-			playerName.setForeground(renderTarget.getInfoColor());
+			playerName.setForeground(listener.getInfoColor());
 			clogInfoLabel.setHorizontalAlignment(JLabel.RIGHT);
-			renderTarget.restoreClogCellForCompare(lookupSession.getClogResult());
+			listener.restoreClogCellForCompare(lookupSession.getClogResult());
 		}
 	}
 
@@ -611,10 +585,6 @@ public class ComparisonController
 	 */
 	public void updateAllCells()
 	{
-		if (renderTarget == null)
-		{
-			return;
-		}
 		HiscoreResult blueHiscore = lookupSession.getHiscoreResult();
 		HiscoreResult redHiscore = getCompareHiscoreResult();
 
@@ -638,12 +608,12 @@ public class ComparisonController
 				cells.getTooltipData(entry.getKey()), redData);
 		}
 
-		compareOrRestore(renderTarget.combatCell(),
+		compareOrRestore(listener.combatCell(),
 			blueHiscore != null ? blueHiscore.getCombatLevel() : -1,
 			redHiscore != null ? redHiscore.getCombatLevel() : -1);
 
 		boolean virtualTotal = virtualTotalLevel.get();
-		compareOrRestore(renderTarget.totalLvlCell(),
+		compareOrRestore(listener.totalLvlCell(),
 			blueHiscore != null ? SkillCellGrid.displayTotalLevel(blueHiscore, virtualTotal) : -1,
 			redHiscore != null ? SkillCellGrid.displayTotalLevel(redHiscore, virtualTotal) : -1);
 	}

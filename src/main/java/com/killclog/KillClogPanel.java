@@ -23,8 +23,7 @@ import net.runelite.client.util.ImageUtil;
  * writers: this panel for a lookup, and ComparisonController while comparing.
  */
 public class KillClogPanel extends PluginPanel
-	implements LookupSession.Listener, ComparisonController.Listener,
-	ComparisonController.CellRenderTarget, PublicationCoordinator.Feedback
+	implements LookupSession.Listener, ComparisonController.Listener, PublicationCoordinator.Feedback
 {
 
 	/** Info bar text color; only while the highlighter is on and the log is known. */
@@ -187,7 +186,6 @@ public class KillClogPanel extends PluginPanel
 			killclogService, config, this);
 		this.comparison = new ComparisonController(hiscoreService, clogService, runeProfileService,
 			killclogService, lookupSession, config, tooltipController, tooltipDataBuilder, unsyncedCatalog, this);
-		this.comparison.setRenderTarget(this);
 		this.rankSelector = new RankSelector(hiscoreService::lookupRanks, hiscoreService::notOnBoard, this::refreshRankDisplay);
 		this.lookupSession.setRankView(rankSelector::view);
 		this.comparison.setVirtualTotalLevel(
@@ -203,7 +201,6 @@ public class KillClogPanel extends PluginPanel
 		this.itemNameResolver = new TooltipItemNameResolver(clientThread, itemManager,
 			this::onTooltipItemNamesResolved);
 		this.unsyncedCatalog.setResolver(itemNameResolver::resolve);
-		this.comparison.setBlueNameSupplier(this::comparisonBlueName);
 		this.comparison.setCells(this.cells);
 
 		applyCardColors();
@@ -1057,7 +1054,8 @@ public class KillClogPanel extends PluginPanel
 	 * The blue side of a comparison always has a name: the one the lookup settled on, else what was typed. A player
 	 * with nothing synced never shows as "--" where a name goes; only their data is missing.
 	 */
-	private String comparisonBlueName()
+	@Override
+	public String comparisonBlueName()
 	{
 		if (rsn != null)
 		{

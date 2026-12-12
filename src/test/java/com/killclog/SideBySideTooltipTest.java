@@ -30,11 +30,12 @@ public class SideBySideTooltipTest
 			JLabel blueName = new JLabel("Blue Player", blueBadge, JLabel.LEFT);
 			JLabel redName = new JLabel("Red Player", redBadge, JLabel.RIGHT);
 			ComparisonController controller = new ComparisonController(null, null, null, null,
-				null, null, null, null, new UnsyncedClogCatalog(null), null);
-			controller.setRenderTarget((ComparisonController.CellRenderTarget) Proxy.newProxyInstance(
-				getClass().getClassLoader(), new Class<?>[]{ComparisonController.CellRenderTarget.class},
-				(proxy, method, args) -> "playerName".equals(method.getName()) ? blueName
-					: "clogInfoLabel".equals(method.getName()) ? redName : null));
+				null, null, null, null, new UnsyncedClogCatalog(null),
+				(ComparisonController.Listener) Proxy.newProxyInstance(
+					getClass().getClassLoader(), new Class<?>[]{ComparisonController.Listener.class},
+					(proxy, method, args) -> "playerName".equals(method.getName()) ? blueName
+						: "clogInfoLabel".equals(method.getName()) ? redName
+						: "comparisonBlueName".equals(method.getName()) ? blueName.getText() : null));
 			SideBySideTooltip pair = (SideBySideTooltip) controller.wrapSideBySide(new JPanel(), card(160), card(180));
 			paint(pair);
 			assertEquals(1, blueBadge.paints);
