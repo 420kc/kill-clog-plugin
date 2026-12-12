@@ -84,8 +84,7 @@ final class ClogWalk
 	private void setUpEmptyLog(Client client, ClogIndex clogIndex, LocalClogCache localClogCache,
 		Runnable walkComplete, Consumer<String> panelRefresh, boolean countersSettled)
 	{
-		Player local = client.getLocalPlayer();
-		String name = local != null ? local.getName() : null;
+		String name = RsnInputPolicy.localName(client);
 		if (!countersSettled || walk.isActive() || name == null || !clogIndex.isParsed() || !localClogCache.serving(name)
 			|| localClogCache.ownLogSetUp(name)
 			|| client.getVarpValue(VarPlayerID.COLLECTION_COUNT) != 0
@@ -136,19 +135,19 @@ final class ClogWalk
 			reset();
 			return;
 		}
-		Player local = client.getLocalPlayer();
-		if (local == null || local.getName() == null || walk.isActive())
+		String name = RsnInputPolicy.localName(client);
+		if (name == null || walk.isActive())
 		{
 			return;
 		}
 
 		// WidgetLoaded precedes interface initialization. Request the full walk
 		// on the next tick, once the interface is available.
-		if (local.getName().equals(openingPlayer))
+		if (name.equals(openingPlayer))
 		{
 			return;
 		}
-		openingPlayer = local.getName();
+		openingPlayer = name;
 		openingTick = client.getTickCount();
 	}
 
@@ -157,9 +156,8 @@ final class ClogWalk
 	{
 		String name = openingPlayer;
 		openingPlayer = null;
-		Player local = client.getLocalPlayer();
 		Widget root = client.getWidget(InterfaceID.Collection.FRAME);
-		if (walk.isActive() || local == null || !name.equals(local.getName())
+		if (walk.isActive() || !name.equals(RsnInputPolicy.localName(client))
 			|| root == null || root.isHidden())
 		{
 			return;
@@ -196,9 +194,8 @@ final class ClogWalk
 
 	private boolean walkStillValid(Client client)
 	{
-		Player local = client.getLocalPlayer();
 		Widget root = client.getWidget(InterfaceID.Collection.FRAME);
-		return local != null && walkPlayer != null && walkPlayer.equals(local.getName())
+		return walkPlayer != null && walkPlayer.equals(RsnInputPolicy.localName(client))
 			&& root != null && !root.isHidden() && !isHostLog(client);
 	}
 
@@ -243,15 +240,15 @@ final class ClogWalk
 			return;
 		}
 
-		Player local = client.getLocalPlayer();
-		if (local == null || local.getName() == null)
+		String name = RsnInputPolicy.localName(client);
+		if (name == null)
 		{
 			return;
 		}
 
 		// A completed cache can be refreshed by the same full-catalog walk.
-		firstWalk = !localClogCache.ownLogSetUp(local.getName());
-		walkPlayer = local.getName();
+		firstWalk = !localClogCache.ownLogSetUp(name);
+		walkPlayer = name;
 		// A manual request or another plugin's Search supersedes the queued open.
 		openingPlayer = null;
 
@@ -277,14 +274,13 @@ final class ClogWalk
 		Runnable walkComplete,
 		Consumer<String> panelRefresh)
 	{
-		Player local = client.getLocalPlayer();
-		if (local == null || local.getName() == null)
+		String name = RsnInputPolicy.localName(client);
+		if (name == null)
 		{
 			reset();
 			return;
 		}
 
-		String name = local.getName();
 		if (!localClogCache.serving(name))
 		{
 			reset();

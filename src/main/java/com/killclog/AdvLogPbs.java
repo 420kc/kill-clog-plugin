@@ -70,8 +70,7 @@ final class AdvLogPbs
 			if (countersLoaded)
 			{
 				countersLoaded = false;
-				net.runelite.api.Player local = client.getLocalPlayer();
-				if (local != null && sameName(local.getName(), owner))
+				if (sameName(RsnInputPolicy.localName(client), owner))
 				{
 					new AdvLogPbs(configManager).harvest(client);
 				}

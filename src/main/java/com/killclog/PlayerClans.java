@@ -29,8 +29,7 @@ class PlayerClans
 	/** Reads your name, clan and title from the game; client thread only, each tick. */
 	void refreshClientSnapshot()
 	{
-		Player you = client.getLocalPlayer();
-		String name = you != null ? you.getName() : null;
+		String name = RsnInputPolicy.localName(client);
 		ClanSettings settings = client.getClanSettings();
 		ClanChannel channel = client.getClanChannel();
 		// Membership lives in the clan's settings, so it stands without the clan's chat channel joined; the channel

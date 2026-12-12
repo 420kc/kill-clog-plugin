@@ -81,8 +81,8 @@ final class LiveClogSync
 		KillClogChatNotifier chatNotifier,
 		Consumer<String> panelRefresh, boolean countersSettled)
 	{
-		Player local = client.getLocalPlayer();
-		if (local == null || local.getName() == null)
+		String playerName = RsnInputPolicy.localName(client);
+		if (playerName == null)
 		{
 			return;
 		}
@@ -94,7 +94,6 @@ final class LiveClogSync
 			return;
 		}
 
-		String playerName = local.getName();
 		if (!localClogCache.serving(playerName))
 		{
 			chatNotifier.send(ChatNotice.SYNC_HELP,

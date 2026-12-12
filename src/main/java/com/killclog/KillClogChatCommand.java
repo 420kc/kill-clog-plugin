@@ -254,10 +254,10 @@ class KillClogChatCommand
 	{
 		if (chatMessage.getType() == ChatMessageType.PRIVATECHATOUT)
 		{
-			Player local = client.getLocalPlayer();
-			if (local != null && local.getName() != null)
+			String self = RsnInputPolicy.localName(client);
+			if (self != null)
 			{
-				return Text.sanitize(local.getName());
+				return Text.sanitize(self);
 			}
 		}
 		return Text.sanitize(chatMessage.getName());
