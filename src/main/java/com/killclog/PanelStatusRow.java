@@ -301,6 +301,15 @@ final class PanelStatusRow
 	}
 
 	/** The character control's notice, failure, hover and glow, gone. */
+	/** The chalice's feedback, tooltip, hover and glow, as before any sync. */
+	private void clearSyncState()
+	{
+		syncFeedback.reset();
+		tooltipController.setTooltipText(syncArrow, null);
+		syncChaliceHovered = false;
+		syncGlow.clear();
+	}
+
 	private void clearCharacterState()
 	{
 		characterFeedback.reset();
@@ -505,10 +514,7 @@ final class PanelStatusRow
 			syncArrowEnabled = enabled;
 			if (!enabled)
 			{
-				syncChaliceHovered = false;
-				syncFeedback.reset();
-				tooltipController.setTooltipText(syncArrow, null);
-				syncGlow.clear();
+				clearSyncState();
 			}
 			refreshControlsVisibility();
 		});
@@ -567,10 +573,7 @@ final class PanelStatusRow
 	{
 		SwingUtilities.invokeLater(() ->
 		{
-			syncFeedback.reset();
-			tooltipController.setTooltipText(syncArrow, null);
-			syncChaliceHovered = false;
-			syncGlow.clear();
+			clearSyncState();
 			if (ownedBy(Owner.SYNC))
 			{
 				clear();
@@ -648,11 +651,9 @@ final class PanelStatusRow
 		clear();
 		syncArrowEnabled = false;
 		controls = Controls.HIDDEN;
-		syncChaliceHovered = false;
-		syncFeedback.reset();
 		characterShift = false;
+		clearSyncState();
 		clearCharacterState();
-		syncGlow.clear();
 		refreshControlsVisibility();
 	}
 
