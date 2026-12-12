@@ -1,13 +1,21 @@
 package com.killclog;
 
 import java.util.*;
+import javax.annotation.*;
 import lombok.*;
 
 /**
- * Parsed hiscore data for a player.
+ * Parsed hiscore data for a player. Every projection (withRow, withKill, withRanks) is one constructor call over all
+ * the fields, so a field added later can't be left out of one.
  */
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+@With(AccessLevel.PRIVATE)
 public class HiscoreResult
 {
+	/** No ranks, and none known: what a projection shows when its leaderboard is missing. */
+	private static final HiscoreResult NO_RANKS = new HiscoreResult(null, HiscoreTable.STANDARD, Map.of(), Map.of(),
+		Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), 0, -1, 0, -1, false, false, null, null);
+
 	@Getter
 	private final AccountType accountType;
 	@Getter(AccessLevel.PACKAGE)
@@ -30,11 +38,11 @@ public class HiscoreResult
 	@Getter
 	private final int overallRank;
 	@Getter(AccessLevel.PACKAGE)
-	private boolean rankDataAvailable = true;
+	private final boolean rankDataAvailable;
 
 	/** Another leaderboard's row that trails this player's stats, like a Hardcore's after the death. */
 	@Getter(AccessLevel.PACKAGE)
-	private boolean frozen;
+	private final boolean frozen;
 
 	/**
 	 * Whether this lookup's own answers make the account an Ironman now: true when its Ironman row was
@@ -44,12 +52,14 @@ public class HiscoreResult
 	 */
 	@Getter(AccessLevel.PACKAGE)
 	@Setter(AccessLevel.PACKAGE)
+	@With(AccessLevel.NONE)
 	private Boolean ironmanNow;
 
 	/** Whether this lookup's Hardcore row trails its Ironman row: the account died as a Hardcore, then played on as an
 	 *  Ironman. False when level, null when either board didn't answer. */
 	@Getter(AccessLevel.PACKAGE)
 	@Setter(AccessLevel.PACKAGE)
+	@With(AccessLevel.NONE)
 	private Boolean diedAsHardcore;
 
 	public HiscoreResult(AccountType accountType, HiscoreTable hiscoreTable,
@@ -59,19 +69,14 @@ public class HiscoreResult
 		Map<String, Long> skillXps, int totalLevel, long totalXp,
 		double combatLevel, int overallRank)
 	{
-		this.accountType = accountType;
-		this.hiscoreTable = hiscoreTable != null ? hiscoreTable : HiscoreTable.STANDARD;
-		this.bossKills = bossKills != null ? bossKills : Collections.emptyMap();
-		this.bossRanks = bossRanks != null ? bossRanks : Collections.emptyMap();
-		this.activityScores = activityScores != null ? activityScores : Collections.emptyMap();
-		this.activityRanks = activityRanks != null ? activityRanks : Collections.emptyMap();
-		this.skillLevels = skillLevels != null ? skillLevels : Collections.emptyMap();
-		this.skillRanks = skillRanks != null ? skillRanks : Collections.emptyMap();
-		this.skillXps = skillXps != null ? skillXps : Collections.emptyMap();
-		this.totalLevel = totalLevel;
-		this.totalXp = totalXp;
-		this.combatLevelExact = combatLevel;
-		this.overallRank = overallRank;
+		this(accountType, hiscoreTable != null ? hiscoreTable : HiscoreTable.STANDARD, orEmpty(bossKills),
+			orEmpty(bossRanks), orEmpty(activityScores), orEmpty(activityRanks), orEmpty(skillLevels), orEmpty(skillRanks),
+			orEmpty(skillXps), totalLevel, totalXp, combatLevel, overallRank, true, false, null, null);
+	}
+
+	private static <V> Map<String, V> orEmpty(@Nullable Map<String, V> map)
+	{
+		return map != null ? map : Collections.emptyMap();
 	}
 
 	/** The whole combat level every cell and comparison uses. */
@@ -95,14 +100,9 @@ public class HiscoreResult
 	 *  who died reads their Hardcore stats as they stood at the death. */
 	HiscoreResult withRow(HiscoreResult row)
 	{
-		HiscoreResult view = new HiscoreResult(accountType, hiscoreTable, row.bossKills, row.bossRanks,
-			row.activityScores, row.activityRanks, row.skillLevels, row.skillRanks, row.skillXps,
-			row.totalLevel, row.totalXp, row.combatLevelExact, row.overallRank);
-		view.rankDataAvailable = row.rankDataAvailable;
-		view.frozen = row.totalXp < totalXp;
-		view.ironmanNow = ironmanNow;
-		view.diedAsHardcore = diedAsHardcore;
-		return view;
+		return new HiscoreResult(accountType, hiscoreTable, row.bossKills, row.bossRanks, row.activityScores,
+			row.activityRanks, row.skillLevels, row.skillRanks, row.skillXps, row.totalLevel, row.totalXp,
+			row.combatLevelExact, row.overallRank, row.rankDataAvailable, row.totalXp < totalXp, ironmanNow, diedAsHardcore);
 	}
 
 	/** This row with a boss's count as the game just stated it, when that is higher: the hiscores catch up later. */
@@ -114,27 +114,16 @@ public class HiscoreResult
 		}
 		Map<String, Integer> kills = new LinkedHashMap<>(bossKills);
 		kills.put(bossName, kc);
-		HiscoreResult view = new HiscoreResult(accountType, hiscoreTable, kills, bossRanks, activityScores,
-			activityRanks, skillLevels, skillRanks, skillXps, totalLevel, totalXp, combatLevelExact, overallRank);
-		view.rankDataAvailable = rankDataAvailable;
-		view.frozen = frozen;
-		view.ironmanNow = ironmanNow;
-		view.diedAsHardcore = diedAsHardcore;
-		return view;
+		return withBossKills(kills);
 	}
 
 	/** A display-only projection. A missing table blanks ranks, never stats or identity. */
 	HiscoreResult withRanks(HiscoreResult ranks)
 	{
-		HiscoreResult view = new HiscoreResult(accountType, hiscoreTable, bossKills,
-			ranks != null ? ranks.bossRanks : Collections.emptyMap(), activityScores,
-			ranks != null ? ranks.activityRanks : Collections.emptyMap(), skillLevels,
-			ranks != null ? ranks.skillRanks : Collections.emptyMap(), skillXps,
-			totalLevel, totalXp, combatLevelExact, ranks != null ? ranks.overallRank : -1);
-		view.rankDataAvailable = ranks != null && ranks.rankDataAvailable;
-		view.ironmanNow = ironmanNow;
-		view.diedAsHardcore = diedAsHardcore;
-		return view;
+		HiscoreResult r = ranks != null ? ranks : NO_RANKS;
+		return new HiscoreResult(accountType, hiscoreTable, bossKills, r.bossRanks, activityScores, r.activityRanks,
+			skillLevels, r.skillRanks, skillXps, totalLevel, totalXp, combatLevelExact, r.overallRank,
+			r.rankDataAvailable, false, ironmanNow, diedAsHardcore);
 	}
 
 	public int getRank(String bossName)
