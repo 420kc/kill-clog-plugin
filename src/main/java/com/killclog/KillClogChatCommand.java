@@ -64,6 +64,7 @@ class KillClogChatCommand
 
 	// On a League world, replies read that League (null: the main game) and the player's own log for it.
 	static final String LEAGUE_PREFIX = "[Leagues] ";
+	private static final String NOT_A_PAGE = "Collection Log page not recognized; use its full name or a listed alias";
 	@Nullable private volatile String league;
 	@Nullable private volatile LocalClogCache leagueLog;
 
@@ -215,14 +216,19 @@ class KillClogChatCommand
 			&& (message.equalsIgnoreCase(COMMAND_LOG_COMPATIBILITY) || startsWithWord(message, COMMAND_LOG_COMPATIBILITY));
 	}
 
-	/** The commands the chat command manager runs for us, each with its handler. */
+	/**
+	 * The commands the chat command manager runs for us, each with its handler: !kclog the items obtained, !missing
+	 * the items still to get, !3a and !gilded those pages' items received. Each runs on the executor RuneLite shares
+	 * with every plugin (ChatCommandManager.registerCommandAsync), so it only asks: the reply is finished when the
+	 * answers arrive, and anything drawn goes to the client thread.
+	 */
 	Map<String, BiConsumer<ChatMessage, String>> commands()
 	{
 		Map<String, BiConsumer<ChatMessage, String>> commands = new LinkedHashMap<>();
-		commands.put(COMMAND, this::handle);
-		commands.put(COMMAND_MISSING, this::handleMissing);
-		commands.put(COMMAND_THIRD_AGE, this::handleThirdAge);
-		commands.put(COMMAND_GILDED, this::handleGilded);
+		commands.put(COMMAND, (chatMessage, message) -> dispatch(chatMessage, message, false));
+		commands.put(COMMAND_MISSING, (chatMessage, message) -> dispatch(chatMessage, message, true));
+		commands.put(COMMAND_THIRD_AGE, (chatMessage, message) -> dispatch(chatMessage, COMMAND + " third age", false));
+		commands.put(COMMAND_GILDED, (chatMessage, message) -> dispatch(chatMessage, COMMAND + " gilded", false));
 		return commands;
 	}
 
@@ -264,22 +270,6 @@ class KillClogChatCommand
 	}
 
 	/**
-	 * !kclog: the items obtained. Runs on the executor RuneLite shares with every plugin
-	 * (ChatCommandManager.registerCommandAsync), so it only asks: the reply is finished when the answers arrive, and
-	 * anything drawn goes to the client thread.
-	 */
-	void handle(ChatMessage chatMessage, String message)
-	{
-		dispatch(chatMessage, message, false);
-	}
-
-	/** !missing: the items still to get. */
-	void handleMissing(ChatMessage chatMessage, String message)
-	{
-		dispatch(chatMessage, message, true);
-	}
-
-	/**
 	 * !log, RuneProfile's command, answered as !kclog is, and "!log missing" with a page as !missing is. The command
 	 * itself is never registered, since it is RuneProfile's.
 	 */
@@ -293,18 +283,6 @@ class KillClogChatCommand
 		}
 
 		dispatch(chatMessage, delegated, startsWithWord(delegated, COMMAND_MISSING));
-	}
-
-	/** !3a: the 3rd age items received. */
-	void handleThirdAge(ChatMessage chatMessage, String message)
-	{
-		dispatch(chatMessage, COMMAND + " third age", false);
-	}
-
-	/** !gilded: the gilded items received. */
-	void handleGilded(ChatMessage chatMessage, String message)
-	{
-		dispatch(chatMessage, COMMAND + " gilded", false);
 	}
 
 	private void dispatch(ChatMessage chatMessage, String message, boolean missingMode)
@@ -323,7 +301,7 @@ class KillClogChatCommand
 		ClogTarget target = resolvePage(query, categoryKeys);
 		if (target == null && !categoryKeys.isEmpty())
 		{
-			replaceText(chatMessage, "Collection Log page not recognized; use its full name or a listed alias");
+			replaceText(chatMessage, NOT_A_PAGE);
 			return;
 		}
 
@@ -364,7 +342,7 @@ class KillClogChatCommand
 		}
 		if (target == null)
 		{
-			replaceText(chatMessage, "Collection Log page not recognized; use its full name or a listed alias");
+			replaceText(chatMessage, NOT_A_PAGE);
 			return;
 		}
 		final String label = pageLabel(target, index);

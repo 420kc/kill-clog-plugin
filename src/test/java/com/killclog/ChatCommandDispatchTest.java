@@ -336,21 +336,10 @@ public class ChatCommandDispatchTest
 			{
 				command.handleLogCompatibility(message, text);
 			}
-			else if (text.startsWith("!missing"))
-			{
-				command.handleMissing(message, text);
-			}
-			else if (text.equals("!3a"))
-			{
-				command.handleThirdAge(message, text);
-			}
-			else if (text.equals("!gilded"))
-			{
-				command.handleGilded(message, text);
-			}
 			else
 			{
-				command.handle(message, text);
+				// The handler registered for the line's command, as the chat command manager would call it.
+				command.commands().get(text.split(" ", 2)[0]).accept(message, text);
 			}
 			return rewritten.get();
 		}
