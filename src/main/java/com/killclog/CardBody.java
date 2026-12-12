@@ -382,7 +382,7 @@ final class CardBody
 	/** Whether a press at this point of a card, in its own pixels, takes its scroll's rail. */
 	static boolean onRail(Component card, Point p)
 	{
-		Scroll scroll = card instanceof TitleTooltip ? ((TitleTooltip) card).scroll() : null;
+		Scroll scroll = TitleTooltip.scrollOf(card);
 		return scroll != null && scroll.grabs(p);
 	}
 

@@ -89,6 +89,20 @@ public abstract class TitleTooltip extends NativeTooltip
 	final TooltipItemHover itemHover = new TooltipItemHover(this);
 	// The body's tiles, each bringing what a press on it does.
 	final CardBody.ClickRows tiles = new CardBody.ClickRows(this);
+	// The window a long body scrolls in, on a card that has one.
+	@Nullable
+	final CardBody.Scroll scroll;
+
+	TitleTooltip()
+	{
+		this(0, 0);
+	}
+
+	/** A card whose body scrolls in a window {@code window} tall, a notch {@code step}; a 0 window for none. */
+	TitleTooltip(int window, int step)
+	{
+		scroll = window > 0 ? new CardBody.Scroll(this, window, step) : null;
+	}
 
 	/**
 	 * Optional badge before the title, drawn at its own size: art no taller than the title's line
@@ -429,18 +443,18 @@ public abstract class TitleTooltip extends NativeTooltip
 		return NAME_LINE_HEIGHT + (headerLines().size() + (onBack != null ? 1 : 0)) * LINE_HEIGHT;
 	}
 
-	/** The scroll window of a card that has one. */
+	/** The scroll window of any card or component that has one. */
 	@Nullable
-	CardBody.Scroll scroll()
+	static CardBody.Scroll scrollOf(@Nullable Component card)
 	{
-		return null;
+		return card instanceof TitleTooltip ? ((TitleTooltip) card).scroll : null;
 	}
 
 	/** A comparison's two cards scroll as one wherever both can. */
 	static void scrollTogether(JToolTip blue, JToolTip red)
 	{
-		CardBody.Scroll left = blue instanceof TitleTooltip ? ((TitleTooltip) blue).scroll() : null;
-		CardBody.Scroll right = red instanceof TitleTooltip ? ((TitleTooltip) red).scroll() : null;
+		CardBody.Scroll left = scrollOf(blue);
+		CardBody.Scroll right = scrollOf(red);
 		if (left != null && right != null)
 		{
 			left.scrollWith(right);

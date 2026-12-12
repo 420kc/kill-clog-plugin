@@ -32,7 +32,7 @@ public class ClogTabTooltipTest
 		assertEquals(1, TestViews.tileAt(card, "tiles", first.x + GameTile.PAGE_WIDTH + GameTile.GAP + 10, first.y + 10));
 
 		wheel(card, first.y + 10, 1);
-		assertEquals(ROW, TestViews.offset(card.scroll()));
+		assertEquals(ROW, TestViews.offset(card.scroll));
 		// The mouse stayed put, so once the card repaints the page that scrolled under it is the one a press opens.
 		List<Integer> opened = new ArrayList<>();
 		card.setOnOpenPage((press, page) -> opened.add(page));
@@ -41,9 +41,9 @@ public class ClogTabTooltipTest
 		assertEquals(Arrays.asList(2), opened);
 
 		wheel(card, first.y + 10, 50);
-		assertEquals(range(card), TestViews.offset(card.scroll()));
+		assertEquals(range(card), TestViews.offset(card.scroll));
 		wheel(card, first.y + 10, -50);
-		assertEquals(0, TestViews.offset(card.scroll()));
+		assertEquals(0, TestViews.offset(card.scroll));
 	}
 
 	@Test
@@ -66,14 +66,14 @@ public class ClogTabTooltipTest
 		// A press low on the track jumps the window there, and opens no page under it.
 		press(card, rail, bottom);
 		release(card, rail, bottom);
-		assertEquals(range(card), TestViews.offset(card.scroll()));
+		assertEquals(range(card), TestViews.offset(card.scroll));
 		assertEquals(new ArrayList<>(), opened);
 
 		// The thumb, taken where it sits, follows the pointer back to the top and stops there.
 		painted(card);
 		press(card, rail, bottom - 2);
 		drag(card, rail, -100);
-		assertEquals(0, TestViews.offset(card.scroll()));
+		assertEquals(0, TestViews.offset(card.scroll));
 		release(card, rail, -100);
 		assertEquals(new ArrayList<>(), opened);
 
@@ -94,7 +94,7 @@ public class ClogTabTooltipTest
 	{
 		ClogTabTooltip whole = painted(card(4));
 		wheel(whole, firstTile(whole).y, 3);
-		assertEquals(0, TestViews.offset(whole.scroll()));
+		assertEquals(0, TestViews.offset(whole.scroll));
 		assertEquals(4, TestViews.tiles(image(whole), GameTile.PAGE_WIDTH, GameTile.PAGE_HEIGHT).size());
 		assertEquals(whole.getPreferredSize().width + 7, card(57).getPreferredSize().width);
 	}
@@ -109,8 +109,8 @@ public class ClogTabTooltipTest
 		int rail = blue.getWidth() - NativeTooltip.getInset() - CardBody.RAIL_WIDTH;
 		press(blue, rail, top + CardBody.WINDOW - 2);
 		release(blue, rail, top + CardBody.WINDOW - 2);
-		assertEquals(range(blue), TestViews.offset(blue.scroll()));
-		assertEquals("the other side follows the drag", TestViews.offset(blue.scroll()), TestViews.offset(red.scroll()));
+		assertEquals(range(blue), TestViews.offset(blue.scroll));
+		assertEquals("the other side follows the drag", TestViews.offset(blue.scroll), TestViews.offset(red.scroll));
 
 		// The thumb, now at the bottom, draws brighter while the pointer is on the rail.
 		int y = top + CardBody.WINDOW - 4;
@@ -145,7 +145,7 @@ public class ClogTabTooltipTest
 		List<?> boxes = (List<?>) field.get(grid.itemHover);
 		java.lang.reflect.Field range = CardBody.Scroll.class.getDeclaredField("range");
 		range.setAccessible(true);
-		assertTrue("the grid scrolls, so it has a rail to stay clear of", (int) range.get(grid.scroll()) > 0 && !boxes.isEmpty());
+		assertTrue("the grid scrolls, so it has a rail to stay clear of", (int) range.get(grid.scroll) > 0 && !boxes.isEmpty());
 		for (Object box : boxes)
 		{
 			java.awt.Rectangle r = (java.awt.Rectangle) bounds.get(box);
@@ -185,9 +185,9 @@ public class ClogTabTooltipTest
 		ClogTabTooltip red = painted(card(57));
 		TitleTooltip.scrollTogether(blue, red);
 		wheel(blue, firstTile(blue).y, 2);
-		assertEquals(2 * ROW, TestViews.offset(red.scroll()));
+		assertEquals(2 * ROW, TestViews.offset(red.scroll));
 		wheel(red, firstTile(red).y, -1);
-		assertEquals(ROW, TestViews.offset(blue.scroll()));
+		assertEquals(ROW, TestViews.offset(blue.scroll));
 	}
 
 	@Test
@@ -204,11 +204,11 @@ public class ClogTabTooltipTest
 		assertEquals(shown.height + range, copy.getHeight());
 		assertEquals(shown.width - CardBody.RAIL_GAP - CardBody.RAIL_WIDTH, copy.getWidth());
 		assertEquals(shown, card.getSize());
-		assertEquals(ROW, TestViews.offset(card.scroll()));
+		assertEquals(ROW, TestViews.offset(card.scroll));
 		assertEquals("the page under the pointer is still the one in view", 2,
 			TestViews.tileAt(card, "tiles", first.x + 10, first.y + 10));
 		wheel(card, first.y + 5, 1);
-		assertEquals("and the wheel still moves it", 2 * ROW, TestViews.offset(card.scroll()));
+		assertEquals("and the wheel still moves it", 2 * ROW, TestViews.offset(card.scroll));
 	}
 
 	@Test
@@ -453,7 +453,7 @@ public class ClogTabTooltipTest
 	/** How far the tab's tiles can scroll. */
 	private static int range(ClogTabTooltip card)
 	{
-		return TestViews.field(card.scroll(), "range");
+		return TestViews.field(card.scroll, "range");
 	}
 
 	private static void wheel(ClogTabTooltip card, int y, int notches)

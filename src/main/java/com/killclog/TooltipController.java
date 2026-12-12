@@ -361,7 +361,7 @@ class TooltipController
 		List<CardBody.Scroll> scrolls = new ArrayList<>();
 		for (Component card : tip instanceof SideBySideTooltip ? tip.getComponents() : new Component[]{tip})
 		{
-			CardBody.Scroll scroll = card instanceof TitleTooltip ? ((TitleTooltip) card).scroll() : null;
+			CardBody.Scroll scroll = TitleTooltip.scrollOf(card);
 			if (scroll != null)
 			{
 				scrolls.add(scroll);

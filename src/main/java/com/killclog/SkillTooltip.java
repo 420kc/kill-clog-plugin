@@ -29,7 +29,10 @@ public class SkillTooltip extends TitleTooltip
 	int count = -1;
 	private final List<TooltipItemSprites> sprites = new ArrayList<>();
 	// A skill's log scrolls at full size past the height of a long Collection Log tab, a sprite row a notch.
-	private final CardBody.Scroll scroll = new CardBody.Scroll(this, CardBody.WINDOW, CardBody.GRID_CELL);
+	SkillTooltip()
+	{
+		super(CardBody.WINDOW, CardBody.GRID_CELL);
+	}
 	// The level at the header's right, as the Combat Summary shows its combat level: in the title's bold, after the
 	// skill's icon from its cell, wearing the cell's color under the player's skill color setting.
 	@Setter
@@ -120,12 +123,6 @@ public class SkillTooltip extends TitleTooltip
 		}, (c, y) -> c.hits.addAll(TooltipItemSprites.paintGrid(c.g, sprites, section.itemNames(), index, ids,
 			section.primary().obtainedIds(), section.primary().obtainedCounts(), c.inset(), y, cols.applyAsInt(c),
 			CardBody.GRID_SPRITE, CardBody.GRID_CELL, section.slots(cols.applyAsInt(c)))));
-	}
-
-	@Override
-	CardBody.Scroll scroll()
-	{
-		return scroll;
 	}
 
 	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)

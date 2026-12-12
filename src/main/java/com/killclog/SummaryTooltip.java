@@ -44,7 +44,10 @@ public class SummaryTooltip extends TitleTooltip
 	@Nullable
 	private TooltipItemSprites petSprites;
 	// Everything under the band scrolls in the standard window, a sprite row a notch, as a skill's log does.
-	private final CardBody.Scroll scroll = new CardBody.Scroll(this, CardBody.WINDOW, CardBody.GRID_CELL);
+	SummaryTooltip()
+	{
+		super(CardBody.WINDOW, CardBody.GRID_CELL);
+	}
 
 	public void setData(String rsn, int overallRank, BufferedImage figure,
 						BufferedImage badgeIcon, String accountLabel, String prestige)
@@ -136,12 +139,6 @@ public class SummaryTooltip extends TitleTooltip
 		}
 		petSprites = !petList.isEmpty() && itemManager != null
 			? TooltipItemSprites.load(petList, petNames, itemManager, id -> 1, this) : null;
-	}
-
-	@Override
-	CardBody.Scroll scroll()
-	{
-		return scroll;
 	}
 
 	private boolean hasPets()

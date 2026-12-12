@@ -24,18 +24,15 @@ public class ImgTooltip extends TitleTooltip
 	private Map<Integer, Integer> kills = Collections.emptyMap();
 	private TooltipItemSprites itemSprites;
 	// The window holds whole sprite rows and moves a row a notch, so a scrolled grid never shows half a sprite.
-	private final CardBody.Scroll scroll = new CardBody.Scroll(this, CardBody.GRID_WINDOW, CardBody.GRID_CELL);
+	ImgTooltip()
+	{
+		super(CardBody.GRID_WINDOW, CardBody.GRID_CELL);
+	}
 
 	@Override
 	protected Font getTitleFont()
 	{
 		return TITLE_FONT_SMALL;
-	}
-
-	@Override
-	CardBody.Scroll scroll()
-	{
-		return scroll;
 	}
 
 	@Override

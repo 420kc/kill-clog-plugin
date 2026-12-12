@@ -80,7 +80,10 @@ public class ClogSummaryTooltip extends TitleTooltip
 	@Nullable
 	private BiConsumer<MouseEvent, String> onOpenTab;
 	// Everything under the anchored band scrolls once the card grows past a long tab's height, three lines a notch.
-	private final CardBody.Scroll scroll = new CardBody.Scroll(this, CardBody.WINDOW, 3 * LINE_HEIGHT);
+	ClogSummaryTooltip()
+	{
+		super(CardBody.WINDOW, 3 * LINE_HEIGHT);
+	}
 
 	public void setTierData(int obtained, int totalSlots, Map<String, BufferedImage> tierIcons,
 		ItemManager itemManager)
@@ -266,12 +269,6 @@ public class ClogSummaryTooltip extends TitleTooltip
 			body.add(sources());
 		}
 		return card.add(CardBody.scroll(scroll, body.asPart()));
-	}
-
-	@Override
-	CardBody.Scroll scroll()
-	{
-		return scroll;
 	}
 
 	/** Every tier's icon, dimmed until reached; hovering one reads its range below. */

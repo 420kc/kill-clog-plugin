@@ -58,7 +58,10 @@ public class PvmSummaryTooltip extends TitleTooltip
 	private BiConsumer<MouseEvent, HiscoreSkill> onOpenRaid;
 
 	// Everything under the band scrolls, three lines a notch, in the window every long card shows.
-	private final CardBody.Scroll scroll = new CardBody.Scroll(this, CardBody.WINDOW, 3 * LINE_HEIGHT);
+	PvmSummaryTooltip()
+	{
+		super(CardBody.WINDOW, 3 * LINE_HEIGHT);
+	}
 
 	@Setter
 	private Image combatIcon;
@@ -223,12 +226,6 @@ public class PvmSummaryTooltip extends TitleTooltip
 	void setOnOpenRaid(@Nullable BiConsumer<MouseEvent, HiscoreSkill> onOpenRaid)
 	{
 		this.onOpenRaid = onOpenRaid;
-	}
-
-	@Override
-	CardBody.Scroll scroll()
-	{
-		return scroll;
 	}
 
 	@Override

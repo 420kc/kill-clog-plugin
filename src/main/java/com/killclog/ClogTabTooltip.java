@@ -18,7 +18,10 @@ public class ClogTabTooltip extends TitleTooltip
 	private int[] total = new int[0];
 	@Nullable
 	private KillClogConfig progress;
-	private final CardBody.Scroll scroll = new CardBody.Scroll(this, CardBody.WINDOW, GameTile.PAGE_HEIGHT + GameTile.GAP);
+	ClogTabTooltip()
+	{
+		super(CardBody.WINDOW, GameTile.PAGE_HEIGHT + GameTile.GAP);
+	}
 	@Nullable
 	private BiConsumer<MouseEvent, Integer> onOpenPage;
 
@@ -46,12 +49,6 @@ public class ClogTabTooltip extends TitleTooltip
 	void setOnOpenPage(@Nullable BiConsumer<MouseEvent, Integer> onOpenPage)
 	{
 		this.onOpenPage = onOpenPage;
-	}
-
-	@Override
-	CardBody.Scroll scroll()
-	{
-		return scroll;
 	}
 
 	@Override

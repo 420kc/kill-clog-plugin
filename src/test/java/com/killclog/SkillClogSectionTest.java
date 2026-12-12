@@ -470,14 +470,12 @@ public class SkillClogSectionTest
 		assertTrue(dense.getPreferredSize().height - fits.getPreferredSize().height < window);
 		paint(dense);
 		paint(fits);
-		java.lang.reflect.Field field = SkillTooltip.class.getDeclaredField("scroll");
-		field.setAccessible(true);
-		CardBody.Scroll scroll = (CardBody.Scroll) field.get(dense);
+		CardBody.Scroll scroll = dense.scroll;
 		wheel(dense, 2);
 		assertEquals("two notches, two sprite rows", 2 * CardBody.GRID_CELL, TestViews.offset(scroll));
 		wheel(dense, -9);
 		assertEquals(0, TestViews.offset(scroll));
-		CardBody.Scroll still = (CardBody.Scroll) field.get(fits);
+		CardBody.Scroll still = fits.scroll;
 		wheel(fits, 3);
 		assertEquals("a log that fits never moves", 0, TestViews.offset(still));
 	}
