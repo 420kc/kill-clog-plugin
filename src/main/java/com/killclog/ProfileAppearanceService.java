@@ -135,7 +135,7 @@ final class ProfileAppearanceService
 			? completed(Outcome.CANCELLED)
 			: attempt.post("appearance/delete", "{}", (response, json) ->
 			{
-				if (response.code == 200 && flag(json, "deleted"))
+				if (response.code == 200 && Json.flag(json, "deleted"))
 				{
 					// Your character is gone: your publish's hold from before says nothing true about it any more.
 					RetryHold hold = retryHold;
@@ -359,12 +359,12 @@ final class ProfileAppearanceService
 
 	private static boolean isDryRun(HttpUtil.HttpResult response, @Nullable JsonObject json)
 	{
-		return response.code >= 200 && response.code < 300 && flag(json, "dry_run");
+		return response.code >= 200 && response.code < 300 && Json.flag(json, "dry_run");
 	}
 
 	private static boolean hasError(@Nullable JsonObject json, String error)
 	{
-		return error.equals(stringValue(json, "error"));
+		return error.equals(Json.stringField(json, "error"));
 	}
 
 	static boolean isProfileRequired(int responseCode, @Nullable JsonObject json)
@@ -387,35 +387,7 @@ final class ProfileAppearanceService
 	/** A publish reply with this code, its flag set and this render status. */
 	private static boolean publishAnswered(int responseCode, @Nullable JsonObject json, int code, String flag, String status)
 	{
-		try
-		{
-			return responseCode == code && flag(json, flag) && status.equals(stringValue(json, "render_status"));
-		}
-		catch (RuntimeException e)
-		{
-			// A field of the wrong type is no success.
-			return false;
-		}
-	}
-
-	private static boolean flag(@Nullable JsonObject json, String key)
-	{
-		return json != null && json.has(key) && json.get(key).getAsBoolean();
-	}
-
-	@Nullable
-	private static String stringValue(@Nullable JsonObject json, String key)
-	{
-		try
-		{
-			return json != null && json.has(key) && !json.get(key).isJsonNull()
-				? json.get(key).getAsString() : null;
-		}
-		catch (RuntimeException e)
-		{
-			// A field that is not a string reads as absent.
-			return null;
-		}
+		return responseCode == code && Json.flag(json, flag) && status.equals(Json.stringField(json, "render_status"));
 	}
 
 	private static String endpoint(String rsn, String suffix)

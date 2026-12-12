@@ -100,4 +100,11 @@ final class Json
 		JsonPrimitive value = primitive(get(object, field));
 		return value != null ? value.getAsString() : null;
 	}
+
+	/** A field that reads true; missing, null, an object or any other value reads false, never a throw. */
+	static boolean flag(@Nullable JsonObject object, String field)
+	{
+		JsonPrimitive value = primitive(get(object, field));
+		return value != null && value.getAsBoolean();
+	}
 }

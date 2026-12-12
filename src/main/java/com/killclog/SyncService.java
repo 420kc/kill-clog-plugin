@@ -325,7 +325,7 @@ class SyncService
 		try
 		{
 			JsonObject obj = gson.fromJson(body, JsonObject.class);
-			return obj != null && obj.has("dry_run") && obj.get("dry_run").getAsBoolean();
+			return Json.flag(obj, "dry_run");
 		}
 		catch (RuntimeException e)
 		{
