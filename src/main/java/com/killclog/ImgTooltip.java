@@ -89,8 +89,8 @@ public class ImgTooltip extends TitleTooltip
 	{
 		int count = Math.max(totalItems, 1);
 		int cols = CardBody.gridColumns(CardBody.MIN_COLS, count);
-		int height = (count + cols - 1) / cols * CardBody.GRID_CELL - CardBody.GRID_GAP;
-		return CardBody.part(c -> Math.max(cols * CardBody.GRID_CELL - CardBody.GRID_GAP, c.fm.stringWidth(notice)),
+		int height = CardBody.span(CardBody.rows(count, cols));
+		return CardBody.part(c -> Math.max(CardBody.span(cols), c.fm.stringWidth(notice)),
 			c -> height, (c, y) ->
 		{
 			c.g.setColor(NOTICE_COLOR);

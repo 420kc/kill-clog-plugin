@@ -334,7 +334,7 @@ final class CardBody
 			}
 		}
 		int cols = Math.min(ids.length, perRow);
-		int rows = (ids.length + cols - 1) / cols;
+		int rows = rows(ids.length, cols);
 		List<String> shown = new ArrayList<>(captions != null ? Arrays.asList(captions) : Collections.emptyList());
 		shown.removeIf(Objects::isNull);
 		ToIntFunction<Ctx> cell = c -> shown.stream().mapToInt(c.fm::stringWidth).reduce(GRID_SPRITE, Math::max);
@@ -603,7 +603,7 @@ final class CardBody
 	private static final int CAPTION_GAP = 1;
 	static final int GRID_GAP = 4;
 	static final int GRID_CELL = GRID_SPRITE + GRID_GAP;
-	static final int GRID_WINDOW = WINDOW / GRID_CELL * GRID_CELL - GRID_GAP;
+	static final int GRID_WINDOW = span(WINDOW / GRID_CELL);
 
 	/**
 	 * Full-size item sprites from the left of at least {@code minCols} columns, or as many more as the card's
@@ -613,15 +613,25 @@ final class CardBody
 		List<Integer> ids, Set<Integer> obtained, Map<Integer, Integer> counts)
 	{
 		int count = ids.size();
-		return part(c -> gridColumns(minCols, count, c.available) * GRID_CELL - GRID_GAP,
-			c -> (count + gridColumns(minCols, count, c.available) - 1) / gridColumns(minCols, count, c.available)
-				* GRID_CELL - GRID_GAP, (c, y) ->
+		return part(c -> span(gridColumns(minCols, count, c.available)),
+			c -> span(rows(count, gridColumns(minCols, count, c.available))), (c, y) ->
 			{
 				int cols = gridColumns(minCols, count, c.available);
-				int width = cols * GRID_CELL - GRID_GAP;
 				c.hits.addAll(TooltipItemSprites.paintGrid(c.g, sprites, names, 0, ids, obtained, counts,
-					c.inset() + (c.w - 2 * c.inset() - width) / 2, y, cols, GRID_SPRITE, GRID_CELL, null));
+					c.inset() + (c.w - 2 * c.inset() - span(cols)) / 2, y, cols, GRID_SPRITE, GRID_CELL, null));
 			});
+	}
+
+	/** How far {@code cells} grid cells reach, across or down: each a sprite and its gap, less the last gap. */
+	static int span(int cells)
+	{
+		return cells * GRID_CELL - GRID_GAP;
+	}
+
+	/** The rows {@code count} things take at {@code cols} a row. */
+	static int rows(int count, int cols)
+	{
+		return (count + cols - 1) / cols;
 	}
 
 	/** A grid's own columns: the minimum asked for, no fewer than four even for a shorter list. */

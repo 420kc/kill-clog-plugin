@@ -151,7 +151,7 @@ final class GameTile
 
 	private static CardBody.Part grid(List<Tile> tiles, int cols, int w, int h)
 	{
-		int rows = (tiles.size() + cols - 1) / cols;
+		int rows = CardBody.rows(tiles.size(), cols);
 		int width = Math.min(tiles.size(), cols) * (w + GAP) - GAP;
 		return CardBody.part(c -> width, c -> rows * (h + GAP) - GAP, (c, y) ->
 		{

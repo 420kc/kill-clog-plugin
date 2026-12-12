@@ -116,10 +116,10 @@ public class SkillTooltip extends TitleTooltip
 		List<Integer> ids = section.itemIds();
 		ToIntFunction<CardBody.Ctx> cols = c -> Math.min(Math.max(CardBody.MIN_COLS, (c.available + CardBody.GRID_GAP) / CardBody.GRID_CELL),
 			ids.size());
-		return CardBody.part(c -> cols.applyAsInt(c) * CardBody.GRID_CELL - CardBody.GRID_GAP, c ->
+		return CardBody.part(c -> CardBody.span(cols.applyAsInt(c)), c ->
 		{
 			int[] slots = section.slots(cols.applyAsInt(c));
-			return (slots[slots.length - 1] / cols.applyAsInt(c) + 1) * CardBody.GRID_CELL - CardBody.GRID_GAP;
+			return CardBody.span(slots[slots.length - 1] / cols.applyAsInt(c) + 1);
 		}, (c, y) -> c.hits.addAll(TooltipItemSprites.paintGrid(c.g, sprites, section.itemNames(), index, ids,
 			section.primary().obtainedIds(), section.primary().obtainedCounts(), c.inset(), y, cols.applyAsInt(c),
 			CardBody.GRID_SPRITE, CardBody.GRID_CELL, section.slots(cols.applyAsInt(c)))));
