@@ -1,5 +1,6 @@
 package com.killclog;
 
+import java.util.function.*;
 import net.runelite.client.config.ConfigManager;
 
 /** One-time moves of saved settings whose shape changed between releases. */
@@ -13,9 +14,10 @@ final class ConfigMigrations
 
 	static void run(ConfigManager configManager)
 	{
-		skillColorMode(configManager);
+		moveKey(configManager, "skillCompletionColor", "skillColorMode", SkillColorMode::fromLegacyCompletionColor);
 		skillLocation(configManager);
-		cardLinks(configManager);
+		// "Wiki Links" became "Card Links", with a shift-click choice: a player who turned links off keeps them off.
+		moveKey(configManager, "wikiItemLinks", "cardLinks", legacy -> "false".equals(legacy) ? CardLinks.OFF : null);
 		characterCredentials(configManager);
 	}
 
@@ -29,35 +31,23 @@ final class ConfigMigrations
 		}
 	}
 
-	/** "Wiki Links" became "Card Links", with a shift-click choice: a player who turned links off keeps them off. */
-	private static void cardLinks(ConfigManager configManager)
+	/**
+	 * A renamed setting: the legacy key's value, mapped, fills the new key unless the player set it already (null
+	 * maps to nothing), and the legacy key goes.
+	 */
+	private static void moveKey(ConfigManager configManager, String legacyKey, String key, Function<String, Object> value)
 	{
-		String legacy = configManager.getConfiguration(GROUP, "wikiItemLinks");
+		String legacy = configManager.getConfiguration(GROUP, legacyKey);
 		if (legacy == null)
 		{
 			return;
 		}
-		if ("false".equals(legacy) && configManager.getConfiguration(GROUP, "cardLinks") == null)
+		Object moved = value.apply(legacy);
+		if (moved != null && configManager.getConfiguration(GROUP, key) == null)
 		{
-			configManager.setConfiguration(GROUP, "cardLinks", CardLinks.OFF);
+			configManager.setConfiguration(GROUP, key, moved);
 		}
-		configManager.unsetConfiguration(GROUP, "wikiItemLinks");
-	}
-
-	private static void skillColorMode(ConfigManager configManager)
-	{
-		String legacy = configManager.getConfiguration(GROUP, "skillCompletionColor");
-		if (legacy == null)
-		{
-			return;
-		}
-
-		if (configManager.getConfiguration(GROUP, "skillColorMode") == null)
-		{
-			configManager.setConfiguration(GROUP, "skillColorMode",
-				SkillColorMode.fromLegacyCompletionColor(legacy));
-		}
-		configManager.unsetConfiguration(GROUP, "skillCompletionColor");
+		configManager.unsetConfiguration(GROUP, legacyKey);
 	}
 
 	/**
