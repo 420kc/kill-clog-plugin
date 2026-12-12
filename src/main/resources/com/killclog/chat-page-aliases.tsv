@@ -171,3 +171,30 @@ hunter task	hunter_guild
 rumour	hunter_guild
 glory	fortis_colosseum
 colo glory	fortis_colosseum
+# And the names RuneLite gives these in full, as its kill count replies write them.
+tombs of amascut entry mode	tombs_of_amascut
+tombs of amascut entry mode solo	tombs_of_amascut
+tombs of amascut entry mode 2 players	tombs_of_amascut
+tombs of amascut entry mode 3 players	tombs_of_amascut
+tombs of amascut entry mode 4 players	tombs_of_amascut
+tombs of amascut entry mode 5 players	tombs_of_amascut
+tombs of amascut entry mode 6 players	tombs_of_amascut
+tombs of amascut entry mode 7 players	tombs_of_amascut
+tombs of amascut entry mode 8 players	tombs_of_amascut
+hallowed sepulchre floor 1	hallowed_sepulchre
+hallowed sepulchre floor 2	hallowed_sepulchre
+hallowed sepulchre floor 3	hallowed_sepulchre
+hallowed sepulchre floor 4	hallowed_sepulchre
+hallowed sepulchre floor 5	hallowed_sepulchre
+colossal wyrm agility course (basic)	colossal_wyrm_agility
+colossal wyrm agility course (advanced)	colossal_wyrm_agility
+draynor village rooftop	rooftop_agility
+al kharid rooftop	rooftop_agility
+varrock rooftop	rooftop_agility
+canifis rooftop	rooftop_agility
+falador rooftop	rooftop_agility
+seers' village rooftop	rooftop_agility
+pollnivneach rooftop	rooftop_agility
+rellekka rooftop	rooftop_agility
+ardougne rooftop	rooftop_agility
+colosseum glory	fortis_colosseum

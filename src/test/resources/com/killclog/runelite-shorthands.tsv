@@ -1,372 +1,372 @@
 # RuneLite's shorthand for its !kc and !pb lookups, ChatCommandsPlugin.longBossName at 133ef2978 (runelite-parent-1.13.10):
-# shorthand<TAB>the name RuneLite reads it as. RuneLiteShorthandsTest walks every row.
-corp	Corporeal Beast
-jad	TzTok-Jad
-tzhaar fight cave	TzTok-Jad
-kq	Kalphite Queen
-chaos ele	Chaos Elemental
-dusk	Grotesque Guardians
-dawn	Grotesque Guardians
-gargs	Grotesque Guardians
-ggs	Grotesque Guardians
-gg	Grotesque Guardians
-crazy arch	Crazy Archaeologist
-deranged arch	Deranged Archaeologist
-mole	Giant Mole
-vetion	Vet'ion
-calvarion	Calvar'ion
-calv	Calvar'ion
-vene	Venenatis
-kbd	King Black Dragon
-vork	Vorkath
-sire	Abyssal Sire
-smoke devil	Thermonuclear Smoke Devil
-thermy	Thermonuclear Smoke Devil
-cerb	Cerberus
-zuk	TzKal-Zuk
-inferno	TzKal-Zuk
-hydra	Alchemical Hydra
-sara	Commander Zilyana
-saradomin	Commander Zilyana
-zilyana	Commander Zilyana
-zily	Commander Zilyana
-zammy	K'ril Tsutsaroth
-zamorak	K'ril Tsutsaroth
-kril	K'ril Tsutsaroth
-kril tsutsaroth	K'ril Tsutsaroth
-arma	Kree'arra
-kree	Kree'arra
-kreearra	Kree'arra
-armadyl	Kree'arra
-bando	General Graardor
-bandos	General Graardor
-graardor	General Graardor
-supreme	Dagannoth Supreme
-rex	Dagannoth Rex
-prime	Dagannoth Prime
-wt	Wintertodt
-barrows	Barrows Chests
-herbi	Herbiboar
-cox	Chambers of Xeric
-xeric	Chambers of Xeric
-chambers	Chambers of Xeric
-olm	Chambers of Xeric
-raids	Chambers of Xeric
-cox 1	Chambers of Xeric Solo
-cox solo	Chambers of Xeric Solo
-cox 2	Chambers of Xeric 2 players
-cox duo	Chambers of Xeric 2 players
-cox 3	Chambers of Xeric 3 players
-cox 4	Chambers of Xeric 4 players
-cox 5	Chambers of Xeric 5 players
-cox 6	Chambers of Xeric 6 players
-cox 7	Chambers of Xeric 7 players
-cox 8	Chambers of Xeric 8 players
-cox 9	Chambers of Xeric 9 players
-cox 10	Chambers of Xeric 10 players
-cox 11-15	Chambers of Xeric 11-15 players
-cox 11	Chambers of Xeric 11-15 players
-cox 12	Chambers of Xeric 11-15 players
-cox 13	Chambers of Xeric 11-15 players
-cox 14	Chambers of Xeric 11-15 players
-cox 15	Chambers of Xeric 11-15 players
-cox 16-23	Chambers of Xeric 16-23 players
-cox 16	Chambers of Xeric 16-23 players
-cox 17	Chambers of Xeric 16-23 players
-cox 18	Chambers of Xeric 16-23 players
-cox 19	Chambers of Xeric 16-23 players
-cox 20	Chambers of Xeric 16-23 players
-cox 21	Chambers of Xeric 16-23 players
-cox 22	Chambers of Xeric 16-23 players
-cox 23	Chambers of Xeric 16-23 players
-cox 24	Chambers of Xeric 24+ players
-cox 24+	Chambers of Xeric 24+ players
-chambers of xeric: challenge mode	Chambers of Xeric Challenge Mode
-cox cm	Chambers of Xeric Challenge Mode
-xeric cm	Chambers of Xeric Challenge Mode
-chambers cm	Chambers of Xeric Challenge Mode
-olm cm	Chambers of Xeric Challenge Mode
-raids cm	Chambers of Xeric Challenge Mode
-chambers of xeric - challenge mode	Chambers of Xeric Challenge Mode
-cox cm 1	Chambers of Xeric Challenge Mode Solo
-cox cm solo	Chambers of Xeric Challenge Mode Solo
-cox cm 2	Chambers of Xeric Challenge Mode 2 players
-cox cm duo	Chambers of Xeric Challenge Mode 2 players
-cox cm 3	Chambers of Xeric Challenge Mode 3 players
-cox cm 4	Chambers of Xeric Challenge Mode 4 players
-cox cm 5	Chambers of Xeric Challenge Mode 5 players
-cox cm 6	Chambers of Xeric Challenge Mode 6 players
-cox cm 7	Chambers of Xeric Challenge Mode 7 players
-cox cm 8	Chambers of Xeric Challenge Mode 8 players
-cox cm 9	Chambers of Xeric Challenge Mode 9 players
-cox cm 10	Chambers of Xeric Challenge Mode 10 players
-cox cm 11-15	Chambers of Xeric Challenge Mode 11-15 players
-cox cm 11	Chambers of Xeric Challenge Mode 11-15 players
-cox cm 12	Chambers of Xeric Challenge Mode 11-15 players
-cox cm 13	Chambers of Xeric Challenge Mode 11-15 players
-cox cm 14	Chambers of Xeric Challenge Mode 11-15 players
-cox cm 15	Chambers of Xeric Challenge Mode 11-15 players
-cox cm 16-23	Chambers of Xeric Challenge Mode 16-23 players
-cox cm 16	Chambers of Xeric Challenge Mode 16-23 players
-cox cm 17	Chambers of Xeric Challenge Mode 16-23 players
-cox cm 18	Chambers of Xeric Challenge Mode 16-23 players
-cox cm 19	Chambers of Xeric Challenge Mode 16-23 players
-cox cm 20	Chambers of Xeric Challenge Mode 16-23 players
-cox cm 21	Chambers of Xeric Challenge Mode 16-23 players
-cox cm 22	Chambers of Xeric Challenge Mode 16-23 players
-cox cm 23	Chambers of Xeric Challenge Mode 16-23 players
-cox cm 24	Chambers of Xeric Challenge Mode 24+ players
-cox cm 24+	Chambers of Xeric Challenge Mode 24+ players
-tob	Theatre of Blood
-theatre	Theatre of Blood
-verzik	Theatre of Blood
-verzik vitur	Theatre of Blood
-raids 2	Theatre of Blood
-tob 1	Theatre of Blood Solo
-tob solo	Theatre of Blood Solo
-tob 2	Theatre of Blood 2 players
-tob duo	Theatre of Blood 2 players
-tob 3	Theatre of Blood 3 players
-tob 4	Theatre of Blood 4 players
-tob 5	Theatre of Blood 5 players
-theatre of blood: story mode	Theatre of Blood Entry Mode
-tob sm	Theatre of Blood Entry Mode
-tob story mode	Theatre of Blood Entry Mode
-tob story	Theatre of Blood Entry Mode
-theatre of blood: entry mode	Theatre of Blood Entry Mode
-tob em	Theatre of Blood Entry Mode
-tob entry mode	Theatre of Blood Entry Mode
-tob entry	Theatre of Blood Entry Mode
-theatre of blood: hard mode	Theatre of Blood Hard Mode
-tob cm	Theatre of Blood Hard Mode
-tob hm	Theatre of Blood Hard Mode
-tob hard mode	Theatre of Blood Hard Mode
-tob hard	Theatre of Blood Hard Mode
-hmt	Theatre of Blood Hard Mode
-hmt 1	Theatre of Blood Hard Mode Solo
-hmt solo	Theatre of Blood Hard Mode Solo
-hmt 2	Theatre of Blood Hard Mode 2 players
-hmt duo	Theatre of Blood Hard Mode 2 players
-hmt 3	Theatre of Blood Hard Mode 3 players
-hmt 4	Theatre of Blood Hard Mode 4 players
-hmt 5	Theatre of Blood Hard Mode 5 players
-toa	Tombs of Amascut
-tombs	Tombs of Amascut
-amascut	Tombs of Amascut
-warden	Tombs of Amascut
-wardens	Tombs of Amascut
-raids 3	Tombs of Amascut
-toa 1	Tombs of Amascut Solo
-toa solo	Tombs of Amascut Solo
-toa 2	Tombs of Amascut 2 players
-toa duo	Tombs of Amascut 2 players
-toa 3	Tombs of Amascut 3 players
-toa 4	Tombs of Amascut 4 players
-toa 5	Tombs of Amascut 5 players
-toa 6	Tombs of Amascut 6 players
-toa 7	Tombs of Amascut 7 players
-toa 8	Tombs of Amascut 8 players
-toa entry	Tombs of Amascut Entry Mode
-tombs of amascut - entry	Tombs of Amascut Entry Mode
-toa entry mode	Tombs of Amascut Entry Mode
-toa entry 1	Tombs of Amascut Entry Mode Solo
-toa entry solo	Tombs of Amascut Entry Mode Solo
-toa entry 2	Tombs of Amascut Entry Mode 2 players
-toa entry duo	Tombs of Amascut Entry Mode 2 players
-toa entry 3	Tombs of Amascut Entry Mode 3 players
-toa entry 4	Tombs of Amascut Entry Mode 4 players
-toa entry 5	Tombs of Amascut Entry Mode 5 players
-toa entry 6	Tombs of Amascut Entry Mode 6 players
-toa entry 7	Tombs of Amascut Entry Mode 7 players
-toa entry 8	Tombs of Amascut Entry Mode 8 players
-tombs of amascut: expert mode	Tombs of Amascut Expert Mode
-toa expert	Tombs of Amascut Expert Mode
-tombs of amascut - expert	Tombs of Amascut Expert Mode
-toa expert mode	Tombs of Amascut Expert Mode
-toa expert 1	Tombs of Amascut Expert Mode Solo
-toa expert solo	Tombs of Amascut Expert Mode Solo
-toa expert 2	Tombs of Amascut Expert Mode 2 players
-toa expert duo	Tombs of Amascut Expert Mode 2 players
-toa expert 3	Tombs of Amascut Expert Mode 3 players
-toa expert 4	Tombs of Amascut Expert Mode 4 players
-toa expert 5	Tombs of Amascut Expert Mode 5 players
-toa expert 6	Tombs of Amascut Expert Mode 6 players
-toa expert 7	Tombs of Amascut Expert Mode 7 players
-toa expert 8	Tombs of Amascut Expert Mode 8 players
-the fractured archive	Fractured Archive
-tfa	Fractured Archive
-gaunt	Gauntlet
-gauntlet	Gauntlet
-the gauntlet	Gauntlet
-cgaunt	Corrupted Gauntlet
-cgauntlet	Corrupted Gauntlet
-the corrupted gauntlet	Corrupted Gauntlet
-cg	Corrupted Gauntlet
-nm	Nightmare
-tnm	Nightmare
-nmare	Nightmare
-the nightmare	Nightmare
-pnm	Phosani's Nightmare
-phosani	Phosani's Nightmare
-phosanis	Phosani's Nightmare
-phosani nm	Phosani's Nightmare
-phosani nightmare	Phosani's Nightmare
-phosanis nightmare	Phosani's Nightmare
-hs	Hallowed Sepulchre
-sepulchre	Hallowed Sepulchre
-ghc	Hallowed Sepulchre
-hs1	Hallowed Sepulchre Floor 1
-hs 1	Hallowed Sepulchre Floor 1
-hs2	Hallowed Sepulchre Floor 2
-hs 2	Hallowed Sepulchre Floor 2
-hs3	Hallowed Sepulchre Floor 3
-hs 3	Hallowed Sepulchre Floor 3
-hs4	Hallowed Sepulchre Floor 4
-hs 4	Hallowed Sepulchre Floor 4
-hs5	Hallowed Sepulchre Floor 5
-hs 5	Hallowed Sepulchre Floor 5
-wbac	Colossal Wyrm Agility Course (Basic)
-cwbac	Colossal Wyrm Agility Course (Basic)
-wyrmb	Colossal Wyrm Agility Course (Basic)
-wyrmbasic	Colossal Wyrm Agility Course (Basic)
-wyrm basic	Colossal Wyrm Agility Course (Basic)
-colossal basic	Colossal Wyrm Agility Course (Basic)
-colossal wyrm basic	Colossal Wyrm Agility Course (Basic)
-waac	Colossal Wyrm Agility Course (Advanced)
-cwaac	Colossal Wyrm Agility Course (Advanced)
-wyrma	Colossal Wyrm Agility Course (Advanced)
-wyrmadvanced	Colossal Wyrm Agility Course (Advanced)
-wyrm advanced	Colossal Wyrm Agility Course (Advanced)
-colossal advanced	Colossal Wyrm Agility Course (Advanced)
-colossal wyrm advanced	Colossal Wyrm Agility Course (Advanced)
-prif	Prifddinas Agility Course
-prifddinas	Prifddinas Agility Course
-shayb	Shayzien Basic Agility Course
-sbac	Shayzien Basic Agility Course
-shayzienbasic	Shayzien Basic Agility Course
-shayzien basic	Shayzien Basic Agility Course
-shaya	Shayzien Advanced Agility Course
-saac	Shayzien Advanced Agility Course
-shayadv	Shayzien Advanced Agility Course
-shayadvanced	Shayzien Advanced Agility Course
-shayzien advanced	Shayzien Advanced Agility Course
-aa	Ape Atoll Agility
-ape atoll	Ape Atoll Agility
-draynor	Draynor Village Rooftop
-draynor agility	Draynor Village Rooftop
-al kharid	Al Kharid Rooftop
-al kharid agility	Al Kharid Rooftop
-al-kharid	Al Kharid Rooftop
-al-kharid agility	Al Kharid Rooftop
-alkharid	Al Kharid Rooftop
-alkharid agility	Al Kharid Rooftop
-varrock	Varrock Rooftop
-varrock agility	Varrock Rooftop
-canifis	Canifis Rooftop
-canifis agility	Canifis Rooftop
-fally	Falador Rooftop
-fally agility	Falador Rooftop
-falador	Falador Rooftop
-falador agility	Falador Rooftop
-seers	Seers' Village Rooftop
-seers agility	Seers' Village Rooftop
-seers village	Seers' Village Rooftop
-seers village agility	Seers' Village Rooftop
-seers'	Seers' Village Rooftop
-seers' agility	Seers' Village Rooftop
-seers' village	Seers' Village Rooftop
-seers' village agility	Seers' Village Rooftop
-seer's	Seers' Village Rooftop
-seer's agility	Seers' Village Rooftop
-seer's village	Seers' Village Rooftop
-seer's village agility	Seers' Village Rooftop
-pollnivneach	Pollnivneach Rooftop
-pollnivneach agility	Pollnivneach Rooftop
-rellekka	Rellekka Rooftop
-rellekka agility	Rellekka Rooftop
-ardy	Ardougne Rooftop
-ardy agility	Ardougne Rooftop
-ardy rooftop	Ardougne Rooftop
-ardougne	Ardougne Rooftop
-ardougne agility	Ardougne Rooftop
-ap	Agility Pyramid
-pyramid	Agility Pyramid
-barb	Barbarian Outpost
-barb outpost	Barbarian Outpost
-brimhaven	Agility Arena
-brimhaven agility	Agility Arena
-dorg	Dorgesh-Kaan Agility
-dorgesh kaan	Dorgesh-Kaan Agility
-dorgesh-kaan	Dorgesh-Kaan Agility
-gnome stronghold	Gnome Stronghold Agility
-penguin	Penguin Agility
-werewolf	Werewolf Agility
-skullball	Werewolf Skullball
-wildy	Wilderness Agility
-wildy agility	Wilderness Agility
-jad 1	TzHaar-Ket-Rak's First Challenge
-jad 2	TzHaar-Ket-Rak's Second Challenge
-jad 3	TzHaar-Ket-Rak's Third Challenge
-jad 4	TzHaar-Ket-Rak's Fourth Challenge
-jad 5	TzHaar-Ket-Rak's Fifth Challenge
-jad 6	TzHaar-Ket-Rak's Sixth Challenge
-gotr	Guardians of the Rift
-runetodt	Guardians of the Rift
-rifts closed	Guardians of the Rift
-fishingtodt	Tempoross
-fishtodt	Tempoross
-phantom	Phantom Muspah
-muspah	Phantom Muspah
-pm	Phantom Muspah
-the leviathan	Leviathan
-levi	Leviathan
-duke	Duke Sucellus
-the whisperer	Whisperer
-whisp	Whisperer
-wisp	Whisperer
-vard	Vardorvis
-leviathan awakened	Leviathan (awakened)
-the leviathan awakened	Leviathan (awakened)
-levi awakened	Leviathan (awakened)
-duke sucellus awakened	Duke Sucellus (awakened)
-duke awakened	Duke Sucellus (awakened)
-whisperer awakened	Whisperer (awakened)
-the whisperer awakened	Whisperer (awakened)
-whisp awakened	Whisperer (awakened)
-wisp awakened	Whisperer (awakened)
-vardorvis awakened	Vardorvis (awakened)
-vard awakened	Vardorvis (awakened)
-lunar chests	Lunar Chest
-perilous moons	Lunar Chest
-perilous moon	Lunar Chest
-moons of peril	Lunar Chest
-hunterrumour	Hunter Rumours
-hunter contract	Hunter Rumours
-hunter contracts	Hunter Rumours
-hunter tasks	Hunter Rumours
-hunter task	Hunter Rumours
-rumours	Hunter Rumours
-rumour	Hunter Rumours
-sol	Sol Heredit
-colo	Sol Heredit
-colosseum	Sol Heredit
-fortis colosseum	Sol Heredit
-glory	Colosseum Glory
-colo glory	Colosseum Glory
-bird egg	Bird's egg offerings
-bird eggs	Bird's egg offerings
-bird's egg	Bird's egg offerings
-bird's eggs	Bird's egg offerings
-amox	Amoxliatl
-the hueycoatl	Hueycoatl
-huey	Hueycoatl
-crystal chest	crystal chest
-larran small chest	Larran's small chest
-larran's small chest	Larran's small chest
-larran chest	Larran's big chest
-larran's chest	Larran's big chest
-larran big chest	Larran's big chest
-larran's big chest	Larran's big chest
-brimstone chest	Brimstone chest
-dom	Doom of Mokhaiotl
-doom	Doom of Mokhaiotl
+# shorthand<TAB>the name RuneLite reads it as<TAB>the Collection Log page both open here (- for a name with no page of its own).
+corp	Corporeal Beast	corporeal_beast
+jad	TzTok-Jad	the_fight_caves
+tzhaar fight cave	TzTok-Jad	the_fight_caves
+kq	Kalphite Queen	kalphite_queen
+chaos ele	Chaos Elemental	chaos_elemental
+dusk	Grotesque Guardians	grotesque_guardians
+dawn	Grotesque Guardians	grotesque_guardians
+gargs	Grotesque Guardians	grotesque_guardians
+ggs	Grotesque Guardians	grotesque_guardians
+gg	Grotesque Guardians	grotesque_guardians
+crazy arch	Crazy Archaeologist	crazy_archaeologist
+deranged arch	Deranged Archaeologist	deranged_archaeologist
+mole	Giant Mole	giant_mole
+vetion	Vet'ion	vetion_and_calvarion
+calvarion	Calvar'ion	vetion_and_calvarion
+calv	Calvar'ion	vetion_and_calvarion
+vene	Venenatis	venenatis_and_spindel
+kbd	King Black Dragon	king_black_dragon
+vork	Vorkath	vorkath
+sire	Abyssal Sire	abyssal_sire
+smoke devil	Thermonuclear Smoke Devil	thermonuclear_smoke_devil
+thermy	Thermonuclear Smoke Devil	thermonuclear_smoke_devil
+cerb	Cerberus	cerberus
+zuk	TzKal-Zuk	the_inferno
+inferno	TzKal-Zuk	the_inferno
+hydra	Alchemical Hydra	alchemical_hydra
+sara	Commander Zilyana	commander_zilyana
+saradomin	Commander Zilyana	commander_zilyana
+zilyana	Commander Zilyana	commander_zilyana
+zily	Commander Zilyana	commander_zilyana
+zammy	K'ril Tsutsaroth	kril_tsutsaroth
+zamorak	K'ril Tsutsaroth	kril_tsutsaroth
+kril	K'ril Tsutsaroth	kril_tsutsaroth
+kril tsutsaroth	K'ril Tsutsaroth	kril_tsutsaroth
+arma	Kree'arra	kree_arra
+kree	Kree'arra	kree_arra
+kreearra	Kree'arra	kree_arra
+armadyl	Kree'arra	kree_arra
+bando	General Graardor	general_graardor
+bandos	General Graardor	general_graardor
+graardor	General Graardor	general_graardor
+supreme	Dagannoth Supreme	dagannoth_kings
+rex	Dagannoth Rex	dagannoth_kings
+prime	Dagannoth Prime	dagannoth_kings
+wt	Wintertodt	wintertodt
+barrows	Barrows Chests	barrows_chests
+herbi	Herbiboar	-
+cox	Chambers of Xeric	chambers_of_xeric
+xeric	Chambers of Xeric	chambers_of_xeric
+chambers	Chambers of Xeric	chambers_of_xeric
+olm	Chambers of Xeric	chambers_of_xeric
+raids	Chambers of Xeric	chambers_of_xeric
+cox 1	Chambers of Xeric Solo	chambers_of_xeric
+cox solo	Chambers of Xeric Solo	chambers_of_xeric
+cox 2	Chambers of Xeric 2 players	chambers_of_xeric
+cox duo	Chambers of Xeric 2 players	chambers_of_xeric
+cox 3	Chambers of Xeric 3 players	chambers_of_xeric
+cox 4	Chambers of Xeric 4 players	chambers_of_xeric
+cox 5	Chambers of Xeric 5 players	chambers_of_xeric
+cox 6	Chambers of Xeric 6 players	chambers_of_xeric
+cox 7	Chambers of Xeric 7 players	chambers_of_xeric
+cox 8	Chambers of Xeric 8 players	chambers_of_xeric
+cox 9	Chambers of Xeric 9 players	chambers_of_xeric
+cox 10	Chambers of Xeric 10 players	chambers_of_xeric
+cox 11-15	Chambers of Xeric 11-15 players	chambers_of_xeric
+cox 11	Chambers of Xeric 11-15 players	chambers_of_xeric
+cox 12	Chambers of Xeric 11-15 players	chambers_of_xeric
+cox 13	Chambers of Xeric 11-15 players	chambers_of_xeric
+cox 14	Chambers of Xeric 11-15 players	chambers_of_xeric
+cox 15	Chambers of Xeric 11-15 players	chambers_of_xeric
+cox 16-23	Chambers of Xeric 16-23 players	chambers_of_xeric
+cox 16	Chambers of Xeric 16-23 players	chambers_of_xeric
+cox 17	Chambers of Xeric 16-23 players	chambers_of_xeric
+cox 18	Chambers of Xeric 16-23 players	chambers_of_xeric
+cox 19	Chambers of Xeric 16-23 players	chambers_of_xeric
+cox 20	Chambers of Xeric 16-23 players	chambers_of_xeric
+cox 21	Chambers of Xeric 16-23 players	chambers_of_xeric
+cox 22	Chambers of Xeric 16-23 players	chambers_of_xeric
+cox 23	Chambers of Xeric 16-23 players	chambers_of_xeric
+cox 24	Chambers of Xeric 24+ players	chambers_of_xeric
+cox 24+	Chambers of Xeric 24+ players	chambers_of_xeric
+chambers of xeric: challenge mode	Chambers of Xeric Challenge Mode	chambers_of_xeric
+cox cm	Chambers of Xeric Challenge Mode	chambers_of_xeric
+xeric cm	Chambers of Xeric Challenge Mode	chambers_of_xeric
+chambers cm	Chambers of Xeric Challenge Mode	chambers_of_xeric
+olm cm	Chambers of Xeric Challenge Mode	chambers_of_xeric
+raids cm	Chambers of Xeric Challenge Mode	chambers_of_xeric
+chambers of xeric - challenge mode	Chambers of Xeric Challenge Mode	chambers_of_xeric
+cox cm 1	Chambers of Xeric Challenge Mode Solo	chambers_of_xeric
+cox cm solo	Chambers of Xeric Challenge Mode Solo	chambers_of_xeric
+cox cm 2	Chambers of Xeric Challenge Mode 2 players	chambers_of_xeric
+cox cm duo	Chambers of Xeric Challenge Mode 2 players	chambers_of_xeric
+cox cm 3	Chambers of Xeric Challenge Mode 3 players	chambers_of_xeric
+cox cm 4	Chambers of Xeric Challenge Mode 4 players	chambers_of_xeric
+cox cm 5	Chambers of Xeric Challenge Mode 5 players	chambers_of_xeric
+cox cm 6	Chambers of Xeric Challenge Mode 6 players	chambers_of_xeric
+cox cm 7	Chambers of Xeric Challenge Mode 7 players	chambers_of_xeric
+cox cm 8	Chambers of Xeric Challenge Mode 8 players	chambers_of_xeric
+cox cm 9	Chambers of Xeric Challenge Mode 9 players	chambers_of_xeric
+cox cm 10	Chambers of Xeric Challenge Mode 10 players	chambers_of_xeric
+cox cm 11-15	Chambers of Xeric Challenge Mode 11-15 players	chambers_of_xeric
+cox cm 11	Chambers of Xeric Challenge Mode 11-15 players	chambers_of_xeric
+cox cm 12	Chambers of Xeric Challenge Mode 11-15 players	chambers_of_xeric
+cox cm 13	Chambers of Xeric Challenge Mode 11-15 players	chambers_of_xeric
+cox cm 14	Chambers of Xeric Challenge Mode 11-15 players	chambers_of_xeric
+cox cm 15	Chambers of Xeric Challenge Mode 11-15 players	chambers_of_xeric
+cox cm 16-23	Chambers of Xeric Challenge Mode 16-23 players	chambers_of_xeric
+cox cm 16	Chambers of Xeric Challenge Mode 16-23 players	chambers_of_xeric
+cox cm 17	Chambers of Xeric Challenge Mode 16-23 players	chambers_of_xeric
+cox cm 18	Chambers of Xeric Challenge Mode 16-23 players	chambers_of_xeric
+cox cm 19	Chambers of Xeric Challenge Mode 16-23 players	chambers_of_xeric
+cox cm 20	Chambers of Xeric Challenge Mode 16-23 players	chambers_of_xeric
+cox cm 21	Chambers of Xeric Challenge Mode 16-23 players	chambers_of_xeric
+cox cm 22	Chambers of Xeric Challenge Mode 16-23 players	chambers_of_xeric
+cox cm 23	Chambers of Xeric Challenge Mode 16-23 players	chambers_of_xeric
+cox cm 24	Chambers of Xeric Challenge Mode 24+ players	chambers_of_xeric
+cox cm 24+	Chambers of Xeric Challenge Mode 24+ players	chambers_of_xeric
+tob	Theatre of Blood	theatre_of_blood
+theatre	Theatre of Blood	theatre_of_blood
+verzik	Theatre of Blood	theatre_of_blood
+verzik vitur	Theatre of Blood	theatre_of_blood
+raids 2	Theatre of Blood	theatre_of_blood
+tob 1	Theatre of Blood Solo	theatre_of_blood
+tob solo	Theatre of Blood Solo	theatre_of_blood
+tob 2	Theatre of Blood 2 players	theatre_of_blood
+tob duo	Theatre of Blood 2 players	theatre_of_blood
+tob 3	Theatre of Blood 3 players	theatre_of_blood
+tob 4	Theatre of Blood 4 players	theatre_of_blood
+tob 5	Theatre of Blood 5 players	theatre_of_blood
+theatre of blood: story mode	Theatre of Blood Entry Mode	theatre_of_blood
+tob sm	Theatre of Blood Entry Mode	theatre_of_blood
+tob story mode	Theatre of Blood Entry Mode	theatre_of_blood
+tob story	Theatre of Blood Entry Mode	theatre_of_blood
+theatre of blood: entry mode	Theatre of Blood Entry Mode	theatre_of_blood
+tob em	Theatre of Blood Entry Mode	theatre_of_blood
+tob entry mode	Theatre of Blood Entry Mode	theatre_of_blood
+tob entry	Theatre of Blood Entry Mode	theatre_of_blood
+theatre of blood: hard mode	Theatre of Blood Hard Mode	theatre_of_blood
+tob cm	Theatre of Blood Hard Mode	theatre_of_blood
+tob hm	Theatre of Blood Hard Mode	theatre_of_blood
+tob hard mode	Theatre of Blood Hard Mode	theatre_of_blood
+tob hard	Theatre of Blood Hard Mode	theatre_of_blood
+hmt	Theatre of Blood Hard Mode	theatre_of_blood
+hmt 1	Theatre of Blood Hard Mode Solo	theatre_of_blood
+hmt solo	Theatre of Blood Hard Mode Solo	theatre_of_blood
+hmt 2	Theatre of Blood Hard Mode 2 players	theatre_of_blood
+hmt duo	Theatre of Blood Hard Mode 2 players	theatre_of_blood
+hmt 3	Theatre of Blood Hard Mode 3 players	theatre_of_blood
+hmt 4	Theatre of Blood Hard Mode 4 players	theatre_of_blood
+hmt 5	Theatre of Blood Hard Mode 5 players	theatre_of_blood
+toa	Tombs of Amascut	tombs_of_amascut
+tombs	Tombs of Amascut	tombs_of_amascut
+amascut	Tombs of Amascut	tombs_of_amascut
+warden	Tombs of Amascut	tombs_of_amascut
+wardens	Tombs of Amascut	tombs_of_amascut
+raids 3	Tombs of Amascut	tombs_of_amascut
+toa 1	Tombs of Amascut Solo	tombs_of_amascut
+toa solo	Tombs of Amascut Solo	tombs_of_amascut
+toa 2	Tombs of Amascut 2 players	tombs_of_amascut
+toa duo	Tombs of Amascut 2 players	tombs_of_amascut
+toa 3	Tombs of Amascut 3 players	tombs_of_amascut
+toa 4	Tombs of Amascut 4 players	tombs_of_amascut
+toa 5	Tombs of Amascut 5 players	tombs_of_amascut
+toa 6	Tombs of Amascut 6 players	tombs_of_amascut
+toa 7	Tombs of Amascut 7 players	tombs_of_amascut
+toa 8	Tombs of Amascut 8 players	tombs_of_amascut
+toa entry	Tombs of Amascut Entry Mode	tombs_of_amascut
+tombs of amascut - entry	Tombs of Amascut Entry Mode	tombs_of_amascut
+toa entry mode	Tombs of Amascut Entry Mode	tombs_of_amascut
+toa entry 1	Tombs of Amascut Entry Mode Solo	tombs_of_amascut
+toa entry solo	Tombs of Amascut Entry Mode Solo	tombs_of_amascut
+toa entry 2	Tombs of Amascut Entry Mode 2 players	tombs_of_amascut
+toa entry duo	Tombs of Amascut Entry Mode 2 players	tombs_of_amascut
+toa entry 3	Tombs of Amascut Entry Mode 3 players	tombs_of_amascut
+toa entry 4	Tombs of Amascut Entry Mode 4 players	tombs_of_amascut
+toa entry 5	Tombs of Amascut Entry Mode 5 players	tombs_of_amascut
+toa entry 6	Tombs of Amascut Entry Mode 6 players	tombs_of_amascut
+toa entry 7	Tombs of Amascut Entry Mode 7 players	tombs_of_amascut
+toa entry 8	Tombs of Amascut Entry Mode 8 players	tombs_of_amascut
+tombs of amascut: expert mode	Tombs of Amascut Expert Mode	tombs_of_amascut
+toa expert	Tombs of Amascut Expert Mode	tombs_of_amascut
+tombs of amascut - expert	Tombs of Amascut Expert Mode	tombs_of_amascut
+toa expert mode	Tombs of Amascut Expert Mode	tombs_of_amascut
+toa expert 1	Tombs of Amascut Expert Mode Solo	tombs_of_amascut
+toa expert solo	Tombs of Amascut Expert Mode Solo	tombs_of_amascut
+toa expert 2	Tombs of Amascut Expert Mode 2 players	tombs_of_amascut
+toa expert duo	Tombs of Amascut Expert Mode 2 players	tombs_of_amascut
+toa expert 3	Tombs of Amascut Expert Mode 3 players	tombs_of_amascut
+toa expert 4	Tombs of Amascut Expert Mode 4 players	tombs_of_amascut
+toa expert 5	Tombs of Amascut Expert Mode 5 players	tombs_of_amascut
+toa expert 6	Tombs of Amascut Expert Mode 6 players	tombs_of_amascut
+toa expert 7	Tombs of Amascut Expert Mode 7 players	tombs_of_amascut
+toa expert 8	Tombs of Amascut Expert Mode 8 players	tombs_of_amascut
+the fractured archive	Fractured Archive	the_fractured_archive
+tfa	Fractured Archive	the_fractured_archive
+gaunt	Gauntlet	the_gauntlet
+gauntlet	Gauntlet	the_gauntlet
+the gauntlet	Gauntlet	the_gauntlet
+cgaunt	Corrupted Gauntlet	the_gauntlet
+cgauntlet	Corrupted Gauntlet	the_gauntlet
+the corrupted gauntlet	Corrupted Gauntlet	the_gauntlet
+cg	Corrupted Gauntlet	the_gauntlet
+nm	Nightmare	the_nightmare
+tnm	Nightmare	the_nightmare
+nmare	Nightmare	the_nightmare
+the nightmare	Nightmare	the_nightmare
+pnm	Phosani's Nightmare	the_nightmare
+phosani	Phosani's Nightmare	the_nightmare
+phosanis	Phosani's Nightmare	the_nightmare
+phosani nm	Phosani's Nightmare	the_nightmare
+phosani nightmare	Phosani's Nightmare	the_nightmare
+phosanis nightmare	Phosani's Nightmare	the_nightmare
+hs	Hallowed Sepulchre	hallowed_sepulchre
+sepulchre	Hallowed Sepulchre	hallowed_sepulchre
+ghc	Hallowed Sepulchre	hallowed_sepulchre
+hs1	Hallowed Sepulchre Floor 1	hallowed_sepulchre
+hs 1	Hallowed Sepulchre Floor 1	hallowed_sepulchre
+hs2	Hallowed Sepulchre Floor 2	hallowed_sepulchre
+hs 2	Hallowed Sepulchre Floor 2	hallowed_sepulchre
+hs3	Hallowed Sepulchre Floor 3	hallowed_sepulchre
+hs 3	Hallowed Sepulchre Floor 3	hallowed_sepulchre
+hs4	Hallowed Sepulchre Floor 4	hallowed_sepulchre
+hs 4	Hallowed Sepulchre Floor 4	hallowed_sepulchre
+hs5	Hallowed Sepulchre Floor 5	hallowed_sepulchre
+hs 5	Hallowed Sepulchre Floor 5	hallowed_sepulchre
+wbac	Colossal Wyrm Agility Course (Basic)	colossal_wyrm_agility
+cwbac	Colossal Wyrm Agility Course (Basic)	colossal_wyrm_agility
+wyrmb	Colossal Wyrm Agility Course (Basic)	colossal_wyrm_agility
+wyrmbasic	Colossal Wyrm Agility Course (Basic)	colossal_wyrm_agility
+wyrm basic	Colossal Wyrm Agility Course (Basic)	colossal_wyrm_agility
+colossal basic	Colossal Wyrm Agility Course (Basic)	colossal_wyrm_agility
+colossal wyrm basic	Colossal Wyrm Agility Course (Basic)	colossal_wyrm_agility
+waac	Colossal Wyrm Agility Course (Advanced)	colossal_wyrm_agility
+cwaac	Colossal Wyrm Agility Course (Advanced)	colossal_wyrm_agility
+wyrma	Colossal Wyrm Agility Course (Advanced)	colossal_wyrm_agility
+wyrmadvanced	Colossal Wyrm Agility Course (Advanced)	colossal_wyrm_agility
+wyrm advanced	Colossal Wyrm Agility Course (Advanced)	colossal_wyrm_agility
+colossal advanced	Colossal Wyrm Agility Course (Advanced)	colossal_wyrm_agility
+colossal wyrm advanced	Colossal Wyrm Agility Course (Advanced)	colossal_wyrm_agility
+prif	Prifddinas Agility Course	-
+prifddinas	Prifddinas Agility Course	-
+shayb	Shayzien Basic Agility Course	-
+sbac	Shayzien Basic Agility Course	-
+shayzienbasic	Shayzien Basic Agility Course	-
+shayzien basic	Shayzien Basic Agility Course	-
+shaya	Shayzien Advanced Agility Course	-
+saac	Shayzien Advanced Agility Course	-
+shayadv	Shayzien Advanced Agility Course	-
+shayadvanced	Shayzien Advanced Agility Course	-
+shayzien advanced	Shayzien Advanced Agility Course	-
+aa	Ape Atoll Agility	-
+ape atoll	Ape Atoll Agility	-
+draynor	Draynor Village Rooftop	rooftop_agility
+draynor agility	Draynor Village Rooftop	rooftop_agility
+al kharid	Al Kharid Rooftop	rooftop_agility
+al kharid agility	Al Kharid Rooftop	rooftop_agility
+al-kharid	Al Kharid Rooftop	rooftop_agility
+al-kharid agility	Al Kharid Rooftop	rooftop_agility
+alkharid	Al Kharid Rooftop	rooftop_agility
+alkharid agility	Al Kharid Rooftop	rooftop_agility
+varrock	Varrock Rooftop	rooftop_agility
+varrock agility	Varrock Rooftop	rooftop_agility
+canifis	Canifis Rooftop	rooftop_agility
+canifis agility	Canifis Rooftop	rooftop_agility
+fally	Falador Rooftop	rooftop_agility
+fally agility	Falador Rooftop	rooftop_agility
+falador	Falador Rooftop	rooftop_agility
+falador agility	Falador Rooftop	rooftop_agility
+seers	Seers' Village Rooftop	rooftop_agility
+seers agility	Seers' Village Rooftop	rooftop_agility
+seers village	Seers' Village Rooftop	rooftop_agility
+seers village agility	Seers' Village Rooftop	rooftop_agility
+seers'	Seers' Village Rooftop	rooftop_agility
+seers' agility	Seers' Village Rooftop	rooftop_agility
+seers' village	Seers' Village Rooftop	rooftop_agility
+seers' village agility	Seers' Village Rooftop	rooftop_agility
+seer's	Seers' Village Rooftop	rooftop_agility
+seer's agility	Seers' Village Rooftop	rooftop_agility
+seer's village	Seers' Village Rooftop	rooftop_agility
+seer's village agility	Seers' Village Rooftop	rooftop_agility
+pollnivneach	Pollnivneach Rooftop	rooftop_agility
+pollnivneach agility	Pollnivneach Rooftop	rooftop_agility
+rellekka	Rellekka Rooftop	rooftop_agility
+rellekka agility	Rellekka Rooftop	rooftop_agility
+ardy	Ardougne Rooftop	rooftop_agility
+ardy agility	Ardougne Rooftop	rooftop_agility
+ardy rooftop	Ardougne Rooftop	rooftop_agility
+ardougne	Ardougne Rooftop	rooftop_agility
+ardougne agility	Ardougne Rooftop	rooftop_agility
+ap	Agility Pyramid	-
+pyramid	Agility Pyramid	-
+barb	Barbarian Outpost	-
+barb outpost	Barbarian Outpost	-
+brimhaven	Agility Arena	brimhaven_agility_arena
+brimhaven agility	Agility Arena	brimhaven_agility_arena
+dorg	Dorgesh-Kaan Agility	-
+dorgesh kaan	Dorgesh-Kaan Agility	-
+dorgesh-kaan	Dorgesh-Kaan Agility	-
+gnome stronghold	Gnome Stronghold Agility	-
+penguin	Penguin Agility	-
+werewolf	Werewolf Agility	-
+skullball	Werewolf Skullball	-
+wildy	Wilderness Agility	-
+wildy agility	Wilderness Agility	-
+jad 1	TzHaar-Ket-Rak's First Challenge	-
+jad 2	TzHaar-Ket-Rak's Second Challenge	-
+jad 3	TzHaar-Ket-Rak's Third Challenge	-
+jad 4	TzHaar-Ket-Rak's Fourth Challenge	-
+jad 5	TzHaar-Ket-Rak's Fifth Challenge	-
+jad 6	TzHaar-Ket-Rak's Sixth Challenge	-
+gotr	Guardians of the Rift	guardians_of_the_rift
+runetodt	Guardians of the Rift	guardians_of_the_rift
+rifts closed	Guardians of the Rift	guardians_of_the_rift
+fishingtodt	Tempoross	tempoross
+fishtodt	Tempoross	tempoross
+phantom	Phantom Muspah	phantom_muspah
+muspah	Phantom Muspah	phantom_muspah
+pm	Phantom Muspah	phantom_muspah
+the leviathan	Leviathan	the_leviathan
+levi	Leviathan	the_leviathan
+duke	Duke Sucellus	duke_sucellus
+the whisperer	Whisperer	the_whisperer
+whisp	Whisperer	the_whisperer
+wisp	Whisperer	the_whisperer
+vard	Vardorvis	vardorvis
+leviathan awakened	Leviathan (awakened)	the_leviathan
+the leviathan awakened	Leviathan (awakened)	the_leviathan
+levi awakened	Leviathan (awakened)	the_leviathan
+duke sucellus awakened	Duke Sucellus (awakened)	duke_sucellus
+duke awakened	Duke Sucellus (awakened)	duke_sucellus
+whisperer awakened	Whisperer (awakened)	the_whisperer
+the whisperer awakened	Whisperer (awakened)	the_whisperer
+whisp awakened	Whisperer (awakened)	the_whisperer
+wisp awakened	Whisperer (awakened)	the_whisperer
+vardorvis awakened	Vardorvis (awakened)	vardorvis
+vard awakened	Vardorvis (awakened)	vardorvis
+lunar chests	Lunar Chest	moons_of_peril
+perilous moons	Lunar Chest	moons_of_peril
+perilous moon	Lunar Chest	moons_of_peril
+moons of peril	Lunar Chest	moons_of_peril
+hunterrumour	Hunter Rumours	hunter_guild
+hunter contract	Hunter Rumours	hunter_guild
+hunter contracts	Hunter Rumours	hunter_guild
+hunter tasks	Hunter Rumours	hunter_guild
+hunter task	Hunter Rumours	hunter_guild
+rumours	Hunter Rumours	hunter_guild
+rumour	Hunter Rumours	hunter_guild
+sol	Sol Heredit	fortis_colosseum
+colo	Sol Heredit	fortis_colosseum
+colosseum	Sol Heredit	fortis_colosseum
+fortis colosseum	Sol Heredit	fortis_colosseum
+glory	Colosseum Glory	fortis_colosseum
+colo glory	Colosseum Glory	fortis_colosseum
+bird egg	Bird's egg offerings	-
+bird eggs	Bird's egg offerings	-
+bird's egg	Bird's egg offerings	-
+bird's eggs	Bird's egg offerings	-
+amox	Amoxliatl	amoxliatl
+the hueycoatl	Hueycoatl	hueycoatl
+huey	Hueycoatl	hueycoatl
+crystal chest	crystal chest	-
+larran small chest	Larran's small chest	-
+larran's small chest	Larran's small chest	-
+larran chest	Larran's big chest	-
+larran's chest	Larran's big chest	-
+larran big chest	Larran's big chest	-
+larran's big chest	Larran's big chest	-
+brimstone chest	Brimstone chest	-
+dom	Doom of Mokhaiotl	doom_of_mokhaiotl
+doom	Doom of Mokhaiotl	doom_of_mokhaiotl

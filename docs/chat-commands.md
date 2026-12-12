@@ -67,13 +67,13 @@ This chart lists the 127 catalog pages. Newly added game pages also resolve by f
 | `camdozaal` | Full name |
 | `castle wars` | `cw` |
 | `cerberus` | `cerb` |
-| `chambers of xeric` | `chambers`, `chambers cm`, `chambers of xeric challenge mode`, `cm`, `cox`, `cox 1`, `cox 10`, `cox 11`, `cox 11 15`, `cox 12`, `cox 13`, `cox 14`, `cox 15`, `cox 16`, `cox 16 23`, `cox 17`, `cox 18`, `cox 19`, `cox 2`, `cox 20`, `cox 21`, `cox 22`, `cox 23`, `cox 24`, `cox 3`, `cox 4`, `cox 5`, `cox 6`, `cox 7`, `cox 8`, `cox 9`, `cox cm`, `cox cm 1`, `cox cm 10`, `cox cm 11`, `cox cm 11 15`, `cox cm 12`, `cox cm 13`, `cox cm 14`, `cox cm 15`, `cox cm 16`, `cox cm 16 23`, `cox cm 17`, `cox cm 18`, `cox cm 19`, `cox cm 2`, `cox cm 20`, `cox cm 21`, `cox cm 22`, `cox cm 23`, `cox cm 24`, `cox cm 3`, `cox cm 4`, `cox cm 5`, `cox cm 6`, `cox cm 7`, `cox cm 8`, `cox cm 9`, `cox cm duo`, `cox cm solo`, `cox duo`, `cox solo`, `olm`, `olm cm`, `raids`, `raids cm`, `xeric`, `xeric cm` |
+| `chambers of xeric` | `chambers`, `chambers cm`, `chambers of xeric 10 players`, `chambers of xeric 11 15 players`, `chambers of xeric 16 23 players`, `chambers of xeric 2 players`, `chambers of xeric 24 players`, `chambers of xeric 3 players`, `chambers of xeric 4 players`, `chambers of xeric 5 players`, `chambers of xeric 6 players`, `chambers of xeric 7 players`, `chambers of xeric 8 players`, `chambers of xeric 9 players`, `chambers of xeric challenge mode`, `chambers of xeric challenge mode 10 players`, `chambers of xeric challenge mode 11 15 players`, `chambers of xeric challenge mode 16 23 players`, `chambers of xeric challenge mode 2 players`, `chambers of xeric challenge mode 24 players`, `chambers of xeric challenge mode 3 players`, `chambers of xeric challenge mode 4 players`, `chambers of xeric challenge mode 5 players`, `chambers of xeric challenge mode 6 players`, `chambers of xeric challenge mode 7 players`, `chambers of xeric challenge mode 8 players`, `chambers of xeric challenge mode 9 players`, `chambers of xeric challenge mode solo`, `chambers of xeric solo`, `cm`, `cox`, `cox 1`, `cox 10`, `cox 11`, `cox 11 15`, `cox 12`, `cox 13`, `cox 14`, `cox 15`, `cox 16`, `cox 16 23`, `cox 17`, `cox 18`, `cox 19`, `cox 2`, `cox 20`, `cox 21`, `cox 22`, `cox 23`, `cox 24`, `cox 3`, `cox 4`, `cox 5`, `cox 6`, `cox 7`, `cox 8`, `cox 9`, `cox cm`, `cox cm 1`, `cox cm 10`, `cox cm 11`, `cox cm 11 15`, `cox cm 12`, `cox cm 13`, `cox cm 14`, `cox cm 15`, `cox cm 16`, `cox cm 16 23`, `cox cm 17`, `cox cm 18`, `cox cm 19`, `cox cm 2`, `cox cm 20`, `cox cm 21`, `cox cm 22`, `cox cm 23`, `cox cm 24`, `cox cm 3`, `cox cm 4`, `cox cm 5`, `cox cm 6`, `cox cm 7`, `cox cm 8`, `cox cm 9`, `cox cm duo`, `cox cm solo`, `cox duo`, `cox solo`, `olm`, `olm cm`, `raids`, `raids cm`, `xeric`, `xeric cm` |
 | `champions challenge` | `champion's challenge`, `champions` |
 | `chaos druids` | Full name |
 | `chaos elemental` | `chaos ele`, `ele` |
 | `chaos fanatic` | `chaos fan`, `fan` |
 | `chompy bird hunting` | `chompies`, `chompy` |
-| `colossal wyrm agility` | `colossal advanced`, `colossal basic`, `colossal wyrm advanced`, `colossal wyrm basic`, `cwaac`, `cwbac`, `waac`, `wbac`, `wyrm advanced`, `wyrm agility`, `wyrm basic`, `wyrma`, `wyrmadvanced`, `wyrmb`, `wyrmbasic` |
+| `colossal wyrm agility` | `colossal advanced`, `colossal basic`, `colossal wyrm advanced`, `colossal wyrm agility course (advanced)`, `colossal wyrm agility course (basic)`, `colossal wyrm basic`, `cwaac`, `cwbac`, `waac`, `wbac`, `wyrm advanced`, `wyrm agility`, `wyrm basic`, `wyrma`, `wyrmadvanced`, `wyrmb`, `wyrmbasic` |
 | `commander zilyana` | `sara`, `saradomin`, `zily`, `zilyana` |
 | `corporeal beast` | `corp` |
 | `crazy archaeologist` | `crazy arch` |
@@ -87,7 +87,7 @@ This chart lists the 127 catalog pages. Newly added game pages also resolve by f
 | `elite treasure trails` | `clue elite`, `clues elite`, `elite`, `elite clue`, `elite clues`, `elites` |
 | `fishing trawler` | `trawler` |
 | `forestry` | Full name |
-| `fortis colosseum` | `colo`, `colo glory`, `colosseum`, `glory`, `sol`, `sol heredit` |
+| `fortis colosseum` | `colo`, `colo glory`, `colosseum`, `colosseum glory`, `glory`, `sol`, `sol heredit` |
 | `fossil island notes` | `fossil notes` |
 | `general graardor` | `bando`, `bandos`, `graardor` |
 | `giant mole` | `mole` |
@@ -97,7 +97,7 @@ This chart lists the 127 catalog pages. Newly added game pages also resolve by f
 | `gnome restaurant` | `gnome delivery`, `gnome delivery service` |
 | `grotesque guardians` | `dawn`, `dusk`, `gargs`, `gg`, `ggs`, `grotesque` |
 | `guardians of the rift` | `gotr`, `rift`, `rifts closed`, `runetodt` |
-| `hallowed sepulchre` | `ghc`, `hs`, `hs 1`, `hs 2`, `hs 3`, `hs 4`, `hs 5`, `hs1`, `hs2`, `hs3`, `hs4`, `hs5`, `sepulchre` |
+| `hallowed sepulchre` | `ghc`, `hallowed sepulchre floor 1`, `hallowed sepulchre floor 2`, `hallowed sepulchre floor 3`, `hallowed sepulchre floor 4`, `hallowed sepulchre floor 5`, `hs`, `hs 1`, `hs 2`, `hs 3`, `hs 4`, `hs 5`, `hs1`, `hs2`, `hs3`, `hs4`, `hs5`, `sepulchre` |
 | `hard treasure trails` | `clue hard`, `clues hard`, `hard`, `hard clue`, `hard clues`, `hards` |
 | `hespori` | `hesp` |
 | `hueycoatl` | `huey`, `the hueycoatl` |
@@ -118,7 +118,7 @@ This chart lists the 127 catalog pages. Newly added game pages also resolve by f
 | `mimic` | Full name |
 | `miscellaneous` | `misc` |
 | `monkey backpacks` | `monkeys` |
-| `moons of peril` | `lunar`, `lunar chests`, `moons`, `perilous`, `perilous moon`, `perilous moons` |
+| `moons of peril` | `lunar`, `lunar chest`, `lunar chests`, `moons`, `perilous`, `perilous moon`, `perilous moons` |
 | `motherlode mine` | `mlm` |
 | `my notes` | Full name |
 | `nex` | Full name |
@@ -130,7 +130,7 @@ This chart lists the 127 catalog pages. Newly added game pages also resolve by f
 | `random events` | `events`, `random` |
 | `revenants` | `revs` |
 | `rogues den` | `rogues` |
-| `rooftop agility` | `al kharid`, `al kharid agility`, `alkharid`, `alkharid agility`, `ardougne`, `ardougne agility`, `ardy`, `ardy agility`, `ardy rooftop`, `canifis`, `canifis agility`, `draynor`, `draynor agility`, `falador`, `falador agility`, `fally`, `fally agility`, `pollnivneach`, `pollnivneach agility`, `rellekka`, `rellekka agility`, `rooftops`, `seers`, `seers agility`, `seers village`, `seers village agility`, `varrock`, `varrock agility` |
+| `rooftop agility` | `al kharid`, `al kharid agility`, `al kharid rooftop`, `alkharid`, `alkharid agility`, `ardougne`, `ardougne agility`, `ardougne rooftop`, `ardy`, `ardy agility`, `ardy rooftop`, `canifis`, `canifis agility`, `canifis rooftop`, `draynor`, `draynor agility`, `draynor village rooftop`, `falador`, `falador agility`, `falador rooftop`, `fally`, `fally agility`, `pollnivneach`, `pollnivneach agility`, `pollnivneach rooftop`, `rellekka`, `rellekka agility`, `rellekka rooftop`, `rooftops`, `seers`, `seers agility`, `seers village`, `seers village agility`, `seers' village rooftop`, `varrock`, `varrock agility`, `varrock rooftop` |
 | `royal titans` | `the royal titans`, `titans` |
 | `sailing miscellaneous` | `sailing misc` |
 | `sarachnis` | `sara mage` |
@@ -150,18 +150,18 @@ This chart lists the 127 catalog pages. Newly added game pages also resolve by f
 | `temple trekking` | `trekking` |
 | `tempoross` | `fishingtodt`, `fishtodt`, `tempo` |
 | `the fight caves` | `fight caves`, `jad`, `tzhaar fight cave`, `tztok jad` |
-| `the fractured archive` | `archive`, `tfa` |
+| `the fractured archive` | `archive`, `fractured archive`, `tfa` |
 | `the gauntlet` | `cg`, `cgaunt`, `cgauntlet`, `corrupted gauntlet`, `gaunt`, `gauntlet`, `the corrupted gauntlet` |
 | `the inferno` | `inferno`, `tzkal zuk`, `zuk` |
 | `the leviathan` | `levi`, `levi awakened`, `leviathan`, `leviathan awakened`, `the leviathan awakened` |
 | `the mad angel` | `angel`, `mad angel` |
 | `the nightmare` | `nightmare`, `nm`, `nmare`, `phosani`, `phosani nightmare`, `phosani nm`, `phosanis`, `phosanis nightmare`, `pnm`, `tnm` |
 | `the whisperer` | `the whisperer awakened`, `whisp`, `whisp awakened`, `whisperer`, `whisperer awakened`, `wisp`, `wisp awakened` |
-| `theatre of blood` | `hmt`, `hmt 1`, `hmt 2`, `hmt 3`, `hmt 4`, `hmt 5`, `hmt duo`, `hmt solo`, `raids 2`, `theatre`, `theatre of blood hard mode`, `theatre of blood: entry mode`, `theatre of blood: story mode`, `tob`, `tob 1`, `tob 2`, `tob 3`, `tob 4`, `tob 5`, `tob cm`, `tob duo`, `tob em`, `tob entry`, `tob entry mode`, `tob hard`, `tob hard mode`, `tob hm`, `tob sm`, `tob solo`, `tob story`, `tob story mode`, `verzik`, `verzik vitur` |
+| `theatre of blood` | `hmt`, `hmt 1`, `hmt 2`, `hmt 3`, `hmt 4`, `hmt 5`, `hmt duo`, `hmt solo`, `raids 2`, `theatre`, `theatre of blood 2 players`, `theatre of blood 3 players`, `theatre of blood 4 players`, `theatre of blood 5 players`, `theatre of blood hard mode`, `theatre of blood hard mode 2 players`, `theatre of blood hard mode 3 players`, `theatre of blood hard mode 4 players`, `theatre of blood hard mode 5 players`, `theatre of blood hard mode solo`, `theatre of blood solo`, `theatre of blood: entry mode`, `theatre of blood: story mode`, `tob`, `tob 1`, `tob 2`, `tob 3`, `tob 4`, `tob 5`, `tob cm`, `tob duo`, `tob em`, `tob entry`, `tob entry mode`, `tob hard`, `tob hard mode`, `tob hm`, `tob sm`, `tob solo`, `tob story`, `tob story mode`, `verzik`, `verzik vitur` |
 | `thermonuclear smoke devil` | `smoke devil`, `thermy` |
 | `third age` | `3a`, `3rd age` |
 | `tithe farm` | `tithe` |
-| `tombs of amascut` | `amascut`, `expert`, `raids 3`, `toa`, `toa 1`, `toa 2`, `toa 3`, `toa 4`, `toa 5`, `toa 6`, `toa 7`, `toa 8`, `toa duo`, `toa entry`, `toa entry 1`, `toa entry 2`, `toa entry 3`, `toa entry 4`, `toa entry 5`, `toa entry 6`, `toa entry 7`, `toa entry 8`, `toa entry duo`, `toa entry mode`, `toa entry solo`, `toa expert`, `toa expert 1`, `toa expert 2`, `toa expert 3`, `toa expert 4`, `toa expert 5`, `toa expert 6`, `toa expert 7`, `toa expert 8`, `toa expert duo`, `toa expert mode`, `toa expert solo`, `toa solo`, `tombs`, `tombs of amascut - entry`, `tombs of amascut expert`, `tombs of amascut expert mode`, `warden`, `wardens` |
+| `tombs of amascut` | `amascut`, `expert`, `raids 3`, `toa`, `toa 1`, `toa 2`, `toa 3`, `toa 4`, `toa 5`, `toa 6`, `toa 7`, `toa 8`, `toa duo`, `toa entry`, `toa entry 1`, `toa entry 2`, `toa entry 3`, `toa entry 4`, `toa entry 5`, `toa entry 6`, `toa entry 7`, `toa entry 8`, `toa entry duo`, `toa entry mode`, `toa entry solo`, `toa expert`, `toa expert 1`, `toa expert 2`, `toa expert 3`, `toa expert 4`, `toa expert 5`, `toa expert 6`, `toa expert 7`, `toa expert 8`, `toa expert duo`, `toa expert mode`, `toa expert solo`, `toa solo`, `tombs`, `tombs of amascut - entry`, `tombs of amascut 2 players`, `tombs of amascut 3 players`, `tombs of amascut 4 players`, `tombs of amascut 5 players`, `tombs of amascut 6 players`, `tombs of amascut 7 players`, `tombs of amascut 8 players`, `tombs of amascut entry mode`, `tombs of amascut entry mode 2 players`, `tombs of amascut entry mode 3 players`, `tombs of amascut entry mode 4 players`, `tombs of amascut entry mode 5 players`, `tombs of amascut entry mode 6 players`, `tombs of amascut entry mode 7 players`, `tombs of amascut entry mode 8 players`, `tombs of amascut entry mode solo`, `tombs of amascut expert`, `tombs of amascut expert mode`, `tombs of amascut expert mode 2 players`, `tombs of amascut expert mode 3 players`, `tombs of amascut expert mode 4 players`, `tombs of amascut expert mode 5 players`, `tombs of amascut expert mode 6 players`, `tombs of amascut expert mode 7 players`, `tombs of amascut expert mode 8 players`, `tombs of amascut expert mode solo`, `tombs of amascut solo`, `warden`, `wardens` |
 | `tormented demons` | `tds` |
 | `trouble brewing` | `trouble` |
 | `tzhaar` | `tzhaar city` |

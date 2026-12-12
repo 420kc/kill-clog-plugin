@@ -7,20 +7,12 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Every shorthand RuneLite's own !kc and !pb lookups take (runelite-shorthands.tsv, its longBossName table) opens a
- * Collection Log page in !kclog and !missing, the same page RuneLite's name for it opens, unless that name has no page.
+ * Every shorthand RuneLite's own !kc and !pb lookups take, and the name it reads each one as (runelite-shorthands.tsv,
+ * its longBossName table), opens the Collection Log page the table names for it in !kclog and !missing, or none for
+ * a name with no page of its own.
  */
 public class RuneLiteShorthandsTest
 {
-	// RuneLite's names with no Collection Log page of their own: their shorthand stays unknown here.
-	private static final Set<String> NO_PAGE = Set.of("Agility Pyramid", "Ape Atoll Agility", "Barbarian Outpost",
-		"Bird's egg offerings", "Brimstone chest", "crystal chest", "Dorgesh-Kaan Agility", "Gnome Stronghold Agility",
-		"Herbiboar", "Larran's big chest", "Larran's small chest", "Penguin Agility", "Prifddinas Agility Course",
-		"Shayzien Advanced Agility Course", "Shayzien Basic Agility Course", "TzHaar-Ket-Rak's First Challenge",
-		"TzHaar-Ket-Rak's Second Challenge", "TzHaar-Ket-Rak's Third Challenge", "TzHaar-Ket-Rak's Fourth Challenge",
-		"TzHaar-Ket-Rak's Fifth Challenge", "TzHaar-Ket-Rak's Sixth Challenge", "Werewolf Agility", "Werewolf Skullball",
-		"Wilderness Agility");
-
 	private static Set<String> pages()
 	{
 		Set<String> pages = new HashSet<>();
@@ -35,26 +27,25 @@ public class RuneLiteShorthandsTest
 	public void everyShorthandRuneLiteTakesOpensItsPage()
 	{
 		Set<String> pages = pages();
-		List<String[]> rows = CatalogTsv.rows(RuneLiteShorthandsTest.class, "runelite-shorthands.tsv", 2);
+		List<String[]> rows = CatalogTsv.rows(RuneLiteShorthandsTest.class, "runelite-shorthands.tsv", 3);
 		assertEquals(370, rows.size());
 		Set<String> unknown = new HashSet<>();
 		for (String[] row : rows)
 		{
-			KillClogChatCommand.ClogTarget target = KillClogChatCommand.resolvePage(row[0], pages);
-			if (NO_PAGE.contains(row[1]))
+			String page = row[2].equals("-") ? null : row[2];
+			for (String query : new String[]{row[0], row[1]})
 			{
-				assertNull(row[0], target);
-				unknown.add(row[1]);
-				continue;
+				KillClogChatCommand.ClogTarget target = KillClogChatCommand.resolvePage(query, pages);
+				assertEquals(query, page, target == null ? null : target.categoryKey);
 			}
-			assertNotNull(row[0] + " (" + row[1] + ")", target);
-			KillClogChatCommand.ClogTarget named = KillClogChatCommand.resolvePage(row[1], pages);
-			if (named != null)
+			if (page == null)
 			{
-				assertEquals(row[0], named.categoryKey, target.categoryKey);
+				unknown.add(row[1]);
 			}
 		}
-		assertEquals(NO_PAGE, unknown);
+		// The names RuneLite takes with no Collection Log page of their own: other agility courses, chests, Ket-Rak's
+		// challenges.
+		assertEquals(24, unknown.size());
 	}
 
 	@Test
@@ -75,6 +66,11 @@ public class RuneLiteShorthandsTest
 		assertTarget(pages, "Seers' Village Agility", "rooftop_agility", null);
 		assertTarget(pages, "wyrm advanced", "colossal_wyrm_agility", null);
 		assertTarget(pages, "glory", "fortis_colosseum", null);
+		// The names RuneLite's kill count replies write in full.
+		assertTarget(pages, "Lunar Chest", "moons_of_peril", "Lunar Chests");
+		assertTarget(pages, "Fractured Archive", "the_fractured_archive", "The Fractured Archive");
+		assertTarget(pages, "Colosseum Glory", "fortis_colosseum", null);
+		assertTarget(pages, "Draynor Village Rooftop", "rooftop_agility", null);
 	}
 
 	private static void assertTarget(Set<String> pages, String query, String page, String boss)
