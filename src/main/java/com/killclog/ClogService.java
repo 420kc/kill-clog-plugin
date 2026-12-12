@@ -179,8 +179,7 @@ public class ClogService
 		{
 			return null;
 		}
-		Map<Integer, String> names = itemNames();
-		ClogResult result = logFrom(localClogCache, playerName, names);
+		ClogResult result = logFrom(localClogCache, playerName);
 		// Temple's EHP and EHC ride along as a lookup attaches them, under the same freshness, so a log rebuilt
 		// here (a local capture, the log opened) keeps the Experience & Efficiency card's figures.
 		String key = RsnInputPolicy.key(playerName);
@@ -202,15 +201,15 @@ public class ClogService
 
 	/** A player's log from a store, its items named with the names loaded so far. */
 	@Nullable
-	private static ClogResult logFrom(LocalClogCache cache, String playerName, @Nullable Map<Integer, String> names)
+	private ClogResult logFrom(LocalClogCache cache, String playerName)
 	{
-		return cache.toClogResult(playerName, names != null ? names : new HashMap<>());
+		return cache.toClogResult(playerName, itemNames());
 	}
 
-	/** A League's own local log for the active player, once item names have loaded. */
+	/** A League's own local log for the active player; the item names are the catalog's as loaded so far. */
 	CompletableFuture<ClogResult> lookupLocal(LocalClogCache cache, String playerName)
 	{
-		return fetchItemNames().thenApply(names -> localResult(cache, playerName));
+		return CompletableFuture.completedFuture(localResult(cache, playerName));
 	}
 
 	/** A League's own local log for the active player, now. League logs never take provider data. */
@@ -221,8 +220,7 @@ public class ClogService
 		{
 			return null;
 		}
-		Map<Integer, String> names = itemNames();
-		ClogResult result = logFrom(cache, playerName, names);
+		ClogResult result = logFrom(cache, playerName);
 		return result != null ? result.withLocalSource(true) : null;
 	}
 
@@ -255,16 +253,16 @@ public class ClogService
 				// whole log out at login, and the panel asked for setup over a saved log).
 				return overlayProviderDates(playerName).copy()
 					.completeOnTimeout(false, ownLogDatesWaitMs, TimeUnit.MILLISECONDS)
-					.thenCompose(fromTemple -> fetchItemNames().thenApply(names ->
+					.thenApply(fromTemple ->
 					{
-						ClogResult result = logFrom(localClogCache, playerName, names);
+						ClogResult result = logFrom(localClogCache, playerName);
 						if (result != null)
 						{
 							result = result.withLocalSource(true);
 						}
 						setTempleFigures(result, fromTemple ? temple(RsnInputPolicy.key(playerName)).ownFigures : null);
 						return fromTemple ? markTempleSource(result) : result;
-					}));
+					});
 			}
 			// No local cache yet, so the panel shows the sync prompt.
 			return CompletableFuture.completedFuture(null);
@@ -277,12 +275,9 @@ public class ClogService
 		{
 			log.debug("Using fresh cached clog for '{}' ({}s old)",
 				playerName, (System.currentTimeMillis() - seen.fetched) / 1000);
-			return fetchItemNames().thenApply(names ->
-			{
-				ClogResult result = logFrom(localClogCache, playerName, names);
-				setTempleFigures(result, temple(normalizedName).figures);
-				return markTempleSource(result);
-			});
+			ClogResult result = logFrom(localClogCache, playerName);
+			setTempleFigures(result, temple(normalizedName).figures);
+			return CompletableFuture.completedFuture(markTempleSource(result));
 		}
 
 		// Skip TempleOSRS if it failed for this player within the cooldown window.
@@ -290,8 +285,7 @@ public class ClogService
 		{
 			if (localClogCache.hasDataFor(playerName))
 			{
-				return fetchItemNames().thenApply(names ->
-					logFrom(localClogCache, playerName, names));
+				return CompletableFuture.completedFuture(logFrom(localClogCache, playerName));
 			}
 			return CompletableFuture.completedFuture(null);
 		}
@@ -306,17 +300,15 @@ public class ClogService
 				fetchClog(encoded, normalizedName);
 			CompletableFuture<Map<String, List<Integer>>> categoriesFuture =
 				fetchCategories();
-			CompletableFuture<Map<Integer, String>> namesFuture =
-				fetchItemNames();
 			CompletableFuture<TempleStats> statsFuture =
 				fetchStats(encoded);
 
-			return CompletableFuture.allOf(playerFuture, categoriesFuture, namesFuture, statsFuture)
+			return CompletableFuture.allOf(playerFuture, categoriesFuture, statsFuture)
 				.thenApply(v ->
 				{
 					PlayerClogData playerData = playerFuture.join();
 					Map<String, List<Integer>> categories = categoriesFuture.join();
-					Map<Integer, String> names = namesFuture.join();
+					Map<Integer, String> names = itemNames();
 					TempleStats stats = statsFuture.join();
 
 					if (playerData != null)
@@ -327,7 +319,7 @@ public class ClogService
 							playerData.canonicalName,
 							playerData.obtainedItems,
 							categories != null ? categories : new HashMap<>(),
-							names != null ? names : new HashMap<>(),
+							names,
 							playerData.lastChanged,
 							accountType
 						).withSources(true, false, false);
@@ -353,7 +345,7 @@ public class ClogService
 					if (localClogCache.hasDataFor(playerName))
 					{
 						log.debug("TempleOSRS unavailable, using cached data for: {}", playerName);
-						return logFrom(localClogCache, playerName, names);
+						return logFrom(localClogCache, playerName);
 					}
 
 					return null;
@@ -427,15 +419,6 @@ public class ClogService
 			this.lastChanged = lastChanged;
 			this.accountType = accountType;
 		}
-	}
-
-	/**
-	 * Parse TempleOSRS game_mode into our AccountType.
-	 * Returns null if the mode is unrecognized or absent.
-	 */
-	private static AccountType parseGameMode(String gameMode)
-	{
-		return AccountType.fromTempleGameMode(gameMode);
 	}
 
 	/**
@@ -544,23 +527,7 @@ public class ClogService
 			throw new JsonParseException("neither a log nor an error");
 		}
 
-		String canonicalName = null;
-		if (data.has("player_name_with_capitalization"))
-		{
-			canonicalName = data.get("player_name_with_capitalization").getAsString();
-		}
-
-		String lastChanged = null;
-		if (data.has("last_changed"))
-		{
-			lastChanged = data.get("last_changed").getAsString();
-		}
-
-		AccountType accountType = null;
-		if (data.has("game_mode") && !data.get("game_mode").isJsonNull())
-		{
-			accountType = parseGameMode(data.get("game_mode").getAsString());
-		}
+		String lastChanged = Json.stringField(data, "last_changed");
 
 		JsonObject itemsObj = data.getAsJsonObject("items");
 		Map<String, List<ClogResult.ClogItem>> result = new HashMap<>();
@@ -607,7 +574,8 @@ public class ClogService
 			dated.replaceAll(item -> ClogDates.isCheckStamp(item.getDate(), stamps) ? item.withDate(null) : item);
 			entry.setValue(dated);
 		}
-		return new PlayerClogData(canonicalName, result, lastChanged, accountType, data, stamps);
+		return new PlayerClogData(Json.stringField(data, "player_name_with_capitalization"), result, lastChanged,
+			AccountType.fromTempleGameMode(Json.stringField(data, "game_mode")), data, stamps);
 	}
 
 	/** Every category key in the loaded catalog, or empty when it hasn't loaded. */
@@ -639,7 +607,7 @@ public class ClogService
 	 */
 	public CompletableFuture<Void> warmCatalog()
 	{
-		return CompletableFuture.allOf(fetchCategories(), fetchItemNames());
+		return CompletableFuture.allOf(fetchCategories());
 	}
 
 	@Nullable
@@ -681,18 +649,11 @@ public class ClogService
 		}, categories -> cachedCategories = categories);
 	}
 
-
 	/** The game cache's names for every log item, now; empty before the catalog is parsed. */
 	private Map<Integer, String> itemNames()
 	{
 		ClogIndex index = clogIndex;
 		return index != null ? index.itemNames() : Collections.emptyMap();
-	}
-
-	/** The names as a lookup's next step takes them: there is nothing to wait for, so it is already done. */
-	private CompletableFuture<Map<Integer, String>> fetchItemNames()
-	{
-		return CompletableFuture.completedFuture(itemNames());
 	}
 
 	/**
