@@ -476,26 +476,12 @@ public class KillClogPanel extends PluginPanel
 		statsRow.setBackground(ColorScheme.DARKER_GRAY_COLOR);
 		statsRow.setAlignmentX(0f);
 
-		combatCell = new JLabel()
-		{
-			@Override
-			public JToolTip createToolTip()
-			{
-				return summaryCards.buildPvm(this);
-			}
-		};
+		combatCell = Cells.opening(summaryCards::buildPvm);
 		Cells.styleLabel(combatCell, "Combat");
 		PanelIconCache.cellSprite(spriteManager, 168, 20, icon -> combatCell.setIcon(new ImageIcon(icon)));
 		statsRow.add(cells.wrapInCell(combatCell));
 
-		totalLvlCell = new JLabel()
-		{
-			@Override
-			public JToolTip createToolTip()
-			{
-				return summaryCards.buildSkills(this);
-			}
-		};
+		totalLvlCell = Cells.opening(summaryCards::buildSkills);
 		Cells.styleLabel(totalLvlCell, "Total");
 		totalLvlCell.setIcon(new ImageIcon(PanelIconCache.cellIcon(AccountBadgeResolver.hiscoreIcon("overall.png"), 20)));
 		statsRow.add(cells.wrapInCell(totalLvlCell));

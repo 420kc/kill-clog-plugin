@@ -112,14 +112,7 @@ public class Cells
 	/** Build a single boss cell. Caller hooks listeners onto {@link #getBossLabel} after construction if needed. */
 	public JPanel buildBossCell(HiscoreSkill boss)
 	{
-		JLabel label = new JLabel()
-		{
-			@Override
-			public JToolTip createToolTip()
-			{
-				return buildBossTooltip(this, boss);
-			}
-		};
+		JLabel label = opening(owner -> buildBossTooltip(owner, boss));
 		styleLabel(label, boss.getName());
 
 		loadBossIcon(label, boss.getSpriteId(), icon ->
@@ -147,17 +140,9 @@ public class Cells
 	public JPanel buildClueSummaryCell()
 	{
 		HiscoreSkill activity = HiscoreSkill.CLUE_SCROLL_ALL;
-		JLabel label = new JLabel(activity.getName())
-		{
-			@Override
-			public JToolTip createToolTip()
-			{
-				return comparison.held(this,
-					clueSummaryTooltip(this, lookupSession.getHiscoreResult(), lookupSession.getClogResult(), false),
-					() -> clueSummaryTooltip(this, comparison.getCompareHiscoreResult(),
-						comparison.getCompareClogResult(), true));
-			}
-		};
+		JLabel label = opening(owner -> comparison.held(owner,
+			clueSummaryTooltip(owner, lookupSession.getHiscoreResult(), lookupSession.getClogResult(), false),
+			() -> clueSummaryTooltip(owner, comparison.getCompareHiscoreResult(), comparison.getCompareClogResult(), true)));
 		styleLabel(label, activity.getName());
 
 		PanelIconCache.cellSprite(spriteManager, activity.getSpriteId(), 16,
@@ -185,14 +170,7 @@ public class Cells
 	public JPanel buildClueTierCell(HiscoreSkill tier, int itemId)
 	{
 		String displayName = capitalizeTier(tier);
-		JLabel label = new JLabel()
-		{
-			@Override
-			public JToolTip createToolTip()
-			{
-				return buildClueTierTooltip(this, tier, displayName);
-			}
-		};
+		JLabel label = opening(owner -> buildClueTierTooltip(owner, tier, displayName));
 		styleLabel(label, tier.getName());
 		setItemIcon(label, itemId);
 		clueTierLabels.put(tier, label);
@@ -582,6 +560,19 @@ public class Cells
 	// Helpers
 
 	/** Standard grid-cell label styling (used by every cell on the panel). */
+	/** A label whose card the given rule builds each time the label opens one. */
+	static JLabel opening(Function<JLabel, JToolTip> card)
+	{
+		return new JLabel()
+		{
+			@Override
+			public JToolTip createToolTip()
+			{
+				return card.apply(this);
+			}
+		};
+	}
+
 	public static void styleLabel(JLabel label, String tooltipText)
 	{
 		label.setFont(FontManager.getRunescapeSmallFont());

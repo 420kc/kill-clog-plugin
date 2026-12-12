@@ -68,14 +68,7 @@ final class SkillCellGrid
 
 	private JPanel buildCell(Skill skill, SkillIconManager skillIconManager)
 	{
-		JLabel label = new JLabel()
-		{
-			@Override
-			public JToolTip createToolTip()
-			{
-				return buildTooltip(this, skill);
-			}
-		};
+		JLabel label = Cells.opening(owner -> buildTooltip(owner, skill));
 		Cells.styleLabel(label, " ");
 		try
 		{

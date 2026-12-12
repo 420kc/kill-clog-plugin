@@ -408,14 +408,7 @@ public class BossListView
 	/** A page row's label, opening the page's popup. */
 	private JLabel pageTooltipLabel(String key)
 	{
-		JLabel label = new JLabel()
-		{
-			@Override
-			public JToolTip createToolTip()
-			{
-				return pages.page(this, key);
-			}
-		};
+		JLabel label = Cells.opening(owner -> pages.page(owner, key));
 		label.setToolTipText(" ");
 		return label;
 	}
@@ -429,14 +422,7 @@ public class BossListView
 	/** A row label whose card is its boss's, as the grid's cell opens it. */
 	private static JLabel bossTooltipLabel(HiscoreSkill boss, Cells cells)
 	{
-		JLabel label = new JLabel()
-		{
-			@Override
-			public JToolTip createToolTip()
-			{
-				return cells.buildCellTooltipFor(this, boss);
-			}
-		};
+		JLabel label = Cells.opening(owner -> cells.buildCellTooltipFor(owner, boss));
 		label.setToolTipText(" ");
 		return label;
 	}
