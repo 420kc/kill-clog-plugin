@@ -27,12 +27,32 @@ public class SkillTooltipTest
 		assertEquals("as long as the way through the level", Math.round(track * way), fill[2]);
 		assertEquals("3 px tall", CardBody.BAR_HEIGHT, fill[3]);
 		assertEquals("no green while the level isn't maxed", 0, TestViews.longestRun(card, TitleTooltip.CLOG_GREEN)[2]);
-		// Straight under the last stat line, 4 px of room between: XP to Level's label is the lowest one, the bar under it.
+		// Straight under the last stat line, 4 px of room between: XP to 98's label is the lowest one, the bar under it.
 		int label = TestViews.lowestRowAbove(card, NativeTooltip.labelColor, fill[1]);
-		assertTrue("the bar sits just under XP to Level, " + (fill[1] - label) + " px below it",
+		assertTrue("the bar sits just under XP to 98, " + (fill[1] - label) + " px below it",
 			label > 0 && fill[1] - label <= 10);
 		assertEquals("no label under the bar", label, TestViews.lowestRowAbove(card, NativeTooltip.labelColor,
 			card.getHeight()));
+	}
+
+	@Test
+	public void theXpSitsAtTheHeadersRightAndTheBarNamesTheLevelItFillsToward() throws ReflectiveOperationException
+	{
+		SkillTooltip tip = card(Skill.AGILITY, 97, 11_416_331L, true);
+		assertEquals("11,416,331", TestViews.headerLine(tip, "subtitleRight", "value"));
+		BufferedImage card = TestViews.paint(tip);
+		java.awt.Font font = net.runelite.client.ui.FontManager.getRunescapeSmallFont();
+		java.awt.FontMetrics fm = new java.awt.Canvas().getFontMetrics(font);
+		java.awt.Point xp = TestViews.textAt(card, "11,416,331", font, NativeTooltip.valueColor);
+		assertTrue("the XP is drawn", xp != null);
+		assertEquals("ending at the card's right inset", card.getWidth() - NativeTooltip.getInset(),
+			xp.x + fm.stringWidth("11,416,331"));
+		java.awt.Point rank = TestViews.textAt(card, "Rank: ", font, NativeTooltip.labelColor);
+		assertTrue("above the stat lines, on the line under the title", rank != null && xp.y < rank.y);
+		assertTrue("the bar's label names 98", TestViews.textAt(card, "XP to 98: ", font, NativeTooltip.labelColor) != null);
+		// Maxed, the label stays XP to Level, over its green Maxed.
+		BufferedImage maxed = TestViews.paint(card(Skill.FISHING, 99, 13_035_610L, false));
+		assertTrue(TestViews.textAt(maxed, SkillTooltip.XP_TO_LEVEL_LABEL, font, NativeTooltip.labelColor) != null);
 	}
 
 	@Test

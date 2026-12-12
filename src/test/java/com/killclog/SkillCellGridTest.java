@@ -367,9 +367,10 @@ public class SkillCellGridTest
 		assertEquals("Slayer", slayer.getTitle());
 		assertEquals("1/34", TestViews.subtitle(slayer)); // the page's 30 and the four superiors' drops it lacks
 		assertEquals(TitleTooltip.CLOG_YELLOW, TestViews.subtitleColor(slayer));
-		// Its log's Obtained line reads under the title, a line Smithing, with no log, doesn't have (Dylan 11/14).
-		assertEquals(smithing.getHeaderHeight() + NativeTooltip.LINE_HEIGHT,
-			slayer.getHeaderHeight());
+		// Its log's Obtained count reads under the title (Dylan 11/14); Smithing, with no log, keeps the line bare but for
+		// the XP at its right, so the two headers stand as tall.
+		assertEquals("", TestViews.subtitle(smithing));
+		assertEquals(smithing.getHeaderHeight(), slayer.getHeaderHeight());
 		assertFalse(TestViews.sections(smithing).iterator().hasNext());
 		assertTrue(slayer.getPreferredSize().height > smithing.getPreferredSize().height);
 

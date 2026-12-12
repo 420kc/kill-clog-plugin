@@ -64,6 +64,12 @@ public class SkillTooltip extends TitleTooltip
 			SkillClogSection.Progress progress = SkillClogSection.combinedProgress(this.sections);
 			setObtained(progress.obtained(), progress.total());
 		}
+		else
+		{
+			// No log on the card: the line stays, holding the XP at its right.
+			setSubtitle("", "", NativeTooltip.valueColor);
+		}
+		setSubtitleRight(XP_LABEL, stats.xpText());
 	}
 
 	/** The count the section for {@code category} shows under its Obtained line; -1 reads "--". */
@@ -79,9 +85,9 @@ public class SkillTooltip extends TitleTooltip
 	{
 		CardBody body = new CardBody().add(headerWord(stats.levelText(), skillIcon, getTitleFont(), levelColor))
 			.add(CardBody.line(RANK_LABEL, stats.rankText()))
-			.add(CardBody.line(XP_LABEL, stats.xpText()))
-			// The way through the level.
-			.add(CardBody.toGo(XP_TO_LEVEL_LABEL, stats.xpToLevel, stats.maxed, stats.toNext()));
+			// The way through the level, named for the level it fills toward.
+			.add(CardBody.toGo(stats.nextLevelText() != null ? "XP to " + stats.nextLevelText() + ": " : XP_TO_LEVEL_LABEL,
+				stats.xpToLevel, stats.maxed, stats.toNext()));
 		if (sections.isEmpty())
 		{
 			return body;
@@ -162,6 +168,13 @@ public class SkillTooltip extends TitleTooltip
 		String levelText()
 		{
 			return level > 0 ? String.valueOf(level) : MISSING;
+		}
+
+		/** The level the bar fills toward, or none once maxed or while the XP to it is unknown. */
+		@Nullable
+		String nextLevelText()
+		{
+			return xpToLevel >= 0 ? String.valueOf(level + 1) : null;
 		}
 
 		String xpText()

@@ -49,6 +49,9 @@ public abstract class TitleTooltip extends NativeTooltip
 	// The line under the title: the Obtained count, or the Player Summary's own line.
 	@Nullable
 	private InfoLine subtitle;
+	// A label and value at the subtitle line's right end, under the header's word: a skill's XP under its level.
+	@Nullable
+	private InfoLine subtitleRight;
 	// An icon after the line under the title (the Player Summary's clan), and where it was last drawn.
 	@Nullable
 	private BufferedImage subtitleIcon;
@@ -205,6 +208,12 @@ public abstract class TitleTooltip extends NativeTooltip
 	protected void clearSubtitle()
 	{
 		subtitle = null;
+		subtitleRight = null;
+	}
+
+	void setSubtitleRight(String label, String value)
+	{
+		subtitleRight = new InfoLine(label, value, ink(value));
 	}
 
 	/**
@@ -386,12 +395,15 @@ public abstract class TitleTooltip extends NativeTooltip
 		return lines;
 	}
 
-	/** A header line's text width, with the subtitle's icon after it. */
+	/** A header line's text width, with the subtitle's icon after it and its right end's text. */
 	private int lineWidth(FontMetrics fm, InfoLine line)
 	{
 		int width = line.width(fm);
-		return line == subtitle && subtitleIcon != null ? width + (width > 0 ? TITLE_ICON_GAP : 0) + subtitleIcon.getWidth()
-			: width;
+		if (line == subtitle && subtitleIcon != null)
+		{
+			width += (width > 0 ? TITLE_ICON_GAP : 0) + subtitleIcon.getWidth();
+		}
+		return line == subtitle && subtitleRight != null ? width + HEADER_CORNER_GAP + subtitleRight.width(fm) : width;
 	}
 
 	/** Override in subclasses that need a smaller title font. */
@@ -561,6 +573,11 @@ public abstract class TitleTooltip extends NativeTooltip
 				subtitleIconBounds = new Rectangle(inset + width + (width > 0 ? TITLE_ICON_GAP : 0),
 					lineY - 7 - subtitleIcon.getHeight() / 2, subtitleIcon.getWidth(), subtitleIcon.getHeight());
 				g2.drawImage(subtitleIcon, subtitleIconBounds.x, subtitleIconBounds.y, null);
+			}
+			if (line == subtitle && subtitleRight != null)
+			{
+				drawLabelValue(g2, fm, w - inset - subtitleRight.width(fm), lineY, subtitleRight.label, subtitleRight.value,
+					subtitleRight.color);
 			}
 		}
 
