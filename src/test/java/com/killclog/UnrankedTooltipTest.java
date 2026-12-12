@@ -23,7 +23,7 @@ public class UnrankedTooltipTest
 
 	private static TitleTooltip tooltip(TooltipData data, HiscoreResult result, boolean enabled)
 	{
-		TitleTooltip tip = new ImgTooltip(5);
+		TitleTooltip tip = new ImgTooltip();
 		tip.setTitle("Alchemical Hydra");
 		Cells.configureRank(tip, data, result, enabled);
 		return tip;
@@ -80,7 +80,7 @@ public class UnrankedTooltipTest
 		combat.setRaids(result(-1), null);
 		combat.setSlayer(result(-1), null);
 		assertNotNull(TestViews.textAt(TestViews.paint(combat), "Unranked", small, muted));
-		ImgTooltip boss = new ImgTooltip(5);
+		ImgTooltip boss = new ImgTooltip();
 		boss.setTitle("Zulrah");
 		boss.setRank(0);
 		// A raid's hard mode beside it, unranked as well.

@@ -12,7 +12,6 @@ import net.runelite.client.game.ItemManager;
  */
 public class ImgTooltip extends TitleTooltip
 {
-	private final int gridCols;
 	@Setter
 	private String notice = "No Collection Log synced";
 
@@ -26,12 +25,6 @@ public class ImgTooltip extends TitleTooltip
 	private TooltipItemSprites itemSprites;
 	// The window holds whole sprite rows and moves a row a notch, so a scrolled grid never shows half a sprite.
 	private final CardBody.Scroll scroll = new CardBody.Scroll(this, CardBody.GRID_WINDOW, CardBody.GRID_CELL);
-
-	/** Configurable min column count. */
-	public ImgTooltip(int gridCols)
-	{
-		this.gridCols = gridCols;
-	}
 
 	@Override
 	protected Font getTitleFont()
@@ -91,14 +84,14 @@ public class ImgTooltip extends TitleTooltip
 			return body.add(notice());
 		}
 		return body.add(CardBody.headerHoverBand()).add(CardBody.scroll(scroll,
-			CardBody.grid(gridCols, itemSprites, null, allItemIds, obtainedIds, obtainedCounts)));
+			CardBody.grid(CardBody.MIN_COLS, itemSprites, null, allItemIds, obtainedIds, obtainedCounts)));
 	}
 
 	/** No clog data: the notice centered where the grid would be. */
 	private CardBody.Part notice()
 	{
 		int count = Math.max(totalItems, 1);
-		int cols = CardBody.gridColumns(gridCols, count);
+		int cols = CardBody.gridColumns(CardBody.MIN_COLS, count);
 		int height = (count + cols - 1) / cols * CardBody.GRID_CELL - CardBody.GRID_GAP;
 		return CardBody.part(c -> Math.max(cols * CardBody.GRID_CELL - CardBody.GRID_GAP, c.fm.stringWidth(notice)),
 			c -> height, (c, y) ->

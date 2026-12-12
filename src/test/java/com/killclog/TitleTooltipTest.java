@@ -485,7 +485,7 @@ public class TitleTooltipTest
 	public void aCardWithNoSyncedLogShowsItsKillsButNoPb() throws Exception
 	{
 		// The PB is the synced log's (Cells.configure); 11/15 review: dropping that guard passed every test.
-		ImgTooltip tip = new ImgTooltip(5);
+		ImgTooltip tip = new ImgTooltip();
 		TooltipData data = TooltipData.builder().name("Zulrah").obtainedCount(-1).totalItems(2)
 			.allItemIds(Arrays.asList(12921, 12922)).obtainedIds(new java.util.HashSet<>())
 			.obtainedCounts(new HashMap<>()).kc(420).pb("1:09").build();
@@ -598,7 +598,7 @@ public class TitleTooltipTest
 
 	private static ImgTooltip spriteTooltip(int itemCount)
 	{
-		ImgTooltip tooltip = new ImgTooltip(5);
+		ImgTooltip tooltip = new ImgTooltip();
 		tooltip.setTitle("A");
 		tooltip.setObtained(0, itemCount);
 		tooltip.setItems(itemCount,

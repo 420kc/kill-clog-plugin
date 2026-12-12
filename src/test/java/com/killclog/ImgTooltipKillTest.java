@@ -24,7 +24,7 @@ public class ImgTooltipKillTest
 		TooltipData data = TooltipData.builder().name("Brutus").obtainedCount(3).totalItems(4)
 			.allItemIds(Arrays.asList(1, 2, 3, 4)).obtainedIds(Set.of(1, 2, 3)).obtainedCounts(Map.of(1, 1, 2, 1, 3, 1))
 			.itemNames(names).kills(kills).build();
-		ImgTooltip tip = new ImgTooltip(CardBody.MIN_COLS);
+		ImgTooltip tip = new ImgTooltip();
 		assertTrue(Cells.configure(tip, data, mock(ItemManager.class), true, true));
 		TestViews.paint(tip);
 		return tip;

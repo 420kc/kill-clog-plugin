@@ -394,7 +394,7 @@ public class LeagueViewPanelTest
 				panel.setLoggedInPlayer("Me", AccountType.REGULAR);
 				assertTrue("your main log offers setup",
 					field(summary.invoke(field(panel, "summaryCards", SummaryCards.class), owner, row, null, "Me", null), "firstTimeSetup", Boolean.class));
-				String mainNotice = field(cell.cellCard(owner, null, 4, "Zulrah", row, "Me"), "notice", String.class);
+				String mainNotice = field(cell.cellCard(owner, null, "Zulrah", row, "Me", null), "notice", String.class);
 				// The panel writes Setup on the cell as soon as your own log comes back empty, before the hiscores answer,
 				// so the card behind that cell offers setup then too.
 				assertTrue("already while the hiscores are on their way",
@@ -402,7 +402,7 @@ public class LeagueViewPanelTest
 				session.readLeague("demonic-pacts", null);
 				assertFalse("a League read from another world never does",
 					field(summary.invoke(field(panel, "summaryCards", SummaryCards.class), owner, row, null, "Me", null), "firstTimeSetup", Boolean.class));
-				String leagueNotice = field(cell.cellCard(owner, null, 4, "Zulrah", row, "Me"), "notice", String.class);
+				String leagueNotice = field(cell.cellCard(owner, null, "Zulrah", row, "Me", null), "notice", String.class);
 				assertTrue(mainNotice, mainNotice.contains("setup"));
 				assertFalse(leagueNotice, leagueNotice.contains("setup"));
 			}
@@ -431,7 +431,7 @@ public class LeagueViewPanelTest
 				// The game spells the name with a non-breaking space; the lookup box with an underscore.
 				panel.setLoggedInPlayer("My\u00A0Name", AccountType.REGULAR);
 				assertTrue(field(summary.invoke(field(panel, "summaryCards", SummaryCards.class), owner, row, null, "my_name", null), "firstTimeSetup", Boolean.class));
-				String notice = field(cell.cellCard(owner, null, 4, "Zulrah", row, "My-Name"), "notice", String.class);
+				String notice = field(cell.cellCard(owner, null, "Zulrah", row, "My-Name", null), "notice", String.class);
 				assertTrue(notice, notice.contains("setup"));
 			}
 			catch (ReflectiveOperationException e)

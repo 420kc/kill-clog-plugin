@@ -297,25 +297,25 @@ public class ClogHelperTest
 		assertSame(data, TooltipDataBuilder.withHardMode(data, HiscoreSkill.ZULRAH, result, name -> "1:00"));
 
 		// The hard mode is one more line under the raid's own KC and PB, and both follow the KC and PB settings.
-		ImgTooltip plain = new ImgTooltip(5);
+		ImgTooltip plain = new ImgTooltip();
 		plain.setTitle("Chambers of Xeric");
 		Cells.addCountLines(plain, data, true, true);
-		ImgTooltip both = new ImgTooltip(5);
+		ImgTooltip both = new ImgTooltip();
 		both.setTitle("Chambers of Xeric");
 		Cells.addCountLines(both, raid, true, true);
 		assertEquals(NativeTooltip.LINE_HEIGHT, both.getHeaderHeight() - plain.getHeaderHeight());
-		ImgTooltip hidden = new ImgTooltip(5);
+		ImgTooltip hidden = new ImgTooltip();
 		hidden.setTitle("Chambers of Xeric");
 		Cells.addCountLines(hidden, raid, false, false);
 		assertEquals(plain.getHeaderHeight() - NativeTooltip.LINE_HEIGHT, hidden.getHeaderHeight());
 
 		// A raid's Entry count from the player's log is one more line under the hard mode's, with the KC setting.
 		TooltipData entry = raid.toBuilder().entryLabel("Entry").entryKc(12).build();
-		ImgTooltip three = new ImgTooltip(5);
+		ImgTooltip three = new ImgTooltip();
 		three.setTitle("Chambers of Xeric");
 		Cells.addCountLines(three, entry, true, true);
 		assertEquals(NativeTooltip.LINE_HEIGHT, three.getHeaderHeight() - both.getHeaderHeight());
-		ImgTooltip none = new ImgTooltip(5);
+		ImgTooltip none = new ImgTooltip();
 		none.setTitle("Chambers of Xeric");
 		Cells.addCountLines(none, entry, false, false);
 		assertEquals(hidden.getHeaderHeight(), none.getHeaderHeight());
@@ -355,9 +355,9 @@ public class ClogHelperTest
 		TooltipData data = TooltipData.builder().name("Tombs of Amascut").totalItems(1)
 			.allItemIds(Collections.singletonList(27277)).rank(-1)
 			.hardLabel("Expert").hardKc(100).hardRank(42).build();
-		ImgTooltip bare = new ImgTooltip(5);
+		ImgTooltip bare = new ImgTooltip();
 		bare.setTitle("Tombs of Amascut");
-		ImgTooltip card = new ImgTooltip(5);
+		ImgTooltip card = new ImgTooltip();
 		assertTrue(Cells.configure(card, data, null, true, true));
 		HiscoreResult result = TestViews.hiscore(AccountType.REGULAR, Collections.emptyMap(), Collections.emptyMap(),
 			Collections.emptyMap(), Collections.emptyMap(), Collections.emptyMap(), 0, 0, 0, -1);
@@ -378,7 +378,7 @@ public class ClogHelperTest
 		TooltipData data = TooltipData.builder().name("Tombs of Amascut").totalItems(1)
 			.allItemIds(Collections.singletonList(27277)).kc(12_345).rank(-1)
 			.hardLabel("Expert").hardKc(43_210).build();
-		ImgTooltip card = new ImgTooltip(5);
+		ImgTooltip card = new ImgTooltip();
 		assertTrue(Cells.configure(card, data, null, true, true));
 		java.lang.reflect.Field linesField = TitleTooltip.class.getDeclaredField("infoLines");
 		linesField.setAccessible(true);

@@ -123,7 +123,7 @@ public class ClogTabTooltipTest
 	@Test
 	public void aGridCardsRailNeverReachesItsLastColumn() throws Exception
 	{
-		ImgTooltip grid = new ImgTooltip(4);
+		ImgTooltip grid = new ImgTooltip();
 		grid.setTitle("Sixty");
 		List<Integer> ids = new ArrayList<>();
 		for (int i = 1; i <= 60; i++)
@@ -232,7 +232,7 @@ public class ClogTabTooltipTest
 	@Test
 	public void aCopyOfAScrolledGridHoldsEveryRow()
 	{
-		ImgTooltip grid = new ImgTooltip(4);
+		ImgTooltip grid = new ImgTooltip();
 		grid.setTitle("Sixty");
 		List<Integer> ids = new ArrayList<>();
 		for (int i = 1; i <= 60; i++)

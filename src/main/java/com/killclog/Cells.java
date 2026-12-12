@@ -370,15 +370,16 @@ public class Cells
 
 	/**
 	 * A cell's card, with a notice where there is no data. {@code owner} is the label whose cell takes the hover,
-	 * {@code data} the card's data (null for the notice alone), {@code gridCols} the fewest columns its items take and
-	 * {@code name} the title when there is no data; {@code result} with {@code rsn} says whose card it is.
+	 * {@code data} the card's data (null for the notice alone) and {@code name} the title when there is no data;
+	 * {@code result} with {@code rsn} says whose card it is, and its title opens {@code wikiPage}.
 	 */
-	JToolTip cellCard(JLabel owner, TooltipData data, int gridCols,
-		String name, @Nullable HiscoreResult result, @Nullable String rsn)
+	ImgTooltip cellCard(JLabel owner, TooltipData data, String name, @Nullable HiscoreResult result, @Nullable String rsn,
+		@Nullable String wikiPage)
 	{
-		ImgTooltip tip = new ImgTooltip(gridCols);
+		ImgTooltip tip = new ImgTooltip();
 		tip.setComponent(owner);
 		tip.setLinks(config.cardLinks());
+		tip.setTitleWikiPage(wikiPage);
 
 		if (!configure(tip, data, itemManager, config.showTooltipKc(), config.showTooltipPb()))
 		{
@@ -417,23 +418,9 @@ public class Cells
 	private JToolTip gridTooltip(JLabel owner, @Nullable TooltipData blue, Supplier<TooltipData> red, String name,
 		@Nullable String wikiPage)
 	{
-		JToolTip tip = cellCard(owner, blue, CardBody.MIN_COLS, name, lookupSession.getHiscoreResult(), lookupSession.getCurrentLookupRsn());
-		linkTitle(tip, wikiPage);
-		return comparison.held(owner, tip, () ->
-		{
-			JToolTip rival = cellCard(owner, red.get(), CardBody.MIN_COLS, name, comparison.getCompareHiscoreResult(),
-				comparison.getCompareRsn());
-			linkTitle(rival, wikiPage);
-			return rival;
-		});
-	}
-
-	private static void linkTitle(JToolTip tip, @Nullable String wikiPage)
-	{
-		if (tip instanceof TitleTooltip)
-		{
-			((TitleTooltip) tip).setTitleWikiPage(wikiPage);
-		}
+		return comparison.held(owner,
+			cellCard(owner, blue, name, lookupSession.getHiscoreResult(), lookupSession.getCurrentLookupRsn(), wikiPage),
+			() -> cellCard(owner, red.get(), name, comparison.getCompareHiscoreResult(), comparison.getCompareRsn(), wikiPage));
 	}
 
 	/** A boss's icon as its cell shows it with kills, never the dimmed one: a rival's Most Killed tile wears it. */
