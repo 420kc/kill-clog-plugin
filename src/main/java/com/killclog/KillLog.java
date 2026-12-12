@@ -3,6 +3,8 @@ package com.killclog;
 import java.util.*;
 import java.util.regex.*;
 import javax.annotation.Nullable;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import net.runelite.api.*;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.config.ConfigManager;
@@ -15,6 +17,7 @@ import net.runelite.client.util.Text;
  * (the raids, the Nightmare) or the players in the instance (Royal Titans, Yama, The Fractured Archive), with the
  * timer and, from a kill that set a new PB, the raid level and kill count. The sync sends it as source "live".
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class KillLog
 {
 	/* package */ static final String KEY_PREFIX = "livepb.";
@@ -58,11 +61,6 @@ final class KillLog
 	private int playersAtTime;
 	// The account the half-seen kill belongs to: another account's message never pairs with it.
 	private long account = -1;
-
-	KillLog(ConfigManager configManager)
-	{
-		this.configManager = configManager;
-	}
 
 	/** A chat message; client thread. */
 	void chat(Client client, ChatMessageType type, String message, int tick)

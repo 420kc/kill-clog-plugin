@@ -2,6 +2,8 @@ package com.killclog;
 
 import java.util.concurrent.*;
 import java.util.function.Supplier;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 
 /**
  * Chooses a player's log across the three sources, for the panel and chat alike: TempleOSRS, RuneProfile and
@@ -31,6 +33,7 @@ final class ClogProviderFanout
 	}
 
 	/** A lookup's log as the wait ends, and again if TempleOSRS answers only after it. */
+	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 	static final class Answers
 	{
 		final CompletableFuture<ClogResult> first;
@@ -41,11 +44,6 @@ final class ClogProviderFanout
 		 */
 		final CompletableFuture<ClogResult> late;
 
-		private Answers(CompletableFuture<ClogResult> first, CompletableFuture<ClogResult> late)
-		{
-			this.first = first;
-			this.late = late;
-		}
 	}
 
 	static Answers answers(boolean isSelf,

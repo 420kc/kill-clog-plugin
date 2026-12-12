@@ -3,6 +3,8 @@ package com.killclog;
 import java.util.*;
 import java.util.regex.*;
 import javax.annotation.Nullable;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import net.runelite.client.config.*;
 
 /**
@@ -24,6 +26,7 @@ final class PersonalBests
 	private static final Map<String, String> ALIASES = CatalogTsv.map(PersonalBests.class, "pb-names.tsv");
 
 	/** Where each lane keeps its times, and what the sync calls the lane. */
+	@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 	private enum Lane
 	{
 		STORE("personalbest", "", PbRecord.Source.STORE),
@@ -35,15 +38,10 @@ final class PersonalBests
 		final String prefix;
 		final PbRecord.Source source;
 
-		Lane(String group, String prefix, PbRecord.Source source)
-		{
-			this.group = group;
-			this.prefix = prefix;
-			this.source = source;
-		}
 	}
 
 	/** One kept time: its lane, the profile and key it sits under (the lane's prefix off), and its team size. */
+	@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 	private static final class Kept
 	{
 		final Lane lane;
@@ -52,14 +50,6 @@ final class PersonalBests
 		final String variant;
 		final double seconds;
 
-		Kept(Lane lane, String profile, String key, String variant, double seconds)
-		{
-			this.lane = lane;
-			this.profile = profile;
-			this.key = key;
-			this.variant = variant;
-			this.seconds = seconds;
-		}
 	}
 
 	// The plain key first, then solo, then team sizes by players: on a tie, the later variant names the time.

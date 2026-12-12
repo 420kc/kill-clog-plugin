@@ -737,16 +737,12 @@ final class PanelStatusRow
 	}
 
 	/** A control's success glow: lit at once, out again on its own after 2.5 s, its icon redrawn each way. */
+	@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 	private static final class Glow
 	{
 		private final Runnable redraw;
 		private Timer timer;
 		private boolean lit;
-
-		Glow(Runnable redraw)
-		{
-			this.redraw = redraw;
-		}
 
 		boolean lit()
 		{

@@ -1,6 +1,8 @@
 package com.killclog;
 
 import java.util.function.*;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 
 /**
  * The killclog.com sync's one slot: one attempt in the air at a time, numbered, until its round trip completes; the
@@ -11,6 +13,7 @@ import java.util.function.*;
  * a newer one's slot.
  * Its own lock, so the final request enqueue and a cancellation have one total order.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class KillclogSyncGate<P>
 {
 	static final int BUSY = -1;
@@ -27,11 +30,6 @@ final class KillclogSyncGate<P>
 	private int inFlightAutomaticEra;
 	private P queued;
 	static final int DELIBERATE = -1;
-
-	KillclogSyncGate(BinaryOperator<P> merge)
-	{
-		this.merge = merge;
-	}
 
 	/** The era now; a push carries the one it was asked in. */
 	synchronized int era()

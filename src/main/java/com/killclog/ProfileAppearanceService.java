@@ -16,6 +16,7 @@ import net.runelite.client.callback.ClientThread;
 /** Publishes the current player's bounded appearance recipe, never image data. */
 @Slf4j
 @Singleton
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE, onConstructor_ = @Inject)
 final class ProfileAppearanceService
 {
 	static final long PUBLISH_RETRY_DELAY_MS = 2250L;
@@ -96,15 +97,6 @@ final class ProfileAppearanceService
 	}
 	private final okhttp3.OkHttpClient httpClient;
 	private final Gson gson;
-
-	@Inject
-	ProfileAppearanceService(Client client, ClientThread clientThread, okhttp3.OkHttpClient httpClient, Gson gson)
-	{
-		this.client = client;
-		this.clientThread = clientThread;
-		this.httpClient = httpClient;
-		this.gson = gson;
-	}
 
 	/**
 	 * Whether a character request still stands, asked at each step; and its final send, made only while it does. The

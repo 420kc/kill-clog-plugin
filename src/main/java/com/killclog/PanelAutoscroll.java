@@ -6,12 +6,15 @@ import java.awt.geom.*;
 import java.util.function.*;
 import javax.swing.*;
 import javax.swing.text.JTextComponent;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 
 /**
  * Middle-button autoscroll over the panel, as browsers do: hold it down and move away from where
  * it went down to scroll, faster the farther, so a flick reaches the top or the bottom; let go to stop. A marker
  * shows the anchor; cards and the hover tint wait until it ends.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class PanelAutoscroll implements AWTEventListener
 {
 	// Inside this many pixels of the anchor nothing moves, so a held button can rest.
@@ -32,14 +35,6 @@ final class PanelAutoscroll implements AWTEventListener
 	PanelAutoscroll(JScrollPane pane, Consumer<MouseEvent> onStart, Runnable onStop)
 	{
 		this(pane, onStart, onStop, PanelAutoscroll::pointerOnScreen);
-	}
-
-	PanelAutoscroll(JScrollPane pane, Consumer<MouseEvent> onStart, Runnable onStop, Supplier<Point> pointer)
-	{
-		this.pane = pane;
-		this.onStart = onStart;
-		this.onStop = onStop;
-		this.pointer = pointer;
 	}
 
 	/** Listens while the panel is showing; the middle button reaches the panel's cells, never the scroll pane. */

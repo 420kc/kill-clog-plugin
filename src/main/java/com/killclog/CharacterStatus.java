@@ -1,10 +1,14 @@
 package com.killclog;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+
 /**
  * What a character publish tells the panel. The meaning travels as the value
  * and the words live only here, so rewording a status never changes what
  * the panel does with it.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 enum CharacterStatus
 {
 	/** Withdraws the character's message. */
@@ -26,12 +30,6 @@ enum CharacterStatus
 	final String text;
 	/** How the row shows it; null for the three that withdraw or complete instead. */
 	final StatusMessage.Kind kind;
-
-	CharacterStatus(String text, StatusMessage.Kind kind)
-	{
-		this.text = text;
-		this.kind = kind;
-	}
 
 	static CharacterStatus terminal(ProfileAppearanceService.Outcome outcome)
 	{
