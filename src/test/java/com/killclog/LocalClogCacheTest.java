@@ -3,7 +3,12 @@ package com.killclog;
 import com.google.gson.Gson;
 import java.io.File;
 import java.time.Instant;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
+import java.nio.file.StandardWatchEventKinds;
+import java.nio.file.WatchEvent;
+import java.nio.file.WatchKey;
+import java.nio.file.WatchService;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -1703,22 +1708,42 @@ public class LocalClogCacheTest
 	}
 
 	/**
-	 * Waits for the debounced save on the store's own thread to write the account's file anew; its contents. Generous:
-	 * a loaded gate (compile, checkstyle and every test at once) once kept a 0.5 s debounce past 5 s.
+	 * Waits for the debounced save on the store's own thread to put the account's file in place anew; its contents. It
+	 * reads the file only once the folder says the file was replaced, never on a timer: on Windows a read of the file
+	 * makes the save's replace fail, and the save tries again 5 s later, then 10 s, so reading every 25 ms once ran
+	 * this wait past 15 s.
 	 */
 	private static String awaitSaved(File dir, String before) throws Exception
 	{
 		long until = System.currentTimeMillis() + 15000;
 		File own = ownFile(dir, HASH);
-		while (true)
+		try (WatchService watch = FileSystems.getDefault().newWatchService())
 		{
-			String now = own.isFile() ? Files.readString(own.toPath()) : null;
-			if (now != null && !now.equals(before))
+			own.getParentFile().toPath().register(watch, StandardWatchEventKinds.ENTRY_CREATE,
+				StandardWatchEventKinds.ENTRY_MODIFY);
+			// A save that landed before the watch began shows in this first read; one after it, in an event.
+			boolean replaced = true;
+			while (true)
 			{
-				return now;
+				String now = replaced && own.isFile() ? Files.readString(own.toPath()) : null;
+				if (now != null && !now.equals(before))
+				{
+					return now;
+				}
+				long left = until - System.currentTimeMillis();
+				assertTrue("the save landed within 15 s", left > 0);
+				WatchKey key = watch.poll(left, TimeUnit.MILLISECONDS);
+				replaced = false;
+				if (key != null)
+				{
+					// The save writes a temporary file beside it first: only an event for the account's file itself.
+					for (WatchEvent<?> event : key.pollEvents())
+					{
+						replaced |= own.getName().equals(String.valueOf(event.context()));
+					}
+					key.reset();
+				}
 			}
-			assertTrue("the save landed within 15 s", System.currentTimeMillis() < until);
-			Thread.sleep(25);
 		}
 	}
 }
