@@ -603,7 +603,8 @@ final class CardBody
 	private static final int CAPTION_GAP = 1;
 	static final int GRID_GAP = 4;
 	static final int GRID_CELL = GRID_SPRITE + GRID_GAP;
-	static final int GRID_WINDOW = span(WINDOW / GRID_CELL);
+	// Written out, not span(): killclog.com's parity check reads this sum to match its own grid window.
+	static final int GRID_WINDOW = WINDOW / GRID_CELL * GRID_CELL - GRID_GAP;
 
 	/**
 	 * Full-size item sprites from the left of at least {@code minCols} columns, or as many more as the card's
