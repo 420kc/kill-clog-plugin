@@ -58,4 +58,49 @@ public class JsonTest
 		assertEquals(-1, Json.number(ROW.get("nil")), 0);
 		assertEquals(-1, Json.number(null), 0);
 	}
+
+	@Test
+	public void aFlagIsTrueOnlyWhenItReadsTrue()
+	{
+		JsonObject reply = new Gson().fromJson(
+			"{\"yes\":true,\"no\":false,\"word\":\"true\",\"one\":1,\"nil\":null,\"obj\":{},\"arr\":[true]}", JsonObject.class);
+		assertTrue(Json.flag(reply, "yes"));
+		assertTrue("a string that says true, as Gson reads it", Json.flag(reply, "word"));
+		for (String field : new String[]{"no", "one", "nil", "obj", "arr", "missing"})
+		{
+			assertFalse(field, Json.flag(reply, field));
+		}
+		assertFalse(Json.flag(null, "yes"));
+	}
+
+	@Test
+	public void aReplyThatDoesNotReadAsAnObjectIsNoAnswer()
+	{
+		Gson gson = new Gson();
+		assertEquals(2, Json.intField(Json.root(gson, "{\"a\":2}"), "a"));
+		for (String body : new String[]{null, "", "not json", "[1,2]", "5", "\"text\"", "{\"a\":"})
+		{
+			assertNull(String.valueOf(body), Json.root(gson, body));
+		}
+	}
+
+	@Test
+	public void aSyncRetryWaitsWhatTheServerAdvisesFromOneToThirtySecondsAndTwoWithoutANumber()
+	{
+		SyncService service = new SyncService(new okhttp3.OkHttpClient(), new Gson());
+		String[][] cases = {
+			{"{\"retry_after_seconds\":5}", "5"},
+			{"{\"retry_after_seconds\":0}", "1"},
+			{"{\"retry_after_seconds\":0.5}", "1"},
+			{"{\"retry_after_seconds\":600}", "30"},
+			{"{\"retry_after_seconds\":-3}", "2"},
+			{"{\"retry_after_seconds\":\"5\"}", "2"},
+			{"{}", "2"},
+			{"not json", "2"},
+			{null, "2"}};
+		for (String[] c : cases)
+		{
+			assertEquals(String.valueOf(c[0]), Integer.parseInt(c[1]), (int) TestViews.call(service, "parseRetryAfterSeconds", c[0]));
+		}
+	}
 }
