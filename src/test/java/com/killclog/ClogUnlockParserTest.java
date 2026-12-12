@@ -72,6 +72,25 @@ public class ClogUnlockParserTest
 	}
 
 	@Test
+	public void aCountInTheGamesColorMacroReadsAsInAColorTag()
+	{
+		// A lap count in the macro as RuneLite's own tests have it since 8/30; the game still writes counts with the tag.
+		ClogUnlockParser.KillContext lap = ClogUnlockParser.parseKillCount(
+			"Your Prifddinas Agility Course lap count is: @mes_hl_red@2</col>.");
+		assertNotNull(lap);
+		assertEquals("Prifddinas Agility Course", lap.boss);
+		assertEquals(2, lap.kc);
+
+		ClogUnlockParser.KillContext raid = ClogUnlockParser.parseKillCount(
+			"Your completed @mes_hl_red@Chambers of Xeric</col> count is: @mes_hl_red@1,234</col>.");
+		assertNotNull(raid);
+		assertEquals("Chambers of Xeric", raid.boss);
+		assertEquals(1234, raid.kc);
+
+		assertNull(ClogUnlockParser.parseKillCount("Your Maggot King kill count is: 421</col>."));
+	}
+
+	@Test
 	public void testIgnoresOtherClanBroadcasts()
 	{
 		assertNull(ClogUnlockParser.parseClanBroadcast(

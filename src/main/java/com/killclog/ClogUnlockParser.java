@@ -21,12 +21,14 @@ final class ClogUnlockParser
 	private static final Pattern CLAN_BROADCAST_UNLOCK = Pattern.compile(
 		"^(.+?) received a new collection log item: (.+?)(?: \\((\\d+)/(\\d+)\\))?$");
 
-	// The game's kill-count message, in RuneLite's own pattern: kills, harvests, laps, completions, successes and
-	// "subdued", with their color tags. Each boss's latest one says which kill an item arrived on (LiveClogSync).
+	// The game's kill-count message, after RuneLite's own pattern: kills, harvests, laps, completions, successes and
+	// "subdued", with their color tags or the lowercase color macros the game began writing in some lines
+	// (@mes_hl_red@), before the boss's name too so none is left in it. Each boss's latest one says which kill an item
+	// arrived on (LiveClogSync).
 	private static final Pattern KILLCOUNT_MESSAGE = Pattern.compile(
-		"Your (?<pre>completion count for |subdued |completed )?(?:<col=[0-9a-f]{6}>)?(?<boss>.+?)(?:</col>)? "
+		"Your (?<pre>completion count for |subdued |completed )?(?:<col=[0-9a-f]{6}>|@[a-z_]+@)?(?<boss>.+?)(?:</col>)? "
 			+ "(?<post>(?:(?:kill|harvest|lap|completion|success|Total Ticket) )?(?:count )?)is: ?"
-			+ "<col=[0-9a-f]{6}>(?<kc>[0-9,]+)</col>");
+			+ "(?:<col=[0-9a-f]{6}>|@[a-z_]+@)(?<kc>[0-9,]+)</col>");
 
 	@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 	static final class KillContext
