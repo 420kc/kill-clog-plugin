@@ -591,14 +591,9 @@ public class KillClogPanel extends PluginPanel
 	/** Redirect the search bar action to the comparison controller when in compare entry mode. */
 	private void doCompareLookupFromSearchBar()
 	{
-		String player = searchBar.getText().trim();
-		if (player.isEmpty())
+		String player = typedName(null);
+		if (player == null)
 		{
-			return;
-		}
-		if (!RsnInputPolicy.isValid(player))
-		{
-			showInvalidName();
 			return;
 		}
 		// The spinner goes up before the lookup: a same-player compare resolves at once and fires onComparisonEnter,
@@ -781,23 +776,35 @@ public class KillClogPanel extends PluginPanel
 
 	public void doLookup()
 	{
+		String player = typedName("Enter RSN");
+		if (player != null)
+		{
+			lookupSession.start(player, localRsn, localAccountType);
+		}
+	}
+
+	/**
+	 * The name in the search bar, trimmed, or null: an empty bar says {@code emptyStatus} when there is one, and a name
+	 * the game can't hold empties the bar and says so. Every lookup and comparison reads its name here.
+	 */
+	@Nullable
+	private String typedName(@Nullable String emptyStatus)
+	{
 		String player = searchBar.getText().trim();
 		if (player.isEmpty())
 		{
-			setSearchStatus("Enter RSN", KillClogColors.TEXT_DIM);
-			return;
+			if (emptyStatus != null)
+			{
+				setSearchStatus(emptyStatus, KillClogColors.TEXT_DIM);
+			}
+			return null;
 		}
 		if (!RsnInputPolicy.isValid(player))
 		{
-			showInvalidName();
-			return;
+			clearSearch(SearchMessages.INVALID_NAME, KillClogColors.NOT_FOUND);
+			return null;
 		}
-		lookupSession.start(player, localRsn, localAccountType);
-	}
-
-	private void showInvalidName()
-	{
-		clearSearch(SearchMessages.INVALID_NAME, KillClogColors.NOT_FOUND);
+		return player;
 	}
 
 	/** The search box empties, its icon back to the magnifier, and the status line says why. */

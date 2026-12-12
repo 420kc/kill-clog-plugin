@@ -254,24 +254,18 @@ public class ComparisonController
 
 	/**
 	 * Look up a rival: their hiscore, log and Combat Achievements, each stamped so a newer lookup's answers win, with
-	 * every step told to the listener. {@code player} is the name typed in the search bar; {@code localRsn} is the
-	 * player logged in, for the search line's wording about yourself; {@code localAccountType} is RuneLite's own type
-	 * for them, worn when the rival is you.
+	 * every step told to the listener. {@code redPlayer} is the name typed in the search bar, already trimmed and
+	 * valid; {@code localRsn} is the player logged in, for the search line's wording about yourself;
+	 * {@code localAccountType} is RuneLite's own type for them, worn when the rival is you.
 	 */
-	public void doCompareLookup(String player, @Nullable String localRsn, @Nullable AccountType localAccountType)
+	public void doCompareLookup(String redPlayer, @Nullable String localRsn, @Nullable AccountType localAccountType)
 	{
-		final String redPlayer = player.trim();
-		// A new comparison takes the place of one still in flight: its stamp goes stale.
-		if (!RsnInputPolicy.isValid(redPlayer))
-		{
-			return;
-		}
-
 		if (lookupSession.getHiscoreResult() == null)
 		{
 			return;
 		}
 
+		// A new comparison takes the place of one still in flight: its stamp goes stale.
 		final int thisLookup = fanout.begin();
 		String blueName = listener.playerName().getText().trim();
 		boolean blueIsSelf = RsnInputPolicy.sameName(localRsn, blueName);
