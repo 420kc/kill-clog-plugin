@@ -153,6 +153,7 @@ final class SearchRowController
 			}
 		});
 
+		// The row's hover comes from the listener installed through the whole row above, this label included.
 		compareLabel.addMouseListener(new MouseAdapter()
 		{
 			@Override
@@ -165,7 +166,6 @@ final class SearchRowController
 			public void mouseEntered(MouseEvent e)
 			{
 				compareIconHover = true;
-				setSearchRowHover(true);
 				refreshIcon();
 			}
 
@@ -174,13 +174,6 @@ final class SearchRowController
 			{
 				compareIconHover = false;
 				refreshIcon();
-				SwingUtilities.invokeLater(() ->
-				{
-					if (!isMouseInsideSearchRow())
-					{
-						setSearchRowHover(false);
-					}
-				});
 			}
 		});
 	}
@@ -220,7 +213,7 @@ final class SearchRowController
 		{
 			return;
 		}
-		if (compareEntryMode || comparisonMode.getAsBoolean() || compareLookupInFlight.getAsBoolean())
+		if (busy())
 		{
 			exitEntry();
 		}
@@ -232,10 +225,16 @@ final class SearchRowController
 
 	void exitIfActive()
 	{
-		if (compareEntryMode || comparisonMode.getAsBoolean() || compareLookupInFlight.getAsBoolean())
+		if (busy())
 		{
 			exitEntry();
 		}
+	}
+
+	/** Comparing in any way: typing a rival's name, a comparison on screen, or one being looked up. */
+	private boolean busy()
+	{
+		return compareEntryMode || comparisonMode.getAsBoolean() || compareLookupInFlight.getAsBoolean();
 	}
 
 	void onComparisonExit()
