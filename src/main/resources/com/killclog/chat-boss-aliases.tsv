@@ -100,3 +100,155 @@ calv	Cal'varion
 calli	Callisto
 art	Artio
 spin	Spindel
+# RuneLite's own shorthand for its !kc and !pb lookups (ChatCommandsPlugin.longBossName), so a name RuneLite takes
+# opens its page here too: a team size, mode or awakened fight opens its boss.
+tzhaar fight cave	TzTok-Jad
+dusk	Grotesque Guardians
+dawn	Grotesque Guardians
+gargs	Grotesque Guardians
+ggs	Grotesque Guardians
+vene	Venenatis
+saradomin	Commander Zilyana
+zily	Commander Zilyana
+zamorak	K'ril Tsutsaroth
+armadyl	Kree'Arra
+bando	General Graardor
+xeric	Chambers of Xeric
+chambers	Chambers of Xeric
+olm	Chambers of Xeric
+cox 1	Chambers of Xeric
+cox solo	Chambers of Xeric
+cox 2	Chambers of Xeric
+cox duo	Chambers of Xeric
+cox 3	Chambers of Xeric
+cox 4	Chambers of Xeric
+cox 5	Chambers of Xeric
+cox 6	Chambers of Xeric
+cox 7	Chambers of Xeric
+cox 8	Chambers of Xeric
+cox 9	Chambers of Xeric
+cox 10	Chambers of Xeric
+cox 11-15	Chambers of Xeric
+cox 11	Chambers of Xeric
+cox 12	Chambers of Xeric
+cox 13	Chambers of Xeric
+cox 14	Chambers of Xeric
+cox 15	Chambers of Xeric
+cox 16-23	Chambers of Xeric
+cox 16	Chambers of Xeric
+cox 17	Chambers of Xeric
+cox 18	Chambers of Xeric
+cox 19	Chambers of Xeric
+cox 20	Chambers of Xeric
+cox 21	Chambers of Xeric
+cox 22	Chambers of Xeric
+cox 23	Chambers of Xeric
+cox 24	Chambers of Xeric
+cox cm	Chambers of Xeric: Challenge Mode
+xeric cm	Chambers of Xeric: Challenge Mode
+chambers cm	Chambers of Xeric: Challenge Mode
+olm cm	Chambers of Xeric: Challenge Mode
+raids cm	Chambers of Xeric: Challenge Mode
+cox cm 1	Chambers of Xeric: Challenge Mode
+cox cm solo	Chambers of Xeric: Challenge Mode
+cox cm 2	Chambers of Xeric: Challenge Mode
+cox cm duo	Chambers of Xeric: Challenge Mode
+cox cm 3	Chambers of Xeric: Challenge Mode
+cox cm 4	Chambers of Xeric: Challenge Mode
+cox cm 5	Chambers of Xeric: Challenge Mode
+cox cm 6	Chambers of Xeric: Challenge Mode
+cox cm 7	Chambers of Xeric: Challenge Mode
+cox cm 8	Chambers of Xeric: Challenge Mode
+cox cm 9	Chambers of Xeric: Challenge Mode
+cox cm 10	Chambers of Xeric: Challenge Mode
+cox cm 11-15	Chambers of Xeric: Challenge Mode
+cox cm 11	Chambers of Xeric: Challenge Mode
+cox cm 12	Chambers of Xeric: Challenge Mode
+cox cm 13	Chambers of Xeric: Challenge Mode
+cox cm 14	Chambers of Xeric: Challenge Mode
+cox cm 15	Chambers of Xeric: Challenge Mode
+cox cm 16-23	Chambers of Xeric: Challenge Mode
+cox cm 16	Chambers of Xeric: Challenge Mode
+cox cm 17	Chambers of Xeric: Challenge Mode
+cox cm 18	Chambers of Xeric: Challenge Mode
+cox cm 19	Chambers of Xeric: Challenge Mode
+cox cm 20	Chambers of Xeric: Challenge Mode
+cox cm 21	Chambers of Xeric: Challenge Mode
+cox cm 22	Chambers of Xeric: Challenge Mode
+cox cm 23	Chambers of Xeric: Challenge Mode
+cox cm 24	Chambers of Xeric: Challenge Mode
+theatre	Theatre of Blood
+verzik	Theatre of Blood
+verzik vitur	Theatre of Blood
+raids 2	Theatre of Blood
+tob 1	Theatre of Blood
+tob solo	Theatre of Blood
+tob 2	Theatre of Blood
+tob duo	Theatre of Blood
+tob 3	Theatre of Blood
+tob 4	Theatre of Blood
+tob 5	Theatre of Blood
+tob cm	Theatre of Blood: Hard Mode
+tob hm	Theatre of Blood: Hard Mode
+tob hard mode	Theatre of Blood: Hard Mode
+tob hard	Theatre of Blood: Hard Mode
+hmt 1	Theatre of Blood: Hard Mode
+hmt solo	Theatre of Blood: Hard Mode
+hmt 2	Theatre of Blood: Hard Mode
+hmt duo	Theatre of Blood: Hard Mode
+hmt 3	Theatre of Blood: Hard Mode
+hmt 4	Theatre of Blood: Hard Mode
+hmt 5	Theatre of Blood: Hard Mode
+amascut	Tombs of Amascut
+warden	Tombs of Amascut
+wardens	Tombs of Amascut
+raids 3	Tombs of Amascut
+toa 1	Tombs of Amascut
+toa solo	Tombs of Amascut
+toa 2	Tombs of Amascut
+toa duo	Tombs of Amascut
+toa 3	Tombs of Amascut
+toa 4	Tombs of Amascut
+toa 5	Tombs of Amascut
+toa 6	Tombs of Amascut
+toa 7	Tombs of Amascut
+toa 8	Tombs of Amascut
+tombs of amascut - expert	Tombs of Amascut: Expert Mode
+toa expert mode	Tombs of Amascut: Expert Mode
+toa expert 1	Tombs of Amascut: Expert Mode
+toa expert solo	Tombs of Amascut: Expert Mode
+toa expert 2	Tombs of Amascut: Expert Mode
+toa expert duo	Tombs of Amascut: Expert Mode
+toa expert 3	Tombs of Amascut: Expert Mode
+toa expert 4	Tombs of Amascut: Expert Mode
+toa expert 5	Tombs of Amascut: Expert Mode
+toa expert 6	Tombs of Amascut: Expert Mode
+toa expert 7	Tombs of Amascut: Expert Mode
+toa expert 8	Tombs of Amascut: Expert Mode
+gaunt	The Gauntlet
+cgaunt	The Corrupted Gauntlet
+cgauntlet	The Corrupted Gauntlet
+tnm	Nightmare
+nmare	Nightmare
+phosanis	Phosani's Nightmare
+phosani nm	Phosani's Nightmare
+phosani nightmare	Phosani's Nightmare
+fishingtodt	Tempoross
+fishtodt	Tempoross
+phantom	Phantom Muspah
+pm	Phantom Muspah
+wisp	The Whisperer
+leviathan awakened	The Leviathan
+the leviathan awakened	The Leviathan
+levi awakened	The Leviathan
+duke sucellus awakened	Duke Sucellus
+duke awakened	Duke Sucellus
+whisperer awakened	The Whisperer
+the whisperer awakened	The Whisperer
+whisp awakened	The Whisperer
+wisp awakened	The Whisperer
+vardorvis awakened	Vardorvis
+vard awakened	Vardorvis
+perilous moon	Lunar Chests
+colo	Sol Heredit
+dom	Doom of Mokhaiotl

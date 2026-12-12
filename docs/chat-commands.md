@@ -60,53 +60,53 @@ This chart lists the 127 catalog pages. Newly added game pages also resolve by f
 | `barrows chests` | `barrows` |
 | `beginner treasure trails` | `beg clues`, `beginner`, `beginner clue`, `beginner clues`, `beginners`, `begs`, `clue beg`, `clue beginner`, `clues beg`, `clues beginner` |
 | `boat paints` | `paints` |
-| `brimhaven agility arena` | `agility arena`, `brimhaven` |
+| `brimhaven agility arena` | `agility arena`, `brimhaven`, `brimhaven agility` |
 | `brutus` | Full name |
 | `bryophyta` | `bryo` |
 | `callisto and artio` | `art`, `artio`, `calli`, `callisto` |
 | `camdozaal` | Full name |
 | `castle wars` | `cw` |
 | `cerberus` | `cerb` |
-| `chambers of xeric` | `chambers of xeric challenge mode`, `cm`, `cox`, `raids` |
+| `chambers of xeric` | `chambers`, `chambers cm`, `chambers of xeric challenge mode`, `cm`, `cox`, `cox 1`, `cox 10`, `cox 11`, `cox 11 15`, `cox 12`, `cox 13`, `cox 14`, `cox 15`, `cox 16`, `cox 16 23`, `cox 17`, `cox 18`, `cox 19`, `cox 2`, `cox 20`, `cox 21`, `cox 22`, `cox 23`, `cox 24`, `cox 3`, `cox 4`, `cox 5`, `cox 6`, `cox 7`, `cox 8`, `cox 9`, `cox cm`, `cox cm 1`, `cox cm 10`, `cox cm 11`, `cox cm 11 15`, `cox cm 12`, `cox cm 13`, `cox cm 14`, `cox cm 15`, `cox cm 16`, `cox cm 16 23`, `cox cm 17`, `cox cm 18`, `cox cm 19`, `cox cm 2`, `cox cm 20`, `cox cm 21`, `cox cm 22`, `cox cm 23`, `cox cm 24`, `cox cm 3`, `cox cm 4`, `cox cm 5`, `cox cm 6`, `cox cm 7`, `cox cm 8`, `cox cm 9`, `cox cm duo`, `cox cm solo`, `cox duo`, `cox solo`, `olm`, `olm cm`, `raids`, `raids cm`, `xeric`, `xeric cm` |
 | `champions challenge` | `champion's challenge`, `champions` |
 | `chaos druids` | Full name |
 | `chaos elemental` | `chaos ele`, `ele` |
 | `chaos fanatic` | `chaos fan`, `fan` |
 | `chompy bird hunting` | `chompies`, `chompy` |
-| `colossal wyrm agility` | `wyrm agility` |
-| `commander zilyana` | `sara`, `zilyana` |
+| `colossal wyrm agility` | `colossal advanced`, `colossal basic`, `colossal wyrm advanced`, `colossal wyrm basic`, `cwaac`, `cwbac`, `waac`, `wbac`, `wyrm advanced`, `wyrm agility`, `wyrm basic`, `wyrma`, `wyrmadvanced`, `wyrmb`, `wyrmbasic` |
+| `commander zilyana` | `sara`, `saradomin`, `zily`, `zilyana` |
 | `corporeal beast` | `corp` |
 | `crazy archaeologist` | `crazy arch` |
 | `creature creation` | Full name |
 | `cyclopes` | `defenders` |
 | `dagannoth kings` | `dag kings`, `dagannoth prime`, `dagannoth rex`, `dagannoth supreme`, `dks`, `prime`, `rex`, `supreme` |
 | `deranged archaeologist` | `deranged arch` |
-| `doom of mokhaiotl` | `doom`, `mokhaiotl` |
-| `duke sucellus` | `duke` |
+| `doom of mokhaiotl` | `dom`, `doom`, `mokhaiotl` |
+| `duke sucellus` | `duke`, `duke awakened`, `duke sucellus awakened` |
 | `easy treasure trails` | `clue easy`, `clues easy`, `easies`, `easy`, `easy clue`, `easy clues` |
 | `elite treasure trails` | `clue elite`, `clues elite`, `elite`, `elite clue`, `elite clues`, `elites` |
 | `fishing trawler` | `trawler` |
 | `forestry` | Full name |
-| `fortis colosseum` | `colosseum`, `sol`, `sol heredit` |
+| `fortis colosseum` | `colo`, `colo glory`, `colosseum`, `glory`, `sol`, `sol heredit` |
 | `fossil island notes` | `fossil notes` |
-| `general graardor` | `bandos`, `graardor` |
+| `general graardor` | `bando`, `bandos`, `graardor` |
 | `giant mole` | `mole` |
 | `giants foundry` | `foundry`, `giant's foundry` |
 | `gilded` | Full name |
 | `gloughs experiments` | `demonic gorillas`, `demonics`, `glough` |
 | `gnome restaurant` | `gnome delivery`, `gnome delivery service` |
-| `grotesque guardians` | `gg`, `grotesque` |
-| `guardians of the rift` | `gotr`, `rift` |
-| `hallowed sepulchre` | `hs`, `sepulchre` |
+| `grotesque guardians` | `dawn`, `dusk`, `gargs`, `gg`, `ggs`, `grotesque` |
+| `guardians of the rift` | `gotr`, `rift`, `rifts closed`, `runetodt` |
+| `hallowed sepulchre` | `ghc`, `hs`, `hs 1`, `hs 2`, `hs 3`, `hs 4`, `hs 5`, `hs1`, `hs2`, `hs3`, `hs4`, `hs5`, `sepulchre` |
 | `hard treasure trails` | `clue hard`, `clues hard`, `hard`, `hard clue`, `hard clues`, `hards` |
 | `hespori` | `hesp` |
 | `hueycoatl` | `huey`, `the hueycoatl` |
-| `hunter guild` | `hunter rumours`, `rumors`, `rumours` |
+| `hunter guild` | `hunter contract`, `hunter contracts`, `hunter rumours`, `hunter task`, `hunter tasks`, `hunterrumour`, `rumors`, `rumour`, `rumours` |
 | `kalphite queen` | `kq` |
 | `king black dragon` | `kbd` |
 | `kraken` | `krak` |
-| `kree arra` | `arma`, `kree`, `kreearra` |
-| `kril tsutsaroth` | `kril`, `zammy` |
+| `kree arra` | `arma`, `armadyl`, `kree`, `kreearra` |
+| `kril tsutsaroth` | `kril`, `zammy`, `zamorak` |
 | `last man standing` | `lms` |
 | `lost schematics` | `schematics` |
 | `maggot king` | `maggot`, `mk` |
@@ -118,19 +118,19 @@ This chart lists the 127 catalog pages. Newly added game pages also resolve by f
 | `mimic` | Full name |
 | `miscellaneous` | `misc` |
 | `monkey backpacks` | `monkeys` |
-| `moons of peril` | `lunar`, `lunar chests`, `moons`, `perilous`, `perilous moons` |
+| `moons of peril` | `lunar`, `lunar chests`, `moons`, `perilous`, `perilous moon`, `perilous moons` |
 | `motherlode mine` | `mlm` |
 | `my notes` | Full name |
 | `nex` | Full name |
 | `obor` | Full name |
 | `ocean encounters` | `ocean` |
 | `pest control` | `pc` |
-| `phantom muspah` | `muspah` |
+| `phantom muspah` | `muspah`, `phantom`, `pm` |
 | `prison of r un` | `prison`, `prison of raeun`, `raeun` |
 | `random events` | `events`, `random` |
 | `revenants` | `revs` |
 | `rogues den` | `rogues` |
-| `rooftop agility` | `rooftops` |
+| `rooftop agility` | `al kharid`, `al kharid agility`, `alkharid`, `alkharid agility`, `ardougne`, `ardougne agility`, `ardy`, `ardy agility`, `ardy rooftop`, `canifis`, `canifis agility`, `draynor`, `draynor agility`, `falador`, `falador agility`, `fally`, `fally agility`, `pollnivneach`, `pollnivneach agility`, `rellekka`, `rellekka agility`, `rooftops`, `seers`, `seers agility`, `seers village`, `seers village agility`, `varrock`, `varrock agility` |
 | `royal titans` | `the royal titans`, `titans` |
 | `sailing miscellaneous` | `sailing misc` |
 | `sarachnis` | `sara mage` |
@@ -148,27 +148,27 @@ This chart lists the 127 catalog pages. Newly added game pages also resolve by f
 | `slayer` | Full name |
 | `soul wars` | `sw` |
 | `temple trekking` | `trekking` |
-| `tempoross` | `tempo` |
-| `the fight caves` | `fight caves`, `jad`, `tztok jad` |
+| `tempoross` | `fishingtodt`, `fishtodt`, `tempo` |
+| `the fight caves` | `fight caves`, `jad`, `tzhaar fight cave`, `tztok jad` |
 | `the fractured archive` | `archive`, `tfa` |
-| `the gauntlet` | `cg`, `corrupted gauntlet`, `gauntlet`, `the corrupted gauntlet` |
+| `the gauntlet` | `cg`, `cgaunt`, `cgauntlet`, `corrupted gauntlet`, `gaunt`, `gauntlet`, `the corrupted gauntlet` |
 | `the inferno` | `inferno`, `tzkal zuk`, `zuk` |
-| `the leviathan` | `levi`, `leviathan` |
+| `the leviathan` | `levi`, `levi awakened`, `leviathan`, `leviathan awakened`, `the leviathan awakened` |
 | `the mad angel` | `angel`, `mad angel` |
-| `the nightmare` | `nightmare`, `nm`, `phosani`, `phosanis nightmare`, `pnm` |
-| `the whisperer` | `whisp`, `whisperer` |
-| `theatre of blood` | `hmt`, `theatre of blood hard mode`, `tob` |
+| `the nightmare` | `nightmare`, `nm`, `nmare`, `phosani`, `phosani nightmare`, `phosani nm`, `phosanis`, `phosanis nightmare`, `pnm`, `tnm` |
+| `the whisperer` | `the whisperer awakened`, `whisp`, `whisp awakened`, `whisperer`, `whisperer awakened`, `wisp`, `wisp awakened` |
+| `theatre of blood` | `hmt`, `hmt 1`, `hmt 2`, `hmt 3`, `hmt 4`, `hmt 5`, `hmt duo`, `hmt solo`, `raids 2`, `theatre`, `theatre of blood hard mode`, `theatre of blood: entry mode`, `theatre of blood: story mode`, `tob`, `tob 1`, `tob 2`, `tob 3`, `tob 4`, `tob 5`, `tob cm`, `tob duo`, `tob em`, `tob entry`, `tob entry mode`, `tob hard`, `tob hard mode`, `tob hm`, `tob sm`, `tob solo`, `tob story`, `tob story mode`, `verzik`, `verzik vitur` |
 | `thermonuclear smoke devil` | `smoke devil`, `thermy` |
 | `third age` | `3a`, `3rd age` |
 | `tithe farm` | `tithe` |
-| `tombs of amascut` | `expert`, `toa`, `toa expert`, `tombs`, `tombs of amascut expert mode` |
+| `tombs of amascut` | `amascut`, `expert`, `raids 3`, `toa`, `toa 1`, `toa 2`, `toa 3`, `toa 4`, `toa 5`, `toa 6`, `toa 7`, `toa 8`, `toa duo`, `toa entry`, `toa entry 1`, `toa entry 2`, `toa entry 3`, `toa entry 4`, `toa entry 5`, `toa entry 6`, `toa entry 7`, `toa entry 8`, `toa entry duo`, `toa entry mode`, `toa entry solo`, `toa expert`, `toa expert 1`, `toa expert 2`, `toa expert 3`, `toa expert 4`, `toa expert 5`, `toa expert 6`, `toa expert 7`, `toa expert 8`, `toa expert duo`, `toa expert mode`, `toa expert solo`, `toa solo`, `tombs`, `tombs of amascut - entry`, `tombs of amascut expert`, `tombs of amascut expert mode`, `warden`, `wardens` |
 | `tormented demons` | `tds` |
 | `trouble brewing` | `trouble` |
 | `tzhaar` | `tzhaar city` |
 | `vale totems` | `totems` |
-| `vardorvis` | `vard` |
+| `vardorvis` | `vard`, `vard awakened`, `vardorvis awakened` |
 | `venators` | Full name |
-| `venenatis and spindel` | `spin`, `spindel`, `ven`, `venenatis`, `venom` |
+| `venenatis and spindel` | `spin`, `spindel`, `ven`, `vene`, `venenatis`, `venom` |
 | `vetion and calvarion` | `calv`, `calvarion`, `vet`, `vetion` |
 | `volcanic mine` | `vm` |
 | `vorkath` | `vork`, `vorky` |

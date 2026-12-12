@@ -85,3 +85,89 @@ hard	hard_treasure_trails
 elite	elite_treasure_trails
 master	master_treasure_trails
 abyssal	abyssal_sire
+# RuneLite's own shorthand for its !kc and !pb lookups (ChatCommandsPlugin.longBossName) that opens a page rather than
+# a boss: an entry mode, a Hallowed Sepulchre floor, an agility course or rooftop, a minigame.
+theatre of blood: story mode	theatre_of_blood
+tob sm	theatre_of_blood
+tob story mode	theatre_of_blood
+tob story	theatre_of_blood
+theatre of blood: entry mode	theatre_of_blood
+tob em	theatre_of_blood
+tob entry mode	theatre_of_blood
+tob entry	theatre_of_blood
+toa entry	tombs_of_amascut
+tombs of amascut - entry	tombs_of_amascut
+toa entry mode	tombs_of_amascut
+toa entry 1	tombs_of_amascut
+toa entry solo	tombs_of_amascut
+toa entry 2	tombs_of_amascut
+toa entry duo	tombs_of_amascut
+toa entry 3	tombs_of_amascut
+toa entry 4	tombs_of_amascut
+toa entry 5	tombs_of_amascut
+toa entry 6	tombs_of_amascut
+toa entry 7	tombs_of_amascut
+toa entry 8	tombs_of_amascut
+ghc	hallowed_sepulchre
+hs1	hallowed_sepulchre
+hs 1	hallowed_sepulchre
+hs2	hallowed_sepulchre
+hs 2	hallowed_sepulchre
+hs3	hallowed_sepulchre
+hs 3	hallowed_sepulchre
+hs4	hallowed_sepulchre
+hs 4	hallowed_sepulchre
+hs5	hallowed_sepulchre
+hs 5	hallowed_sepulchre
+wbac	colossal_wyrm_agility
+cwbac	colossal_wyrm_agility
+wyrmb	colossal_wyrm_agility
+wyrmbasic	colossal_wyrm_agility
+wyrm basic	colossal_wyrm_agility
+colossal basic	colossal_wyrm_agility
+colossal wyrm basic	colossal_wyrm_agility
+waac	colossal_wyrm_agility
+cwaac	colossal_wyrm_agility
+wyrma	colossal_wyrm_agility
+wyrmadvanced	colossal_wyrm_agility
+wyrm advanced	colossal_wyrm_agility
+colossal advanced	colossal_wyrm_agility
+colossal wyrm advanced	colossal_wyrm_agility
+draynor	rooftop_agility
+draynor agility	rooftop_agility
+al kharid	rooftop_agility
+al kharid agility	rooftop_agility
+alkharid	rooftop_agility
+alkharid agility	rooftop_agility
+varrock	rooftop_agility
+varrock agility	rooftop_agility
+canifis	rooftop_agility
+canifis agility	rooftop_agility
+fally	rooftop_agility
+fally agility	rooftop_agility
+falador	rooftop_agility
+falador agility	rooftop_agility
+seers	rooftop_agility
+seers agility	rooftop_agility
+seers village	rooftop_agility
+seers village agility	rooftop_agility
+pollnivneach	rooftop_agility
+pollnivneach agility	rooftop_agility
+rellekka	rooftop_agility
+rellekka agility	rooftop_agility
+ardy	rooftop_agility
+ardy agility	rooftop_agility
+ardy rooftop	rooftop_agility
+ardougne	rooftop_agility
+ardougne agility	rooftop_agility
+brimhaven agility	brimhaven_agility_arena
+runetodt	guardians_of_the_rift
+rifts closed	guardians_of_the_rift
+hunterrumour	hunter_guild
+hunter contract	hunter_guild
+hunter contracts	hunter_guild
+hunter tasks	hunter_guild
+hunter task	hunter_guild
+rumour	hunter_guild
+glory	fortis_colosseum
+colo glory	fortis_colosseum
