@@ -148,10 +148,10 @@ public class SkillsTooltipTest
 		assertEquals("half the track, the share of max's XP", Math.round(track * share), fill[2]);
 		assertEquals("3 px tall", CardBody.BAR_HEIGHT, fill[3]);
 		assertEquals(share, SkillsTooltip.maxShare(SkillsTooltip.xpToMax(withXp(xp))), 1e-12);
-		// Straight under To max's number, with Efficient Hours after it.
+		// Straight under To max's number, 4 px of room between, with Efficient Hours after it.
 		int number = TestViews.lowestRowAbove(card, NativeTooltip.valueColor, fill[1]);
 		org.junit.Assert.assertTrue("the bar sits just under To max, " + (fill[1] - number) + " px below it",
-			number > 0 && fill[1] - number <= 8);
+			number > 0 && fill[1] - number <= 10);
 		org.junit.Assert.assertTrue("Efficient Hours comes after the bar",
 			TestViews.lowestRowAbove(card, NativeTooltip.labelColor, card.getHeight()) > fill[1]);
 	}

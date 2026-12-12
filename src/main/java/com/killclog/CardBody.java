@@ -198,9 +198,9 @@ final class CardBody
 			: line(label, left >= 0 ? TitleTooltip.grouped(left) : TitleTooltip.MISSING)).add(bar(share, color)).asPart();
 	}
 
-	// A bar's height and the room above it; its track is the card's ground darkened, whatever its color.
+	// A bar's height and the room above and below it; its track is the card's ground darkened, whatever its color.
 	static final int BAR_HEIGHT = 3;
-	private static final int BAR_ABOVE = 2;
+	private static final int BAR_SPACE = 4;
 	private static final Color BAR_TRACK = new Color(0, 0, 0, 140);
 
 	/**
@@ -209,13 +209,13 @@ final class CardBody
 	 */
 	static Part bar(double share, Color fill)
 	{
-		return row(BAR_ABOVE + BAR_HEIGHT + 1, c -> 0, (c, y) ->
+		return row(BAR_SPACE + BAR_HEIGHT + BAR_SPACE, c -> 0, (c, y) ->
 		{
 			int width = c.w - 2 * c.inset();
 			c.g.setColor(BAR_TRACK);
-			c.g.fillRect(c.inset(), y + BAR_ABOVE, width, BAR_HEIGHT);
+			c.g.fillRect(c.inset(), y + BAR_SPACE, width, BAR_HEIGHT);
 			c.g.setColor(fill);
-			c.g.fillRect(c.inset(), y + BAR_ABOVE, (int) Math.round(width * Math.max(0, Math.min(1, share))), BAR_HEIGHT);
+			c.g.fillRect(c.inset(), y + BAR_SPACE, (int) Math.round(width * Math.max(0, Math.min(1, share))), BAR_HEIGHT);
 		});
 	}
 

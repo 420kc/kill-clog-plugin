@@ -27,10 +27,10 @@ public class SkillTooltipTest
 		assertEquals("as long as the way through the level", Math.round(track * way), fill[2]);
 		assertEquals("3 px tall", CardBody.BAR_HEIGHT, fill[3]);
 		assertEquals("no green while the level isn't maxed", 0, TestViews.longestRun(card, TitleTooltip.CLOG_GREEN)[2]);
-		// Straight under the last stat line: XP to Level's label is the lowest one, and the bar just under it.
+		// Straight under the last stat line, 4 px of room between: XP to Level's label is the lowest one, the bar under it.
 		int label = TestViews.lowestRowAbove(card, NativeTooltip.labelColor, fill[1]);
 		assertTrue("the bar sits just under XP to Level, " + (fill[1] - label) + " px below it",
-			label > 0 && fill[1] - label <= 8);
+			label > 0 && fill[1] - label <= 10);
 		assertEquals("no label under the bar", label, TestViews.lowestRowAbove(card, NativeTooltip.labelColor,
 			card.getHeight()));
 	}
