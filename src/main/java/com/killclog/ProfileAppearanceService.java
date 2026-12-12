@@ -285,7 +285,8 @@ final class ProfileAppearanceService
 			}
 			return result.thenCompose(response ->
 			{
-				JsonObject json = parse(response.body);
+				// A reply that is not JSON is no reply, and no success check passes on one.
+				JsonObject json = Json.root(gson, response.body);
 				return response.code == -2 ? completed(Outcome.CANCELLED)
 					: isDryRun(response, json) ? CompletableFuture.completedFuture(new PublishResult(Outcome.DISABLED,
 						"Character publishing is temporarily unavailable. Try again later."))
@@ -338,23 +339,6 @@ final class ProfileAppearanceService
 	{
 		retryHold = new RetryHold(attempt.accountHash, System.currentTimeMillis() + seconds * 1000L, result);
 		return CompletableFuture.completedFuture(result);
-	}
-
-	private JsonObject parse(@Nullable String body)
-	{
-		if (body == null || body.isBlank())
-		{
-			return null;
-		}
-		try
-		{
-			return gson.fromJson(body, JsonObject.class);
-		}
-		catch (RuntimeException e)
-		{
-			// A reply that is not JSON is no reply, and no success check passes on one.
-			return null;
-		}
 	}
 
 	private static boolean isDryRun(HttpUtil.HttpResult response, @Nullable JsonObject json)

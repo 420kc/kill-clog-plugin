@@ -282,56 +282,25 @@ class SyncService
 
 	private int parseRetryAfterSeconds(String body)
 	{
-		try
-		{
-			JsonObject obj = gson.fromJson(body, JsonObject.class);
-			if (obj != null && obj.has("retry_after_seconds"))
-			{
-				int seconds = obj.get("retry_after_seconds").getAsInt();
-				// Bounded: the server advises, the client decides.
-				return Math.max(1, Math.min(seconds, 30));
-			}
-		}
-		catch (RuntimeException e)
-		{
-			// fall through to the default
-		}
-		return 2;
+		double seconds = Json.number(Json.get(Json.root(gson, body), "retry_after_seconds"));
+		// Bounded: the server advises, the client decides; no number advised waits 2.
+		return seconds < 0 ? 2 : Math.max(1, Math.min((int) seconds, 30));
 	}
 
 	private void rememberStructureHash(String body)
 	{
-		try
+		// A reply without it changes nothing.
+		String hash = Json.stringField(Json.root(gson, body), "clog_structure_hash");
+		if (hash != null)
 		{
-			JsonObject obj = body != null ? gson.fromJson(body, JsonObject.class) : null;
-			String hash = Json.stringField(obj, "clog_structure_hash");
-			if (hash != null)
-			{
-				serverStructureHash = hash;
-			}
-		}
-		catch (RuntimeException e)
-		{
-			// a reply without it changes nothing
+			serverStructureHash = hash;
 		}
 	}
 
 	private boolean responseSaysDryRun(String body)
 	{
-		if (body == null || body.isEmpty())
-		{
-			return false;
-		}
-		try
-		{
-			JsonObject obj = gson.fromJson(body, JsonObject.class);
-			return Json.flag(obj, "dry_run");
-		}
-		catch (RuntimeException e)
-		{
-			// The server took the sync (this is a 2xx reply), so a body that does not read is no dry run: the sync counts as saved.
-			return false;
-		}
+		// The server took the sync (this is a 2xx reply), so a body that does not read is no dry run: the sync counts as saved.
+		return Json.flag(Json.root(gson, body), "dry_run");
 	}
 
 	/**

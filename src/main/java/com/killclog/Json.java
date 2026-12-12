@@ -16,6 +16,23 @@ final class Json
 	{
 	}
 
+	/**
+	 * A reply's JSON object, or null for anything else (no body, text that is not JSON, another shape), never a throw:
+	 * a reply that does not read is no answer.
+	 */
+	@Nullable
+	static JsonObject root(Gson gson, @Nullable String text)
+	{
+		try
+		{
+			return object(gson.fromJson(text != null ? text : "", JsonElement.class));
+		}
+		catch (RuntimeException e)
+		{
+			return null;
+		}
+	}
+
 	@Nullable
 	static JsonElement get(@Nullable JsonObject object, String field)
 	{
