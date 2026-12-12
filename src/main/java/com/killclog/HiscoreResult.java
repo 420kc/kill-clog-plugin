@@ -13,8 +13,10 @@ import lombok.*;
 public class HiscoreResult
 {
 	/** No ranks, and none known: what a projection shows when its leaderboard is missing. */
-	private static final HiscoreResult NO_RANKS = new HiscoreResult(null, HiscoreTable.STANDARD, Map.of(), Map.of(),
-		Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), 0, -1, 0, -1, false, false, null, null);
+	// Empty maps that answer a null name as missing (-1), as a row without ranks always has; Map.of() would throw.
+	private static final HiscoreResult NO_RANKS = new HiscoreResult(null, HiscoreTable.STANDARD, Collections.emptyMap(),
+		Collections.emptyMap(), Collections.emptyMap(), Collections.emptyMap(), Collections.emptyMap(),
+		Collections.emptyMap(), Collections.emptyMap(), 0, -1, 0, -1, false, false, null, null);
 
 	@Getter
 	private final AccountType accountType;
