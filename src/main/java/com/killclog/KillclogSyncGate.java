@@ -1,8 +1,7 @@
 package com.killclog;
 
 import java.util.function.*;
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
+import lombok.*;
 
 /**
  * The killclog.com sync's one slot: one attempt in the air at a time, numbered, until its round trip completes; the

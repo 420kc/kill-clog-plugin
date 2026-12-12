@@ -3,8 +3,7 @@ package com.killclog;
 import java.util.*;
 import java.util.regex.*;
 import javax.annotation.Nullable;
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
+import lombok.*;
 import net.runelite.client.config.*;
 
 /**

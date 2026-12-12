@@ -2,8 +2,7 @@ package com.killclog;
 
 import java.util.concurrent.*;
 import java.util.function.Supplier;
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
+import lombok.*;
 
 /**
  * Chooses a player's log across the three sources, for the panel and chat alike: TempleOSRS, RuneProfile and

@@ -6,8 +6,7 @@ import java.awt.geom.*;
 import java.util.function.*;
 import javax.swing.*;
 import javax.swing.text.JTextComponent;
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
+import lombok.*;
 
 /**
  * Middle-button autoscroll over the panel, as browsers do: hold it down and move away from where
