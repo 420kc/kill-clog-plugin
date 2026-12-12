@@ -52,7 +52,7 @@ final class ClogUnlockParser
 		try
 		{
 			int kc = Integer.parseInt(m.group("kc").replace(",", ""));
-			String boss = Text.removeTags(m.group("boss")).replace((char) 160, ' ').trim();
+			String boss = plain(m.group("boss"));
 			return boss.isEmpty() || kc <= 0 ? null : new KillContext(boss, kc);
 		}
 		catch (NumberFormatException ignored)
@@ -82,18 +82,14 @@ final class ClogUnlockParser
 			return null;
 		}
 
-		String cleaned = Text.removeTags(message).replace((char) 160, ' ').trim();
+		String cleaned = plain(message);
 		Matcher m = CLAN_BROADCAST_UNLOCK.matcher(cleaned);
 		if (!m.matches())
 		{
 			return null;
 		}
 
-		String itemName = m.group(2).trim();
-		while (itemName.endsWith("."))
-		{
-			itemName = itemName.substring(0, itemName.length() - 1).trim();
-		}
+		String itemName = withoutFullStops(m.group(2));
 		if (itemName.isEmpty())
 		{
 			return null;
@@ -123,7 +119,7 @@ final class ClogUnlockParser
 			return null;
 		}
 
-		String cleaned = Text.removeTags(message).replace((char) 160, ' ').trim();
+		String cleaned = plain(message);
 		String lower = cleaned.toLowerCase(Locale.ROOT);
 		String prefix = COLLECTION_LOG_UNLOCK_PREFIX.toLowerCase(Locale.ROOT);
 		int prefixIndex = lower.indexOf(prefix);
@@ -132,11 +128,7 @@ final class ClogUnlockParser
 			return null;
 		}
 
-		String itemName = cleaned.substring(prefixIndex + COLLECTION_LOG_UNLOCK_PREFIX.length()).trim();
-		while (itemName.endsWith("."))
-		{
-			itemName = itemName.substring(0, itemName.length() - 1).trim();
-		}
+		String itemName = withoutFullStops(cleaned.substring(prefixIndex + COLLECTION_LOG_UNLOCK_PREFIX.length()));
 		return itemName.isEmpty() ? null : itemName;
 	}
 
@@ -146,10 +138,24 @@ final class ClogUnlockParser
 		{
 			return "";
 		}
-		return Text.removeTags(itemName)
-			.replace((char) 160, ' ')
-			.trim()
+		return plain(itemName)
 			.toLowerCase(Locale.ROOT)
 			.replaceAll("\\s+", " ");
+	}
+
+	/** A chat line as read: no tags, a non-breaking space as a space, trimmed. */
+	private static String plain(String text)
+	{
+		return Text.removeTags(text).replace((char) 160, ' ').trim();
+	}
+
+	private static String withoutFullStops(String itemName)
+	{
+		String name = itemName.trim();
+		while (name.endsWith("."))
+		{
+			name = name.substring(0, name.length() - 1).trim();
+		}
+		return name;
 	}
 }
