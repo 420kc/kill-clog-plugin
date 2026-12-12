@@ -564,7 +564,7 @@ public class PvmSummaryTooltipTest
 		Point cox = firstRaid(tip);
 		move(tip, cox.x + 10, cox.y + 10);
 		assertEquals("Twisted Bow", tip.getHeaderHoverLineText());
-		assertEquals(-1, (int) TestViews.field(tip.itemHover, "hoveredItemId"));
+		assertEquals(-1, tip.itemHover.hoveredItemId());
 	}
 
 	private static PvmSummaryTooltip pvmCard(CombatAchievementResult ca)

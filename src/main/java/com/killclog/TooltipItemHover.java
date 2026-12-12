@@ -16,10 +16,8 @@ final class TooltipItemHover
 {
 	private final JComponent component;
 	private List<HitBox> hitBoxes = Collections.emptyList();
-	private int hoveredItemId = -1;
-	private int hoveredSection = -1;
-	private boolean hoveredObtained;
-	private String hoveredItemName;
+	@Nullable
+	private HitBox hovered;
 	// Where the mouse last was over the card, so a scroll can hover what now sits under it.
 	private int lastX = -1;
 	private int lastY = -1;
@@ -53,30 +51,27 @@ final class TooltipItemHover
 
 	void clear()
 	{
-		if (hoveredItemId != -1 || hoveredItemName != null || hoveredSection != -1)
+		if (hovered != null)
 		{
-			hoveredItemId = -1;
-			hoveredItemName = null;
-			hoveredSection = -1;
-			hoveredObtained = false;
+			hovered = null;
 			component.repaint();
 		}
 	}
 
 	String hoveredItemName()
 	{
-		return hoveredItemName;
+		return hovered != null ? hovered.itemName : null;
 	}
 
 	int hoveredItemId()
 	{
-		return hoveredItemId;
+		return hovered != null ? hovered.itemId : -1;
 	}
 
 	/** Whether the mouse is on the named box of this section. */
 	boolean hovers(int section, String name)
 	{
-		return hoveredSection == section && name.equals(hoveredItemName);
+		return hovered != null && hovered.section == section && name.equals(hovered.itemName);
 	}
 
 	/**
@@ -91,7 +86,7 @@ final class TooltipItemHover
 	/** Whether the hovered thing is held: an item the player has, a tier reached, a source that supplied the log. */
 	boolean hoveredItemObtained()
 	{
-		return hoveredObtained;
+		return hovered != null && hovered.obtained;
 	}
 
 	private void install()
@@ -128,9 +123,9 @@ final class TooltipItemHover
 					closeTooltip();
 					e.consume();
 				}
-				else if (links.opens(e) && e.getButton() == MouseEvent.BUTTON1 && hoveredItemId > 0)
+				else if (links.opens(e) && e.getButton() == MouseEvent.BUTTON1 && hoveredItemId() > 0)
 				{
-					TooltipItemLink.openWiki(hoveredItemId);
+					TooltipItemLink.openWiki(hoveredItemId());
 					closeTooltip();
 					e.consume();
 				}
@@ -151,19 +146,12 @@ final class TooltipItemHover
 		lastX = mx;
 		lastY = my;
 		HitBox hitBox = findHitBox(mx, my);
-		int nextId = hitBox != null ? hitBox.itemId : -1;
-		int nextSection = hitBox != null ? hitBox.section : -1;
-		boolean nextObtained = hitBox != null && hitBox.obtained;
-		if (nextId == hoveredItemId && nextSection == hoveredSection
-			&& nextObtained == hoveredObtained
-			&& Objects.equals(hitBox != null ? hitBox.itemName : null, hoveredItemName))
+		// A repaint lays the boxes down anew: the same thing under the mouse is no new hover.
+		if (hitBox == hovered || hitBox != null && hitBox.sameThing(hovered))
 		{
 			return;
 		}
-		hoveredItemId = nextId;
-		hoveredItemName = hitBox != null ? hitBox.itemName : null;
-		hoveredSection = nextSection;
-		hoveredObtained = nextObtained;
+		hovered = hitBox;
 		component.repaint();
 	}
 
@@ -212,6 +200,13 @@ final class TooltipItemHover
 			this.bounds = bounds;
 			this.obtained = obtained;
 			this.url = url;
+		}
+
+		/** The same thing to hover as {@code other}: its section, item, name and held state, wherever its box sits. */
+		boolean sameThing(@Nullable HitBox other)
+		{
+			return other != null && section == other.section && itemId == other.itemId && obtained == other.obtained
+				&& Objects.equals(itemName, other.itemName);
 		}
 
 		/** The part of this box a window shows, or null when it shows none of it; a source keeps its page. */
