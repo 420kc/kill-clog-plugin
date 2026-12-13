@@ -748,8 +748,8 @@ public class PvmSummaryTooltipTest
 
 		BufferedImage looked = render(painted(card()));
 		Point scored = raidTiles(looked).get(0);
-		// 5, where the game's Collection Log overview starts a tile's name.
-		assertEquals("a looked-up tile's name keeps its place", 5,
+		// 3 below the frame's top, where the game's Collection Log overview starts a tile's name.
+		assertEquals("a looked-up tile's name keeps its place", 3,
 			firstRow(looked, scored, rgb -> rgb == NativeTooltip.labelColor.getRGB()) - scored.y);
 	}
 
@@ -1101,7 +1101,7 @@ public class PvmSummaryTooltipTest
 		}
 		assertTrue("the logs' bar draws", changed > 0);
 
-		// A 20 px icon's top sits 6 px into the 32 px slot that starts 19 px down the tile, as the overview's item does.
+		// A 20 px icon's top sits 6 px into the 32 px slot that starts 17 px down the tile, as the overview's item does.
 		PvmSummaryTooltip icon = card();
 		BufferedImage red = new BufferedImage(20, 20, BufferedImage.TYPE_INT_ARGB);
 		java.awt.Graphics2D g = red.createGraphics();
@@ -1120,6 +1120,6 @@ public class PvmSummaryTooltipTest
 				top = y - most.y;
 			}
 		}
-		assertEquals(19 + 6, top);
+		assertEquals(17 + 6, top);
 	}
 }

@@ -36,19 +36,20 @@ final class GameTile
 	private static final BufferedImage PAGE_FRAME = ImageUtil.loadImageResource(GameTile.class, "game-tile-frame-page.png");
 	// The name and the count both in the game's regular font.
 	private static final Font FONT = FontManager.getRunescapeFont();
-	// The overview centres its name on a 12 px line 5 down, which in the game's font starts its letters 2 above that
-	// line, and starts its count 52 down; drawn from these tops, each letter lands on the game's own row.
-	private static final int NAME_TOP = 3;
+	// The overview hangs its name, item and count from a row 2 px above its frame. Drawn in the game's font from these
+	// tops, measured from the frame's top, every glyph lands on the overview's own row: a capital from 3, the count's
+	// slash from 50.
+	private static final int NAME_TOP = 1;
 	// A tile with no count or bar under its sprite (a raid before any lookup) spaces evenly, as much room above its name
 	// as between the name and the sprite: the name this far down and the sprite's middle at BARE_MIDDLE, as
 	// killclog.com spaces it.
 	private static final int BARE_NAME_TOP = 10;
 	private static final int BARE_MIDDLE = 50;
-	private static final int SPRITE_TOP = 19;
-	private static final int COUNT_TOP = 52;
+	private static final int SPRITE_TOP = 17;
+	private static final int COUNT_TOP = 50;
 	private static final int SPRITE_SLOT = 32;
-	// The overview's bar: 15 under its count's top (67 down), 7 tall and 9 in from each side, its four parts sharing
-	// their borders.
+	// The overview's bar: 15 under its count's top (65 down), 7 tall, 9 in from the left and 8 from the right, its four
+	// parts sharing their borders.
 	private static final int BAR_PARTS = 4;
 	private static final int BAR_UNDER_COUNT = 15;
 	private static final int BAR_HEIGHT = 7;
