@@ -179,7 +179,7 @@ final class ClogPages
 			total[i] = data != null ? data.totalItems : items.size();
 		}
 		Map<String, int[]> progress = clog == null || index == null ? Collections.emptyMap()
-			: index.tabProgress(clog, ClogHelper.sumClogTotals(clog, index::canonicalItemId));
+			: index.tabProgress(clog);
 
 		ClogTabTooltip card = new ClogTabTooltip();
 		card.setComponent(owner);

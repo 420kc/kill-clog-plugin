@@ -260,6 +260,12 @@ final class ClogIndex
 		return s != null ? s.categoryNames.get(key) : null;
 	}
 
+	/** Each tab's progress on {@code clog}, its totals counted on the game's own items. */
+	Map<String, int[]> tabProgress(ClogResult clog)
+	{
+		return tabProgress(clog, ClogHelper.sumClogTotals(clog, this::canonicalItemId));
+	}
+
 	/**
 	 * A player's progress per collection-log tab, in game order. Slots come from
 	 * the game's own catalog, so every provider is measured against the same log,

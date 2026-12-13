@@ -93,23 +93,6 @@ public class ClogSummaryTooltip extends TitleTooltip
 		tier = ClogHelper.tierIndex(obtained, totalSlots);
 	}
 
-	/**
-	 * The rank at the right of the Obtained line, as a skill's XP sits at its log's; set after the line, or on its own
-	 * line when there's none.
-	 */
-	@Override
-	public void setRank(int rank)
-	{
-		if (hasSubtitle())
-		{
-			setSubtitleRight("Rank: ", rankText(rank, true));
-		}
-		else
-		{
-			super.setRank(rank);
-		}
-	}
-
 	/** Progress per collection-log tab, in the game's tab order, each with its tile's item. */
 	void setTabs(Map<String, int[]> tabs, @Nullable ItemManager itemManager)
 	{

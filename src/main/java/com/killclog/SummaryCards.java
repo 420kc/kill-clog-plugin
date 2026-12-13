@@ -162,7 +162,7 @@ final class SummaryCards
 		}
 		if (hiscore != null && hiscore.isRankDataAvailable())
 		{
-			tip.setRank(hiscore.getActivityRank(HiscoreSkill.COLLECTIONS_LOGGED.getName()));
+			tip.setRankBeside(hiscore.getActivityRank(HiscoreSkill.COLLECTIONS_LOGGED.getName()));
 		}
 		return tip;
 	}
@@ -235,7 +235,7 @@ final class SummaryCards
 		tip.setSlayer(hiscore, clog);
 		if (clog != null && clogIndex != null)
 		{
-			tip.setBossesLog(clogIndex.tabProgress(clog, totals(clog)).get("Bosses"));
+			tip.setBossesLog(clogIndex.tabProgress(clog).get("Bosses"));
 		}
 		tip.setMegarares(PanelData.RAIDS.stream()
 			.mapToInt(raid -> LookupQueries.getClogItemCount(clog, raid.getPage(), raid.getMegarare())).toArray(), itemManager);

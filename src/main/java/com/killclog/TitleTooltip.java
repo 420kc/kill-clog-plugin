@@ -211,9 +211,20 @@ public abstract class TitleTooltip extends NativeTooltip
 		subtitleRight = null;
 	}
 
-	boolean hasSubtitle()
+	/**
+	 * A summary card's rank, at the right of its Obtained line as a skill's XP sits at its log's; set after the line,
+	 * and on its own line when there's none.
+	 */
+	void setRankBeside(int rank)
 	{
-		return subtitle != null;
+		if (subtitle != null)
+		{
+			setSubtitleRight("Rank: ", rankText(rank, true));
+		}
+		else
+		{
+			setRank(rank);
+		}
 	}
 
 	void setSubtitleRight(String label, String value)

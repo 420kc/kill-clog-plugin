@@ -122,7 +122,7 @@ public class ClogSummaryTooltipTest
 		// As a skill card's log and XP: the Obtained line under the title in the log's colors, the rank at its right.
 		java.awt.Font small = FontManager.getRunescapeSmallFont();
 		ClogSummaryTooltip tip = card(1150, 1700);
-		tip.setRank(1829);
+		tip.setRankBeside(1829);
 		BufferedImage image = paint(tip);
 		Point label = TestViews.textAt(image, "Obtained: ", small, NativeTooltip.labelColor);
 		Point count = TestViews.textAt(image, "1150/1700", small, new Color(YELLOW));
@@ -136,7 +136,7 @@ public class ClogSummaryTooltipTest
 		// No total to show, the rank keeps its own line.
 		ClogSummaryTooltip bare = new ClogSummaryTooltip();
 		bare.setTitle("Collection Log");
-		bare.setRank(1829);
+		bare.setRankBeside(1829);
 		assertNotNull(TestViews.textAt(paint(bare), "1,829", small, NativeTooltip.valueColor));
 	}
 
