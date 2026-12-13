@@ -91,6 +91,17 @@ public class ClogUnlockParserTest
 	}
 
 	@Test
+	public void aLineWithNoCountWordsIsNoKillCount()
+	{
+		// A random event's reward, as RuneLite's testReward has it, and a streak in the macro: no boss, no kill.
+		assertNull(ClogUnlockParser.parseKillCount("Your reward is: <col=ff0000>1</col> x <col=ff0000>Kebab</col>."));
+		assertNull(ClogUnlockParser.parseKillCount("Your current streak is: @mes_hl_red@3</col>."));
+		// A count word, or a completion before the name, still reads.
+		assertNotNull(ClogUnlockParser.parseKillCount("Your Barrows chest count is: <col=ff0000>12</col>."));
+		assertNotNull(ClogUnlockParser.parseKillCount("Your subdued <col=ff0000>Wintertodt</col> count is: <col=ff0000>5</col>."));
+	}
+
+	@Test
 	public void testIgnoresOtherClanBroadcasts()
 	{
 		assertNull(ClogUnlockParser.parseClanBroadcast(

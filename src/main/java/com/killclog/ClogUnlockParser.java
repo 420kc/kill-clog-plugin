@@ -49,6 +49,12 @@ final class ClogUnlockParser
 		{
 			return null;
 		}
+		// A line with no count words is no kill count ("Your reward is: 1 x Kebab", a random event's), as RuneLite reads
+		// it too.
+		if (m.group("pre") == null && m.group("post").isEmpty())
+		{
+			return null;
+		}
 		try
 		{
 			int kc = Integer.parseInt(m.group("kc").replace(",", ""));
