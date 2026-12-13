@@ -23,7 +23,9 @@ final class GameTile
 	static final int HEIGHT = 81;
 	static final int GAP = 7;
 	static final int COLS = 3;
-	static final int PAGE_WIDTH = (COLS * WIDTH + (COLS - 1) * GAP - GAP) / 2;
+	// Three tiles' row. Two wider tiles fill it too, so a card's rows end together: 138 wide, 8 apart.
+	static final int ROW = COLS * WIDTH + (COLS - 1) * GAP;
+	static final int PAGE_WIDTH = (ROW - GAP) / 2;
 	static final int PAGE_HEIGHT = 62;
 	private static final int PAGE_COUNT_TOP = 34;
 	private static final int NAME_LINE = 13;
@@ -160,14 +162,15 @@ final class GameTile
 	private static CardBody.Part grid(List<Tile> tiles, int cols, int w, int h)
 	{
 		int rows = CardBody.rows(tiles.size(), cols);
-		int width = Math.min(tiles.size(), cols) * (w + GAP) - GAP;
+		int step = (ROW - w) / (cols - 1);
+		int width = (Math.min(tiles.size(), cols) - 1) * step + w;
 		return CardBody.part(c -> width, c -> rows * (h + GAP) - GAP, (c, y) ->
 		{
 			int left = (c.w - width) / 2;
 			for (int i = 0; i < tiles.size(); i++)
 			{
 				Tile tile = tiles.get(i);
-				Rectangle box = new Rectangle(left + i % cols * (w + GAP), y + i / cols * (h + GAP), w, h);
+				Rectangle box = new Rectangle(left + i % cols * step, y + i / cols * (h + GAP), w, h);
 				paint(c, box, tile, tile.opens != null && c.card.tiles.opens(c, box, tile.opens));
 				if (tile.itemName != null)
 				{
