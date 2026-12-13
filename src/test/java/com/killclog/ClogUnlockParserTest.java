@@ -99,6 +99,11 @@ public class ClogUnlockParserTest
 		// A count word, or a completion before the name, still reads.
 		assertNotNull(ClogUnlockParser.parseKillCount("Your Barrows chest count is: <col=ff0000>12</col>."));
 		assertNotNull(ClogUnlockParser.parseKillCount("Your subdued <col=ff0000>Wintertodt</col> count is: <col=ff0000>5</col>."));
+		// A completion before the name with no count word after it, as RuneLite's own fixture has it.
+		ClogUnlockParser.KillContext challenge = ClogUnlockParser.parseKillCount(
+			"Your completion count for TzHaar-Ket-Rak's First Challenge is: <col=ff0000>3</col>.");
+		assertNotNull(challenge);
+		assertEquals("TzHaar-Ket-Rak's First Challenge", challenge.boss);
 	}
 
 	@Test
@@ -108,6 +113,10 @@ public class ClogUnlockParserTest
 		assertEquals("Dragon pickaxe",
 			ClogUnlockParser.parseItemName("New item added to your collection log: @mes_hl_red@Dragon pickaxe</col>"));
 		assertEquals("dragon pickaxe", ClogUnlockParser.normalizeItemName("@mes_hl_red@Dragon  pickaxe</col>"));
+		// Every macro goes, digits in its name too, and an @ that opens none stays.
+		assertEquals("Dragon pickaxe",
+			ClogUnlockParser.parseItemName("New item added to your collection log: @gr1@Dragon @mes_hl_red@pickaxe</col>"));
+		assertEquals("me@there you@here", ClogUnlockParser.parseItemName("New item added to your collection log: me@there you@here"));
 	}
 
 	@Test

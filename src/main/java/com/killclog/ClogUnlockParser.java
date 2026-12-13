@@ -25,12 +25,15 @@ final class ClogUnlockParser
 	// "subdued", with their color tags or the lowercase color macros the game began writing in some lines
 	// (@mes_hl_red@), before the boss's name too so none is left in it. Each boss's latest one says which kill an item
 	// arrived on (LiveClogSync).
+	private static final String MACRO = "@[a-z0-9_]+@";
 	private static final Pattern KILLCOUNT_MESSAGE = Pattern.compile(
-		"Your (?<pre>completion count for |subdued |completed )?(?:<col=[0-9a-f]{6}>|@[a-z_]+@)?(?<boss>.+?)(?:</col>)? "
+		"Your (?<pre>completion count for |subdued |completed )?(?:<col=[0-9a-f]{6}>|" + MACRO + ")?(?<boss>.+?)(?:</col>)? "
 			+ "(?<post>(?:(?:kill|harvest|lap|completion|success|Total Ticket) )?(?:count )?)is: ?"
-			+ "(?:<col=[0-9a-f]{6}>|@[a-z_]+@)(?<kc>[0-9,]+)</col>");
+			+ "(?:<col=[0-9a-f]{6}>|" + MACRO + ")(?<kc>[0-9,]+)</col>");
 
-	private static final Pattern COLOR_MACRO = Pattern.compile("@[a-z_]+@");
+	// The game's color macros, its names in lowercase, digits and underscores (@mes_hl_red@, @gr1@), which RuneLite's tag
+	// stripping leaves in a line. KillLog strips them with this too.
+	static final Pattern COLOR_MACRO = Pattern.compile(MACRO);
 
 	@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 	static final class KillContext

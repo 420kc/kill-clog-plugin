@@ -75,7 +75,7 @@ final class KillLog
 			reset();
 			account = you;
 		}
-		String text = Text.removeTags(message.replace("<br>", " ")).replaceAll("@[a-z_]+@", "");
+		String text = ClogUnlockParser.COLOR_MACRO.matcher(Text.removeTags(message.replace("<br>", " "))).replaceAll("");
 		// A raid's total time counts its waiting too; the challenge time in the message before it is the record. The
 		// Fractured Archive's total is its record, as RuneLite keeps it.
 		Matcher duration = DURATION.matcher(text);
