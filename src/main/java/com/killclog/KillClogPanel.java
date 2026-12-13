@@ -1117,6 +1117,11 @@ public class KillClogPanel extends PluginPanel
 		searchTextField.addKeyListener(autocompleter);
 	}
 
+	void setCaTasks(CaTasks caTasks)
+	{
+		summaryCards.setCaTasks(caTasks);
+	}
+
 	public void setClogIndex(ClogIndex clogIndex)
 	{
 		summaryCards.setClogIndex(clogIndex);

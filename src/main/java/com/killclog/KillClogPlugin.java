@@ -174,6 +174,8 @@ public class KillClogPlugin extends Plugin
 	private final Queue<Runnable> unlocks = new ConcurrentLinkedQueue<>();
 	private final ClogWalk clogWalk = new ClogWalk();
 	private final LocalCaReader localCaReader = new LocalCaReader();
+	// Every Combat Achievement task as the game lists it, read at login.
+	private final CaTasks caTasks = new CaTasks();
 	@Inject
 	private CaCatalog caCatalog;
 	private final ClogLookupMenu lookupMenu = new ClogLookupMenu();
@@ -221,6 +223,7 @@ public class KillClogPlugin extends Plugin
 		}
 		panel.setNameAutocompleter(nameAutocompleter);
 		panel.setClogIndex(clogIndex);
+		panel.setCaTasks(caTasks);
 		playerClans = new PlayerClans(client, chatIconManager, runeProfileService, world::mainSettled, config::shareClan);
 		panel.setClans(playerClans);
 		syncService.setClans(playerClans);
@@ -349,6 +352,7 @@ public class KillClogPlugin extends Plugin
 		GimBadgeLoader.load(client);
 		clogIndex.ensureParsed(client, itemManager);
 		caCatalog.capture(client);
+		caTasks.ensureParsed(client);
 		sessionState.requestAutoLookup(config.autoLookupOnLogin());
 		lookupMenu.warnIfPlayerMenuSlotUnavailable(client, config, chatNotifier, menuManager);
 		reconcileClogTotalsFromVarps();

@@ -39,6 +39,10 @@ final class SummaryCards
 	@Setter
 	@Nullable
 	private PlayerClans clans;
+	// The game's Combat Achievement tasks once read.
+	@Setter
+	@Nullable
+	private CaTasks caTasks;
 
 	/**
 	 * The Player Summary, or both players' side by side while comparing, the blue side under its comparison name; held
@@ -196,7 +200,9 @@ final class SummaryCards
 		tip.setCombatIcon(Cells.icon(owner));
 		tip.setLinks(links.get());
 		// The Combat Achievements tier's reward leads the gear row, the capes after it.
-		tip.setCombatAchievements(CombatAchievementResult.shown(ca, clog != null ? clog.getSyncedCa() : null), itemManager);
+		CombatAchievementResult shownCa = CombatAchievementResult.shown(ca, clog != null ? clog.getSyncedCa() : null);
+		tip.setCombatAchievements(shownCa, itemManager);
+		caTile(owner, tip, shownCa != null ? shownCa.getTaskVarps() : null);
 		// Dizana's max cape takes the plain max cape's place, as the infernal max cape does; beside an infernal max
 		// cape, both show.
 		int quiver = LookupQueries.quiverItemId(hiscore, clog);
@@ -259,6 +265,38 @@ final class SummaryCards
 		tip.setOnOpenPage((press, page) ->
 			tooltipController.openInPlace(owner, press, clogPages.page(owner, page), "< Combat Profile"));
 		return tip;
+	}
+
+	/** The Tasks tile, once the game's tasks are read and a source says which are done; it opens them by boss. */
+	private void caTile(JLabel owner, PvmSummaryTooltip tip, @Nullable int[] varps)
+	{
+		CaTasks tasks = caTasks;
+		if (tasks == null || varps == null || tasks.monsters().isEmpty())
+		{
+			return;
+		}
+		CaTooltip all = caCard(owner, tasks, varps);
+		tip.setCaTasks(all.counts(),
+			press -> tooltipController.openInPlace(owner, press, caCard(owner, tasks, varps), "< Combat Profile"));
+	}
+
+	/** Every boss's tasks, as tiles; a boss opens its own, leading back here. */
+	private CaTooltip caCard(JLabel owner, CaTasks tasks, int[] varps)
+	{
+		CaTooltip card = new CaTooltip();
+		card.setComponent(owner);
+		card.setTasks(tasks.monsters(), varps);
+		card.setOnOpenMonster((press, i) ->
+		{
+			CaTooltip one = new CaTooltip();
+			one.setComponent(owner);
+			one.setTasks(tasks.monsters(), varps);
+			one.showMonster(tasks.monsters().get(i));
+			tooltipController.pinTooltipFromPress(owner, (JPanel) owner.getParent(), press,
+				TitleTooltip.withBack(one, "< Combat Achievements", back -> tooltipController.openInPlace(owner, back,
+					caCard(owner, tasks, varps), "< Combat Profile")));
+		});
+		return card;
 	}
 
 	JToolTip buildSkills(JLabel owner)
