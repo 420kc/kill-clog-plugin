@@ -28,6 +28,8 @@ final class GameTile
 	static final int PAGE_WIDTH = (ROW - GAP) / 2;
 	static final int PAGE_HEIGHT = 62;
 	private static final int PAGE_COUNT_TOP = 34;
+	// A page's name, one line or two, centred over its count: the overview has no page tile, so its own top.
+	private static final int PAGE_NAME_TOP = 3;
 	private static final int NAME_LINE = 13;
 	private static final int NAME_PAD = 4;
 	// The game's tile frame at each size a tile comes in, its corners and brackets as drawn and its edges stretched
@@ -205,7 +207,7 @@ final class GameTile
 		String[] lines = !page || nfm.stringWidth(tile.name) <= box.width - 2 * NAME_PAD ? new String[]{tile.name}
 			: split(tile.name, nfm);
 		g.setColor(complete || known && tile.wear != null ? color : NativeTooltip.labelColor);
-		int nameY = box.y + (bare ? BARE_NAME_TOP : NAME_TOP) + nfm.getAscent()
+		int nameY = box.y + (bare ? BARE_NAME_TOP : page ? PAGE_NAME_TOP : NAME_TOP) + nfm.getAscent()
 			+ (page && lines.length == 1 ? NAME_LINE / 2 : 0);
 		for (String line : lines)
 		{
