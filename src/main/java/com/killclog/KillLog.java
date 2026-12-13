@@ -30,8 +30,8 @@ final class KillLog
 	// No half of a kill seen: outside every window, so nothing pairs with it.
 	private static final int NONE = -LATE_COUNT_TICKS - PAIR_TICKS - 1;
 	private static final String TIME = "\\d+(?::\\d{2})+(?:\\.\\d+)?";
-	private static final Pattern KILL_COUNT = Pattern.compile("Your (?:completion count for |subdued |completed )?"
-		+ "(?<boss>.+?) (?:(?:kill|harvest|lap|completion|success) )?(?:count )?is: ?(?<kc>[0-9,]+)");
+	private static final Pattern KILL_COUNT = Pattern.compile("Your (?<pre>completion count for |subdued |completed )?"
+		+ "(?<boss>.+?) (?<post>(?:(?:kill|harvest|lap|completion|success) )?(?:count )?)is: ?(?<kc>[0-9,]+)");
 	private static final Pattern DURATION = Pattern.compile("(?i)(?:Team size: (?<team>Solo|\\d+(?:\\+|-\\d+)? players?) )?"
 		+ "(?:(?:fight |challenge |corrupted challenge )?duration:|subdued in"
 		+ "|(?<record>the fractured archive: )?(?<total>total )?completion time:) "
@@ -91,7 +91,8 @@ final class KillLog
 			playersAtTime = instancePlayers(client);
 		}
 		Matcher count = KILL_COUNT.matcher(text);
-		if (count.find() && !count.group("boss").contains("(Echo)"))
+		if (count.find() && !count.group("boss").contains("(Echo)")
+			&& ClogUnlockParser.countsKills(count.group("pre"), count.group("post"), count.group("boss")))
 		{
 			boss = count.group("boss").replace(":", "").toLowerCase(Locale.ROOT);
 			kc = Integer.parseInt(count.group("kc").replace(",", ""));

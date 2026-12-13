@@ -43,6 +43,16 @@ final class ClogUnlockParser
 
 	}
 
+	/**
+	 * Whether a "Your ... is: N" line counts kills: none without a count word ("Your reward is: 1 x Kebab", a random
+	 * event's, as RuneLite reads it too), and none for missed clues ("Your missed hard clue count is: 142"). KillLog's
+	 * count lines are read by this too.
+	 */
+	static boolean countsKills(String pre, String post, String boss)
+	{
+		return (pre != null || !post.isEmpty()) && !boss.toLowerCase(Locale.ROOT).startsWith("missed ");
+	}
+
 	static KillContext parseKillCount(String message)
 	{
 		if (message == null)
@@ -54,19 +64,15 @@ final class ClogUnlockParser
 		{
 			return null;
 		}
-		// A line with no count words is no kill count ("Your reward is: 1 x Kebab", a random event's), as RuneLite reads
-		// it too.
-		if (m.group("pre") == null && m.group("post").isEmpty())
+		String boss = plain(m.group("boss"));
+		if (!countsKills(m.group("pre"), m.group("post"), boss))
 		{
 			return null;
 		}
 		try
 		{
 			int kc = Integer.parseInt(m.group("kc").replace(",", ""));
-			String boss = plain(m.group("boss"));
-			// "Your missed hard clue count is: 142" counts clues a player didn't loot, no kill.
-			return boss.isEmpty() || kc <= 0 || boss.toLowerCase(Locale.ROOT).startsWith("missed ") ? null
-				: new KillContext(boss, kc);
+			return boss.isEmpty() || kc <= 0 ? null : new KillContext(boss, kc);
 		}
 		catch (NumberFormatException ignored)
 		{

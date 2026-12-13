@@ -51,6 +51,26 @@ public class KillLogTest
 	}
 
 	@Test
+	public void aMissedClueOrRewardLineIsNoKillToPairATimeWith()
+	{
+		game(1, "Your Zulrah kill count is: <col=ff0000>500</col>.");
+		game(1, "Your missed hard clue count is: <col=ff0000>142</col>.");
+		game(1, "Your reward is: <col=ff0000>1</col> x Kebab.");
+		game(1, "Fight duration: <col=ff0000>0:55.80</col> (new personal best)");
+		verify(configManager).setRSProfileConfiguration("killclog", "livepb.zulrah", 55.8);
+		verify(configManager, never()).setRSProfileConfiguration(eq("killclog"), eq("livepb.missed hard clue"), any());
+		verify(configManager, never()).setRSProfileConfiguration(eq("killclog"), eq("livepb.reward"), any());
+	}
+
+	@Test
+	public void aLapTimeInTheGamesColorMacroIsKept()
+	{
+		game(1, "Lap duration: @mes_hl_red@7:27.00</col> (new personal best)");
+		game(1, "Your Prison of R\u00e8un lap count is: <col=ff0000>1</col>.");
+		verify(configManager).setRSProfileConfiguration(eq("killclog"), eq("livepb.prison of r\u00e8un"), eq(447.0));
+	}
+
+	@Test
 	public void theNightmaresTeamSizeComesFromItsMessage()
 	{
 		game(1, "Your Nightmare kill count is: <col=ff0000>1130</col>");
