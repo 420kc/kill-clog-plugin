@@ -266,7 +266,9 @@ public class PvmSummaryTooltip extends TitleTooltip
 			pvm.add(new GameTile.Tile("Most Killed", mostKilledIcon, mostKilledObtained, mostKilledTotal)
 				.opens(onOpenRaid, mostKilledBoss).count(grouped(mostKilledKc) + " kc").named(mostKilled));
 		}
-		pvm.add(new GameTile.Tile("Bosses", bossesSprite, bossesLog).opens(onOpenBosses));
+		// With no log, a muted "--", as a PvP tile without a score.
+		GameTile.Tile bosses = new GameTile.Tile("Bosses", bossesSprite, bossesLog).opens(onOpenBosses);
+		pvm.add(bossesLog != null ? bosses : bosses.count(MISSING));
 		body.add(CardBody.gap(SECTION_GAP)).add(GameTile.grid(pvm));
 		// Raids lead the sections under the band, each tile opening its raid's own popup once the client knows the raid.
 		List<GameTile.Tile> raids = new ArrayList<>();
