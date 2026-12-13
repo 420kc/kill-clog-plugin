@@ -209,7 +209,7 @@ final class GameTile
 			+ (page && lines.length == 1 ? NAME_LINE / 2 : 0);
 		for (String line : lines)
 		{
-			g.drawString(line, center - nfm.stringWidth(line) / 2, nameY);
+			g.drawString(line, centered(box, nfm, line), nameY);
 			nameY += NAME_LINE;
 		}
 		if (tile.sprite != null)
@@ -224,7 +224,7 @@ final class GameTile
 		}
 		g.setColor(scored ? TitleTooltip.ink(count) : color);
 		int countTop = box.y + (page ? PAGE_COUNT_TOP : COUNT_TOP);
-		g.drawString(count, center - nfm.stringWidth(count) / 2, countTop + nfm.getAscent());
+		g.drawString(count, centered(box, nfm, count), countTop + nfm.getAscent());
 		g.setFont(font);
 
 		// No bar while the log is unknown: an empty one would read as nothing held.
@@ -235,7 +235,8 @@ final class GameTile
 		int x = box.x + BAR_PAD;
 		int barY = countTop + BAR_UNDER_COUNT;
 		int width = box.width - 2 * BAR_PAD;
-		int lit = tile.total > 0 ? width * Math.min(tile.obtained, tile.total) / tile.total : 0;
+		// As the overview lights it: one more than its share of the bar less a pixel, each part's border taking one.
+		int lit = tile.total > 0 ? 1 + (width - 1) * Math.min(tile.obtained, tile.total) / tile.total : 0;
 		for (int part = 0; part < BAR_PARTS; part++)
 		{
 			int from = x + width * part / BAR_PARTS;
@@ -251,6 +252,12 @@ final class GameTile
 				g.fillRect(from + 1, barY + 1, filled, BAR_HEIGHT - 2);
 			}
 		}
+	}
+
+	/** Where text starts to sit centred in a tile, as the game centres it: the odd pixel to its right. */
+	private static int centered(Rectangle box, FontMetrics fm, String text)
+	{
+		return box.x + (box.width - fm.stringWidth(text)) / 2;
 	}
 
 	/** A name broken at the space that leaves its longer half shortest. */
