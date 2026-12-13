@@ -157,13 +157,13 @@ public class UnrankedTooltipTest
 	public void clueSummaryDoesNotCallPendingRanksUnranked() throws Exception
 	{
 		ClueSummaryTooltip tip = new ClueSummaryTooltip();
-		tip.setData(result(10).withRanks(null), true);
+		tip.setData(result(10).withRanks(null), null, true);
 		assertNull(rankText(tip));
 		tip = new ClueSummaryTooltip();
-		tip.setData(result(-1), true);
+		tip.setData(result(-1), null, true);
 		assertEquals("Unranked", rankText(tip));
 		tip = new ClueSummaryTooltip();
-		tip.setData(result(-1), false);
+		tip.setData(result(-1), null, false);
 		assertNull(rankText(tip));
 	}
 

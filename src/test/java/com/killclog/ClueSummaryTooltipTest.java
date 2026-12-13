@@ -113,6 +113,29 @@ public class ClueSummaryTooltipTest
 	}
 
 	@Test
+	public void theHeaderReadsAsTheCollectionLogsTheCluesDoneAtTheRightAndTheCluesTabsLogUnderTheTitle()
+		throws ReflectiveOperationException
+	{
+		java.util.Map<String, Integer> scores = new java.util.HashMap<>();
+		scores.put(net.runelite.client.hiscore.HiscoreSkill.CLUE_SCROLL_ALL.getName(), 2_520);
+		ClueSummaryTooltip tip = new ClueSummaryTooltip();
+		tip.setData(TestViews.hiscore(AccountType.REGULAR, java.util.Collections.emptyMap(),
+			java.util.Collections.emptyMap(), scores, java.util.Collections.emptyMap(), java.util.Collections.emptyMap(),
+			0, 0, 0, -1), new int[]{402, 611}, false);
+		assertEquals("402/611", TestViews.headerLine(tip, "subtitle", "value"));
+		java.awt.Font small = net.runelite.client.ui.FontManager.getRunescapeSmallFont();
+		assertTrue("in the log's yellow", TestViews.textAt(paint(tip), "402/611", small, TitleTooltip.CLOG_YELLOW) != null);
+		// The title and the clues done share its line: the card holds both.
+		int title = tip.getFontMetrics(tip.getTitleFont()).stringWidth("Clue Summary");
+		int done = tip.getFontMetrics(tip.getTitleFont()).stringWidth(ClogHelper.countText(2_520));
+		assertTrue(tip.getPreferredSize().width >= 2 * NativeTooltip.getInset() + title + done);
+		// No log known, no Obtained line.
+		ClueSummaryTooltip bare = new ClueSummaryTooltip();
+		bare.setData(null, null, false);
+		assertTrue(TestViews.headerLine(bare, "subtitle", "value") == null);
+	}
+
+	@Test
 	public void withNoLogATierTileShowsItsCompletionsInWhite()
 	{
 		// A lookup with no synced log (Dylan, 2026-11-07): the tiles read the hiscores' counts, as 2.7.8's rows did.
@@ -121,9 +144,9 @@ public class ClueSummaryTooltipTest
 		ClueSummaryTooltip scored = new ClueSummaryTooltip();
 		scored.setData(TestViews.hiscore(AccountType.REGULAR, java.util.Collections.singletonMap("Mimic", 7),
 			java.util.Collections.emptyMap(), scores, java.util.Collections.emptyMap(), java.util.Collections.emptyMap(),
-			0, 0, 0, -1), false);
+			0, 0, 0, -1), null, false);
 		ClueSummaryTooltip bare = new ClueSummaryTooltip();
-		bare.setData(null, false);
+		bare.setData(null, null, false);
 		BufferedImage withScores = paint(scored);
 		BufferedImage without = paint(bare);
 		List<Point> tiles = TestViews.tiles(withScores);
@@ -146,7 +169,7 @@ public class ClueSummaryTooltipTest
 		// Dylan, 2026-11-07: with no log a tile shows no bar at all, rather than an empty one.
 		int track = NativeTooltip.railTrack(GameTile.BAR_TRACK).getRGB();
 		ClueSummaryTooltip bare = new ClueSummaryTooltip();
-		bare.setData(null, false);
+		bare.setData(null, null, false);
 		BufferedImage without = paint(bare);
 		Point beginner = TestViews.tiles(without).get(0);
 		assertFalse(has(without, beginner, track));
@@ -214,7 +237,7 @@ public class ClueSummaryTooltipTest
 	public void progressNeverChangesTheCardsHeight()
 	{
 		ClueSummaryTooltip bare = new ClueSummaryTooltip();
-		bare.setData(null, false);
+		bare.setData(null, null, false);
 		ClueSummaryTooltip withProgress = card();
 		// Same rows and tiles either way, so a comparison pair never staggers.
 		assertEquals(bare.getPreferredSize().height, withProgress.getPreferredSize().height);
@@ -235,7 +258,7 @@ public class ClueSummaryTooltipTest
 	private static ClueSummaryTooltip card()
 	{
 		ClueSummaryTooltip tip = new ClueSummaryTooltip();
-		tip.setData(null, false);
+		tip.setData(null, null, false);
 		for (int line = 1; line <= 6; line++)
 		{
 			tip.setProgress(line, new int[]{line * 10, 140});

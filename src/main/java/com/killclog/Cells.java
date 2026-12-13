@@ -10,7 +10,7 @@ import java.util.*;
 import java.util.function.*;
 import javax.annotation.Nullable;
 import javax.swing.*;
-import lombok.Getter;
+import lombok.*;
 import net.runelite.client.game.*;
 import net.runelite.client.hiscore.HiscoreSkill;
 import net.runelite.client.ui.*;
@@ -41,6 +41,10 @@ public class Cells
 	private final UnsyncedClogCatalog unsyncedCatalog;
 	private final RankSelector ranks;
 	private final Supplier<String> localRsn;
+	// The game's own log once read, which counts the Clue Summary's Clues tab.
+	@Setter
+	@Nullable
+	private ClogIndex clogIndex;
 
 	// Tooltip data caches
 	@Getter
@@ -465,7 +469,9 @@ public class Cells
 		tip.setOnOpenLine((press, line) -> openFromClueSummary(owner, press, buildCellTooltipFor(owner,
 			line == ClueSummaryTooltip.MIMIC ? HiscoreSkill.MIMIC : PanelData.CLUE_TIERS[line - 1])));
 		tip.setComponent(owner);
-		tip.setData(result, config.showTooltipRank());
+		tip.setClueIcon(icon(owner));
+		tip.setData(result, clog != null && clogIndex != null ? clogIndex.tabProgress(clog).get("Clues") : null,
+			config.showTooltipRank());
 		return tip;
 	}
 

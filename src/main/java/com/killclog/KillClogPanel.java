@@ -1120,6 +1120,7 @@ public class KillClogPanel extends PluginPanel
 	public void setClogIndex(ClogIndex clogIndex)
 	{
 		summaryCards.setClogIndex(clogIndex);
+		cells.setClogIndex(clogIndex);
 		unsyncedCatalog.setClogIndex(clogIndex);
 		clogPages.setClogIndex(clogIndex);
 		comparison.setClogIndex(clogIndex);
