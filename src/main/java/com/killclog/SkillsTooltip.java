@@ -3,12 +3,13 @@ package com.killclog;
 import java.awt.*;
 import java.awt.event.*;
 import javax.annotation.Nullable;
+import lombok.*;
 import net.runelite.api.Experience;
 import net.runelite.client.util.LinkBrowser;
 
 /**
- * Experience &amp; Efficiency on the total level cell: total XP, overall rank and the XP left to max with a bar of the
- * way there, then Efficient Hours: Played and Clogged, TempleOSRS's EHP and EHC, when Temple
+ * Experience &amp; Efficiency on the total level cell, shaped as a skill's card: the total level at the title's right
+ * with total XP under it, overall rank and the XP left to max with a bar of the way there, then Efficient Hours: Played and Clogged, TempleOSRS's EHP and EHC, when Temple
  * tracks the player, and Bossed, the Combat Profile's EHB, for anyone. Each skill's own numbers live in its cell, in
  * the grid or the activity tray.
  */
@@ -25,6 +26,13 @@ public class SkillsTooltip extends TitleTooltip
 	@Nullable
 	private String temple;
 	private boolean templeRows;
+	// The total level as its cell shows it, at the title's right after the cell's icon, as a skill's card shows its
+	// level (-1 reads "--").
+	@Setter
+	private int totalLevel = -1;
+	@Setter
+	@Nullable
+	private Image levelIcon;
 
 	/** {@code templeRows}: show Temple's rows, "--" where this player has none, so a comparison pair lines up. */
 	public void setData(HiscoreResult result, ClogResult clog, boolean templeRows)
@@ -36,6 +44,9 @@ public class SkillsTooltip extends TitleTooltip
 		temple = clog != null && clog.getPlayerName() != null ? TooltipItemLink.templeUrl(clog.getPlayerName()) : null;
 		this.templeRows = templeRows;
 		setTitle(TITLE);
+		// The total XP at the subtitle line's right, under the level, as a skill's XP sits under its level.
+		setSubtitle("", "", NativeTooltip.valueColor);
+		setSubtitleRight(SkillTooltip.XP_LABEL, displayedXpText());
 	}
 
 	static boolean onTemple(ClogResult clog)
@@ -48,8 +59,8 @@ public class SkillsTooltip extends TitleTooltip
 	{
 		long toMax = xpToMax(result);
 		CardBody card = new CardBody()
-			.add(CardBody.line("XP: ", displayedXpText()))
-			.add(CardBody.line("Rank: ", rankText(displayedRank(), result != null && result.isRankDataAvailable())))
+			.add(headerWord(ClogHelper.countText(totalLevel), levelIcon, getTitleFont(), valueColor))
+			.add(CardBody.line(SkillTooltip.RANK_LABEL, rankText(displayedRank(), result != null && result.isRankDataAvailable())))
 			.add(CardBody.toGo("To max: ", toMax, toMax == 0, maxShare(toMax)));
 		card.titled("Efficient Hours");
 		if (templeRows)

@@ -606,10 +606,13 @@ public class ComparisonController
 			blueHiscore != null ? blueHiscore.getCombatLevel() : -1,
 			redHiscore != null ? redHiscore.getCombatLevel() : -1);
 
-		boolean virtualTotal = virtualTotalLevel.get();
-		compareOrRestore(listener.totalLvlCell(),
-			blueHiscore != null ? SkillCellGrid.displayTotalLevel(blueHiscore, virtualTotal) : -1,
-			redHiscore != null ? SkillCellGrid.displayTotalLevel(redHiscore, virtualTotal) : -1);
+		compareOrRestore(listener.totalLvlCell(), totalLevel(blueHiscore), totalLevel(redHiscore));
+	}
+
+	/** The total level as the panel's cell shows it, virtual when the Virtual Levels plugin says so; -1, no hiscores. */
+	int totalLevel(@Nullable HiscoreResult hiscore)
+	{
+		return hiscore != null ? SkillCellGrid.displayTotalLevel(hiscore, virtualTotalLevel.get()) : -1;
 	}
 
 	@Nullable

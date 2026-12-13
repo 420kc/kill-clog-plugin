@@ -279,6 +279,8 @@ final class SummaryCards
 		tip.setComponent(owner);
 		tip.setLinks(links.get());
 		tip.setData(result, clog, temple);
+		tip.setTotalLevel(comparison.totalLevel(result));
+		tip.setLevelIcon(Cells.icon(owner));
 		return tip;
 	}
 }

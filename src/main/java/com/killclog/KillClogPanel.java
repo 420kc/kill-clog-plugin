@@ -977,7 +977,7 @@ public class KillClogPanel extends PluginPanel
 	{
 		int combatLevel = result.getCombatLevel();
 		combatCell.setText(ClogHelper.pad(ClogHelper.countText(combatLevel)));
-		int totalLevel = SkillCellGrid.displayTotalLevel(result, SkillCellGrid.virtualTotalLevelEnabled(configManager));
+		int totalLevel = comparison.totalLevel(result);
 		totalLvlCell.setText(ClogHelper.pad(ClogHelper.countText(totalLevel)));
 		tooltipController.setTooltipText(totalLvlCell, totalLevel > 0 ? " " : null);
 	}

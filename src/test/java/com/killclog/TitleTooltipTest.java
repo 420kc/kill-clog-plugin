@@ -163,7 +163,7 @@ public class TitleTooltipTest
 	{
 		// 11/14: painting's antialiased bold ran 1 to 3 px wider than the card measured it, which cut "Collection Log" and
 		// "Experience & Efficiency" to an ellipsis on their own cards. Drawn at its own size, a title matches the same
-		// card drawn wider.
+		// card drawn wider. Only the title's own span is compared: a word at the header's right moves with the width.
 		SkillsTooltip xp = new SkillsTooltip();
 		xp.setData(null, null, false);
 		ClogSummaryTooltip clog = new ClogSummaryTooltip();
@@ -175,9 +175,10 @@ public class TitleTooltipTest
 			java.awt.Dimension size = card.getPreferredSize();
 			java.awt.image.BufferedImage own = draw(card, size.width, size.height);
 			java.awt.image.BufferedImage wide = draw(card, size.width + 40, size.height);
+			int title = Math.min(size.width - inset, inset + card.getFontMetrics(card.getTitleFont()).stringWidth(card.getTitle()) + 3);
 			for (int y = inset; y < inset + 20; y++)
 			{
-				for (int x = inset; x < size.width - inset; x++)
+				for (int x = inset; x < title; x++)
 				{
 					assertEquals(card.getClass().getSimpleName() + " at " + x + "," + y, wide.getRGB(x, y), own.getRGB(x, y));
 				}

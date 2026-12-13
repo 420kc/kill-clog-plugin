@@ -3,7 +3,9 @@ package com.killclog;
 import java.util.Collections;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 public class SkillsTooltipTest
 {
@@ -22,6 +24,28 @@ public class SkillsTooltipTest
 		redSide.setData(red, null, false);
 		assertEquals("4,800,000,000", redSide.displayedXpText());
 		assertEquals(red.getOverallRank(), redSide.displayedRank());
+	}
+
+	@Test
+	public void theTotalLevelSitsAtTheTitlesRightWithTheXpUnderItAsASkillCardsLevel() throws ReflectiveOperationException
+	{
+		SkillsTooltip tip = new SkillsTooltip();
+		tip.setData(hiscores(24_000_000L, 12_345), null, false);
+		tip.setTotalLevel(2_376);
+		assertEquals("24,000,000", TestViews.headerLine(tip, "subtitleRight", "value"));
+		java.awt.image.BufferedImage card = TestViews.paint(tip);
+		java.awt.Font small = net.runelite.client.ui.FontManager.getRunescapeSmallFont();
+		java.awt.FontMetrics fm = new java.awt.Canvas().getFontMetrics(small);
+		java.awt.Point xp = TestViews.textAt(card, "24,000,000", small, NativeTooltip.valueColor);
+		assertNotNull("the XP is drawn", xp);
+		assertEquals("ending at the card's right inset", card.getWidth() - NativeTooltip.getInset(),
+			xp.x + fm.stringWidth("24,000,000"));
+		java.awt.Point rank = TestViews.textAt(card, "Rank: ", small, NativeTooltip.labelColor);
+		assertTrue("the rank leads the lines under it", rank != null && xp.y < rank.y);
+		// The title and the level share its line: the card holds both.
+		int title = tip.getFontMetrics(tip.getTitleFont()).stringWidth(SkillsTooltip.TITLE);
+		int level = tip.getFontMetrics(tip.getTitleFont()).stringWidth(ClogHelper.countText(2_376));
+		assertTrue(tip.getPreferredSize().width >= 2 * NativeTooltip.getInset() + title + level);
 	}
 
 	@Test
