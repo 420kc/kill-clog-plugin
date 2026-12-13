@@ -1,5 +1,6 @@
 package com.killclog;
 
+import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Point;
@@ -12,6 +13,7 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import net.runelite.client.ui.FontManager;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -411,6 +413,63 @@ public class ClogTabTooltipTest
 			}
 		}
 		return colors;
+	}
+
+	@Test
+	public void aPageTilesNameCountAndBarSitWhereTheyDid()
+	{
+		ClogTabTooltip card = new ClogTabTooltip();
+		card.setTab("Bosses", new int[]{214, 336}, 34);
+		card.setPages(new String[]{"Vorkath", "Zulrah"}, new int[]{214, 0}, new int[]{336, 5}, null);
+		BufferedImage image = image(painted(card));
+		Point tile = firstTile(card);
+		// A one-line name's capitals from 11, the count's slash from 34, the bar 49 to 55.
+		assertEquals(11, firstRow(image, tile, NativeTooltip.labelColor.getRGB()));
+		int yellow = new Color(255, 255, 0).getRGB();
+		assertEquals(34, firstRow(image, tile, yellow));
+		assertEquals(Color.BLACK.getRGB(), image.getRGB(tile.x + 20, tile.y + 49));
+		assertEquals(Color.BLACK.getRGB(), image.getRGB(tile.x + 20, tile.y + 55));
+		// Its 120 px bar lit as the game's overview lights one: 1 + 214 * 119 / 336 = 76, each border taking one.
+		int lit = 0;
+		for (int x = tile.x; x < tile.x + GameTile.PAGE_WIDTH; x++)
+		{
+			lit += image.getRGB(x, tile.y + 52) == yellow ? 1 : 0;
+		}
+		assertEquals(73, lit);
+		// The count centred as the game centres text, the odd pixel to its right.
+		BufferedImage alone = new BufferedImage(GameTile.PAGE_WIDTH, 20, BufferedImage.TYPE_INT_ARGB);
+		Graphics2D g = alone.createGraphics();
+		g.setFont(FontManager.getRunescapeFont());
+		g.setColor(Color.WHITE);
+		g.drawString("214/336", (GameTile.PAGE_WIDTH - g.getFontMetrics().stringWidth("214/336")) / 2, 15);
+		g.dispose();
+		for (int x = 0; x < GameTile.PAGE_WIDTH; x++)
+		{
+			boolean want = false;
+			boolean got = false;
+			for (int y = 0; y < 20; y++)
+			{
+				want |= alone.getRGB(x, y) == Color.WHITE.getRGB();
+				got |= y < 16 && image.getRGB(tile.x + x, tile.y + 30 + y) == yellow;
+			}
+			assertEquals("the count's ink at column " + x, want, got);
+		}
+	}
+
+	/** The first row down a tile with a pixel of the color, as rows down the tile. */
+	private static int firstRow(BufferedImage image, Point tile, int rgb)
+	{
+		for (int y = 0; y < GameTile.PAGE_HEIGHT; y++)
+		{
+			for (int x = tile.x; x < tile.x + GameTile.PAGE_WIDTH; x++)
+			{
+				if (image.getRGB(x, tile.y + y) == rgb)
+				{
+					return y;
+				}
+			}
+		}
+		return -1;
 	}
 
 	private static ClogTabTooltip card(int pages)
