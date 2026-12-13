@@ -5,7 +5,7 @@ import lombok.*;
 import net.runelite.api.gameval.VarbitID;
 
 /**
- * The Combat Achievement tiers and the reward item the Combat Summary shows for each.
+ * The Combat Achievement tiers and the reward item the Combat Profile shows for each.
  *
  * Easy through Master unlock by points; Grandmaster needs every task in every tier done. Thresholds are never stored: a
  * tier's is the points of every task in it and below, so they follow from the task counts. The counts here are a
@@ -55,7 +55,7 @@ enum CombatAchievementTier
 		return totalTasks;
 	}
 
-	/** The item the Combat Summary shows for this tier, under its title with the player's other gear. */
+	/** The item the Combat Profile shows for this tier, under its title with the player's other gear. */
 	int reward()
 	{
 		return reward;

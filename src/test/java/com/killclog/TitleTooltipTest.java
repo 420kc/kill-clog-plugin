@@ -370,7 +370,7 @@ public class TitleTooltipTest
 	{
 		PvmSummaryTooltip withoutPvp = new PvmSummaryTooltip();
 		withoutPvp.setData(126.1, 999, 50, 60, null, 0);
-		assertEquals("Combat Summary", withoutPvp.getTitle());
+		assertEquals("Combat Profile", withoutPvp.getTitle());
 
 		PvmSummaryTooltip card = new PvmSummaryTooltip();
 		card.setData(126.1, 999, 50, 60, null, 0);

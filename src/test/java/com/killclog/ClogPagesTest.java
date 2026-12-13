@@ -109,7 +109,7 @@ public class ClogPagesTest
 	public void yourOwnPageBeforeSetupSaysHowToSetUpAsItsCellDoes()
 	{
 		// 11/15 review: before setup your boss cell said "Open your Collection Log to start setup automatically" while
-		// the same page opened from the Combat Summary's tile previewed the catalog; the page has no data, so its card
+		// the same page opened from the Combat Profile's tile previewed the catalog; the page has no data, so its card
 		// carries the cell's notice.
 		Cells cells = mock(Cells.class);
 		when(cells.awaitsOwnSetup()).thenReturn(true);
@@ -133,7 +133,7 @@ public class ClogPagesTest
 	@Test
 	public void aTabOpenedFromTheCombatSummaryLeadsBackToItThroughItsPages()
 	{
-		// The Bosses tile's tab says "< Combat Summary", and so does the tab a page's "< Bosses" rebuilds (2.8.0 review).
+		// The Bosses tile's tab says "< Combat Profile", and so does the tab a page's "< Bosses" rebuilds (2.8.0 review).
 		TooltipController controller = mock(TooltipController.class);
 		Cells cells = mock(Cells.class);
 		when(cells.buildPageTooltip(any(), any(), any(), any())).thenAnswer(i -> new ClogTabTooltip());
@@ -161,10 +161,10 @@ public class ClogPagesTest
 			0, 0, 1, 1, 1, false, java.awt.event.MouseEvent.BUTTON1);
 		org.mockito.ArgumentCaptor<javax.swing.JToolTip> pinned = org.mockito.ArgumentCaptor.forClass(javax.swing.JToolTip.class);
 
-		pages.openTab(combat, press, "Bosses", "< Combat Summary");
+		pages.openTab(combat, press, "Bosses", "< Combat Profile");
 		verify(controller).pinTooltipFromPress(any(), any(), any(), pinned.capture());
 		javax.swing.JToolTip tab = pinned.getValue();
-		assertEquals("< Combat Summary", TestViews.field(tab, "backLabel"));
+		assertEquals("< Combat Profile", TestViews.field(tab, "backLabel"));
 		java.util.function.BiConsumer<java.awt.event.MouseEvent, Integer> open = TestViews.field(tab, "onOpenPage");
 		open.accept(press, 0);
 		verify(controller, times(2)).pinTooltipFromPress(any(), any(), any(), pinned.capture());
@@ -174,7 +174,7 @@ public class ClogPagesTest
 		back.accept(press);
 		verify(controller, times(3)).pinTooltipFromPress(any(), any(), any(), pinned.capture());
 		javax.swing.JToolTip again = pinned.getValue();
-		assertEquals("< Combat Summary", TestViews.field(again, "backLabel"));
+		assertEquals("< Combat Profile", TestViews.field(again, "backLabel"));
 		java.util.function.Consumer<java.awt.event.MouseEvent> home = TestViews.field(again, "onBack");
 		home.accept(press);
 		verify(controller, times(4)).pinTooltipFromPress(any(), any(), any(), pinned.capture());

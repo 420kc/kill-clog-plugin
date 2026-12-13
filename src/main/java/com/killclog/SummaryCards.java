@@ -11,7 +11,7 @@ import net.runelite.client.hiscore.HiscoreSkill;
 
 /**
  * The summary cards the panel's name, Collection Log, combat and total level cells open: the Player Summary, the
- * Collection Log, the Combat Summary and Experience &amp; Efficiency, alone or beside the rival's while comparing, built
+ * Collection Log, the Combat Profile and Experience &amp; Efficiency, alone or beside the rival's while comparing, built
  * from the lookup's results each time one opens. The panel only wires them; the Clue Summary is its cell's (Cells).
  */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
@@ -59,7 +59,7 @@ final class SummaryCards
 		SummaryTooltip tip = new SummaryTooltip();
 		tip.setComponent(owner);
 		// A Kill Clog syncer who published their character stands where the prestige cape would; the cape and its
-		// prestige then show under the Combat Summary's title instead.
+		// prestige then show under the Combat Profile's title instead.
 		BufferedImage character = portraits.forSummary(clog);
 		tip.setData(
 			shownName.isEmpty() ? "Player" : shownName,
@@ -186,7 +186,7 @@ final class SummaryCards
 		});
 	}
 
-	/** One player's Combat Summary card: solo mode shows it alone, comparison pairs two. */
+	/** One player's Combat Profile card: solo mode shows it alone, comparison pairs two. */
 	private PvmSummaryTooltip pvmTooltip(JLabel owner, @Nullable HiscoreResult hiscore,
 		@Nullable ClogResult clog, @Nullable CombatAchievementResult ca,
 		Map<HiscoreSkill, TooltipData> tooltipData)
@@ -250,13 +250,13 @@ final class SummaryCards
 			tip.setRaids(hiscore, clog);
 		}
 		// The Bosses tile opens the Collection Log's Bosses tab where the summary was.
-		tip.setOnOpenBosses(press -> clogPages.openTab(owner, press, "Bosses", "< Combat Summary"));
+		tip.setOnOpenBosses(press -> clogPages.openTab(owner, press, "Bosses", "< Combat Profile"));
 		// A raid row opens that raid's popup where the summary was, like the Clue Summary's rares.
 		tip.setOnOpenRaid((press, raid) ->
-			tooltipController.openInPlace(owner, press, cells.buildCellTooltipFor(owner, raid), "< Combat Summary"));
+			tooltipController.openInPlace(owner, press, cells.buildCellTooltipFor(owner, raid), "< Combat Profile"));
 		// LMS's and Soul Wars' tiles open their log pages there too.
 		tip.setOnOpenPage((press, page) ->
-			tooltipController.openInPlace(owner, press, clogPages.page(owner, page), "< Combat Summary"));
+			tooltipController.openInPlace(owner, press, clogPages.page(owner, page), "< Combat Profile"));
 		tip.setCombatAchievements(CombatAchievementResult.shown(ca, clog != null ? clog.getSyncedCa() : null), itemManager);
 		return tip;
 	}

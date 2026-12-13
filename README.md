@@ -31,7 +31,7 @@ While a League runs, a **Leagues** switch beside the search bar flips the panel 
 
 ## Cards
 
-![The Collection Log card, its Minigames tab, the Clue Summary and the Combat Summary, their tabs, pages, PvM and raids as the game's tiles](screenshots/tile-cards.png)
+![The Collection Log card, its Minigames tab, the Clue Summary and the Combat Profile, their tabs, pages, PvM and raids as the game's tiles](screenshots/tile-cards.png)
 
 Hover an item to name it, green when you have it and red when you don't.
 
@@ -39,9 +39,9 @@ Hover an item to name it, green when you have it and red when you don't.
 
 Shift-click anything that opens a card, or right-click it and choose **Copy**, and the card is copied to your clipboard as a picture, ready to paste into Discord.
 
-![A Shift+click on IronBone11's Combat Summary cell copies the whole card, PvP section included, ready to paste into Discord](screenshots/copy-as-picture.png)
+![A Shift+click on IronBone11's Combat Profile cell copies the whole card, PvP section included, ready to paste into Discord](screenshots/copy-as-picture.png)
 
-The Player Summary's top bar links to the player's Kill Clog, TempleOSRS and RuneProfile pages. The Combat Summary shows their prestige cape and Dizana's quiver, which becomes Dizana's max cape in the max cape's place once they're maxed.
+The Player Summary's top bar links to the player's Kill Clog, TempleOSRS and RuneProfile pages. The Combat Profile shows their prestige cape and Dizana's quiver, which becomes Dizana's max cape in the max cape's place once they're maxed.
 
 Some counts appear only on the game's own Collection Log pages, like Revenant kills, Hunter Guild rumours and the raids' Entry completions. Open a page and its card shows the count from then on, here and on killclog.com, updated when you next open the page after it changes.
 

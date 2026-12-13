@@ -41,7 +41,7 @@ final class ClogPages
 	private ClogIndex clogIndex;
 
 	/**
-	 * A tab's press: the tab's pages replace the card it came from (the Collection Log, or the Combat Summary's
+	 * A tab's press: the tab's pages replace the card it came from (the Collection Log, or the Combat Profile's
 	 * Bosses tile), and its way back, under {@code home}, the back row's name for that card, reopens it; a page
 	 * opened from the tab keeps the same way home.
 	 */

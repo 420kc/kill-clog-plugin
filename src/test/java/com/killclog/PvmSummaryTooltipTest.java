@@ -240,7 +240,7 @@ public class PvmSummaryTooltipTest
 		assertEquals(List.of("Vorkath", "Bosses tab"), opened);
 	}
 
-	// Dylan 11/16: a press on 2.8.2's Soul Wars tile closed the Combat Summary instead of opening its log page. LMS and
+	// Dylan 11/16: a press on 2.8.2's Soul Wars tile closed the Combat Profile instead of opening its log page. LMS and
 	// Soul Wars open their pages once something can open them, as a raid's tile opens its popup; PvP Arena and Bounty
 	// Hunter have no log page, so a press there is the card's own.
 	@Test

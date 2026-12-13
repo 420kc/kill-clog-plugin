@@ -71,7 +71,7 @@ public class UnrankedTooltipTest
 
 		java.awt.Font small = net.runelite.client.ui.FontManager.getRunescapeSmallFont();
 		java.awt.Color muted = TitleTooltip.MUTED_GRAY;
-		// A player the hiscores do not rank: Experience & Efficiency, the Combat Summary's Slayer and a card's header.
+		// A player the hiscores do not rank: Experience & Efficiency, the Combat Profile's Slayer and a card's header.
 		SkillsTooltip totals = new SkillsTooltip();
 		totals.setData(result(-1), null, false);
 		assertNotNull(TestViews.textAt(TestViews.paint(totals), "Unranked", small, muted));
@@ -111,7 +111,7 @@ public class UnrankedTooltipTest
 		restingSkill.setData(Skill.ATTACK, null, false, null, null);
 		for (javax.swing.JToolTip card : new javax.swing.JToolTip[]{restingCombat, restingTotals, restingSkill})
 		{
-			// The whole card, as Copy holds it: the Combat Summary's PvP tiles sit under its scroll.
+			// The whole card, as Copy holds it: the Combat Profile's PvP tiles sit under its scroll.
 			BufferedImage image = TooltipController.cardImage(card);
 			assertNull("a tile's count too", TestViews.textAt(image, "--", net.runelite.client.ui.FontManager.getRunescapeFont(),
 				NativeTooltip.valueColor));
@@ -128,7 +128,7 @@ public class UnrankedTooltipTest
 		{
 			assertTrue("a muted count on the tile at " + tile, TestViews.tileHas(whole, tile, muted));
 		}
-		// The Combat Summary's level beside its title too: grey there, with nothing near a number's white (the title's
+		// The Combat Profile's level beside its title too: grey there, with nothing near a number's white (the title's
 		// larger font is smoothed, so this reads shades where the lines above read exact pixels).
 		BufferedImage top = TestViews.paint(restingCombat);
 		int grey = 0;

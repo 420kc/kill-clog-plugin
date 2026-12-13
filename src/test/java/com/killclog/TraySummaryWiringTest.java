@@ -285,7 +285,7 @@ public class TraySummaryWiringTest
 		});
 	}
 
-	// Dylan 11/16: 2.8.2's Soul Wars tile closed the Combat Summary, as the panel never gave the card a way to open a
+	// Dylan 11/16: 2.8.2's Soul Wars tile closed the Combat Profile, as the panel never gave the card a way to open a
 	// page. Its LMS and Soul Wars tiles open their log pages where the summary was.
 	@Test
 	@SuppressWarnings("unchecked")

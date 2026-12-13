@@ -123,7 +123,7 @@ public abstract class TitleTooltip extends NativeTooltip
 
 	/**
 	 * A word at the header's right on the title's line, with its icon before it: the Collection Log names its tier beside
-	 * the tier's icon, the Combat Summary its combat level and a skill's card its level.
+	 * the tier's icon, the Combat Profile its combat level and a skill's card its level.
 	 * A level not known yet is the missing mark, muted as it is everywhere.
 	 */
 	CardBody.Part headerWord(@Nullable String word, @Nullable Image icon, Font wordFont, Color color)

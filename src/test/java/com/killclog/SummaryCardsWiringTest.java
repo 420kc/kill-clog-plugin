@@ -34,7 +34,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * The real panel hands the Player Summary the log's sites and the Combat Summary its cape and Dizana's gear (Dylan
+ * The real panel hands the Player Summary the log's sites and the Combat Profile its cape and Dizana's gear (Dylan
  * 11/14): which gear shows is the rule in LookupQueries, which of it the card is given is the panel's, held here.
  */
 public class SummaryCardsWiringTest
@@ -117,7 +117,7 @@ public class SummaryCardsWiringTest
 		assertEquals(List.of("View on Kill Clog", "View on TempleOSRS", "View on RuneProfile"), sites(cape));
 		assertEquals("Maxed Infernal", TestViews.field(cape, "prestige"));
 
-		// With a published character the cape and its name live on the Combat Summary instead.
+		// With a published character the cape and its name live on the Combat Profile instead.
 		BufferedImage character = new BufferedImage(60, 120, BufferedImage.TYPE_INT_ARGB);
 		character.setRGB(30, 0, 0xff302020);
 		when(portraits.forSummary(any())).thenReturn(character);

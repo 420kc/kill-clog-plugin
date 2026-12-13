@@ -33,7 +33,7 @@ public class SkillTooltip extends TitleTooltip
 	{
 		super(CardBody.WINDOW, CardBody.GRID_CELL);
 	}
-	// The level at the header's right, as the Combat Summary shows its combat level: in the title's bold, after the
+	// The level at the header's right, as the Combat Profile shows its combat level: in the title's bold, after the
 	// skill's icon from its cell, wearing the cell's color under the player's skill color setting.
 	@Setter
 	@Nullable

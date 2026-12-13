@@ -152,7 +152,7 @@ public class Cells
 		return wrapInCell(label);
 	}
 
-	/** Icons for the PvP rows inside the Combat Summary, loaded once. */
+	/** Icons for the PvP rows inside the Combat Profile, loaded once. */
 	private void loadPvpActivityIcons()
 	{
 		for (int i = 0; i < PanelData.PVP_ACTIVITIES.length; i++)
@@ -672,7 +672,7 @@ public class Cells
 
 	/**
 	 * A card's counts under its Obtained line, synced log or not: its lead (KC, or the count its page leads with) with
-	 * the PB beside it, else the PB alone; a raid's hard mode under that, by the name the Combat Summary pairs it by; then
+	 * the PB beside it, else the PB alone; a raid's hard mode under that, by the name the Combat Profile pairs it by; then
 	 * a page count on its own line (a raid's Entry, Wintertodt's rewards; PageCounts).
 	 */
 	static void addCountLines(TitleTooltip tip, TooltipData data, boolean showKc, boolean showPb)

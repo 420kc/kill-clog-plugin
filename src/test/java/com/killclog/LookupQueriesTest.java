@@ -15,7 +15,7 @@ public class LookupQueriesTest
 		GimBadgeLoader.setGimBadges(null, null, null);
 	}
 
-	// Dylan 11/14: Dizana's quiver shows on the Combat Summary when the log holds it, or, for a log Kill Clog hasn't
+	// Dylan 11/14: Dizana's quiver shows on the Combat Profile when the log holds it, or, for a log Kill Clog hasn't
 	// seen, when the hiscores show a Sol Heredit kill.
 	@Test
 	public void dizanasQuiverIsHeldByTheLogOrASolHereditKill()
@@ -40,7 +40,7 @@ public class LookupQueriesTest
 	public void eachPrestigeCapeIsTheItemItselfSoItsWikiLinkOpensItsPage()
 	{
 		// 11/15 review: the infernal max cape was 21284, its animation dummy, whose wiki lookup lands on the animation
-		// item's page; the Combat Summary links each cape to the wiki now.
+		// item's page; the Combat Profile links each cape to the wiki now.
 		assertEquals(net.runelite.api.gameval.ItemID.SKILLCAPE_MAX_INFERNALCAPE, PanelData.INFERNAL_MAX_CAPE_ITEM_ID);
 		assertEquals(net.runelite.api.gameval.ItemID.SKILLCAPE_MAX, PanelData.MAX_CAPE_ITEM_ID);
 		assertEquals(net.runelite.api.gameval.ItemID.INFERNAL_CAPE, PanelData.INFERNAL_CAPE_ITEM_ID);

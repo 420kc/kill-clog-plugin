@@ -13,7 +13,7 @@ import net.runelite.client.hiscore.HiscoreSkill;
 import net.runelite.client.util.QuantityFormatter;
 
 /**
- * Combat Summary tooltip on the combat level cell: the combat level at the title's right, the prestige cape, Dizana's
+ * Combat Profile tooltip on the combat level cell: the combat level at the title's right, the prestige cape, Dizana's
  * gear and the Combat Achievements reward under it, the band, then a scroll of PvM (its rows, Combat Achievements and
  * tiles), the raids' completions and tiles, Slayer and its superiors, and PvP.
  */
@@ -111,7 +111,7 @@ public class PvmSummaryTooltip extends TitleTooltip
 						String mostKilled, int mostKilledKc)
 	{
 		itemHover.clear();
-		setTitle("Combat Summary");
+		setTitle("Combat Profile");
 		this.combatLevel = combatLevel;
 		this.totalKills = totalKills;
 		this.bossesWithKc = bossesWithKc;

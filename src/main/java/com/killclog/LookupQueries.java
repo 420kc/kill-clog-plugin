@@ -174,7 +174,7 @@ final class LookupQueries
 	}
 
 	/**
-	 * Dizana's quiver as the Combat Summary shows it, -1 without one: maxed, it joins the max cape as the infernal cape
+	 * Dizana's quiver as the Combat Profile shows it, -1 without one: maxed, it joins the max cape as the infernal cape
 	 * does, Dizana's max cape.
 	 */
 	static int quiverItemId(@Nullable HiscoreResult hiscore, @Nullable ClogResult clog)

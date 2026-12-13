@@ -117,7 +117,7 @@ public class SkillsTooltipTest
 	@Test
 	public void efficientHoursBossedIsTheCombatSummarysEhb()
 	{
-		// Bossed repeats the Combat Summary's EHB, from the same rule, for anyone with hiscores, Temple or not.
+		// Bossed repeats the Combat Profile's EHB, from the same rule, for anyone with hiscores, Temple or not.
 		HiscoreResult bosser = TestViews.hiscore(AccountType.IRONMAN, Collections.singletonMap("Zulrah", 1_000),
 			Collections.emptyMap(), Collections.emptyMap(), Collections.emptyMap(), Collections.emptyMap(), 0, 0, 0, -1);
 		SkillsTooltip tip = new SkillsTooltip();

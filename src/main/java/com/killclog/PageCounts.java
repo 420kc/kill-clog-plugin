@@ -84,7 +84,7 @@ final class PageCounts
 
 	/**
 	 * A page's card with its count, once the log carries it: a row with a card label goes on its own line under the
-	 * card's lead (a raid's Entry, Wintertodt's rewards; the Combat Summary never shows one), any other leads the card,
+	 * card's lead (a raid's Entry, Wintertodt's rewards; the Combat Profile never shows one), any other leads the card,
 	 * as the game's page does.
 	 */
 	@Nullable

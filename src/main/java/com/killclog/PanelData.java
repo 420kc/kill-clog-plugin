@@ -108,7 +108,7 @@ final class PanelData
 	static final int ETERNAL_GEM_ITEM_ID = 21270;
 	static final int[] SUPERIOR_ITEMS = {IMBUED_HEART_ITEM_ID, ETERNAL_GEM_ITEM_ID};
 
-	/** The raids, in the Combat Summary's order (raids.tsv). */
+	/** The raids, in the Combat Profile's order (raids.tsv). */
 	static final List<Raid> RAIDS = raids(CatalogTsv.rows(PanelData.class, "raids.tsv", 9));
 	static final int[] MEGARARE_ITEM_IDS = RAIDS.stream().mapToInt(Raid::getMegarare).toArray();
 
@@ -130,7 +130,7 @@ final class PanelData
 
 	/**
 	 * True once the panel's boss list carries the raid (its tile, popup and boss count), which the launch-day
-	 * update adds. Before that its row is the Combat Summary's alone: it opens nothing and counts beside the list.
+	 * update adds. Before that its row is the Combat Profile's alone: it opens nothing and counts beside the list.
 	 */
 	static boolean tfaListed()
 	{
@@ -184,7 +184,7 @@ final class PanelData
 	static final int HELMET_OF_THE_MOON_ITEM_ID = 30111;
 	static final int[] SPECIAL_ITEM_IDS = {STALE_BAGUETTE_ITEM_ID, HELMET_OF_THE_MOON_ITEM_ID};
 
-	// Prestige capes: the Player Summary's figure without a character, and items under the Combat Summary's title, each
+	// Prestige capes: the Player Summary's figure without a character, and items under the Combat Profile's title, each
 	// the item itself so its wiki link opens its page (21284 is the infernal max cape's animation dummy).
 	static final int MAX_CAPE_ITEM_ID = 13280;
 	static final int INFERNAL_CAPE_ITEM_ID = 21295;

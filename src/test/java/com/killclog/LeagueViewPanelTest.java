@@ -464,7 +464,7 @@ public class LeagueViewPanelTest
 		SwingUtilities.invokeAndWait(() ->
 		{
 		});
-		assertSame("the Combat Summary reads the lookup's", game, session.getCaResult());
+		assertSame("the Combat Profile reads the lookup's", game, session.getCaResult());
 		// The reading is this client's own: RuneProfile was asked once, by the lookup, and not again for this.
 		verify(runeProfile).lookup("My Name");
 

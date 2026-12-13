@@ -704,7 +704,7 @@ public class HiscoreService
 						continue;
 					}
 					// The Fractured Archive before this release's catalog lists it: kept under the raid's own name,
-					// so its Combat Summary row shows the day Jagex adds it, whatever Jagex spells it.
+					// so its Combat Profile row shows the day Jagex adds it, whatever Jagex spells it.
 					key = PanelData.TFA_HISCORE;
 				}
 				int rank = a.get("rank").getAsInt();

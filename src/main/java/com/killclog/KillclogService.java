@@ -494,7 +494,7 @@ public class KillclogService
 				result.setSyncedClanTitle(Json.primitive(clan.get("title_id")) != null
 					? new ClanTitle(Json.intField(clan, "title_id"), Json.stringField(clan, "title")) : null);
 			}
-			// The Combat Achievements their sync sent: the Combat Summary shows the fuller of them and RuneProfile's.
+			// The Combat Achievements their sync sent: the Combat Profile shows the fuller of them and RuneProfile's.
 			result.setSyncedCa(syncedCa(root));
 
 			pbCache.put(key, parsePbs(root));

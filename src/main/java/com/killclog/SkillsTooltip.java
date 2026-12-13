@@ -9,7 +9,7 @@ import net.runelite.client.util.LinkBrowser;
 /**
  * Experience &amp; Efficiency on the total level cell: total XP, overall rank and the XP left to max with a bar of the
  * way there, then Efficient Hours: Played and Clogged, TempleOSRS's EHP and EHC, when Temple
- * tracks the player, and Bossed, the Combat Summary's EHB, for anyone. Each skill's own numbers live in its cell, in
+ * tracks the player, and Bossed, the Combat Profile's EHB, for anyone. Each skill's own numbers live in its cell, in
  * the grid or the activity tray.
  */
 public class SkillsTooltip extends TitleTooltip

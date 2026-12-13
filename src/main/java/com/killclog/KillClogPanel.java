@@ -471,7 +471,7 @@ public class KillClogPanel extends PluginPanel
 		grid.setLayout(new BoxLayout(grid, BoxLayout.Y_AXIS));
 		grid.setBackground(ColorScheme.DARKER_GRAY_COLOR);
 
-		// Row 0: [Combat Summary] [Skill Summary] [Clue Summary]
+		// Row 0: [Combat Profile] [Skill Summary] [Clue Summary]
 		JPanel statsRow = new JPanel(new GridLayout(1, 3));
 		statsRow.setBackground(ColorScheme.DARKER_GRAY_COLOR);
 		statsRow.setAlignmentX(0f);
