@@ -55,7 +55,7 @@ public class ImgTooltipKillTest
 		BufferedImage image = hovering(tip, 2);
 		FontMetrics fm = tip.getFontMetrics(SMALL);
 		int right = image.getWidth() - NativeTooltip.getInset();
-		Point label = TestViews.textAt(image, "Kill: ", SMALL, NativeTooltip.labelColor);
+		Point label = TestViews.textAt(image, "KC: ", SMALL, NativeTooltip.labelColor);
 		Point value = TestViews.textAt(image, "1,234", SMALL, NativeTooltip.valueColor);
 		assertNotNull("the label is drawn", label);
 		assertNotNull("the kill is drawn", value);
@@ -72,10 +72,10 @@ public class ImgTooltipKillTest
 		ImgTooltip tip = card(Map.of(1, 87));
 		BufferedImage image = hovering(tip, 1);
 		FontMetrics fm = tip.getFontMetrics(SMALL);
-		Point label = TestViews.textAt(image, "Kill: ", SMALL, NativeTooltip.labelColor);
+		Point label = TestViews.textAt(image, "KC: ", SMALL, NativeTooltip.labelColor);
 		assertNotNull(label);
 		int band = image.getWidth() - 2 * NativeTooltip.getInset();
-		String shown = TitleTooltip.fitHeaderText(fm, LONG, band - fm.stringWidth("Kill: 87") - 8);
+		String shown = TitleTooltip.fitHeaderText(fm, LONG, band - fm.stringWidth("KC: 87") - 8);
 		assertNotEquals("the whole name doesn't fit beside the kill", LONG, shown);
 		Point name = TestViews.textAt(image, shown, SMALL, GREEN);
 		assertNotNull("the name is cut to what fits", name);
@@ -87,7 +87,7 @@ public class ImgTooltipKillTest
 	{
 		BufferedImage withKills = hovering(card(Map.of(1, 87, 2, 1234)), 3);
 		BufferedImage without = hovering(card(Collections.emptyMap()), 3);
-		assertNull(TestViews.textAt(withKills, "Kill: ", SMALL, NativeTooltip.labelColor));
+		assertNull(TestViews.textAt(withKills, "KC: ", SMALL, NativeTooltip.labelColor));
 		assertEquals("the card keeps its size", without.getWidth(), withKills.getWidth());
 		assertEquals(without.getHeight(), withKills.getHeight());
 		for (int y = 0; y < without.getHeight(); y++)
