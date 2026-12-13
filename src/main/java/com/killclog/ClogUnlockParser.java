@@ -30,6 +30,8 @@ final class ClogUnlockParser
 			+ "(?<post>(?:(?:kill|harvest|lap|completion|success|Total Ticket) )?(?:count )?)is: ?"
 			+ "(?:<col=[0-9a-f]{6}>|@[a-z_]+@)(?<kc>[0-9,]+)</col>");
 
+	private static final Pattern COLOR_MACRO = Pattern.compile("@[a-z_]+@");
+
 	@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 	static final class KillContext
 	{
@@ -149,10 +151,13 @@ final class ClogUnlockParser
 			.replaceAll("\\s+", " ");
 	}
 
-	/** A chat line as read: no tags, a non-breaking space as a space, trimmed. */
+	/**
+	 * A chat line as read: no tags and none of the color macros the game writes in some lines (@mes_hl_red@), which
+	 * RuneLite's tag stripping leaves; a non-breaking space as a space; trimmed.
+	 */
 	private static String plain(String text)
 	{
-		return Text.removeTags(text).replace((char) 160, ' ').trim();
+		return COLOR_MACRO.matcher(Text.removeTags(text)).replaceAll("").replace((char) 160, ' ').trim();
 	}
 
 	private static String withoutFullStops(String itemName)

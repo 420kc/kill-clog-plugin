@@ -102,6 +102,15 @@ public class ClogUnlockParserTest
 	}
 
 	@Test
+	public void anUnlockLineInTheGamesColorMacroKeepsItsItem()
+	{
+		// RuneLite's tag stripping leaves a macro, so an unlock line the game moved to one would name no item.
+		assertEquals("Dragon pickaxe",
+			ClogUnlockParser.parseItemName("New item added to your collection log: @mes_hl_red@Dragon pickaxe</col>"));
+		assertEquals("dragon pickaxe", ClogUnlockParser.normalizeItemName("@mes_hl_red@Dragon  pickaxe</col>"));
+	}
+
+	@Test
 	public void testIgnoresOtherClanBroadcasts()
 	{
 		assertNull(ClogUnlockParser.parseClanBroadcast(
