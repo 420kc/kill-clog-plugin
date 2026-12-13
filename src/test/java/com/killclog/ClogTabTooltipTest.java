@@ -416,11 +416,11 @@ public class ClogTabTooltipTest
 	}
 
 	@Test
-	public void aPageTilesNameCountAndBarSitWhereTheyDid()
+	public void aPageTilesNameCountAndBarKeepTheirRows()
 	{
 		ClogTabTooltip card = new ClogTabTooltip();
 		card.setTab("Bosses", new int[]{214, 336}, 34);
-		card.setPages(new String[]{"Vorkath", "Zulrah"}, new int[]{214, 0}, new int[]{336, 5}, null);
+		card.setPages(new String[]{"Vorkath", "Brimhaven Agility Arena"}, new int[]{214, 0}, new int[]{336, 5}, null);
 		BufferedImage image = image(painted(card));
 		Point tile = firstTile(card);
 		// A one-line name's capitals from 11, the count's slash from 34, the bar 49 to 55.
@@ -436,6 +436,13 @@ public class ClogTabTooltipTest
 			lit += image.getRGB(x, tile.y + 52) == yellow ? 1 : 0;
 		}
 		assertEquals(73, lit);
+		// A lit part fills its track to the border it shares: the first part's last column.
+		assertEquals(yellow, image.getRGB(tile.x + 9 + 29, tile.y + 52));
+		// An unlit part's track reaches its border too: the last part's last column.
+		assertEquals(NativeTooltip.railTrack(GameTile.BAR_TRACK).getRGB(), image.getRGB(tile.x + 9 + 119, tile.y + 52));
+		// A name too wide to keep 4 px clear of the frame takes two lines, from 3 down to its count.
+		Point second = TestViews.tiles(image, GameTile.PAGE_WIDTH, GameTile.PAGE_HEIGHT).get(1);
+		assertEquals(5, firstRow(image, second, NativeTooltip.labelColor.getRGB()));
 		// The count centred as the game centres text, the odd pixel to its right.
 		BufferedImage alone = new BufferedImage(GameTile.PAGE_WIDTH, 20, BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g = alone.createGraphics();
