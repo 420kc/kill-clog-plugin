@@ -27,21 +27,23 @@ public class SkillsTooltipTest
 	}
 
 	@Test
-	public void theTotalLevelSitsAtTheTitlesRightWithTheXpUnderItAsASkillCardsLevel() throws ReflectiveOperationException
+	public void theTotalLevelSitsAtTheTitlesRightWithTheRankUnderItAsASkillCardsLevel() throws ReflectiveOperationException
 	{
 		SkillsTooltip tip = new SkillsTooltip();
 		tip.setData(hiscores(24_000_000L, 12_345), null, false);
 		tip.setTotalLevel(2_376);
-		assertEquals("24,000,000", TestViews.headerLine(tip, "subtitleRight", "value"));
+		assertEquals("12,345", TestViews.headerLine(tip, "subtitleRight", "value"));
 		java.awt.image.BufferedImage card = TestViews.paint(tip);
 		java.awt.Font small = net.runelite.client.ui.FontManager.getRunescapeSmallFont();
 		java.awt.FontMetrics fm = new java.awt.Canvas().getFontMetrics(small);
-		java.awt.Point xp = TestViews.textAt(card, "24,000,000", small, NativeTooltip.valueColor);
-		assertNotNull("the XP is drawn", xp);
+		java.awt.Point rank = TestViews.textAt(card, "12,345", small, NativeTooltip.valueColor);
+		assertNotNull("the rank is drawn", rank);
 		assertEquals("ending at the card's right inset", card.getWidth() - NativeTooltip.getInset(),
-			xp.x + fm.stringWidth("24,000,000"));
-		java.awt.Point rank = TestViews.textAt(card, "Rank: ", small, NativeTooltip.labelColor);
-		assertTrue("the rank leads the lines under it", rank != null && xp.y < rank.y);
+			rank.x + fm.stringWidth("12,345"));
+		java.awt.Point xp = TestViews.textAt(card, "XP: ", small, NativeTooltip.labelColor);
+		java.awt.Point toMax = TestViews.textAt(card, "To max: ", small, NativeTooltip.labelColor);
+		assertTrue("the XP leads the lines, over its way to max", xp != null && toMax != null && rank.y < xp.y
+			&& xp.y < toMax.y);
 		// The title and the level share its line: the card holds both.
 		int title = tip.getFontMetrics(tip.getTitleFont()).stringWidth(SkillsTooltip.TITLE);
 		int level = tip.getFontMetrics(tip.getTitleFont()).stringWidth(ClogHelper.countText(2_376));

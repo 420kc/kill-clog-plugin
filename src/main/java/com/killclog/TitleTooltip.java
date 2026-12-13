@@ -212,7 +212,7 @@ public abstract class TitleTooltip extends NativeTooltip
 	}
 
 	/**
-	 * A summary card's rank, at the right of its Obtained line as a skill's XP sits at its log's; set after the line,
+	 * A summary card's rank, at the right of its Obtained line as a skill's rank sits at its log's; set after the line,
 	 * and on its own line when there's none.
 	 */
 	void setRankBeside(int rank)

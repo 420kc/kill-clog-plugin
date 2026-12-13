@@ -9,9 +9,9 @@ import net.runelite.client.util.LinkBrowser;
 
 /**
  * Experience &amp; Efficiency on the total level cell, shaped as a skill's card: the total level at the title's right
- * with total XP under it, overall rank and the XP left to max with a bar of the way there, then Efficient Hours: Played and Clogged, TempleOSRS's EHP and EHC, when Temple
- * tracks the player, and Bossed, the Combat Profile's EHB, for anyone. Each skill's own numbers live in its cell, in
- * the grid or the activity tray.
+ * with the overall rank under it, then total XP and the XP left to max with a bar of the way there, then Efficient
+ * Hours: Played and Clogged, TempleOSRS's EHP and EHC, when Temple tracks the player, and Bossed, the Combat
+ * Profile's EHB, for anyone. Each skill's own numbers live in its cell, in the grid or the activity tray.
  */
 public class SkillsTooltip extends TitleTooltip
 {
@@ -44,9 +44,9 @@ public class SkillsTooltip extends TitleTooltip
 		temple = clog != null && clog.getPlayerName() != null ? TooltipItemLink.templeUrl(clog.getPlayerName()) : null;
 		this.templeRows = templeRows;
 		setTitle(TITLE);
-		// The total XP at the subtitle line's right, under the level, as a skill's XP sits under its level.
+		// The overall rank at the subtitle line's right, under the total level, as a skill's rank sits under its level.
 		setSubtitle("", "", NativeTooltip.valueColor);
-		setSubtitleRight(SkillTooltip.XP_LABEL, displayedXpText());
+		setSubtitleRight(SkillTooltip.RANK_LABEL, rankText(displayedRank(), result != null && result.isRankDataAvailable()));
 	}
 
 	static boolean onTemple(ClogResult clog)
@@ -60,7 +60,7 @@ public class SkillsTooltip extends TitleTooltip
 		long toMax = xpToMax(result);
 		CardBody card = new CardBody()
 			.add(headerWord(ClogHelper.countText(totalLevel), levelIcon, getTitleFont(), valueColor))
-			.add(CardBody.line(SkillTooltip.RANK_LABEL, rankText(displayedRank(), result != null && result.isRankDataAvailable())))
+			.add(CardBody.line(SkillTooltip.XP_LABEL, displayedXpText()))
 			.add(CardBody.toGo("To max: ", toMax, toMax == 0, maxShare(toMax)));
 		card.titled("Efficient Hours");
 		if (templeRows)

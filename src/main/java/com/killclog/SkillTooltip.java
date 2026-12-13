@@ -10,8 +10,8 @@ import net.runelite.api.*;
 import net.runelite.client.game.ItemManager;
 
 /**
- * One skill's card: its level at the title's right after the skill's icon, the hiscores' Rank and XP and the XP to the
- * next level under the title with a bar of the way there, then the skill's log while Skill Clogs is on.
+ * One skill's card: its level at the title's right after the skill's icon with its rank under it, then its XP and the
+ * XP to the next level with a bar of the way there, then the skill's log while Skill Clogs is on.
  */
 public class SkillTooltip extends TitleTooltip
 {
@@ -66,10 +66,11 @@ public class SkillTooltip extends TitleTooltip
 		}
 		else
 		{
-			// No log on the card: the line stays, holding the XP at its right.
+			// No log on the card: the line stays, holding the rank at its right.
 			setSubtitle("", "", NativeTooltip.valueColor);
 		}
-		setSubtitleRight(XP_LABEL, stats.xpText());
+		// The rank under the level, as the hiscores stand them; the XP leads the lines, over the XP to the next level.
+		setSubtitleRight(RANK_LABEL, stats.rankText());
 	}
 
 	/** The count the section for {@code category} shows under its Obtained line; -1 reads "--". */
@@ -84,7 +85,7 @@ public class SkillTooltip extends TitleTooltip
 	protected CardBody body()
 	{
 		CardBody body = new CardBody().add(headerWord(stats.levelText(), skillIcon, getTitleFont(), levelColor))
-			.add(CardBody.line(RANK_LABEL, stats.rankText()))
+			.add(CardBody.line(XP_LABEL, stats.xpText()))
 			// The way through the level, named for the level it fills toward.
 			.add(CardBody.toGo(stats.nextLevelText() != null ? "XP to " + stats.nextLevelText() + ": " : XP_TO_LEVEL_LABEL,
 				stats.xpToLevel, stats.maxed, stats.toNext()));

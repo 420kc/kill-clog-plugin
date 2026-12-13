@@ -36,20 +36,23 @@ public class SkillTooltipTest
 	}
 
 	@Test
-	public void theXpSitsAtTheHeadersRightAndTheBarNamesTheLevelItFillsToward() throws ReflectiveOperationException
+	public void theRankSitsUnderTheLevelAndTheXpOverTheBarThatNamesTheLevelItFillsToward()
+		throws ReflectiveOperationException
 	{
+		// Dylan 12/12: the rank under the level, as the hiscores stand them; the XP over the XP to the next level.
 		SkillTooltip tip = card(Skill.AGILITY, 97, 11_416_331L, true);
-		assertEquals("11,416,331", TestViews.headerLine(tip, "subtitleRight", "value"));
+		assertEquals("31,644", TestViews.headerLine(tip, "subtitleRight", "value"));
 		BufferedImage card = TestViews.paint(tip);
 		java.awt.Font font = net.runelite.client.ui.FontManager.getRunescapeSmallFont();
 		java.awt.FontMetrics fm = new java.awt.Canvas().getFontMetrics(font);
-		java.awt.Point xp = TestViews.textAt(card, "11,416,331", font, NativeTooltip.valueColor);
-		assertTrue("the XP is drawn", xp != null);
+		java.awt.Point rank = TestViews.textAt(card, "31,644", font, NativeTooltip.valueColor);
+		assertTrue("the rank is drawn", rank != null);
 		assertEquals("ending at the card's right inset", card.getWidth() - NativeTooltip.getInset(),
-			xp.x + fm.stringWidth("11,416,331"));
-		java.awt.Point rank = TestViews.textAt(card, "Rank: ", font, NativeTooltip.labelColor);
-		assertTrue("above the stat lines, on the line under the title", rank != null && xp.y < rank.y);
-		assertTrue("the bar's label names 98", TestViews.textAt(card, "XP to 98: ", font, NativeTooltip.labelColor) != null);
+			rank.x + fm.stringWidth("31,644"));
+		java.awt.Point xp = TestViews.textAt(card, "XP: ", font, NativeTooltip.labelColor);
+		java.awt.Point toNext = TestViews.textAt(card, "XP to 98: ", font, NativeTooltip.labelColor);
+		assertTrue("the bar's label names 98", toNext != null);
+		assertTrue("the XP leads the lines, over its way to 98", xp != null && rank.y < xp.y && xp.y < toNext.y);
 		// Maxed, the label stays XP to Level, over its green Maxed.
 		BufferedImage maxed = TestViews.paint(card(Skill.FISHING, 99, 13_035_610L, false));
 		assertTrue(TestViews.textAt(maxed, SkillTooltip.XP_TO_LEVEL_LABEL, font, NativeTooltip.labelColor) != null);
