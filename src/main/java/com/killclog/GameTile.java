@@ -11,16 +11,17 @@ import net.runelite.client.ui.FontManager;
 import net.runelite.client.util.ImageUtil;
 
 /**
- * The game's own tile, as its Combat Achievements screen draws a boss: a framed box with a
- * bracket in each corner, its name, a sprite, its count in the Collection Log's red, yellow and green, and a bar in
- * four parts. Cards lay them out three across; a tab's pages, two across, wider and without a sprite, their names on
- * up to two lines. A tile opens what it names.
+ * The game's own tile, as its Collection Log overview draws a tab: a framed box with a bracket in each corner, its
+ * name, a sprite, its count in the Collection Log's red, yellow and green, and a bar in four parts, each at the
+ * overview's size and rows. Cards lay them out three across; a tab's pages, two across, wider and without a sprite,
+ * their names on up to two lines. A tile opens what it names.
  */
 final class GameTile
 {
-	static final int WIDTH = 84;
-	static final int HEIGHT = 78;
-	static final int GAP = 4;
+	// The overview's tile and the room between its tiles.
+	static final int WIDTH = 90;
+	static final int HEIGHT = 81;
+	static final int GAP = 7;
 	static final int COLS = 3;
 	static final int PAGE_WIDTH = (COLS * WIDTH + (COLS - 1) * GAP - GAP) / 2;
 	static final int PAGE_HEIGHT = 62;
@@ -33,19 +34,25 @@ final class GameTile
 	private static final BufferedImage FRAME = ImageUtil.loadImageResource(GameTile.class, "game-tile-frame.png");
 	private static final BufferedImage WIDE_FRAME = ImageUtil.loadImageResource(GameTile.class, "game-tile-frame-wide.png");
 	private static final BufferedImage PAGE_FRAME = ImageUtil.loadImageResource(GameTile.class, "game-tile-frame-page.png");
-	private static final Font COUNT_FONT = FontManager.getRunescapeFont();
-	private static final int NAME_TOP = 4;
+	// The name and the count both in the game's regular font.
+	private static final Font FONT = FontManager.getRunescapeFont();
+	// The overview centres its name on a 12 px line 5 down, which in the game's font starts its letters 2 above that
+	// line, and starts its count 52 down; drawn from these tops, each letter lands on the game's own row.
+	private static final int NAME_TOP = 3;
 	// A tile with no count or bar under its sprite (a raid before any lookup) spaces evenly, as much room above its name
 	// as between the name and the sprite: the name this far down and the sprite's middle at BARE_MIDDLE, as
 	// killclog.com spaces it.
 	private static final int BARE_NAME_TOP = 10;
 	private static final int BARE_MIDDLE = 50;
-	private static final int SPRITE_TOP = 17;
-	private static final int COUNT_TOP = 50;
+	private static final int SPRITE_TOP = 19;
+	private static final int COUNT_TOP = 52;
 	private static final int SPRITE_SLOT = 32;
+	// The overview's bar: 15 under its count's top (67 down), 7 tall and 9 in from each side, its four parts sharing
+	// their borders.
 	private static final int BAR_PARTS = 4;
-	private static final int BAR_HEIGHT = 8;
-	private static final int BAR_PAD = 5;
+	private static final int BAR_UNDER_COUNT = 15;
+	private static final int BAR_HEIGHT = 7;
+	private static final int BAR_PAD = 9;
 	// The bar's empty track, as the game's Combat Achievements draw it.
 	static final Color BAR_TRACK = new Color(40, 35, 28);
 
@@ -187,17 +194,12 @@ final class GameTile
 			: tile.total <= 0 ? "" : TitleTooltip.progressCountText(tile.obtained, tile.total);
 		boolean bare = count.isEmpty() && !known;
 
-		// The name in bold. A page's, with no sprite under it, breaks at a space onto two lines where it must; a sprite's
-		// tile keeps its short name on one line. Either takes the regular font where bold still won't fit.
-		int room = box.width - 2 * NAME_PAD;
-		FontMetrics nfm = c.bfm;
-		String[] lines = !page || nfm.stringWidth(tile.name) <= room ? new String[]{tile.name} : split(tile.name, nfm);
-		if (Math.max(nfm.stringWidth(lines[0]), nfm.stringWidth(lines[lines.length - 1])) > room)
-		{
-			nfm = g.getFontMetrics(COUNT_FONT);
-			lines = page ? split(tile.name, nfm) : lines;
-		}
-		g.setFont(nfm.getFont());
+		// The name, as the overview's, in the regular font. A page's, with no sprite under it, breaks at a space onto two
+		// lines where it must; a sprite's tile keeps its short name on one line.
+		g.setFont(FONT);
+		FontMetrics nfm = g.getFontMetrics();
+		String[] lines = !page || nfm.stringWidth(tile.name) <= box.width - 2 * NAME_PAD ? new String[]{tile.name}
+			: split(tile.name, nfm);
 		g.setColor(complete || known && tile.wear != null ? color : NativeTooltip.labelColor);
 		int nameY = box.y + (bare ? BARE_NAME_TOP : NAME_TOP) + nfm.getAscent()
 			+ (page && lines.length == 1 ? NAME_LINE / 2 : 0);
@@ -216,10 +218,9 @@ final class GameTile
 				box.y + (bare ? BARE_MIDDLE - height / 2 : SPRITE_TOP + Math.max(0, SPRITE_SLOT - height) / 2), null);
 			g.setComposite(solid);
 		}
-		g.setFont(COUNT_FONT);
-		FontMetrics fm = g.getFontMetrics();
 		g.setColor(scored ? TitleTooltip.ink(count) : color);
-		g.drawString(count, center - fm.stringWidth(count) / 2, box.y + (page ? PAGE_COUNT_TOP : COUNT_TOP) + fm.getAscent());
+		int countTop = box.y + (page ? PAGE_COUNT_TOP : COUNT_TOP);
+		g.drawString(count, center - nfm.stringWidth(count) / 2, countTop + nfm.getAscent());
 		g.setFont(font);
 
 		// No bar while the log is unknown: an empty one would read as nothing held.
@@ -228,7 +229,7 @@ final class GameTile
 			return;
 		}
 		int x = box.x + BAR_PAD;
-		int barY = box.y + box.height - BAR_PAD - BAR_HEIGHT;
+		int barY = countTop + BAR_UNDER_COUNT;
 		int width = box.width - 2 * BAR_PAD;
 		int lit = tile.total > 0 ? width * Math.min(tile.obtained, tile.total) / tile.total : 0;
 		for (int part = 0; part < BAR_PARTS; part++)
@@ -236,10 +237,10 @@ final class GameTile
 			int from = x + width * part / BAR_PARTS;
 			int to = x + width * (part + 1) / BAR_PARTS;
 			g.setColor(Color.BLACK);
-			g.drawRect(from, barY, to - from - 1, BAR_HEIGHT - 1);
+			g.drawRect(from, barY, to - from, BAR_HEIGHT - 1);
 			g.setColor(NativeTooltip.railTrack(BAR_TRACK));
-			g.fillRect(from + 1, barY + 1, to - from - 2, BAR_HEIGHT - 2);
-			int filled = Math.min(x + lit, to - 1) - from - 1;
+			g.fillRect(from + 1, barY + 1, to - from - 1, BAR_HEIGHT - 2);
+			int filled = Math.min(x + lit, to) - from - 1;
 			if (filled > 0)
 			{
 				g.setColor(color);

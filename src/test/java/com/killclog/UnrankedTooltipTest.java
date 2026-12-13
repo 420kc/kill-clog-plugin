@@ -79,7 +79,8 @@ public class UnrankedTooltipTest
 		combat.setData(110.5, 2_500, 40, PanelData.bossCount(), "Vorkath", 900);
 		combat.setRaids(result(-1), null);
 		combat.setSlayer(result(-1), null);
-		assertNotNull(TestViews.textAt(TestViews.paint(combat), "Unranked", small, muted));
+		// The whole card, as Copy holds it: Slayer sits under its scroll.
+		assertNotNull(TestViews.textAt(TooltipController.cardImage(combat), "Unranked", small, muted));
 		ImgTooltip boss = new ImgTooltip();
 		boss.setTitle("Zulrah");
 		boss.setRank(0);

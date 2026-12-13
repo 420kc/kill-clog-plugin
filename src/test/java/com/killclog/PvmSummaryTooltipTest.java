@@ -730,7 +730,7 @@ public class PvmSummaryTooltipTest
 	@Test
 	public void aRaidTileBeforeAnyLookupSpacesItsNameAndSpriteEvenly()
 	{
-		// Nothing under its sprite: the name's ink starts 12 px down where a looked-up tile's starts at 6, and the
+		// Nothing under its sprite: the name's ink starts 12 px down where a looked-up tile's starts at 5, and the
 		// sprite's middle sits at 50, as killclog.com draws its dormant raid tiles (Dylan, 2026-11-17).
 		PvmSummaryTooltip dormant = new PvmSummaryTooltip();
 		dormant.setData(0, 0, 0, PanelData.bossCount(), null, 0);
@@ -748,7 +748,8 @@ public class PvmSummaryTooltipTest
 
 		BufferedImage looked = render(painted(card()));
 		Point scored = raidTiles(looked).get(0);
-		assertEquals("a looked-up tile's name keeps its place", 6,
+		// 5, where the game's Collection Log overview starts a tile's name.
+		assertEquals("a looked-up tile's name keeps its place", 5,
 			firstRow(looked, scored, rgb -> rgb == NativeTooltip.labelColor.getRGB()) - scored.y);
 	}
 
@@ -1100,7 +1101,7 @@ public class PvmSummaryTooltipTest
 		}
 		assertTrue("the logs' bar draws", changed > 0);
 
-		// A 20 px icon's top sits 6 px into the 32 px slot that starts 17 px down the tile.
+		// A 20 px icon's top sits 6 px into the 32 px slot that starts 19 px down the tile, as the overview's item does.
 		PvmSummaryTooltip icon = card();
 		BufferedImage red = new BufferedImage(20, 20, BufferedImage.TYPE_INT_ARGB);
 		java.awt.Graphics2D g = red.createGraphics();
@@ -1119,6 +1120,6 @@ public class PvmSummaryTooltipTest
 				top = y - most.y;
 			}
 		}
-		assertEquals(17 + 6, top);
+		assertEquals(19 + 6, top);
 	}
 }
