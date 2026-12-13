@@ -236,10 +236,10 @@ public class PvmSummaryTooltipTest
 	}
 
 	// Dylan 11/16: a press on 2.8.2's Soul Wars tile closed the Combat Profile instead of opening its log page. LMS and
-	// Soul Wars open their pages once something can open them, as a raid's tile opens its popup; PvP Arena and Bounty
-	// Hunter have no log page, so a press there is the card's own.
+	// Soul Wars open their pages once something can open them, as a raid's tile opens its popup. PvP Arena and both
+	// Bounty Hunters have no log page, so they're lines, not tiles (Dylan 12/12).
 	@Test
-	public void theLmsAndSoulWarsTilesOpenTheirLogPagesAndTheOtherPvpTilesOpenNothing()
+	public void theLmsAndSoulWarsTilesOpenTheirLogPages()
 	{
 		PvmSummaryTooltip bare = painted(card());
 		List<Point> unwired = pvpTiles(bare);
@@ -253,19 +253,17 @@ public class PvmSummaryTooltipTest
 		tip.setOnOpenPage((press, page) -> opened.add(page));
 		painted(tip);
 		List<Point> pvp = pvpTiles(tip);
-		assertEquals(5, pvp.size());
+		assertEquals(2, pvp.size());
 		int[] keys = pvp.stream().mapToInt(tile -> TestViews.tileAt(tip, "tiles", tile.x + 10, tile.y + 10)).toArray();
-		// The first two answer, each its own tile; the rest have nothing under the pointer.
+		// Each answers as its own tile.
 		assertTrue(keys[0] >= 0 && keys[1] > keys[0]);
-		assertArrayEquals(new int[]{-1, -1, -1}, java.util.Arrays.copyOfRange(keys, 2, keys.length));
 		assertTrue(press(tip, pvp.get(0).x + 10, pvp.get(0).y + 10, MouseEvent.BUTTON1).isConsumed());
 		assertTrue(press(tip, pvp.get(1).x + 10, pvp.get(1).y + 10, MouseEvent.BUTTON1).isConsumed());
-		assertFalse(press(tip, pvp.get(2).x + 10, pvp.get(2).y + 10, MouseEvent.BUTTON1).isConsumed());
 		assertFalse(press(tip, pvp.get(1).x + 10, pvp.get(1).y + 10, MouseEvent.BUTTON3).isConsumed());
 		assertEquals(List.of("last_man_standing", "soul_wars"), opened);
 	}
 
-	/** The PvP tiles, the card's last five: wheeled to the scroll's end as a player does, then painted where they show. */
+	/** The PvP tiles, the card's last two: wheeled to the scroll's end as a player does, then painted where they show. */
 	private static List<Point> pvpTiles(PvmSummaryTooltip tip)
 	{
 		Point raid = firstRaid(tip);
@@ -275,7 +273,7 @@ public class PvmSummaryTooltipTest
 				raid.x + 10, raid.y + 10, 0, false, java.awt.event.MouseWheelEvent.WHEEL_UNIT_SCROLL, 3, 50));
 		}
 		List<Point> tiles = TestViews.tiles(render(tip));
-		return tiles.subList(Math.max(0, tiles.size() - 5), tiles.size());
+		return tiles.subList(Math.max(0, tiles.size() - 2), tiles.size());
 	}
 
 	// Dylan 11/14: the combat level moves to the title's right, and the prestige cape and Dizana's quiver stand under the
@@ -491,7 +489,31 @@ public class PvmSummaryTooltipTest
 		assertTrue("half full, in yellow", TestViews.tileHas(image, pvp.get(0), new Color(255, 255, 0)));
 		assertTrue("Soul Wars wears its own, empty", TestViews.tileHas(image, pvp.get(1), track));
 		assertFalse(TestViews.tileHas(image, pvp.get(1), new Color(255, 255, 0)));
-		assertFalse("PvP Arena has no log page, so no bar", TestViews.tileHas(image, pvp.get(2), track));
+	}
+
+	@Test
+	public void pvpArenaAndBothBountyHuntersAreLinesOverTheTiles()
+	{
+		Map<String, Integer> scores = new HashMap<>();
+		scores.put(HiscoreSkill.PVP_ARENA_RANK.getName(), 1_811);
+		scores.put(HiscoreSkill.BOUNTY_HUNTER_HUNTER.getName(), 42);
+		PvmSummaryTooltip tip = card();
+		tip.setPvp(TestViews.hiscore(AccountType.REGULAR, Collections.emptyMap(), Collections.emptyMap(), scores,
+			Collections.emptyMap(), Collections.emptyMap(), 0, 0, 0, -1), null, null);
+		painted(tip);
+		List<Point> pvp = pvpTiles(tip);
+		BufferedImage image = render(tip);
+		java.awt.Font small = FontManager.getRunescapeSmallFont();
+		Point arena = TestViews.textAt(image, "PvP Arena: ", small, NativeTooltip.labelColor);
+		Point hunter = TestViews.textAt(image, "Bounty Hunter: ", small, NativeTooltip.labelColor);
+		Point rogue = TestViews.textAt(image, "Bounty Hunter Rogue: ", small, NativeTooltip.labelColor);
+		assertNotNull(arena);
+		assertNotNull(hunter);
+		assertNotNull(rogue);
+		assertTrue("in the game's order, over the tiles", arena.y < hunter.y && hunter.y < rogue.y && rogue.y < pvp.get(0).y);
+		assertNotNull("a score in white", TestViews.textAt(image, "1,811", small, NativeTooltip.valueColor));
+		// No score reads a muted "--", as on every card.
+		assertNotNull(TestViews.textAt(image, "--", small, TitleTooltip.MUTED_GRAY));
 	}
 
 	/** The rows a divider runs across the card in, top down. */
@@ -929,12 +951,12 @@ public class PvmSummaryTooltipTest
 	}
 	/**
 	 * The raid tiles of a card with one PvM tile, read off the whole card as Copy holds it: every tile between Bosses,
-	 * which leads them, and the five PvP tiles that close the card.
+	 * which leads them, and the LMS and Soul Wars tiles that close the card.
 	 */
 	private static List<Point> wholeRaidTiles(PvmSummaryTooltip tip)
 	{
 		List<Point> tiles = TestViews.tiles(TooltipController.cardImage(tip));
-		return tiles.subList(1, tiles.size() - PanelData.PVP_ACTIVITIES.length);
+		return tiles.subList(1, tiles.size() - 2);
 	}
 
 	/** The raid tiles: every tile below the PvM tiles' row, which leads the card's tiles. */

@@ -403,7 +403,8 @@ public class TitleTooltipTest
 		card.paint(graphics);
 		graphics.dispose();
 
-		// All five tiles carry their icon whole, and the last one ends inside the card.
+		// LMS and Soul Wars, the section's tiles, carry their icon whole, and the last ends inside the card; the three
+		// lines above them have none.
 		int painted = 0;
 		int last = 0;
 		for (int y = 0; y < size.height; y++)
@@ -417,7 +418,7 @@ public class TitleTooltipTest
 				}
 			}
 		}
-		assertEquals(13 * 13 * icons.length, painted);
+		assertEquals(13 * 13 * 2, painted);
 		assertTrue(last < size.height - NativeTooltip.getInset());
 	}
 

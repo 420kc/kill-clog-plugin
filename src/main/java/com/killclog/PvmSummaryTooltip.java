@@ -95,8 +95,10 @@ public class PvmSummaryTooltip extends TitleTooltip
 	@Setter
 	@Nullable
 	private BiConsumer<MouseEvent, String> onOpenPage;
-	// The PvP activities' short names, in PanelData.PVP_ACTIVITIES' order; the first two have a log page.
-	private static final String[] PVP_LABELS = {"LMS", "Soul Wars", "PvP Arena", "BH", "BH Rogue"};
+	// The PvP activities in PanelData.PVP_ACTIVITIES' order: the two with a log page are tiles, opening it; the three
+	// without one are lines, as a tile is something to open.
+	private static final String[] PVP_LABELS = {"LMS", "Soul Wars", "PvP Arena: ", "Bounty Hunter: ",
+		"Bounty Hunter Rogue: "};
 	private static final String[] PVP_PAGES = {"last_man_standing", "soul_wars"};
 	// Each activity's hiscores score, and its log's obtained and total where it has a page and a score (else null).
 	private final int[] pvpScores = new int[PVP_LABELS.length];
@@ -105,7 +107,7 @@ public class PvmSummaryTooltip extends TitleTooltip
 	private BufferedImage[] pvpIcons;
 
 	{
-		// Before any lookup the section is there too, five "--" tiles, so a comparison pair never staggers.
+		// Before any lookup the section is there too, its lines and tiles "--", so a comparison pair never staggers.
 		setPvp(null, null, null);
 	}
 
@@ -123,8 +125,9 @@ public class PvmSummaryTooltip extends TitleTooltip
 	}
 
 	/**
-	 * The five PvP activities close out the card as tiles, each its score over its log's bar where it has one; a "--"
-	 * tile stays bar-less. With no hiscores all five read "--": the empty state.
+	 * The five PvP activities close out the card: the three without a log page as lines, then LMS and Soul Wars as
+	 * tiles, each its score over its log's bar; a "--" tile stays bar-less. With no hiscores all five read "--": the
+	 * empty state.
 	 */
 	void setPvp(@Nullable HiscoreResult hiscore, @Nullable ClogResult clog, @Nullable BufferedImage[] icons)
 	{
@@ -298,12 +301,17 @@ public class PvmSummaryTooltip extends TitleTooltip
 			.add(CardBody.sprites(0, superiorSprites, PanelData.SUPERIOR_ITEMS, PanelData.SUPERIOR_ITEM_NAMES,
 				superiorCounts, CardBody.SPRITE_PAD, Integer.MAX_VALUE, null))
 			.titled(PVP_HEADER);
-		// The PvP tiles: LMS and Soul Wars open their log pages once something can open them; the rest have none.
+		// PvP Arena and both Bounty Hunters as lines; then LMS and Soul Wars as tiles, opening their log pages once
+		// something can open them.
+		for (int i = PVP_PAGES.length; i < PVP_LABELS.length; i++)
+		{
+			body.add(CardBody.line(PVP_LABELS[i], scoreText(pvpScores[i])));
+		}
 		List<GameTile.Tile> pvp = new ArrayList<>();
-		for (int i = 0; i < PVP_LABELS.length; i++)
+		for (int i = 0; i < PVP_PAGES.length; i++)
 		{
 			pvp.add(new GameTile.Tile(PVP_LABELS[i], pvpIcons != null ? pvpIcons[i] : null, pvpLogs[i])
-				.opens(onOpenPage, i < PVP_PAGES.length ? PVP_PAGES[i] : null)
+				.opens(onOpenPage, PVP_PAGES[i])
 				.count(scoreText(pvpScores[i])));
 		}
 		body.add(GameTile.grid(pvp));
