@@ -233,10 +233,9 @@ final class SummaryCards
 		tip.setPvp(hiscore, clog, cells.getPvpActivityIcons());
 		tip.setEhb(LookupQueries.ehb(hiscore, clog));
 		tip.setSlayer(hiscore, clog);
-		if (clog != null)
+		if (clog != null && clogIndex != null)
 		{
-			int[] logs = LookupQueries.bossLogs(tooltipData, cells.getBossLabels().keySet());
-			tip.setCompletion(logs[0], logs[1]);
+			tip.setBossesLog(clogIndex.tabProgress(clog, totals(clog)).get("Bosses"));
 		}
 		tip.setMegarares(PanelData.RAIDS.stream()
 			.mapToInt(raid -> LookupQueries.getClogItemCount(clog, raid.getPage(), raid.getMegarare())).toArray(), itemManager);

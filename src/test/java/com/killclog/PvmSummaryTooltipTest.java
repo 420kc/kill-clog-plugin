@@ -44,33 +44,27 @@ public class PvmSummaryTooltipTest
 	}
 
 	@Test
-	public void beforeAnyLookupTheBossesTileReadsAGreyDashNotARedNone()
+	public void theBossesKilledLineReadsAGreyDashBeforeAnyLookupAndTheHiscoresCountAfter()
 	{
-		// At rest the tile reads the raids' resting "--/72" in grey; a looked-up player with no boss kills reads a real
-		// "Killed: 0/72", in white like Most Killed's kills.
+		// At rest the line reads the muted "--"; a looked-up player's reads the bosses killed over every boss the
+		// hiscores rank, in the log's colors, on its label's line.
+		java.awt.Font small = FontManager.getRunescapeSmallFont();
 		PvmSummaryTooltip rest = new PvmSummaryTooltip();
 		rest.setData(0, -1, -1, 72, null, 0);
-		PvmSummaryTooltip none = new PvmSummaryTooltip();
-		none.setData(126.1, 0, 0, 72, null, 0);
-		assertTrue(bossesCount(rest, TitleTooltip.MUTED_GRAY) > 0);
-		assertEquals(0, bossesCount(none, TitleTooltip.MUTED_GRAY));
-		assertTrue(bossesCount(none, NativeTooltip.valueColor) > 0);
-	}
-
-	/** How many pixels of a colour the Bosses tile's count line holds, the tile alone in the PvM row. */
-	private static int bossesCount(PvmSummaryTooltip tip, java.awt.Color color)
-	{
-		BufferedImage image = render(painted(tip));
-		Point bosses = TestViews.tiles(image).get(0);
-		int count = 0;
-		for (int y = bosses.y + 48; y < bosses.y + 66; y++)
-		{
-			for (int x = bosses.x; x < bosses.x + GameTile.WIDTH; x++)
-			{
-				count += image.getRGB(x, y) == color.getRGB() ? 1 : 0;
-			}
-		}
-		return count;
+		PvmSummaryTooltip some = new PvmSummaryTooltip();
+		some.setData(126.1, 47_167, 71, 72, null, 0);
+		BufferedImage resting = TooltipController.cardImage(rest);
+		BufferedImage looked = TooltipController.cardImage(some);
+		Point restLabel = TestViews.textAt(resting, "Bosses Killed: ", small, NativeTooltip.labelColor);
+		assertNotNull(restLabel);
+		int ascent = new java.awt.Canvas().getFontMetrics(small).getAscent();
+		BufferedImage line = resting.getSubimage(0, restLabel.y - ascent - 1, resting.getWidth(), ascent + 4);
+		assertNotNull("a muted -- on the label's line", TestViews.textAt(line, "--", small, TitleTooltip.MUTED_GRAY));
+		Point label = TestViews.textAt(looked, "Bosses Killed: ", small, NativeTooltip.labelColor);
+		Point value = TestViews.textAt(looked, "71/72", small, TitleTooltip.CLOG_YELLOW);
+		assertNotNull(label);
+		assertNotNull("71 of 72 in the log's yellow", value);
+		assertEquals(label.y, value.y);
 	}
 
 	@Test
@@ -119,7 +113,8 @@ public class PvmSummaryTooltipTest
 		assertEquals(NativeTooltip.getInset(), partial[0]);
 		assertEquals(track * (double) easy.getTotalPoints() / easy.nextTierPoints(), partial[2], 1);
 		assertEquals(CardBody.BAR_HEIGHT, partial[3]);
-		assertEquals("no Combat Achievements, no bar", 0, TestViews.longestRun(none, TitleTooltip.CLOG_YELLOW)[2]);
+		// Bosses Killed's count is yellow text; no run of it is a bar's height.
+		assertTrue("no Combat Achievements, no bar", TestViews.longestRun(none, TitleTooltip.CLOG_YELLOW)[3] < CardBody.BAR_HEIGHT);
 
 		// The reward under the title, named for its tier while hovered.
 		PvmSummaryTooltip tip = painted(fill(pvmCard(easy)));
@@ -166,7 +161,7 @@ public class PvmSummaryTooltipTest
 		int bare = firstTileY(fill(pvmCard(null)));
 		PvmSummaryTooltip unknown = fill(pvmCard(CombatAchievementResult.of(zero, caTotals())));
 		assertEquals("no lines", bare, firstTileY(unknown));
-		assertEquals("no bar", 0, TestViews.longestRun(render(painted(unknown)), TitleTooltip.CLOG_YELLOW)[2]);
+		assertTrue("no bar", TestViews.longestRun(render(painted(unknown)), TitleTooltip.CLOG_YELLOW)[3] < CardBody.BAR_HEIGHT);
 		// Beside a side with a reading, it keeps "--" lines, as a side with none does, so the pair still lines up.
 		PvmSummaryTooltip blue = fill(pvmCard(easy()));
 		PvmSummaryTooltip red = fill(pvmCard(CombatAchievementResult.of(zero, caTotals())));
@@ -1067,7 +1062,7 @@ public class PvmSummaryTooltipTest
 		// The logs' bar is drawn where a tile's bar sits: with a log it adds pixels there, without one it doesn't.
 		PvmSummaryTooltip without = card();
 		PvmSummaryTooltip with = card();
-		with.setCompletion(16, 72);
+		with.setBossesLog(new int[]{16, 72});
 		BufferedImage a = render(painted(without));
 		BufferedImage b = render(painted(with));
 		int row = TestViews.tiles(a).get(0).y;

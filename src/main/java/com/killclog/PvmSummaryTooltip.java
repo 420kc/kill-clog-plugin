@@ -35,8 +35,10 @@ public class PvmSummaryTooltip extends TitleTooltip
 	private String mostKilled;
 	private int mostKilledKc;
 
-	private int bossesCompleted = -1;
-	private int bossesWithClog;
+	// The Collection Log's Bosses tab, obtained over total, as that card's tile reads it (null, no log).
+	@Setter
+	@Nullable
+	private int[] bossesLog;
 	@Setter
 	private double ehb = -1;
 
@@ -144,12 +146,6 @@ public class PvmSummaryTooltip extends TitleTooltip
 		mostKilledTotal = total;
 	}
 
-	public void setCompletion(int completed, int total)
-	{
-		this.bossesCompleted = completed;
-		this.bossesWithClog = total;
-	}
-
 	/**
 	 * Combat Achievements' lines once known; a held tier's reward joins the gear, named for its tier while hovered. No
 	 * task done reads as unknown, not None: RuneProfile sends every tier at 0 for an account it holds none for.
@@ -247,6 +243,9 @@ public class PvmSummaryTooltip extends TitleTooltip
 		}
 		CardBody body = new CardBody().titled(PVM_HEADER)
 			.add(CardBody.line("Total Kills: ", scoreText(totalKills)))
+			// The bosses killed at least once, out of every boss the hiscores rank; no hiscores, "--".
+			.add(bossesWithKc >= 0 ? CardBody.line("Bosses Killed: ", progressCountText(bossesWithKc, totalBosses),
+				completionColor(bossesWithKc, totalBosses)) : CardBody.line("Bosses Killed: ", MISSING))
 			.add(CardBody.line("EHB: ", ehbText(ehb)));
 		if (caRows)
 		{
@@ -260,18 +259,14 @@ public class PvmSummaryTooltip extends TitleTooltip
 				.add(CardBody.bar(points >= 0 ? (double) points / next : 0, color));
 		}
 		// The PvM tiles: the most killed boss, its kills over its log, its name in the band, opening its card; and Bosses,
-		// the bosses killed and their logs done, opening the Collection Log's Bosses tab.
+		// the Collection Log's Bosses tab as that card's own tile reads it, opening the tab.
 		List<GameTile.Tile> pvm = new ArrayList<>();
 		if (mostKilled != null)
 		{
 			pvm.add(new GameTile.Tile("Most Killed", mostKilledIcon, mostKilledObtained, mostKilledTotal)
 				.opens(onOpenRaid, mostKilledBoss).count(grouped(mostKilledKc) + " kc").named(mostKilled));
 		}
-		// Bosses reads as Most Killed does, the bosses killed in white over the logs' bar; before any
-		// lookup, the raids' resting grey "--".
-		GameTile.Tile bosses = new GameTile.Tile("Bosses", bossesSprite, bossesCompleted,
-			bossesWithKc >= 0 ? bossesWithClog : totalBosses).opens(onOpenBosses);
-		pvm.add(bossesWithKc >= 0 ? bosses.count("Killed: " + bossesWithKc + "/" + totalBosses) : bosses);
+		pvm.add(new GameTile.Tile("Bosses", bossesSprite, bossesLog).opens(onOpenBosses));
 		body.add(CardBody.gap(SECTION_GAP)).add(GameTile.grid(pvm));
 		// Raids lead the sections under the band, each tile opening its raid's own popup once the client knows the raid.
 		List<GameTile.Tile> raids = new ArrayList<>();

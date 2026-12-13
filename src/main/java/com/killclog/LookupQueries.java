@@ -6,7 +6,6 @@ import java.util.*;
 import java.util.function.IntUnaryOperator;
 import javax.annotation.Nullable;
 import net.runelite.api.Skill;
-import net.runelite.client.hiscore.HiscoreSkill;
 
 /** Pure query helpers on HiscoreResult and ClogResult. */
 final class LookupQueries
@@ -65,22 +64,6 @@ final class LookupQueries
 			}
 		}
 		return best;
-	}
-
-	/** The bosses whose log is complete, and those with a log at all. */
-	static int[] bossLogs(Map<HiscoreSkill, TooltipData> tooltipDataMap, Set<HiscoreSkill> bossKeys)
-	{
-		int[] logs = new int[2];
-		for (HiscoreSkill skill : bossKeys)
-		{
-			TooltipData data = tooltipDataMap.get(skill);
-			if (data != null && data.totalItems > 0)
-			{
-				logs[0] += data.obtainedCount >= data.totalItems ? 1 : 0;
-				logs[1]++;
-			}
-		}
-		return logs;
 	}
 
 	static List<ClogResult.ClogItem> getRecentItems(ClogResult result, int limit)
