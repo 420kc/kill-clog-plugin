@@ -53,6 +53,27 @@ public class SkillCellGridTest
 	}
 
 	@Test
+	public void showProgressBarReachesEverySkillCard()
+	{
+		for (boolean shown : new boolean[]{true, false})
+		{
+			SkillCellGrid cells = grid(new KillClogConfig()
+			{
+				@Override
+				public boolean skillProgressBar()
+				{
+					return shown;
+				}
+			});
+			cells.render(hiscores(Map.of(Skill.ATTACK, 99)), null, false);
+			for (Skill skill : new Skill[]{Skill.ATTACK, Skill.SAILING})
+			{
+				assertEquals(shown, TestViews.field(cells.labels().get(skill).createToolTip(), "showBar"));
+			}
+		}
+	}
+
+	@Test
 	public void clearRetainsBlankCellsForDormantLayouts()
 	{
 		SkillCellGrid cells = grid();

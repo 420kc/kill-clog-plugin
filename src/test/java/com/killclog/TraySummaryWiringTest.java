@@ -172,6 +172,55 @@ public class TraySummaryWiringTest
 	}
 
 	@Test
+	public void theClueSummarysHeaderReadsThePanelsCluesTabTheCluesDoneAndTheRankBesideThem() throws Exception
+	{
+		ClogIndex index = new ClogIndex();
+		List<Integer> page = new ArrayList<>();
+		for (int id : PanelData.THIRD_AGE_ITEMS)
+		{
+			page.add(id);
+		}
+		if (!page.contains(PanelData.THIRD_AGE_RING_ITEM_ID))
+		{
+			page.add(PanelData.THIRD_AGE_RING_ITEM_ID);
+		}
+		Map<String, List<String>> tabs = new HashMap<>();
+		tabs.put("Clues", Collections.singletonList("hard_treasure_trails"));
+		tabs.put("Bosses", Collections.singletonList("zulrah"));
+		Map<String, List<Integer>> pages = new HashMap<>();
+		pages.put("hard_treasure_trails", page);
+		pages.put("zulrah", Arrays.asList(1, 2, 3));
+		TestViews.publish(index, pages, Collections.emptyMap(), tabs, Collections.emptyMap());
+		Map<String, Integer> activities = new HashMap<>();
+		activities.put(HiscoreSkill.CLUE_SCROLL_ALL.getName(), 3);
+		Map<String, Integer> ranks = new HashMap<>();
+		ranks.put(HiscoreSkill.CLUE_SCROLL_ALL.getName(), 4_343);
+		HiscoreResult ranked = TestViews.hiscore(AccountType.REGULAR, new HashMap<>(), Collections.emptyMap(),
+			activities, ranks, Collections.emptyMap(), 0, 0L, 0, 100);
+		edt(() ->
+		{
+			panel.setClogIndex(index);
+			ClogResult clog = clog("Seeded", 1, true);
+			field(panel, "lookupSession", LookupSession.class).adoptState(ranked, clog, null, "Seeded");
+			cells.renderHiscore(ranked);
+			cells.renderClog(clog);
+			cells.rebuildPrimaryTooltips();
+			ClueSummaryTooltip tip = (ClueSummaryTooltip) clues.createToolTip();
+			try
+			{
+				// The Clues tab's page holds a 3rd age piece and the ring: 2 of its items, not the Bosses tab's.
+				assertEquals("2/" + page.size(), TestViews.headerLine(tip, "subtitle", "value"));
+				assertEquals("4,343", TestViews.headerLine(tip, "subtitleRight", "value"));
+			}
+			catch (ReflectiveOperationException e)
+			{
+				throw new AssertionError(e);
+			}
+			assertEquals(3, (int) field(tip, "completed", Integer.class));
+		});
+	}
+
+	@Test
 	public void everyRareRowOpensItsOwnCollectionOnTheCluesCell() throws Exception
 	{
 		edt(() ->

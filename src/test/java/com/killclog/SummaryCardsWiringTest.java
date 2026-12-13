@@ -25,6 +25,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.ArgumentMatchers;
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -46,6 +47,7 @@ public class SummaryCardsWiringTest
 	private final RuneProfileService runeProfile = mock(RuneProfileService.class);
 	private final KillclogService killclog = mock(KillclogService.class);
 	private final PlayerPortraits portraits = mock(PlayerPortraits.class);
+	private final ConfigManager configManager = mock(ConfigManager.class);
 	private KillClogPanel panel;
 
 	@Before
@@ -70,7 +72,7 @@ public class SummaryCardsWiringTest
 			panel = new KillClogPanel(mock(HiscoreService.class), clogs, runeProfile, killclog,
 				new KillClogConfig()
 				{
-				}, mock(ConfigManager.class), sprites, items, clientThread, new SkillIconManager(), portraits);
+				}, configManager, sprites, items, clientThread, new SkillIconManager(), portraits);
 			// The capes' sprites, as the client thread leaves them once loaded.
 			PanelIconCache icons = TestViews.field(panel, "iconCache");
 			TestViews.set(icons, "maxCapeTip", new BufferedImage(36, 32, BufferedImage.TYPE_INT_ARGB));
@@ -111,6 +113,37 @@ public class SummaryCardsWiringTest
 		List<String> gear = combatGear(hiscore(true, true, 1), quiver(PLAYER), CombatAchievementResult.of(done, null));
 		assertTrue(gear.get(0), gear.get(0).endsWith(" Combat Achievements"));
 		assertEquals(List.of("Maxed Infernal", "Dizana's max cape"), gear.subList(1, gear.size()));
+	}
+
+	@Test
+	public void theCombatProfilesBossesTileReadsTheLogsBossesTabAndNoOtherTab() throws Exception
+	{
+		ClogIndex index = new ClogIndex();
+		Map<String, List<String>> tabs = new LinkedHashMap<>();
+		tabs.put("Bosses", List.of("fortis_colosseum"));
+		tabs.put("Other", List.of("all_pets"));
+		TestViews.publish(index, Map.of("fortis_colosseum", List.of(PanelData.DIZANAS_QUIVER_ITEM_ID, 12921),
+			"all_pets", List.of(13247, 13248, 13249)), Collections.emptyMap(), tabs, Collections.emptyMap());
+		AtomicReference<int[]> log = new AtomicReference<>();
+		SwingUtilities.invokeAndWait(() ->
+		{
+			panel.setClogIndex(index);
+			seed(hiscore(false, false, 1), quiver(PLAYER));
+			log.set(TestViews.field(panel.combatCell().createToolTip(), "bossesLog"));
+		});
+		assertArrayEquals("the quiver of the Bosses tab's two, not the Other tab's three", new int[]{1, 2}, log.get());
+	}
+
+	@Test
+	public void experienceAndEfficiencyShowsTheTotalLevelTheCellShowsVirtualWhenVirtualLevelsSaysSo() throws Exception
+	{
+		HiscoreResult hiscore = hiscore(true, false, 0, 200_000_000L);
+		assertEquals(PanelData.MAX_TOTAL_LEVEL, (int) TestViews.field(skills(hiscore), "totalLevel"));
+		// The Virtual Levels plugin on, its virtual total with it: 200m XP is level 126 in every skill.
+		when(configManager.getConfiguration("runelite", "virtuallevelsplugin")).thenReturn("true");
+		int virtual = SkillCellGrid.displayTotalLevel(hiscore, true);
+		assertTrue(virtual > PanelData.MAX_TOTAL_LEVEL);
+		assertEquals(virtual, (int) TestViews.field(skills(hiscore), "totalLevel"));
 	}
 
 	@Test
@@ -222,6 +255,17 @@ public class SummaryCardsWiringTest
 		return names.get();
 	}
 
+	private SkillsTooltip skills(HiscoreResult hiscore) throws Exception
+	{
+		AtomicReference<SkillsTooltip> card = new AtomicReference<>();
+		SwingUtilities.invokeAndWait(() ->
+		{
+			seed(hiscore, null);
+			card.set((SkillsTooltip) panel.totalLvlCell().createToolTip());
+		});
+		return card.get();
+	}
+
 	private SummaryTooltip player(HiscoreResult hiscore, ClogResult clog) throws Exception
 	{
 		SummaryTooltip[] card = new SummaryTooltip[1];
@@ -259,6 +303,11 @@ public class SummaryCardsWiringTest
 
 	private static HiscoreResult hiscore(boolean maxed, boolean infernal, int completions)
 	{
+		return hiscore(maxed, infernal, completions, 14_000_000L);
+	}
+
+	private static HiscoreResult hiscore(boolean maxed, boolean infernal, int completions, long xp)
+	{
 		Map<String, Integer> kills = new HashMap<>();
 		kills.put("TzKal-Zuk", infernal ? 3 : 0);
 		kills.put(ColosseumGlory.BOSS_NAME, completions);
@@ -266,7 +315,7 @@ public class SummaryCardsWiringTest
 		Map<String, Integer> levels = new LinkedHashMap<>();
 		for (Skill skill : Skill.values())
 		{
-			xps.put(skill.getName().toLowerCase(), 14_000_000L);
+			xps.put(skill.getName().toLowerCase(), xp);
 			levels.put(skill.getName().toLowerCase(), 99);
 		}
 		return TestViews.hiscore(AccountType.REGULAR, HiscoreTable.STANDARD, kills, Map.of(), Map.of(), Map.of(),
