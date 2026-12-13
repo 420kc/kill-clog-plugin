@@ -129,10 +129,27 @@ public class ClueSummaryTooltipTest
 		int title = tip.getFontMetrics(tip.getTitleFont()).stringWidth("Clue Summary");
 		int done = tip.getFontMetrics(tip.getTitleFont()).stringWidth(ClogHelper.countText(2_520));
 		assertTrue(tip.getPreferredSize().width >= 2 * NativeTooltip.getInset() + title + done);
-		// No log known, no Obtained line.
+		// No log known: the line stays, empty, as a skill card's does.
 		ClueSummaryTooltip bare = new ClueSummaryTooltip();
 		bare.setData(null, null, false);
-		assertTrue(TestViews.headerLine(bare, "subtitle", "value") == null);
+		assertEquals("", TestViews.headerLine(bare, "subtitle", "value"));
+	}
+
+	@Test
+	public void aPairWithOneSideUnsyncedStandsLevelWithShowRankOff()
+	{
+		// A comparison pair whose rival has no log: its header keeps the line the synced side's Obtained takes, so the
+		// two sides' tiles start level, Show Rank on or off.
+		java.util.Map<String, Integer> scores = new java.util.HashMap<>();
+		scores.put(net.runelite.client.hiscore.HiscoreSkill.CLUE_SCROLL_ALL.getName(), 2_520);
+		HiscoreResult hiscore = TestViews.hiscore(AccountType.REGULAR, java.util.Collections.emptyMap(),
+			java.util.Collections.emptyMap(), scores, java.util.Collections.emptyMap(), java.util.Collections.emptyMap(),
+			0, 0, 0, -1);
+		ClueSummaryTooltip synced = new ClueSummaryTooltip();
+		synced.setData(hiscore, new int[]{402, 611}, false);
+		ClueSummaryTooltip unsynced = new ClueSummaryTooltip();
+		unsynced.setData(hiscore, null, false);
+		assertEquals(synced.getPreferredSize().height, unsynced.getPreferredSize().height);
 	}
 
 	@Test

@@ -63,6 +63,12 @@ public class ClueSummaryTooltip extends TitleTooltip
 		{
 			setObtained(cluesTab[0], cluesTab[1]);
 		}
+		else
+		{
+			// No log on the card: the line stays, holding the rank at its right, as a skill card's does, so a pair
+			// with one side unsynced stands level.
+			setSubtitle("", "", NativeTooltip.valueColor);
+		}
 		if (hiscoreResult != null)
 		{
 			completed = hiscoreResult.getActivityScore(HiscoreSkill.CLUE_SCROLL_ALL.getName());

@@ -128,8 +128,8 @@ public class UnrankedTooltipTest
 		{
 			assertTrue("a muted count on the tile at " + tile, TestViews.tileHas(whole, tile, muted));
 		}
-		// The Combat Profile's level beside its title too: grey there, with nothing near a number's white (the title's
-		// larger font is smoothed, so this reads shades where the lines above read exact pixels).
+		// The Combat Profile's level beside its title too: grey there, with nothing near a number's white (read as
+		// shades, where the lines above read exact pixels).
 		BufferedImage top = TestViews.paint(restingCombat);
 		int grey = 0;
 		for (int y = 0; y < TestViews.rules(top).get(0); y++)
@@ -156,15 +156,16 @@ public class UnrankedTooltipTest
 	@Test
 	public void clueSummaryDoesNotCallPendingRanksUnranked() throws Exception
 	{
+		// The rank sits at the header line's right, with a log or without.
 		ClueSummaryTooltip tip = new ClueSummaryTooltip();
 		tip.setData(result(10).withRanks(null), null, true);
-		assertNull(rankText(tip));
+		assertNull(TestViews.headerLine(tip, "subtitleRight", "value"));
 		tip = new ClueSummaryTooltip();
 		tip.setData(result(-1), null, true);
-		assertEquals("Unranked", rankText(tip));
+		assertEquals("Unranked", TestViews.headerLine(tip, "subtitleRight", "value"));
 		tip = new ClueSummaryTooltip();
 		tip.setData(result(-1), null, false);
-		assertNull(rankText(tip));
+		assertNull(TestViews.headerLine(tip, "subtitleRight", "value"));
 	}
 
 	@Test
