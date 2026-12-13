@@ -34,6 +34,8 @@ final class CardSprites
 	static volatile BufferedImage cornerTL, cornerTR, cornerBL, cornerBR;
 	static volatile BufferedImage edgeTop, edgeBottom, edgeLeft, edgeRight;
 	static volatile boolean spritesLoaded;
+	// The game's small sword of each Combat Achievements tier, Easy to Grandmaster, as its task list draws them.
+	static final BufferedImage[] caSwords = new BufferedImage[6];
 
 	// A resource pack's own scrollbar, thumb and track: a scrolled card's rail and the summaries' bars wear its
 	// colors. Without a pack the rail keeps the card's orange.
@@ -92,6 +94,11 @@ final class CardSprites
 		packBackground = bodyColor(getOverrideSprite(client, SPRITE_PARCHMENT));
 		packBorder = bodyColor(getOverrideSprite(client, SPRITE_EDGE_HORIZ));
 		loadSprite(client, spriteManager, SPRITE_PARCHMENT, img -> parchmentBg = img);
+		for (int tier = 0; tier < caSwords.length; tier++)
+		{
+			int i = tier;
+			loadSprite(client, spriteManager, SpriteID.CaTierSwordsSmall._0 + tier, img -> caSwords[i] = img);
+		}
 		loadSprite(client, spriteManager, SPRITE_CORNER_TL, img ->
 		{
 			cornerTL = img;

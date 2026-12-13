@@ -1,22 +1,29 @@
 package com.killclog;
 
-import java.awt.Color;
 import java.awt.FontMetrics;
+import java.awt.Graphics2D;
+import java.awt.Rectangle;
 import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
 import java.util.*;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 
 /**
  * Combat Achievements, opened from the Combat Profile's tile where it was: every boss in the game's own Bosses order,
  * then every other monster with tasks, as the game's tiles two across, each its tasks done and bar; a boss opens its
- * tasks. A task reads as the game's list reads it: its name, green once done and red until then, its tier at the right,
- * and what it asks under it.
+ * tasks, as rows of the game's own task list.
  */
 class CaTooltip extends TitleTooltip
 {
-	private static final Color DESCRIPTION = KillClogColors.TEXT_DIM;
-	private static final int TASK_GAP = 4;
+	// A task row: its padding above and below, the + and the sword's widths, and where its text starts.
+	private static final int ROW_PAD = 3;
+	private static final String DESCRIPTION = "Description: ";
+	private static final int PLUS = 8;
+	private static final int SWORD_LEFT = 15;
+	private static final int SWORD = 23;
+	private static final int TEXT_LEFT = SWORD_LEFT + SWORD + 4;
 
 	private List<CaTasks.Monster> monsters = Collections.emptyList();
 	@Nullable
@@ -26,6 +33,10 @@ class CaTooltip extends TitleTooltip
 	private CaTasks.Monster monster;
 	@Nullable
 	private BiConsumer<MouseEvent, Integer> onOpenMonster;
+	// The tasks whose descriptions show, by index.
+	private final BitSet opened = new BitSet();
+	@Nullable
+	private Consumer<MouseEvent> onResize;
 
 	CaTooltip()
 	{
@@ -101,43 +112,101 @@ class CaTooltip extends TitleTooltip
 			}
 			return new CardBody().add(CardBody.scroll(scroll, GameTile.pages(tiles)));
 		}
-		CardBody tasks = new CardBody().add(CardBody.minWidth(c -> GameTile.ROW));
-		for (CaTasks.Task task : monster.tasks)
+		CardBody tasks = new CardBody();
+		for (int i = 0; i < monster.tasks.size(); i++)
 		{
-			boolean done = CaTasks.done(varps, task.index);
-			tasks.add(taskLine(task.name, task.tier.name().charAt(0) + task.tier.name().substring(1).toLowerCase(), varps == null ? MUTED_GRAY : done ? CLOG_GREEN : CLOG_RED))
-				.add(wrapped(task.description + (task.type.isEmpty() ? "" : " (" + task.type + ")")))
-				.add(CardBody.gap(TASK_GAP));
+			tasks.add(taskRow(monster.tasks.get(i), i % 2 == 1));
 		}
 		return new CardBody().add(CardBody.scroll(scroll, tasks.asPart()));
 	}
 
-	/** A task's name at the left in its color, its tier at the right. */
-	private static CardBody.Part taskLine(String name, String tier, Color color)
+	/** Called with the press that opened or closed a task, once the card has grown or shrunk to show it. */
+	void setOnResize(@Nullable Consumer<MouseEvent> onResize)
 	{
-		return CardBody.row(LINE_HEIGHT, c -> c.fm.stringWidth(name + "  " + tier), (c, y) ->
+		this.onResize = onResize;
+	}
+
+	/**
+	 * A task as a row of the game's list: its tier's sword, its name, green once done and grey until then, and its
+	 * type and points under it, on a shade that alternates with the next row's. A press opens its description under
+	 * them, as the game's + does, and closes it again.
+	 */
+	private CardBody.Part taskRow(CaTasks.Task task, boolean lighter)
+	{
+		String type = "Type: ";
+		int points = task.tier.ordinal() + 1;
+		String value = (task.type.isEmpty() ? "" : task.type + " ") + "(+" + points + (points == 1 ? " point)" : " points)");
+		String description = DESCRIPTION + task.description;
+		boolean open = opened.get(task.index);
+		BufferedImage sword = CardSprites.caSwords[task.tier.ordinal()];
+		return CardBody.part(c -> GameTile.ROW, c -> ROW_PAD * 2 + LINE_HEIGHT * (2
+			+ (open ? lines(c.fm, description, textWidth()).size() : 0)), (c, y) ->
 		{
-			c.g.setColor(color);
-			c.g.drawString(name, c.inset(), y + c.fm.getAscent());
-			c.g.setColor(MUTED_GRAY);
-			c.g.drawString(tier, c.w - c.inset() - c.fm.stringWidth(tier), y + c.fm.getAscent());
+			Graphics2D g = c.g;
+			int height = ROW_PAD * 2 + LINE_HEIGHT * (2 + (open ? lines(c.fm, description, textWidth()).size() : 0));
+			Rectangle box = new Rectangle(c.inset(), y, c.w - 2 * c.inset(), height);
+			boolean lit = c.card.tiles.opens(c, box, press -> toggle(press, task.index));
+			g.setColor(NativeTooltip.tileFill(lighter));
+			g.fillRect(box.x, box.y, box.width, box.height);
+			// The + the game draws to open a task, a - while open; lit under the mouse.
+			int middle = y + ROW_PAD + LINE_HEIGHT;
+			g.setColor(lit ? NativeTooltip.valueColor : NativeTooltip.labelColor);
+			g.fillRect(box.x + 3, middle - 1, PLUS, 2);
+			if (!open)
+			{
+				g.fillRect(box.x + 3 + PLUS / 2 - 1, middle - PLUS / 2, 2, PLUS);
+			}
+			if (sword != null)
+			{
+				g.drawImage(sword, box.x + SWORD_LEFT + (SWORD - sword.getWidth()) / 2, middle - sword.getHeight() / 2, null);
+			}
+			int x = box.x + TEXT_LEFT;
+			int line = y + ROW_PAD + c.fm.getAscent();
+			g.setColor(varps == null ? MUTED_GRAY : CaTasks.done(varps, task.index) ? CLOG_GREEN : MUTED_GRAY);
+			g.drawString(task.name, x, line);
+			line += LINE_HEIGHT;
+			labelled(c, type, value, x, line);
+			if (open)
+			{
+				for (String text : lines(c.fm, description, textWidth()))
+				{
+					line += LINE_HEIGHT;
+					// The first line starts with its label, which takes the label's color.
+					if (text.startsWith(DESCRIPTION))
+					{
+						labelled(c, DESCRIPTION, text.substring(DESCRIPTION.length()), x, line);
+					}
+					else
+					{
+						g.setColor(NativeTooltip.valueColor);
+						g.drawString(text, x, line);
+					}
+				}
+			}
 		});
 	}
 
-	/** Text wrapped to the card's width, dim. */
-	private static CardBody.Part wrapped(String text)
+	private static void labelled(CardBody.Ctx c, String label, String value, int x, int baseline)
 	{
-		// Wrapped to the tiles' row, the width the card keeps, as its height is asked before its width is known.
-		return CardBody.part(c -> 0, c -> lines(c.fm, text, GameTile.ROW).size() * LINE_HEIGHT, (c, y) ->
+		c.g.setColor(NativeTooltip.labelColor);
+		c.g.drawString(label, x, baseline);
+		c.g.setColor(NativeTooltip.valueColor);
+		c.g.drawString(value, x + c.fm.stringWidth(label), baseline);
+	}
+
+	private static int textWidth()
+	{
+		return GameTile.ROW - TEXT_LEFT - ROW_PAD;
+	}
+
+	private void toggle(MouseEvent press, int index)
+	{
+		opened.flip(index);
+		if (onResize != null)
 		{
-			c.g.setColor(DESCRIPTION);
-			int row = y;
-			for (String line : lines(c.fm, text, GameTile.ROW))
-			{
-				c.g.drawString(line, c.inset(), row + c.fm.getAscent());
-				row += LINE_HEIGHT;
-			}
-		});
+			onResize.accept(press);
+		}
+		repaint();
 	}
 
 	private static List<String> lines(FontMetrics fm, String text, int width)

@@ -292,6 +292,8 @@ final class SummaryCards
 			one.setComponent(owner);
 			one.setTasks(tasks.monsters(), varps);
 			one.showMonster(tasks.monsters().get(i));
+			// A task opened or closed lays the card down again at its new height, where it was.
+			one.setOnResize(toggle -> tooltipController.pinTooltipFromPress(owner, (JPanel) owner.getParent(), toggle, one));
 			tooltipController.pinTooltipFromPress(owner, (JPanel) owner.getParent(), press,
 				TitleTooltip.withBack(one, "< Combat Achievements", back -> tooltipController.openInPlace(owner, back,
 					caCard(owner, tasks, varps), "< Combat Profile")));
