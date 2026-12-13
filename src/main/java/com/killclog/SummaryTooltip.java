@@ -105,12 +105,6 @@ public class SummaryTooltip extends TitleTooltip
 		return NativeTooltip.valueColor;
 	}
 
-	/** The player's name at the size the grid cards title in. */
-	@Override
-	protected Font getTitleFont()
-	{
-		return TITLE_FONT_SMALL;
-	}
 
 	/** The pets held, in the log's order, each with its count for the corner like any item sprite. */
 	public void setPets(List<Integer> allPetIds, Map<Integer, Integer> obtainedPetCounts,

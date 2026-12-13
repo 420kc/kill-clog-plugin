@@ -186,6 +186,32 @@ public class TitleTooltipTest
 		}
 	}
 
+	@Test
+	public void theTitleFontDrawsEveryGlyphPixelWholeAsTheGameDoes()
+	{
+		// Dylan 12/12: at 18 the bold font's pixels spread over 1.125 and the cards' smoothing greyed their edges. At 16,
+		// its own size, a title and the number at its right draw only whole pixels, smoothing on or not.
+		java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(260, 30,
+			java.awt.image.BufferedImage.TYPE_INT_RGB);
+		java.awt.Graphics2D g = image.createGraphics();
+		g.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING, java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+		g.setFont(TitleTooltip.TITLE_FONT);
+		g.setColor(Color.WHITE);
+		g.drawString("Experience & Efficiency 2376", 2, 22);
+		g.dispose();
+		int ink = 0;
+		for (int y = 0; y < image.getHeight(); y++)
+		{
+			for (int x = 0; x < image.getWidth(); x++)
+			{
+				int v = image.getRGB(x, y) & 0xff;
+				assertTrue("a whole pixel at " + x + "," + y, v == 0 || v == 255);
+				ink += v == 255 ? 1 : 0;
+			}
+		}
+		assertTrue("and drawn", ink > 0);
+	}
+
 	private static java.awt.image.BufferedImage draw(JComponent card, int width, int height)
 	{
 		card.setSize(width, height);

@@ -28,8 +28,9 @@ public abstract class TitleTooltip extends NativeTooltip
 	static final int SEPARATOR_GAP = 6;
 	private static final int INFO_PAIR_GAP = 8;
 	private static final String ELLIPSIS = "...";
-	private static final Font TITLE_FONT = FontManager.getRunescapeBoldFont().deriveFont(18f);
-	static final Font TITLE_FONT_SMALL = FontManager.getRunescapeBoldFont().deriveFont(16f);
+	// Every card's title, and the word at its right, in the game's bold at 16, the size its glyphs draw pixel for pixel;
+	// at 18 each glyph pixel spread over 1.125 and smoothed grey at its edges (Dylan 12/12).
+	static final Font TITLE_FONT = FontManager.getRunescapeBoldFont().deriveFont(16f);
 
 	protected static final Color CLOG_RED = new Color(255, 0, 0);
 	protected static final Color CLOG_GREEN = new Color(0, 255, 0);
@@ -422,7 +423,6 @@ public abstract class TitleTooltip extends NativeTooltip
 		return line == subtitle && subtitleRight != null ? width + HEADER_CORNER_GAP + subtitleRight.width(fm) : width;
 	}
 
-	/** Override in subclasses that need a smaller title font. */
 	protected Font getTitleFont()
 	{
 		return TITLE_FONT;

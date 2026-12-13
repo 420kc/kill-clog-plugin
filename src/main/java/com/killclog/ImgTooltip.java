@@ -1,6 +1,5 @@
 package com.killclog;
 
-import java.awt.Font;
 import java.util.*;
 import lombok.Setter;
 import net.runelite.client.game.ItemManager;
@@ -29,11 +28,6 @@ public class ImgTooltip extends TitleTooltip
 		super(CardBody.GRID_WINDOW, CardBody.GRID_CELL);
 	}
 
-	@Override
-	protected Font getTitleFont()
-	{
-		return TITLE_FONT_SMALL;
-	}
 
 	@Override
 	protected int getHeaderHoverKill()

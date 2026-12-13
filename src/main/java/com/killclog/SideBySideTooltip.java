@@ -45,7 +45,7 @@ public class SideBySideTooltip extends NativeTooltip
 
 	private int nameStripHeight()
 	{
-		return Math.max(getFontMetrics(TitleTooltip.TITLE_FONT_SMALL).getHeight(),
+		return Math.max(getFontMetrics(TitleTooltip.TITLE_FONT).getHeight(),
 			Math.max(blueBadge != null ? blueBadge.getIconHeight() : 0,
 				redBadge != null ? redBadge.getIconHeight() : 0)) + NAME_GAP;
 	}
@@ -88,7 +88,7 @@ public class SideBySideTooltip extends NativeTooltip
 	@Override
 	protected void paintContent(Graphics2D g2, int w, int h)
 	{
-		g2.setFont(TitleTooltip.TITLE_FONT_SMALL);
+		g2.setFont(TitleTooltip.TITLE_FONT);
 		FontMetrics fm = g2.getFontMetrics();
 		int inset = getInset();
 		int top = inset + (nameStripHeight() - NAME_GAP - fm.getHeight()) / 2 + fm.getAscent();
