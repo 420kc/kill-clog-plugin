@@ -64,7 +64,9 @@ final class ClogUnlockParser
 		{
 			int kc = Integer.parseInt(m.group("kc").replace(",", ""));
 			String boss = plain(m.group("boss"));
-			return boss.isEmpty() || kc <= 0 ? null : new KillContext(boss, kc);
+			// "Your missed hard clue count is: 142" counts clues a player didn't loot, no kill.
+			return boss.isEmpty() || kc <= 0 || boss.toLowerCase(Locale.ROOT).startsWith("missed ") ? null
+				: new KillContext(boss, kc);
 		}
 		catch (NumberFormatException ignored)
 		{

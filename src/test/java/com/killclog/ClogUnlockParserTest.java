@@ -107,6 +107,14 @@ public class ClogUnlockParserTest
 	}
 
 	@Test
+	public void aMissedClueCountIsNoKill()
+	{
+		// It counts clues left unlooted, and the next item would take it as its kill.
+		assertNull(ClogUnlockParser.parseKillCount("Your missed hard clue count is: <col=ff0000>142</col>."));
+		assertNull(ClogUnlockParser.parseKillCount("Your missed elite clue count is: @mes_hl_red@64</col>."));
+	}
+
+	@Test
 	public void anUnlockLineInTheGamesColorMacroKeepsItsItem()
 	{
 		// RuneLite's tag stripping leaves a macro, so an unlock line the game moved to one would name no item.
