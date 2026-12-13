@@ -5,7 +5,7 @@
 HiScores, Collection Logs, Personal Bests, and player comparison in one RuneLite panel.
 
 
-![Kill Clog's panel for 420 kc: the Collection Log card opening its Minigames tab and the Castle Wars page, a card from each kind of cell, items hovered and the mouse controls](screenshots/hero-2.7.2.png)
+![Kill Clog's panel for 420 kc: the Collection Log card opening its Other tab and the Glough's Experiments page, a card from each kind of cell, items hovered and the mouse controls](screenshots/hero-2.7.2.png)
 
 ## Setup
 
