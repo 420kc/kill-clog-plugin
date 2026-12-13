@@ -105,7 +105,6 @@ public class SummaryTooltip extends TitleTooltip
 		return NativeTooltip.valueColor;
 	}
 
-
 	/** The pets held, in the log's order, each with its count for the corner like any item sprite. */
 	public void setPets(List<Integer> allPetIds, Map<Integer, Integer> obtainedPetCounts,
 		ItemManager itemManager, IntFunction<String> nameLookup)

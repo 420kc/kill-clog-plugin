@@ -28,7 +28,6 @@ public class ImgTooltip extends TitleTooltip
 		super(CardBody.GRID_WINDOW, CardBody.GRID_CELL);
 	}
 
-
 	@Override
 	protected int getHeaderHoverKill()
 	{

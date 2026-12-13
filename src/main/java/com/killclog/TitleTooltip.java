@@ -28,8 +28,9 @@ public abstract class TitleTooltip extends NativeTooltip
 	static final int SEPARATOR_GAP = 6;
 	private static final int INFO_PAIR_GAP = 8;
 	private static final String ELLIPSIS = "...";
-	// Every card's title, and the word at its right, in the game's bold at 16, the size its glyphs draw pixel for pixel;
-	// at 18 each glyph pixel spread over 1.125 and smoothed grey at its edges (Dylan 12/12).
+	// Every card's title, and the level or count at its right, in the game's bold at 16, the size its glyphs draw pixel
+	// for pixel; at 18 each glyph pixel spread over 1.125 and smoothed grey at its edges (Dylan 12/12). The Collection
+	// Log's tier word at its right keeps the game's regular font.
 	static final Font TITLE_FONT = FontManager.getRunescapeBoldFont().deriveFont(16f);
 
 	protected static final Color CLOG_RED = new Color(255, 0, 0);
@@ -50,7 +51,7 @@ public abstract class TitleTooltip extends NativeTooltip
 	// The line under the title: the Obtained count, or the Player Summary's own line.
 	@Nullable
 	private InfoLine subtitle;
-	// A label and value at the subtitle line's right end, under the header's word: a skill's XP under its level.
+	// A label and value at the subtitle line's right end, under the header's word: a skill's rank under its level.
 	@Nullable
 	private InfoLine subtitleRight;
 	// An icon after the line under the title (the Player Summary's clan), and where it was last drawn.
