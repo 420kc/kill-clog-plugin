@@ -267,7 +267,7 @@ final class CardBody
 	}
 
 	private static final int BAND_PAD = 4;
-	// The kill count the item dropped on, as Kill Clog names a kill count everywhere.
+	// The kill count the item dropped on, named KC as the cards' own KC lines are.
 	private static final String KILL = "KC: ";
 	private static final int KILL_GAP = 8;
 

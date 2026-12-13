@@ -61,6 +61,7 @@ public class ImgTooltipKillTest
 		assertNotNull("the kill is drawn", value);
 		assertEquals("right-aligned to the band", right, value.x + fm.stringWidth("1,234"));
 		assertEquals(label.y, value.y);
+		assertEquals("the value follows the label and its space", label.x + fm.stringWidth("KC: "), value.x);
 		Point name = TestViews.textAt(image, "Nid", SMALL, GREEN);
 		assertEquals("the name stays at the left", NativeTooltip.getInset(), name.x);
 		assertEquals("on the kill's line", label.y, name.y);
