@@ -63,7 +63,7 @@ public class PluginFolderTest
 		LocalCaCache ca = new LocalCaCache(new Gson(), new InlineScheduledExecutorService());
 		ca.open(null);
 		ca.serve(new Session(1, "Tester", 1L));
-		ca.cacheResult("Tester", 77L, Map.of(CombatAchievementTier.EASY, 1));
+		ca.cacheResult("Tester", 77L, Map.of(CombatAchievementTier.EASY, 1), null);
 		assertEquals(1, ca.getCached("Tester").getTotalPoints());
 	}
 
@@ -82,10 +82,10 @@ public class PluginFolderTest
 		});
 		ca.open(null);
 		ca.serve(new Session(1, "Tester", 1L));
-		ca.cacheResult("Tester", 77L, Map.of(CombatAchievementTier.EASY, 1));
+		ca.cacheResult("Tester", 77L, Map.of(CombatAchievementTier.EASY, 1), null);
 		int afterFirst = tasks[0];
 		// The same counts read again are already held: no write queued, so no warning each read.
-		ca.cacheResult("Tester", 77L, Map.of(CombatAchievementTier.EASY, 1));
+		ca.cacheResult("Tester", 77L, Map.of(CombatAchievementTier.EASY, 1), null);
 		assertEquals(afterFirst, tasks[0]);
 		assertEquals(1, ca.getCached("Tester").getTotalPoints());
 		assertFalse("a plain varp change is not a CA total", CombatAchievementTier.isCaVarbit(-1));

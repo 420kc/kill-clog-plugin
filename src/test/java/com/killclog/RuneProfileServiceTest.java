@@ -339,7 +339,7 @@ public class RuneProfileServiceTest
 			// Logged in, nothing kept from an earlier session, the world not yet settled: RuneProfile's stand in.
 			assertEquals(41, TestViews.completed(service.lookup("Self Probe").join(), CombatAchievementTier.EASY));
 			// The game answers, and from then on only the game speaks for you.
-			local.cacheResult("Self Probe", 1L, Map.of(CombatAchievementTier.EASY, 3));
+			local.cacheResult("Self Probe", 1L, Map.of(CombatAchievementTier.EASY, 3), null);
 			assertEquals(3, TestViews.completed(service.lookup("Self Probe").join(), CombatAchievementTier.EASY));
 		}
 		finally
@@ -363,7 +363,7 @@ public class RuneProfileServiceTest
 		{
 			CompletableFuture<CombatAchievementResult> asked = service.lookup("Self Probe");
 			// The world settles and the game is read while that answer is still out.
-			local.cacheResult("Self Probe", 1L, Map.of(CombatAchievementTier.EASY, 3));
+			local.cacheResult("Self Probe", 1L, Map.of(CombatAchievementTier.EASY, 3), null);
 			release.countDown();
 			CombatAchievementResult late = asked.get(5, TimeUnit.SECONDS);
 			assertNotNull("the late answer is the game's, not RuneProfile's none", late);
@@ -477,7 +477,7 @@ public class RuneProfileServiceTest
 		LocalCaCache local = new LocalCaCache(new Gson(), new InlineScheduledExecutorService());
 		local.open(TestFolders.folder(temporaryFolder.newFolder()));
 		local.serve(new Session(1, player, 1L));
-		local.cacheResult(player, 1L, Map.of(CombatAchievementTier.EASY, easyCompleted));
+		local.cacheResult(player, 1L, Map.of(CombatAchievementTier.EASY, easyCompleted), null);
 		return local;
 	}
 

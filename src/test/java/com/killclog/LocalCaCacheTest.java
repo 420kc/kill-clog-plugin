@@ -31,16 +31,16 @@ public class LocalCaCacheTest
 		LocalCaCache cache = new LocalCaCache(new Gson(), writer);
 		cache.open(TestFolders.folder(directory));
 		cache.serve(new Session(1, "Tester", 1L));
-		cache.cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 1));
+		cache.cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 1), null);
 		cache.shutdown();
 		assertFalse(cache.isActivePlayer("Tester"));
 		writer.runQueued();
 		assertEquals(1, easy(directory));
 
-		cache.cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 2));
+		cache.cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 2), null);
 		cache.shutdown();
 		cache.serve(new Session(1, "Tester", 1L));
-		cache.cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 3));
+		cache.cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 3), null);
 		writer.runQueued();
 		assertEquals(3, easy(directory));
 		assertEquals(0, directory.listFiles((dir, name) -> name.endsWith(".tmp")).length);
@@ -53,9 +53,9 @@ public class LocalCaCacheTest
 		LocalCaCache cache = open(new Gson(), directory);
 		cache.serve(new Session(1, "Tester", 1L));
 		assertNull("nothing until this session's account is known", cache.getCached("Tester"));
-		cache.cacheResult("Tester", -1L, Map.of(CombatAchievementTier.EASY, 1));
+		cache.cacheResult("Tester", -1L, Map.of(CombatAchievementTier.EASY, 1), null);
 		assertNull(cache.getCached("Tester"));
-		cache.cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 1));
+		cache.cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 1), null);
 		assertTrue(cache.hasDataFor("Tester"));
 		assertFalse(cache.hasDataFor("Someone"));
 		cache.serve(new Session(1, "Someone", 1L));
@@ -63,7 +63,7 @@ public class LocalCaCacheTest
 
 		LocalCaCache restarted = open(new Gson(), directory);
 		restarted.serve(new Session(1, "Tester", 1L));
-		restarted.cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 1));
+		restarted.cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 1), null);
 		assertTrue(restarted.hasDataFor("Tester"));
 	}
 
@@ -73,7 +73,7 @@ public class LocalCaCacheTest
 		File directory = temporaryFolder.newFolder();
 		LocalCaCache before = open(new Gson(), directory);
 		before.serve(new Session(1, "Tester", HASH));
-		before.cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 4));
+		before.cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 4), null);
 
 		// The client starts again. A login is known some seconds before the game's tiers can be read.
 		LocalCaCache cache = open(new Gson(), directory);
@@ -86,7 +86,7 @@ public class LocalCaCacheTest
 		CombatAchievementResult sync = CombatAchievementResult.of(Map.of(CombatAchievementTier.EASY, 30),
 			Map.of(CombatAchievementTier.EASY, 33));
 		assertSame(sync, CombatAchievementResult.shown(cache.getCached("Tester"), sync));
-		cache.cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 5));
+		cache.cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 5), null);
 		assertNotSame("the game, read this login, stands over any sync", sync,
 			CombatAchievementResult.shown(cache.getCached("Tester"), sync));
 		assertEquals(5, TestViews.completed(cache.getCached("Tester"), CombatAchievementTier.EASY));
@@ -108,7 +108,7 @@ public class LocalCaCacheTest
 	{
 		LocalCaCache cache = open(new Gson(), temporaryFolder.newFolder());
 		cache.serve(new Session(1, "My\u00A0Name", HASH));
-		cache.cacheResult("My\u00A0Name", HASH, Map.of(CombatAchievementTier.EASY, 1));
+		cache.cacheResult("My\u00A0Name", HASH, Map.of(CombatAchievementTier.EASY, 1), null);
 		assertNotNull(cache.getCached("my_name"));
 		assertTrue(cache.hasDataFor("My-Name"));
 		cache.serve(new Session(1, "My Name", HASH));
@@ -123,16 +123,16 @@ public class LocalCaCacheTest
 		LocalCaCache cache = open(writingGson(fail, () ->
 		{
 		}), directory);
-		cache.cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 1));
+		cache.cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 1), null);
 		File file = caFile(directory);
 		byte[] valid = Files.readAllBytes(file.toPath());
 		fail.set(true);
-		cache.cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 2));
+		cache.cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 2), null);
 		assertArrayEquals(valid, Files.readAllBytes(file.toPath()));
 		assertEquals(1, easy(directory));
 		assertEquals(0, directory.listFiles((dir, name) -> name.endsWith(".tmp")).length);
 		fail.set(false);
-		cache.cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 2));
+		cache.cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 2), null);
 		assertEquals(2, easy(directory));
 	}
 
@@ -143,8 +143,8 @@ public class LocalCaCacheTest
 		LocalCaCache second = open(writingGson(new AtomicBoolean(), () ->
 			assertEquals(2, directory.listFiles((dir, name) -> name.endsWith(".tmp")).length)), directory);
 		LocalCaCache first = open(writingGson(new AtomicBoolean(), () ->
-			second.cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 2))), directory);
-		first.cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 1));
+			second.cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 2), null)), directory);
+		first.cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 1), null);
 		assertEquals(1, easy(directory));
 		assertEquals(0, directory.listFiles((dir, name) -> name.endsWith(".tmp")).length);
 	}
@@ -153,17 +153,17 @@ public class LocalCaCacheTest
 	public void aCaptureWhileTheFolderLoadsIsNewerAndStays() throws Exception
 	{
 		File directory = temporaryFolder.newFolder();
-		open(new Gson(), directory).cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 1));
+		open(new Gson(), directory).cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 1), null);
 		LocalCaCache twoTasks = new LocalCaCache(new Gson(), new InlineScheduledExecutorService());
 		twoTasks.open(null);
 		twoTasks.serve(new Session(1, "Tester", HASH));
-		twoTasks.cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 2));
+		twoTasks.cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 2), null);
 
 		CapturingScheduledExecutorService writer = new CapturingScheduledExecutorService();
 		LocalCaCache cache = new LocalCaCache(new Gson(), writer);
 		cache.open(TestFolders.folder(directory));
 		cache.serve(new Session(1, "Tester", HASH));
-		cache.cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 2));
+		cache.cacheResult("Tester", HASH, Map.of(CombatAchievementTier.EASY, 2), null);
 		writer.runQueued();
 		assertEquals("the file's older count never replaces it", twoTasks.getCached("Tester").getTotalPoints(),
 			cache.getCached("Tester").getTotalPoints());

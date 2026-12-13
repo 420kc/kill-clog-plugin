@@ -1350,15 +1350,15 @@ public class PluginPublicationCharacterizationTest
 		plugin.onVarbitChanged(done);
 		ticks(9);
 		verify(localClogCache, never()).updateTotalsUpward(any(), anyInt(), anyInt());
-		verify(caCache, never()).cacheResult(any(), anyLong(), any());
+		verify(caCache, never()).cacheResult(any(), anyLong(), any(), any());
 		ticks(1);
 		verify(localClogCache).updateTotalsUpward(RSN, 5, 10);
-		verify(caCache).cacheResult(eq(RSN), anyLong(), any());
+		verify(caCache).cacheResult(eq(RSN), anyLong(), any(), any());
 		world(net.runelite.api.WorldType.SEASONAL);
 		varp(VarPlayerID.COLLECTION_COUNT);
 		ticks(20);
 		verify(localClogCache).updateTotalsUpward(RSN, 5, 10);
-		verify(caCache).cacheResult(eq(RSN), anyLong(), any());
+		verify(caCache).cacheResult(eq(RSN), anyLong(), any(), any());
 	}
 
 	/** A League world's Combat Achievements are the League character's: they're never read as your own (2.8.3). */
@@ -1376,7 +1376,7 @@ public class PluginPublicationCharacterizationTest
 		done.setVarbitId(CombatAchievementTier.EASY.completedVarbit);
 		plugin.onVarbitChanged(done);
 		ticks(1);
-		verify(caCache, never()).cacheResult(any(), anyLong(), any());
+		verify(caCache, never()).cacheResult(any(), anyLong(), any(), any());
 	}
 
 	/** Your Combat Achievements reading is the login's that read it: each login, and each logout, hands the cache its session. */
@@ -1422,7 +1422,7 @@ public class PluginPublicationCharacterizationTest
 		order.verify(localClogCache).consumeRenameNotice();
 		order.verify(chatNotifier).send(ChatNotice.SYNC_RESULT,
 			"Kill Clog followed your name change from 'Old Name' - your Collection Log came along.");
-		order.verify(caCache).cacheResult(eq(RSN), anyLong(), any());
+		order.verify(caCache).cacheResult(eq(RSN), anyLong(), any(), any());
 		order.verify(localClogCache).serve(any());
 		order.verify(panel).setControls(any());
 	}

@@ -155,13 +155,13 @@ public class SyncServiceUnchangedTest
 		LocalCaCache tiers = new LocalCaCache(new Gson(), new InlineScheduledExecutorService());
 		tiers.open(null);
 		tiers.serve(TESTER);
-		tiers.cacheResult("Tester", 42L, Map.of(CombatAchievementTier.EASY, 1));
+		tiers.cacheResult("Tester", 42L, Map.of(CombatAchievementTier.EASY, 1), null);
 		Field held = SyncService.class.getDeclaredField("localCaCache");
 		held.setAccessible(true);
 		held.set(service, tiers);
 		push();
 		push();
-		tiers.cacheResult("Tester", 42L, Map.of(CombatAchievementTier.EASY, 2));
+		tiers.cacheResult("Tester", 42L, Map.of(CombatAchievementTier.EASY, 2), null);
 		push();
 
 		assertEquals("an unchanged reading stays home, a new one goes", 2, sent.size());

@@ -137,7 +137,8 @@ public class LocalCaCache
 	}
 
 	/** Store per-tier completed counts for an account (sourced from game varbits) and persist. */
-	public synchronized void cacheResult(String name, long accountHash, Map<CombatAchievementTier, Integer> completed)
+	public synchronized void cacheResult(String name, long accountHash, Map<CombatAchievementTier, Integer> completed,
+		@Nullable int[] tasks)
 	{
 		if (name == null || completed == null || accountHash == -1)
 		{
@@ -154,7 +155,7 @@ public class LocalCaCache
 		}
 		CaData existing = accounts.get(file);
 		if (existing != null && !existing.saveFailed && completedByTier.equals(existing.completed)
-			&& name.equals(existing.playerName))
+			&& name.equals(existing.playerName) && Arrays.equals(tasks, existing.tasks))
 		{
 			return;
 		}
@@ -163,6 +164,7 @@ public class LocalCaCache
 		data.playerName = name;
 		data.lastUpdated = Instant.now().toString();
 		data.completed = completedByTier;
+		data.tasks = tasks;
 		accounts.put(file, data);
 		try
 		{
@@ -240,8 +242,8 @@ public class LocalCaCache
 			totals.put(tier, tier.totalTasks());
 		}
 		Map<CombatAchievementTier, Integer> live = caCatalog != null ? caCatalog.totals() : null;
-		return served != null && served.equals(capturedIn) ? CombatAchievementResult.fromGame(completed, totals, live)
-			: CombatAchievementResult.of(completed, totals, live);
+		return (served != null && served.equals(capturedIn) ? CombatAchievementResult.fromGame(completed, totals, live)
+			: CombatAchievementResult.of(completed, totals, live)).withTasks(data.tasks);
 	}
 
 	/** The tiers this login read from the game, for its sync; null before it has read them, so none from before go. */
@@ -257,5 +259,8 @@ public class LocalCaCache
 		String playerName;
 		String lastUpdated;
 		Map<String, Integer> completed;
+		// Each task done, the game's completion varps as read (CaTasks).
+		@Nullable
+		int[] tasks;
 	}
 }

@@ -26,11 +26,23 @@ final class CombatAchievementResult
 	// Highest unlocked tier, or null if below Easy.
 	@Getter(AccessLevel.PACKAGE)
 	private final CombatAchievementTier tier;
+	// Each task done, as the game's completion varps hold them (CaTasks); null where no source gave them.
+	@Nullable
+	@Getter(AccessLevel.PACKAGE)
+	private final int[] taskVarps;
 
 	private CombatAchievementResult(Map<CombatAchievementTier, Integer> completed,
 									Map<CombatAchievementTier, Integer> providerTotal,
 									Map<CombatAchievementTier, Integer> liveTotals, boolean fromGame)
 	{
+		this(completed, providerTotal, liveTotals, fromGame, null);
+	}
+
+	private CombatAchievementResult(Map<CombatAchievementTier, Integer> completed,
+									Map<CombatAchievementTier, Integer> providerTotal,
+									Map<CombatAchievementTier, Integer> liveTotals, boolean fromGame, @Nullable int[] taskVarps)
+	{
+		this.taskVarps = taskVarps;
 		this.completed = completed;
 		this.providerTotal = providerTotal;
 		this.liveCatalog = liveTotals != null && !liveTotals.isEmpty();
@@ -195,6 +207,13 @@ final class CombatAchievementResult
 		{
 			return this;
 		}
-		return new CombatAchievementResult(completed, providerTotal, liveTotals, fromGame);
+		return new CombatAchievementResult(completed, providerTotal, liveTotals, fromGame, taskVarps);
+	}
+
+	/** This result with each task's completion, as the game's varps hold them. */
+	CombatAchievementResult withTasks(@Nullable int[] varps)
+	{
+		return varps == null ? this : new CombatAchievementResult(completed, providerTotal, liveCatalog ? currentTotals : null, fromGame,
+			varps.clone());
 	}
 }
