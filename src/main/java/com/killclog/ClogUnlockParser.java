@@ -23,11 +23,11 @@ final class ClogUnlockParser
 
 	// The game's kill-count message, after RuneLite's own pattern: kills, harvests, laps, completions, successes and
 	// "subdued", with their color tags or the lowercase color macros the game began writing in some lines
-	// (@mes_hl_red@), before the boss's name too so none is left in it. Each boss's latest one says which kill an item
-	// arrived on (LiveClogSync).
+	// (@mes_hl_red@); the boss's name loses any it carries as it's read (plain). Each boss's latest one says which kill
+	// an item arrived on (LiveClogSync).
 	private static final String MACRO = "@[a-z0-9_]+@";
 	private static final Pattern KILLCOUNT_MESSAGE = Pattern.compile(
-		"Your (?<pre>completion count for |subdued |completed )?(?:<col=[0-9a-f]{6}>|" + MACRO + ")?(?<boss>.+?)(?:</col>)? "
+		"Your (?<pre>completion count for |subdued |completed )?(?:<col=[0-9a-f]{6}>)?(?<boss>.+?)(?:</col>)? "
 			+ "(?<post>(?:(?:kill|harvest|lap|completion|success|Total Ticket) )?(?:count )?)is: ?"
 			+ "(?:<col=[0-9a-f]{6}>|" + MACRO + ")(?<kc>[0-9,]+)</col>");
 
