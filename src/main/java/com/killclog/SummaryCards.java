@@ -195,6 +195,8 @@ final class SummaryCards
 		tip.setComponent(owner);
 		tip.setCombatIcon(Cells.icon(owner));
 		tip.setLinks(links.get());
+		// The Combat Achievements tier's reward leads the gear row, the capes after it.
+		tip.setCombatAchievements(CombatAchievementResult.shown(ca, clog != null ? clog.getSyncedCa() : null), itemManager);
 		// Dizana's max cape takes the plain max cape's place, as the infernal max cape does; beside an infernal max
 		// cape, both show.
 		int quiver = LookupQueries.quiverItemId(hiscore, clog);
@@ -257,7 +259,6 @@ final class SummaryCards
 		// LMS's and Soul Wars' tiles open their log pages there too.
 		tip.setOnOpenPage((press, page) ->
 			tooltipController.openInPlace(owner, press, clogPages.page(owner, page), "< Combat Profile"));
-		tip.setCombatAchievements(CombatAchievementResult.shown(ca, clog != null ? clog.getSyncedCa() : null), itemManager);
 		return tip;
 	}
 

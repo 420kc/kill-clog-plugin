@@ -3,6 +3,7 @@ package com.killclog;
 import java.awt.image.BufferedImage;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -26,6 +27,7 @@ import org.junit.Test;
 import org.mockito.ArgumentMatchers;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -96,6 +98,19 @@ public class SummaryCardsWiringTest
 		assertEquals(List.of("Dizana's max cape"), gear(true, false, 1, false));
 		assertEquals(List.of("Dizana's max cape"), gear(true, false, 0, true));
 		assertEquals(List.of("Maxed Infernal", "Dizana's max cape"), gear(true, true, 1, true));
+	}
+
+	@Test
+	public void theCombatAchievementsRewardLeadsTheCapes() throws Exception
+	{
+		Map<CombatAchievementTier, Integer> done = new EnumMap<>(CombatAchievementTier.class);
+		done.put(CombatAchievementTier.EASY, 41);
+		done.put(CombatAchievementTier.MEDIUM, 64);
+		done.put(CombatAchievementTier.HARD, 89);
+		done.put(CombatAchievementTier.ELITE, 166);
+		List<String> gear = combatGear(hiscore(true, true, 1), quiver(PLAYER), CombatAchievementResult.of(done, null));
+		assertTrue(gear.get(0), gear.get(0).endsWith(" Combat Achievements"));
+		assertEquals(List.of("Maxed Infernal", "Dizana's max cape"), gear.subList(1, gear.size()));
 	}
 
 	@Test
@@ -192,10 +207,15 @@ public class SummaryCardsWiringTest
 
 	private List<String> combatGear(HiscoreResult hiscore, ClogResult clog) throws Exception
 	{
+		return combatGear(hiscore, clog, null);
+	}
+
+	private List<String> combatGear(HiscoreResult hiscore, ClogResult clog, CombatAchievementResult ca) throws Exception
+	{
 		AtomicReference<List<String>> names = new AtomicReference<>();
 		SwingUtilities.invokeAndWait(() ->
 		{
-			seed(hiscore, clog);
+			seed(hiscore, clog, ca);
 			PvmSummaryTooltip card = (PvmSummaryTooltip) panel.combatCell().createToolTip();
 			names.set(TestViews.field(card, "gearNames"));
 		});
@@ -216,8 +236,13 @@ public class SummaryCardsWiringTest
 
 	private void seed(HiscoreResult hiscore, ClogResult clog)
 	{
+		seed(hiscore, clog, null);
+	}
+
+	private void seed(HiscoreResult hiscore, ClogResult clog, CombatAchievementResult ca)
+	{
 		LookupSession session = TestViews.field(panel, "lookupSession");
-		session.adoptState(hiscore, clog, null, PLAYER);
+		session.adoptState(hiscore, clog, ca, PLAYER);
 		Cells cells = TestViews.field(panel, "cells");
 		cells.renderHiscore(hiscore);
 		cells.renderClog(clog);
