@@ -204,11 +204,23 @@ public interface KillClogConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "skillProgressBar",
+		name = "Show Progress Bar",
+		description = "Show the bar under XP to the next level on skill cards",
+		section = skillsSection,
+		position = 3
+	)
+	default boolean skillProgressBar()
+	{
+		return true;
+	}
+
+	@ConfigItem(
 		keyName = "skillLevelColor",
 		name = "Skill Level Color",
 		description = "Every level's color in Skill Color mode, and in Clog Progression for a skill with no Skill Clog",
 		section = skillsSection,
-		position = 4
+		position = 5
 	)
 	default Color skillLevelColor()
 	{
@@ -221,7 +233,7 @@ public interface KillClogConfig extends Config
 		description = "How skill levels are colored: by Skill Clog progress, by level with the highlighter's colors, "
 			+ "or in one Skill Level Color. Clog Progression uses Level Progression while Skill Clogs are off",
 		section = skillsSection,
-		position = 3
+		position = 4
 	)
 	default SkillColorMode skillColorMode()
 	{

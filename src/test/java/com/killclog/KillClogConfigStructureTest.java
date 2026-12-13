@@ -53,6 +53,7 @@ public class KillClogConfigStructureTest
 		expected.add("cardScrollbarColor");
 		expected.add("shareClan");
 		expected.add("activityTrayToggle");
+		expected.add("skillProgressBar");
 		assertEquals(expected, keys);
 	}
 
@@ -215,7 +216,7 @@ public class KillClogConfigStructureTest
 	public void skillSettingsShareDedicatedSection() throws Exception
 	{
 		for (String methodName : Arrays.asList(
-			"skillDisplay", "virtualLevels", "skillLevelColor", "skillColorMode"))
+			"skillDisplay", "virtualLevels", "skillProgressBar", "skillLevelColor", "skillColorMode"))
 		{
 			ConfigItem item = KillClogConfig.class.getDeclaredMethod(methodName)
 				.getAnnotation(ConfigItem.class);
@@ -231,7 +232,7 @@ public class KillClogConfigStructureTest
 		assertEquals("Enable Skill Clogs", item.name());
 		assertEquals("Show Skill Clog items in skill cards. When off, skills show "
 			+ "level, XP, rank, and XP to level only", item.description());
-		assertEquals(Arrays.asList("skillDisplay", "enableSkillClogs", "virtualLevels",
+		assertEquals(Arrays.asList("skillDisplay", "enableSkillClogs", "virtualLevels", "skillProgressBar",
 			"skillColorMode", "skillLevelColor"), keysInSection(KillClogConfig.skillsSection));
 		assertTrue(new KillClogConfig()
 		{

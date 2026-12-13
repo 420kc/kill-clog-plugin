@@ -193,9 +193,15 @@ final class CardBody
 	 */
 	static Part toGo(String label, long left, boolean done, double share)
 	{
-		Color color = done ? TitleTooltip.CLOG_GREEN : TitleTooltip.CLOG_YELLOW;
-		return new CardBody().add(done ? line(label, "Maxed", color)
-			: line(label, left >= 0 ? TitleTooltip.grouped(left) : TitleTooltip.MISSING)).add(bar(share, color)).asPart();
+		return new CardBody().add(toGoLine(label, left, done))
+			.add(bar(share, done ? TitleTooltip.CLOG_GREEN : TitleTooltip.CLOG_YELLOW)).asPart();
+	}
+
+	/** What is left to a goal without its bar: the count, "--" while unknown, a green "Maxed" once there. */
+	static Part toGoLine(String label, long left, boolean done)
+	{
+		return done ? line(label, "Maxed", TitleTooltip.CLOG_GREEN)
+			: line(label, left >= 0 ? TitleTooltip.grouped(left) : TitleTooltip.MISSING);
 	}
 
 	// A bar's height and the room above and below it; its track is the card's ground darkened, whatever its color.

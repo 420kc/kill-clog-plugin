@@ -59,6 +59,25 @@ public class SkillTooltipTest
 	}
 
 	@Test
+	public void showProgressBarOffLeavesTheLineAndDropsItsBar()
+	{
+		// Dylan 12/12: a player past every 99 with virtual levels on may not want a bar toward 126 on each card.
+		assertTrue("on by default", new KillClogConfig()
+		{
+		}.skillProgressBar());
+		SkillTooltip with = card(Skill.AGILITY, 97, 11_416_331L, true);
+		SkillTooltip without = card(Skill.AGILITY, 97, 11_416_331L, true);
+		without.setShowBar(false);
+		BufferedImage shown = TestViews.paint(with);
+		BufferedImage hidden = TestViews.paint(without);
+		java.awt.Font font = net.runelite.client.ui.FontManager.getRunescapeSmallFont();
+		assertTrue(TestViews.textAt(hidden, "XP to 98: ", font, NativeTooltip.labelColor) != null);
+		assertEquals(CardBody.BAR_HEIGHT, TestViews.longestRun(shown, TitleTooltip.CLOG_YELLOW)[3]);
+		assertTrue("no bar", TestViews.longestRun(hidden, TitleTooltip.CLOG_YELLOW)[3] < CardBody.BAR_HEIGHT);
+		assertTrue("and the card a bar shorter", hidden.getHeight() < shown.getHeight());
+	}
+
+	@Test
 	public void aMaxedLevelsBarIsFullAndGreenAsItsMaxedLine()
 	{
 		// Without virtual levels 99 is maxed; with them, 200M XP (126).

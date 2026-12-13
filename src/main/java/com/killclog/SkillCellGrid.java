@@ -183,6 +183,7 @@ final class SkillCellGrid
 			: Collections.emptyList(), itemManager);
 		// The card's level beside the cell's own icon, in the color that player's cell wears.
 		solo.setSkillIcon(Cells.icon(labels.get(skill)));
+		solo.setShowBar(config.skillProgressBar());
 		solo.setLevelColor(levelColor(skill, result != null ? level(result, skill, virtualLevels) : -1, clog));
 		// A section's own count rides under its Obtained line, as the game's page for it shows.
 		if (skill == Skill.RUNECRAFT)

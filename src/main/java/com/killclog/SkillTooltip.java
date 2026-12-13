@@ -40,6 +40,9 @@ public class SkillTooltip extends TitleTooltip
 	private Image skillIcon;
 	@Setter
 	private Color levelColor = NativeTooltip.valueColor;
+	// The bar under the XP to the next level; Show Progress Bar off leaves the line alone.
+	@Setter
+	private boolean showBar = true;
 
 	public void setData(Skill skill, @Nullable HiscoreResult result, boolean virtualLevels,
 		List<SkillClogSection> sections, @Nullable ItemManager itemManager)
@@ -81,14 +84,20 @@ public class SkillTooltip extends TitleTooltip
 		this.count = count;
 	}
 
+	/** The way through the level, named for the level it fills toward; XP to Level once maxed or unknown. */
+	private String toNextLabel()
+	{
+		return stats.nextLevelText() != null ? "XP to " + stats.nextLevelText() + ": " : XP_TO_LEVEL_LABEL;
+	}
+
 	@Override
 	protected CardBody body()
 	{
 		CardBody body = new CardBody().add(headerWord(stats.levelText(), skillIcon, getTitleFont(), levelColor))
 			.add(CardBody.line(XP_LABEL, stats.xpText()))
 			// The way through the level, named for the level it fills toward.
-			.add(CardBody.toGo(stats.nextLevelText() != null ? "XP to " + stats.nextLevelText() + ": " : XP_TO_LEVEL_LABEL,
-				stats.xpToLevel, stats.maxed, stats.toNext()));
+			.add(showBar ? CardBody.toGo(toNextLabel(), stats.xpToLevel, stats.maxed, stats.toNext())
+				: CardBody.toGoLine(toNextLabel(), stats.xpToLevel, stats.maxed));
 		if (sections.isEmpty())
 		{
 			return body;
