@@ -13,8 +13,8 @@ import org.apache.commons.lang3.StringUtils;
 
 /**
  * Clog summary tooltip on the summary-bar clog cell.
- * The tier in the header; the log's total and each collection-log tab as the game's tiles, then the tier ladder, the
- * Rare shelf, recent items and sources.
+ * The tier and the log's total in the header, as a skill card's level and log; each collection-log tab as the game's
+ * tiles, then the tier ladder, the Rare shelf, recent items and sources.
  */
 public class ClogSummaryTooltip extends TitleTooltip
 {
@@ -54,8 +54,6 @@ public class ClogSummaryTooltip extends TitleTooltip
 	private boolean syncStale;
 
 	private Map<String, BufferedImage> tierIcons;
-	// The current tier's trophy on the Total's tile; none below bronze.
-	private BufferedImage tierSprite;
 	private String notice;
 	private boolean firstTimeSetup;
 
@@ -85,16 +83,31 @@ public class ClogSummaryTooltip extends TitleTooltip
 		super(CardBody.WINDOW, 3 * LINE_HEIGHT);
 	}
 
-	public void setTierData(int obtained, int totalSlots, Map<String, BufferedImage> tierIcons,
-		ItemManager itemManager)
+	public void setTierData(int obtained, int totalSlots, Map<String, BufferedImage> tierIcons)
 	{
 		setTitle(TITLE);
 		this.tierIcons = tierIcons;
 		this.obtained = obtained;
 		this.totalSlots = totalSlots;
-
+		setObtained(obtained, totalSlots);
 		tier = ClogHelper.tierIndex(obtained, totalSlots);
-		tierSprite = tier >= 0 ? itemSprite(ClogHelper.CLOG_TIER_ITEM_IDS[tier], itemManager) : null;
+	}
+
+	/**
+	 * The rank at the right of the Obtained line, as a skill's XP sits at its log's; set after the line, or on its own
+	 * line when there's none.
+	 */
+	@Override
+	public void setRank(int rank)
+	{
+		if (hasSubtitle())
+		{
+			setSubtitleRight("Rank: ", rankText(rank, true));
+		}
+		else
+		{
+			super.setRank(rank);
+		}
 	}
 
 	/** Progress per collection-log tab, in the game's tab order, each with its tile's item. */
@@ -225,17 +238,13 @@ public class ClogSummaryTooltip extends TitleTooltip
 			return body.add(CardBody.text(notice, NOTICE_COLOR));
 		}
 
-		// The tier's name at the header's right. The Total and each tab stand under the header as the game's tiles,
-		// three across, the Total first; a tab's tile opens its pages. The tier ladder follows; any tier's, item's or
-		// source's name shows in the band under it, and the shelves and footer scroll below.
+		// The tier's name at the header's right. Each tab stands under the header as the game's tiles, three across; a
+		// tab's tile opens its pages. The tier ladder follows; any tier's, item's or source's name shows in the band under
+		// it, and the shelves and footer scroll below.
 		CardBody card = new CardBody().add(headerWord(tierName(),
 			tierName() != null && tierIcons != null ? tierIcons.get(ClogHelper.CLOG_TIERS[tier]) : null,
 			net.runelite.client.ui.FontManager.getRunescapeFont(), valueColor));
 		List<GameTile.Tile> tiles = new ArrayList<>();
-		if (hasTotals())
-		{
-			tiles.add(new GameTile.Tile("Total", tierSprite, obtained, totalSlots));
-		}
 		for (Map.Entry<String, int[]> tab : tabs.entrySet())
 		{
 			tiles.add(new GameTile.Tile(tab.getKey(), tabSprites.get(tab.getKey()), tab.getValue())

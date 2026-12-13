@@ -115,7 +115,7 @@ final class SummaryCards
 		if (clog != null)
 		{
 			int[] totals = totals(clog);
-			tip.setTierData(totals[0], totals[1], iconCache.clogTierImages(), itemManager);
+			tip.setTierData(totals[0], totals[1], iconCache.clogTierImages());
 			if (clogIndex != null)
 			{
 				tip.setTabs(clogIndex.tabProgress(clog, totals), itemManager);

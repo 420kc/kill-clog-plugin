@@ -211,6 +211,11 @@ public abstract class TitleTooltip extends NativeTooltip
 		subtitleRight = null;
 	}
 
+	boolean hasSubtitle()
+	{
+		return subtitle != null;
+	}
+
 	void setSubtitleRight(String label, String value)
 	{
 		subtitleRight = new InfoLine(label, value, ink(value));

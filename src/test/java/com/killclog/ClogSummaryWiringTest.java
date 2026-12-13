@@ -28,7 +28,6 @@ import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /** The real panel hands the Collection Log card its tabs and its tier sprite. */
@@ -130,9 +129,6 @@ public class ClogSummaryWiringTest
 		assertArrayEquals(new int[]{-1, 40}, browsed.get("Other"));
 		assertEquals(1189, (int) TestViews.field(tip[0], "obtained"));
 		assertEquals(1561, (int) TestViews.field(tip[0], "totalSlots"));
-
-		// Which tier that is belongs to the tooltip's own tests; here it only has to be asked for.
-		verify(items).getImage(ClogHelper.CLOG_TIER_ITEM_IDS[ClogHelper.tierIndex(110, 120)]);
 	}
 
 	@Test

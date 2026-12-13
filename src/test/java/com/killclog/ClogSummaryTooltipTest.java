@@ -12,10 +12,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicInteger;
-import net.runelite.client.game.ItemManager;
 import net.runelite.client.ui.FontManager;
-import net.runelite.client.util.AsyncBufferedImage;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -23,10 +20,6 @@ import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
 
 public class ClogSummaryTooltipTest
 {
@@ -78,7 +71,7 @@ public class ClogSummaryTooltipTest
 			icons.put(tier, tile(ICON, ICON, Color.MAGENTA));
 		}
 		ClogSummaryTooltip tip = new ClogSummaryTooltip();
-		tip.setTierData(1150, 1700, icons, null);
+		tip.setTierData(1150, 1700, icons);
 		BufferedImage image = paint(tip);
 		int y = ladderY(tip);
 		assertEquals(Color.MAGENTA.getRGB(), image.getRGB(ladderX(tip, 0) + 6, y));
@@ -97,7 +90,7 @@ public class ClogSummaryTooltipTest
 			icons.put(tier, tile(ICON, ICON, tier.equals("rune") ? Color.CYAN : Color.MAGENTA));
 		}
 		ClogSummaryTooltip tip = new ClogSummaryTooltip();
-		tip.setTierData(1150, 1700, icons, null);
+		tip.setTierData(1150, 1700, icons);
 		BufferedImage image = paint(tip);
 		Point icon = null;
 		for (int y = 0; y < NativeTooltip.getInset() + tip.getHeaderHeight() && icon == null; y++)
@@ -109,61 +102,6 @@ public class ClogSummaryTooltipTest
 		}
 		assertNotNull("rune's icon in the header", icon);
 		assertTrue("at the header's right, with the tier's name", icon.x > image.getWidth() / 2);
-	}
-
-	@Test
-	public void theCurrentTierSpriteIsAskedForByTier()
-	{
-		ItemManager items = mock(ItemManager.class);
-		new ClogSummaryTooltip().setTierData(1150, 1700, null, items);
-		verify(items).getImage(ClogHelper.CLOG_TIER_ITEM_IDS[6]);
-
-		items = mock(ItemManager.class);
-		new ClogSummaryTooltip().setTierData(100, 1700, null, items);
-		verify(items).getImage(ClogHelper.CLOG_TIER_ITEM_IDS[0]);
-
-		// Below bronze there is no tier to show.
-		items = mock(ItemManager.class);
-		new ClogSummaryTooltip().setTierData(99, 1700, null, items);
-		verifyNoInteractions(items);
-	}
-
-	@Test
-	public void theTierSpriteFillsInOnceItLoads() throws Exception
-	{
-		AtomicInteger repaints = new AtomicInteger();
-		ClogSummaryTooltip tip = new ClogSummaryTooltip()
-		{
-			@Override
-			public void repaint()
-			{
-				repaints.incrementAndGet();
-			}
-		};
-		ItemManager items = mock(ItemManager.class);
-		AsyncBufferedImage sprite = new AsyncBufferedImage(null, 36, 32, BufferedImage.TYPE_INT_ARGB);
-		when(items.getImage(ClogHelper.CLOG_TIER_ITEM_IDS[6])).thenReturn(sprite);
-		tip.setTierData(1150, 1700, null, items);
-		assertEquals(0, count(paint(tip), Color.MAGENTA.getRGB()));
-
-		// The client thread fills the shared image in and announces it.
-		int before = repaints.get();
-		Thread loader = new Thread(() ->
-		{
-			Graphics2D g = sprite.createGraphics();
-			g.setColor(Color.MAGENTA);
-			g.fillRect(0, 0, 36, 32);
-			g.dispose();
-			sprite.loaded();
-		});
-		loader.start();
-		loader.join();
-		// The card redraws on the Swing thread.
-		javax.swing.SwingUtilities.invokeAndWait(() ->
-		{
-		});
-		assertEquals(1, repaints.get() - before);
-		assertEquals(36 * 32, count(paint(tip), Color.MAGENTA.getRGB()));
 	}
 
 	@Test
@@ -179,32 +117,56 @@ public class ClogSummaryTooltipTest
 	}
 
 	@Test
-	public void theTotalLeadsTheTilesThreeAcrossEachBarItsOwnShare()
+	public void theTotalAndRankShareTheHeadersSecondLine()
+	{
+		// As a skill card's log and XP: the Obtained line under the title in the log's colors, the rank at its right.
+		java.awt.Font small = FontManager.getRunescapeSmallFont();
+		ClogSummaryTooltip tip = card(1150, 1700);
+		tip.setRank(1829);
+		BufferedImage image = paint(tip);
+		Point label = TestViews.textAt(image, "Obtained: ", small, NativeTooltip.labelColor);
+		Point count = TestViews.textAt(image, "1150/1700", small, new Color(YELLOW));
+		Point rank = TestViews.textAt(image, "1,829", small, NativeTooltip.valueColor);
+		assertNotNull(label);
+		assertNotNull(count);
+		assertNotNull(rank);
+		assertEquals(label.y, count.y);
+		assertEquals(label.y, rank.y);
+		assertTrue("at the right", rank.x > image.getWidth() / 2);
+		// No total to show, the rank keeps its own line.
+		ClogSummaryTooltip bare = new ClogSummaryTooltip();
+		bare.setTitle("Collection Log");
+		bare.setRank(1829);
+		assertNotNull(TestViews.textAt(paint(bare), "1,829", small, NativeTooltip.valueColor));
+	}
+
+	@Test
+	public void theTabsStandThreeAcrossEachBarItsOwnShare()
 	{
 		ClogSummaryTooltip tip = card(1150, 1700);
-		assertEquals(1, TestViews.tiles(paint(tip)).size());
+		assertEquals("the total is no tile", 0, TestViews.tiles(paint(tip)).size());
 		Map<String, int[]> tabs = new LinkedHashMap<>();
 		tabs.put("Bosses", new int[]{1, 2});
 		tabs.put("Raids", new int[]{0, 79});
 		tabs.put("Clues", new int[]{470, 470});
-		tabs.put("Minigames", new int[]{1, 261});
+		tabs.put("Minigames", new int[]{100, 261});
 		tabs.put("Other", new int[]{1, 530});
 		tip.setTabs(tabs, null);
 		BufferedImage image = paint(tip);
 		List<Point> tiles = TestViews.tiles(image);
 
-		// The Total, Bosses and Raids, then Clues, Minigames and Other under them.
-		assertEquals(6, tiles.size());
+		// Bosses, Raids and Clues, then Minigames and Other under them.
+		assertEquals(5, tiles.size());
 		assertEquals(tiles.get(0).y, tiles.get(2).y);
 		assertEquals(tiles.get(0).x, tiles.get(3).x);
 		assertEquals(GameTile.HEIGHT + GameTile.GAP, tiles.get(3).y - tiles.get(0).y);
 		assertEquals(GameTile.WIDTH + GameTile.GAP, tiles.get(1).x - tiles.get(0).x);
-		// 1,150 of 1,700 fills more than 1 of 2; none of 79 fills nothing; a complete tab is green end to end.
-		assertTrue(barPixels(image, tiles.get(0), YELLOW) > barPixels(image, tiles.get(1), YELLOW));
-		assertTrue(barPixels(image, tiles.get(1), YELLOW) > 0);
-		assertEquals(0, barPixels(image, tiles.get(2), YELLOW) + barPixels(image, tiles.get(2), GREEN));
-		assertEquals(0, barPixels(image, tiles.get(3), YELLOW));
-		assertTrue(barPixels(image, tiles.get(3), GREEN) > GameTile.WIDTH / 2);
+		// 1 of 2 fills more than 100 of 261; none of 79 fills nothing; a complete tab is green end to end.
+		assertTrue(barPixels(image, tiles.get(0), YELLOW) > barPixels(image, tiles.get(3), YELLOW));
+		assertTrue(barPixels(image, tiles.get(3), YELLOW) > 0);
+		assertEquals(0, barPixels(image, tiles.get(1), YELLOW) + barPixels(image, tiles.get(1), GREEN));
+		assertEquals(0, barPixels(image, tiles.get(2), YELLOW));
+		assertTrue(barPixels(image, tiles.get(2), GREEN) > GameTile.WIDTH / 2);
 	}
 
 	@Test
@@ -214,14 +176,14 @@ public class ClogSummaryTooltipTest
 		Map<String, int[]> tabs = new LinkedHashMap<>();
 		tabs.put("Bosses", new int[]{290, 381});
 		tabs.put("Raids", new int[]{60, 79});
+		tabs.put("Clues", new int[]{0, 470});
 		tip.setTabs(tabs, null);
 		int oneRow = tip.getPreferredSize().height;
-		tabs.put("Clues", new int[]{0, 470});
-		assertEquals(oneRow + GameTile.HEIGHT + GameTile.GAP, tip.getPreferredSize().height);
 		tabs.put("Minigames", new int[]{120, 120});
+		assertEquals(oneRow + GameTile.HEIGHT + GameTile.GAP, tip.getPreferredSize().height);
 		tabs.put("Other", new int[]{1, 530});
 		assertEquals(oneRow + GameTile.HEIGHT + GameTile.GAP, tip.getPreferredSize().height);
-		assertEquals(6, TestViews.tiles(paint(tip)).size());
+		assertEquals(5, TestViews.tiles(paint(tip)).size());
 	}
 
 	@Test
@@ -256,7 +218,7 @@ public class ClogSummaryTooltipTest
 		tip.setTabs(tabs, null);
 		Dimension reading = tip.getPreferredSize();
 		List<Point> tiles = TestViews.tiles(paint(tip));
-		Point raids = tiles.get(2);
+		Point raids = tiles.get(1);
 		for (Point tile : tiles)
 		{
 			assertEquals(-1, TestViews.tileAt(tip, "tiles", tile.x + 10, tile.y + 10));
@@ -267,15 +229,10 @@ public class ClogSummaryTooltipTest
 		// Pressable tiles take no more room than the ones that only read.
 		assertEquals(reading, tip.getPreferredSize());
 		painted(tip);
-		// The Total opens nothing; a tab's tile opens its pages, and lightens under the mouse.
-		assertEquals(-1, TestViews.tileAt(tip, "tiles", tiles.get(0).x + 10, tiles.get(0).y + 10));
+		// Every tile is a tab's, opening its pages, and lightens under the mouse.
+		assertEquals(0, TestViews.tileAt(tip, "tiles", tiles.get(0).x + 10, tiles.get(0).y + 10));
 		assertEquals(1, TestViews.tileAt(tip, "tiles", raids.x + 10, raids.y + 10));
 		int idle = paint(tip).getRGB(raids.x + 10, raids.y + 40);
-		Point total = tiles.get(0);
-		int totalIdle = paint(tip).getRGB(total.x + 10, total.y + 40);
-		move(tip, total.x + 10, total.y + 10);
-		assertEquals("the Total opens nothing, so it never answers the hover", totalIdle,
-			paint(tip).getRGB(total.x + 10, total.y + 40));
 		move(tip, raids.x + 10, raids.y + 10);
 		assertNotEquals(idle, paint(tip).getRGB(raids.x + 10, raids.y + 40));
 		for (java.awt.event.MouseListener listener : tip.getMouseListeners())
@@ -296,7 +253,7 @@ public class ClogSummaryTooltipTest
 	private static ClogSummaryTooltip card(int obtained, int total)
 	{
 		ClogSummaryTooltip tip = new ClogSummaryTooltip();
-		tip.setTierData(obtained, total, null, null);
+		tip.setTierData(obtained, total, null);
 		return tip;
 	}
 
