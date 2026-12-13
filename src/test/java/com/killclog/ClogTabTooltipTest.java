@@ -30,6 +30,10 @@ public class ClogTabTooltipTest
 		Point first = firstTile(card);
 		assertEquals(0, TestViews.tileAt(card, "tiles", first.x + 10, first.y + 10));
 		assertEquals(1, TestViews.tileAt(card, "tiles", first.x + GameTile.PAGE_WIDTH + GameTile.GAP + 10, first.y + 10));
+		// Two pages, 138 wide and 8 apart, fill the row three tiles take.
+		List<Point> pages = TestViews.tiles(image(card), GameTile.PAGE_WIDTH, GameTile.PAGE_HEIGHT);
+		assertEquals(146, pages.get(1).x - pages.get(0).x);
+		assertEquals(69, pages.get(2).y - pages.get(0).y);
 
 		wheel(card, first.y + 10, 1);
 		assertEquals(ROW, TestViews.offset(card.scroll));

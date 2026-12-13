@@ -27,6 +27,8 @@ public class ClogSummaryTooltipTest
 	private static final int ICON_STEP = 16;
 	private static final int GREEN = new Color(0, 255, 0).getRGB();
 	private static final int YELLOW = new Color(255, 255, 0).getRGB();
+	// The middle row of a tile's bar, 65 to 71 down its frame.
+	private static final int BAR_MIDDLE = 68;
 
 	@Test
 	public void theTierLadderReadsAReachedTierGreenAndTheNextOneRed()
@@ -170,6 +172,97 @@ public class ClogSummaryTooltipTest
 	}
 
 	@Test
+	public void aTabsTileIsTheGameOverviewsTile()
+	{
+		// Measured on the game's own Collection Log overview (interface 908, scripts 7809 and 7817), from the frame's top.
+		ClogSummaryTooltip tip = card(1150, 1700);
+		Map<String, int[]> tabs = new LinkedHashMap<>();
+		tabs.put("Bosses", new int[]{214, 336});
+		tabs.put("Raids", new int[]{0, 79});
+		tabs.put("Clues", new int[]{0, 470});
+		tabs.put("Minigames", new int[]{0, 261});
+		tabs.put("Other", new int[]{0, 530});
+		tip.setTabs(tabs, null);
+		BufferedImage image = paint(tip);
+		List<Point> tiles = TestViews.tiles(image);
+		Point tile = tiles.get(0);
+		// 90 by 81, 7 apart.
+		assertEquals(97, tiles.get(1).x - tiles.get(0).x);
+		assertEquals(88, tiles.get(3).y - tiles.get(0).y);
+
+		// The name in the regular font, centred with the odd pixel to its right, its capitals from 3.
+		int label = NativeTooltip.labelColor.getRGB();
+		assertEquals(3, firstRow(image, tile, 0, 16, label));
+		String[] names = {"Bosses", "Raids", "Clues"};
+		for (int i = 0; i < names.length; i++)
+		{
+			BufferedImage alone = new BufferedImage(GameTile.WIDTH, 20, BufferedImage.TYPE_INT_ARGB);
+			Graphics2D g = alone.createGraphics();
+			g.setFont(FontManager.getRunescapeFont());
+			g.setColor(Color.WHITE);
+			g.drawString(names[i], (GameTile.WIDTH - g.getFontMetrics().stringWidth(names[i])) / 2, 15);
+			g.dispose();
+			Point at = tiles.get(i);
+			for (int x = 0; x < GameTile.WIDTH; x++)
+			{
+				assertEquals(names[i] + "'s ink at column " + x, columnHas(alone, x, 0, 20, Color.WHITE.getRGB()),
+					columnHas(image, at.x + x, at.y, at.y + 16, label));
+			}
+		}
+
+		// The count's slash from 50; the bar 65 to 71, 9 in, its four parts' borders shared, 214 of 336 lighting 43.
+		assertEquals(50, firstRow(image, tile, 40, 64, YELLOW));
+		for (int x : new int[]{9, 27, 45, 63, 81})
+		{
+			assertEquals(Color.BLACK.getRGB(), image.getRGB(tile.x + x, tile.y + BAR_MIDDLE));
+		}
+		assertEquals(Color.BLACK.getRGB(), image.getRGB(tile.x + 20, tile.y + 65));
+		assertEquals(Color.BLACK.getRGB(), image.getRGB(tile.x + 20, tile.y + 71));
+		assertNotEquals(Color.BLACK.getRGB(), image.getRGB(tile.x + 20, tile.y + 72));
+		assertEquals(43, barPixels(image, tile, YELLOW));
+		assertEquals("none held lights nothing", 0, barPixels(image, tiles.get(1), YELLOW));
+	}
+
+	@Test
+	public void eachTabShowsTheItemTheGameOverviewShowsForIt()
+	{
+		// Each tab's struct in the game cache (enum 2102, param 2229); Clues' is the overview's own clue scroll.
+		assertEquals(Integer.valueOf(12819), ClogSummaryTooltip.TAB_SPRITES.get("Bosses"));
+		assertEquals(Integer.valueOf(20997), ClogSummaryTooltip.TAB_SPRITES.get("Raids"));
+		assertEquals(Integer.valueOf(30615), ClogSummaryTooltip.TAB_SPRITES.get("Clues"));
+		assertEquals(Integer.valueOf(4509), ClogSummaryTooltip.TAB_SPRITES.get("Minigames"));
+		assertEquals(Integer.valueOf(21439), ClogSummaryTooltip.TAB_SPRITES.get("Other"));
+	}
+
+	/** The first row, from {@code from} to {@code to} down a tile, with a pixel of the color, as rows down the tile. */
+	private static int firstRow(BufferedImage image, Point tile, int from, int to, int rgb)
+	{
+		for (int y = from; y < to; y++)
+		{
+			for (int x = tile.x; x < tile.x + GameTile.WIDTH; x++)
+			{
+				if (image.getRGB(x, tile.y + y) == rgb)
+				{
+					return y;
+				}
+			}
+		}
+		return -1;
+	}
+
+	private static boolean columnHas(BufferedImage image, int x, int from, int to, int rgb)
+	{
+		for (int y = from; y < to; y++)
+		{
+			if (image.getRGB(x, y) == rgb)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	@Test
 	public void everyThreeTilesAddARow()
 	{
 		ClogSummaryTooltip tip = card(1150, 1700);
@@ -280,7 +373,7 @@ public class ClogSummaryTooltipTest
 		int count = 0;
 		for (int x = tile.x; x < tile.x + GameTile.WIDTH; x++)
 		{
-			count += image.getRGB(x, tile.y + GameTile.HEIGHT - 9) == rgb ? 1 : 0;
+			count += image.getRGB(x, tile.y + BAR_MIDDLE) == rgb ? 1 : 0;
 		}
 		return count;
 	}

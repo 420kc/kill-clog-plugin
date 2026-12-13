@@ -203,9 +203,11 @@ public class PvmSummaryTooltipTest
 	{
 		List<Point> tiles = TestViews.tiles(image, width, GameTile.HEIGHT);
 		Point first = tiles.stream().filter(tile -> tile.y == row).findFirst().orElse(null);
+		// Two wider tiles fill the row three take, so they stand further apart.
+		int step = width == GameTile.PAGE_WIDTH ? GameTile.ROW - width : width + GameTile.GAP;
 		for (int i = 0; first != null && i < n; i++)
 		{
-			Point want = new Point(first.x + i * (width + GameTile.GAP), row);
+			Point want = new Point(first.x + i * step, row);
 			if (!tiles.contains(want))
 			{
 				return false;
