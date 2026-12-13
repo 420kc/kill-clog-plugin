@@ -1,6 +1,7 @@
-# The item each Collection Log tab shows on its tile on the Collection Log card (Dylan, 2026-11-07): tab name, item id.
-Bosses	21907
+# The item each Collection Log tab shows on its tile, the one the game's own Collection Log overview shows for it (the
+# tab's struct, param 2229): tab name, item id. Clues' is the overview's own clue scroll, an item made only for it.
+Bosses	12819
 Raids	20997
-Clues	19835
-Minigames	10551
-Other	20661
+Clues	30615
+Minigames	4509
+Other	21439
