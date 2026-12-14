@@ -190,9 +190,10 @@ public class ClogSummaryTooltipTest
 		assertEquals(97, tiles.get(1).x - tiles.get(0).x);
 		assertEquals(88, tiles.get(3).y - tiles.get(0).y);
 
-		// The name in the regular font, centred with the odd pixel to its right, its capitals from 3.
+		// The name in the regular font, centred with the odd pixel to its right, its capitals from 4, a pixel clear of the
+		// frame's top edge.
 		int label = NativeTooltip.labelColor.getRGB();
-		assertEquals(3, firstRow(image, tile, 0, 16, label));
+		assertEquals(4, firstRow(image, tile, 0, 16, label));
 		String[] names = {"Bosses", "Raids", "Clues"};
 		for (int i = 0; i < names.length; i++)
 		{
