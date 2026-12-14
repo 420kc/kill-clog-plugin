@@ -1677,6 +1677,36 @@ public class PluginPublicationCharacterizationTest
 	}
 
 	@Test
+	public void theLoginReadsTheTaskListsBeforeWorkingOutTheCatalogFromThem() throws Exception
+	{
+		logout();
+		int threshold = 0;
+		for (CombatAchievementTier tier : CombatAchievementTier.values())
+		{
+			threshold += tier.totalTasks * tier.pointsPerTask;
+			when(client.getVarbitValue(tier.thresholdVarbit)).thenReturn(threshold);
+		}
+		// The game's lists: one Master task, which a group of up to four is spared.
+		net.runelite.api.EnumComposition none = mock(net.runelite.api.EnumComposition.class);
+		when(none.getKeys()).thenReturn(new int[0]);
+		when(client.getEnum(anyInt())).thenReturn(none);
+		net.runelite.api.EnumComposition master = mock(net.runelite.api.EnumComposition.class);
+		when(master.getKeys()).thenReturn(new int[]{0});
+		when(master.getIntValue(0)).thenReturn(100);
+		when(client.getEnum(3985)).thenReturn(master);
+		net.runelite.api.StructComposition task = mock(net.runelite.api.StructComposition.class);
+		when(task.getIntValue(1306)).thenReturn(7);
+		when(task.getIntValue(1312)).thenReturn(55);
+		when(task.getIntValue(1425)).thenReturn(4);
+		when(client.getStructComposition(100)).thenReturn(task);
+		loggedIn();
+		// Read the other way round, the login's catalog counts no group's spared tasks until its next reading.
+		CaCatalog catalog = TestViews.field(plugin, "caCatalog");
+		assertEquals(CombatAchievementTier.MASTER.totalTasks - 1,
+			(int) catalog.totals(4).get(CombatAchievementTier.MASTER));
+	}
+
+	@Test
 	public void aLoginStraightOntoALeagueWorldLeavesTheMainStoreToTheMainGame() throws Exception
 	{
 		logout();

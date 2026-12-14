@@ -20,8 +20,13 @@ import net.runelite.api.gameval.VarbitID;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
+import org.mockito.AdditionalAnswers;
 import static org.junit.Assert.*;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -120,6 +125,40 @@ public class GroupIronmanTasksTest
 		assertEquals("a group of three, the Grandmaster one too", counts(1, 1, 1, 1, 1, 1), catalog.totals(3));
 		assertEquals("no group, the whole", catalog.totals(), catalog.totals(0));
 		assertEquals("no group the game has, the whole", catalog.totals(), catalog.totals(7));
+
+		// A later reading before the lists are read again keeps what they gave, its own group's counts on top.
+		assertTrue(catalog.capture(client, new CaTasks()));
+		assertEquals(counts(1, 1, 1, 1, 2, 2), catalog.totals());
+		assertEquals(counts(1, 1, 1, 1, 1, 1), catalog.totals(3));
+	}
+
+	@Test
+	public void aSourcesCountsSayItsGroupFromTwoToFive()
+	{
+		CaCatalog catalog = new CaCatalog();
+		TestViews.set(catalog, "totals", Map.of(0, counts(9, 9, 9, 9, 9, 9), 2, counts(2, 9, 9, 9, 9, 9),
+			3, counts(9, 3, 9, 9, 9, 9), 4, counts(9, 9, 4, 9, 9, 9), 5, counts(9, 9, 9, 5, 9, 9)));
+		for (int size = 2; size <= 5; size++)
+		{
+			assertEquals(size, catalog.groupOf(catalog.totals(size)));
+		}
+		assertEquals("the whole game's are no group's", 0, catalog.groupOf(catalog.totals()));
+		assertEquals("nor anything before the catalog is read", 0, new CaCatalog().groupOf(counts(2, 9, 9, 9, 9, 9)));
+	}
+
+	@Test
+	public void aResultKeepsItsRowsCountsWithItsTasksAndTakesTheGroupItIsRebasedOn()
+	{
+		Map<CombatAchievementTier, Integer> four = counts(1, 1, 1, 1, 1, 2);
+		// Read before the catalog: its rows' counts outlast the task list, so they can say its group once it's read.
+		CombatAchievementResult early = CombatAchievementResult.fromRows(rows(four), new CaCatalog())
+			.withTasks(new int[CaTasks.DONE_VARPS.length], 0);
+		assertEquals(four, early.getSourceTotals());
+		assertEquals(4, catalog().groupOf(early.getSourceTotals()));
+		// The same counts for another group: the group is taken.
+		CombatAchievementResult mate = CombatAchievementResult.fromRows(rows(four), catalog());
+		assertEquals(4, mate.getGroupSize());
+		assertEquals(0, mate.rebasedOn(four, 0).getGroupSize());
 	}
 
 	@Test
@@ -231,6 +270,47 @@ public class GroupIronmanTasksTest
 		card.setTasks(monsters, four);
 		card.showMonster(nightmare);
 		assertEquals("1/1", completed(card));
+	}
+
+	@Test
+	public void aSparedTaskSaysWhyAndABossTileCountsWithoutIt()
+	{
+		CaTasks.Monster nightmare = new CaTasks.Monster("The Nightmare", true, Arrays.asList(
+			task(0, CombatAchievementTier.MASTER, 0), task(1, CombatAchievementTier.MASTER, 4),
+			task(2, CombatAchievementTier.GRANDMASTER, 4)));
+		CombatAchievementResult four = CombatAchievementResult.of(counts(1, 1, 1, 1, 1, 1), null)
+			.withTasks(new int[CaTasks.DONE_VARPS.length], 4);
+		CaTooltip card = new CaTooltip();
+		card.setTasks(Collections.singletonList(nightmare), four);
+		List<String> tiles = drawn(card);
+		assertTrue("the tile counts the one task a group of four needs: " + tiles, tiles.contains("0/1"));
+		assertFalse(tiles.contains("0/3"));
+		card.showMonster(nightmare);
+		List<String> rows = drawn(card);
+		assertTrue(rows.toString(), rows.contains("(+5) Not needed in a group of 4"));
+		assertTrue("a task it needs keeps its type", rows.contains("(+5) Speed"));
+	}
+
+	/** Every string the card draws. */
+	private static List<String> drawn(CaTooltip card)
+	{
+		Dimension size = card.getPreferredSize();
+		card.setSize(size);
+		BufferedImage image = new BufferedImage(size.width, size.height, BufferedImage.TYPE_INT_ARGB);
+		Graphics2D real = image.createGraphics();
+		List<String> text = new ArrayList<>();
+		Graphics2D g = mock(Graphics2D.class, AdditionalAnswers.delegatesTo(real));
+		doAnswer(call ->
+		{
+			text.add(call.getArgument(0));
+			return null;
+		}).when(g).drawString(anyString(), anyInt(), anyInt());
+		// Its parts paint on copies of the graphics: they record too, and leave the one image to the end.
+		doReturn(g).when(g).create();
+		doNothing().when(g).dispose();
+		card.paint(g);
+		real.dispose();
+		return text;
 	}
 
 	@Test

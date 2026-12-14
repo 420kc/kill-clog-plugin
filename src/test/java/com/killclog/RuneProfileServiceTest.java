@@ -717,6 +717,52 @@ public class RuneProfileServiceTest
 		}
 	}
 
+	@Test
+	public void aGroupmatesTaskListKeepsTheGroupTheirRowsSay() throws Exception
+	{
+		// A group of four's rows, every task it counts done: Master less the nine tasks it is spared.
+		Map<CombatAchievementTier, Integer> whole = new EnumMap<>(CombatAchievementTier.class);
+		Map<CombatAchievementTier, Integer> four = new EnumMap<>(CombatAchievementTier.class);
+		StringBuilder rows = new StringBuilder();
+		for (CombatAchievementTier tier : CombatAchievementTier.values())
+		{
+			whole.put(tier, tier.totalTasks);
+			four.put(tier, tier.totalTasks - (tier == CombatAchievementTier.MASTER ? 9 : 0));
+			rows.append(rows.length() == 0 ? "" : ",").append("{\"name\":\"").append(tier.name().toLowerCase())
+				.append("\",\"completed\":").append(four.get(tier)).append(",\"total\":").append(four.get(tier)).append('}');
+		}
+		CaCatalog catalog = new CaCatalog();
+		TestViews.set(catalog, "totals", Map.of(0, whole, 4, four));
+		String summary = "{\"combatAchievements\":[" + rows + "]}";
+		OkHttpClient client = new OkHttpClient.Builder()
+			.addInterceptor(chain ->
+			{
+				boolean list = chain.request().url().encodedPath().endsWith("/combat-achievements/tasks");
+				return new Response.Builder()
+					.request(chain.request())
+					.protocol(Protocol.HTTP_1_1)
+					.code(200)
+					.message("canned")
+					.body(ResponseBody.create(MediaType.parse("application/json"), list ? TASKS : summary))
+					.build();
+			})
+			.build();
+		service = new RuneProfileService(client, new Gson(), null);
+		TestViews.inject(service, catalog);
+		try
+		{
+			CombatAchievementResult read = service.lookup("Mate Probe").join();
+			assertTrue(CaTasks.done(read.getTaskVarps(), 654));
+			assertEquals("the lookup's task list keeps their group", 4, read.getGroupSize());
+			assertEquals("and so does the one held", 4, service.getCached("Mate Probe").getGroupSize());
+		}
+		finally
+		{
+			client.dispatcher().executorService().shutdownNow();
+			client.connectionPool().evictAll();
+		}
+	}
+
 	/** Answers every RuneProfile summary with a clan named for the spelling asked, after {@code before} runs. */
 	private static OkHttpClient clanClient(InterruptibleStep before)
 	{
