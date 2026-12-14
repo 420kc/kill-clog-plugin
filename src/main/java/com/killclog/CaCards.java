@@ -44,8 +44,8 @@ class CaCards
 		List<CaTasks.Monster> found = new ArrayList<>();
 		for (CaTasks.Monster m : all())
 		{
-			String own = plain(m.name);
-			if (m.boss && !m.tasks.isEmpty() && (own.equals(name) || own.startsWith(name + ":")))
+			String own = m.boss ? plain(m.name) : "";
+			if (!m.tasks.isEmpty() && (own.equals(name) || own.startsWith(name + ":")))
 			{
 				found.add(m);
 			}

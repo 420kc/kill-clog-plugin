@@ -69,6 +69,18 @@ public class CaTooltipTest
 		org.junit.Assert.assertArrayEquals(new int[]{0, 2}, card.counts());
 	}
 
+	@Test
+	public void aNamelessMonsterThatIsntABossLeavesTheBooksAlone()
+	{
+		CaCards cards = new CaCards(null);
+		CaTasks catalog = new CaTasks();
+		CaTasks.Task task = new CaTasks.Task(0, CombatAchievementTier.EASY, "Kill Count", "Task", "Do it.", 0);
+		TestViews.set(catalog, "monsters", Arrays.asList(new CaTasks.Monster(null, false, Collections.singletonList(task)),
+			new CaTasks.Monster("Vorkath", true, Collections.singletonList(task))));
+		cards.setTasks(catalog);
+		assertEquals(1, cards.of("Vorkath").size());
+	}
+
 	/** Paints the card, recording each string with its color; returns how many bar parts it framed. */
 	private static int paint(CaTooltip card, List<String> drawn)
 	{
