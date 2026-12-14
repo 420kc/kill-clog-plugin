@@ -388,8 +388,13 @@ public class RuneProfileService
 			{
 				return clogs.fail(key);
 			}
-			ClogParseOutcome parsed = parseCollectionLogOutcome(playerName, resp.body);
-			if (parsed.state == ClogParseState.NOT_SYNCED)
+			ClogResult parsed = parseCollectionLog(playerName, resp.body);
+			if (parsed == null)
+			{
+				return clogs.fail(key);
+			}
+			breaker.reset();
+			if (parsed.getObtainedItems().isEmpty())
 			{
 				// RuneProfile can return a complete all-zero catalog instead of 404
 				// when no player snapshot exists. This is a healthy negative result,
@@ -398,15 +403,9 @@ public class RuneProfileService
 				clogs.fetched.remove(key);
 				clogs.failed.remove(key);
 				clogs.missing(key);
-				breaker.reset();
 				return null;
 			}
-			if (parsed.result == null)
-			{
-				return clogs.fail(key);
-			}
-			breaker.reset();
-			return clogs.ok(key, parsed.result);
+			return clogs.ok(key, parsed);
 		});
 	}
 
@@ -418,9 +417,11 @@ public class RuneProfileService
 	 * }</pre>
 	 *
 	 * An item with {@code quantity > 0} is obtained. A page's name becomes the plugin's own name for it, the names
-	 * TempleOSRS's pages and the boss grid go by.
+	 * TempleOSRS's pages and the boss grid go by. Null for an answer that doesn't read; a log with nothing obtained is
+	 * RuneProfile's answer for a player it holds no log for.
 	 */
-	ClogParseOutcome parseCollectionLogOutcome(String playerName, String json)
+	@Nullable
+	ClogResult parseCollectionLog(String playerName, String json)
 	{
 		try
 		{
@@ -428,7 +429,7 @@ public class RuneProfileService
 			JsonArray tabs = Json.array(root, "tabs");
 			if (tabs == null || !Json.present(root, "obtained") || !Json.present(root, "total"))
 			{
-				return ClogParseOutcome.invalid();
+				return null;
 			}
 
 			int rootObtained = Json.strictInt(root, "obtained");
@@ -487,16 +488,9 @@ public class RuneProfileService
 				}
 			}
 
-			if (categoryItems.isEmpty() || parsedItemCount == 0)
+			if (categoryItems.isEmpty() || parsedItemCount == 0 || obtainedItems.isEmpty() && rootObtained != 0)
 			{
-				return ClogParseOutcome.invalid();
-			}
-
-			if (obtainedItems.isEmpty())
-			{
-				return rootObtained == 0
-					? ClogParseOutcome.notSynced()
-					: ClogParseOutcome.invalid();
+				return null;
 			}
 
 			ClogResult result = new ClogResult(
@@ -509,41 +503,12 @@ public class RuneProfileService
 			).withSources(false, true, false);
 			result.setUniqueObtained(rootObtained);
 			result.setUniqueTotal(rootTotal);
-			return ClogParseOutcome.data(result);
+			return result;
 		}
 		catch (Exception e)
 		{
 			log.debug("Failed to parse RuneProfile Collection Log: {}", e.getMessage());
-			return ClogParseOutcome.invalid();
-		}
-	}
-
-	private enum ClogParseState
-	{
-		DATA,
-		NOT_SYNCED,
-		INVALID
-	}
-
-	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-	static final class ClogParseOutcome
-	{
-		private final ClogParseState state;
-		@Nullable final ClogResult result;
-
-		private static ClogParseOutcome data(ClogResult result)
-		{
-			return new ClogParseOutcome(ClogParseState.DATA, result);
-		}
-
-		private static ClogParseOutcome notSynced()
-		{
-			return new ClogParseOutcome(ClogParseState.NOT_SYNCED, null);
-		}
-
-		private static ClogParseOutcome invalid()
-		{
-			return new ClogParseOutcome(ClogParseState.INVALID, null);
+			return null;
 		}
 	}
 
