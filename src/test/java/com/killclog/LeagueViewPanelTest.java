@@ -684,7 +684,7 @@ public class LeagueViewPanelTest
 				assertEquals("Group Ironman", cardLabel(field(mirror, "redTip", javax.swing.JToolTip.class)));
 				// Another comparison loading meanwhile can't lend its type to the player still shown.
 				comparison.doCompareLookup("Exo", "Exo", AccountType.IRONMAN);
-				comparison.updateInfoBar();
+				panel.updateInfoBar();
 				assertEquals("Group Ironman", rivalLabel());
 				comparison.exit();
 				assertEquals("Group Ironman", shownLabel());
@@ -927,7 +927,7 @@ public class LeagueViewPanelTest
 				setField(comparison, "compared", compared.newInstance(1, me, stale, null, "Me", AccountType.IRONMAN));
 				setField(comparison, "comparisonMode", true);
 				panel.onComparisonEnter("Me");
-				comparison.updateInfoBar();
+				panel.updateInfoBar();
 				assertEquals("Ironman", shownLabel());
 				assertEquals("Ironman", rivalLabel());
 				javax.swing.JToolTip mirror = name.createToolTip();

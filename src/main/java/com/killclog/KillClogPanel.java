@@ -612,7 +612,7 @@ public class KillClogPanel extends PluginPanel
 		searchRowController.onComparisonExit();
 		compareClogTotals.setVisible(false);
 		comparison.updateAllCells();
-		comparison.updateInfoBar();
+		updateInfoBar();
 		// The comparison's badges come down; the name wears its kept identity again.
 		rivalIdentity = null;
 		if (isIdentityRowShowing())
@@ -640,13 +640,39 @@ public class KillClogPanel extends PluginPanel
 		updateClogTotalsBar();
 		cells.rebuildPrimaryTooltips();
 		comparison.updateAllCells();
-		comparison.updateInfoBar();
+		updateInfoBar();
 		refreshSkillDisplay();
 	}
 
+	/**
+	 * The header in a comparison: both names in their colors, each with its badge. Out of one, the one player's again.
+	 */
+	void updateInfoBar()
+	{
+		clogInfoLabel.setHorizontalAlignment(JLabel.RIGHT);
+		if (comparison.isComparisonMode())
+		{
+			String red = comparison.getCompareRsn();
+			playerName.setForeground(KillClogColors.COMPARE_BLUE);
+			tooltipController.setTooltipText(playerName, " ");
+			clogInfoLabel.setText(red != null ? red : "");
+			clogInfoLabel.setForeground(KillClogColors.COMPARE_RED);
+			tooltipController.setTooltipText(clogInfoLabel, " ");
+			clogInfoLabel.setIcon(null);
+			// The looked-up player's name keeps the identity the panel settled on, RuneLite's own type included.
+			applyBadge(playerName, keptIdentity != null ? keptIdentity
+				: LookupQueries.accountDisplay(lookupSession.getHiscoreResult(), lookupSession.getNativeClogResult()));
+			applyBadge(clogInfoLabel, comparison.compareAccountDisplay());
+		}
+		else
+		{
+			playerName.setForeground(getInfoColor());
+			restoreClogCellForCompare(lookupSession.getClogResult());
+		}
+	}
+
 	/** Apply account type badge to any label. */
-	@Override
-	public void applyBadge(JLabel label, AccountDisplay display)
+	void applyBadge(JLabel label, AccountDisplay display)
 	{
 		AccountDisplay before = label == playerName ? rowIdentity : label == clogInfoLabel ? rivalIdentity : null;
 		if (label == playerName)
@@ -664,13 +690,6 @@ public class KillClogPanel extends PluginPanel
 			tooltipController.hidePinnedTooltipIfOwnedBy(clogInfoLabel);
 		}
 		label.setIcon(lookupSession.league() != null ? leagueBadge : AccountBadgeResolver.labelIcon(display));
-	}
-
-	@Override
-	@Nullable
-	public AccountDisplay primaryIdentity()
-	{
-		return keptIdentity;
 	}
 
 	// Lookup flow.
@@ -900,7 +919,7 @@ public class KillClogPanel extends PluginPanel
 		if (comparison.isComparisonMode())
 		{
 			comparison.updateAllCells();
-			comparison.updateInfoBar();
+			updateInfoBar();
 		}
 		bossListView.refresh();
 		refreshSkillDisplay();
@@ -1309,7 +1328,7 @@ public class KillClogPanel extends PluginPanel
 			if (comparison.isComparisonMode() && isIdentityRowShowing())
 			{
 				keptIdentity = currentInfoAccountDisplay();
-				comparison.updateInfoBar();
+				updateInfoBar();
 			}
 			else
 			{
@@ -1344,7 +1363,7 @@ public class KillClogPanel extends PluginPanel
 	public void onCompareDataReady()
 	{
 		updateRankPlayers();
-		comparison.updateInfoBar();
+		updateInfoBar();
 		updateClogTotalsBar();
 		refreshSkillDisplay();
 	}
@@ -1460,8 +1479,8 @@ public class KillClogPanel extends PluginPanel
 		return check;
 	}
 
-	@Override
-	public void restoreClogCellForCompare(ClogResult clog)
+	/** The clog cell as one player's again. */
+	private void restoreClogCellForCompare(ClogResult clog)
 	{
 		clogInfoLabel.setText("");
 		clogInfoLabel.setIcon(null);

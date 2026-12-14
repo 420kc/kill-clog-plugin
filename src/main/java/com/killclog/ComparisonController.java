@@ -64,16 +64,6 @@ public class ComparisonController
 		/** Async preload of item names referenced by the clog result. */
 		void preloadClogItemNames(ClogResult clog);
 
-		/** Apply an account-type badge (clog-mode + GIM + standard hiscore). */
-		void applyBadge(JLabel label, @Nullable AccountDisplay display);
-
-		/** The looked-up player's identity as the panel keeps it, or null before it has one. */
-		@Nullable
-		AccountDisplay primaryIdentity();
-
-		/** Restore the clog info cell to single-player display. */
-		void restoreClogCellForCompare(@Nullable ClogResult clog);
-
 		/** The blue side's name, never empty: a player with nothing synced still has one. */
 		String comparisonBlueName();
 	}
@@ -531,38 +521,9 @@ public class ComparisonController
 		Cells.showCount(label, val, listener.getInfoColor());
 	}
 
-	/**
-	 * The header in a comparison: both names in their colors, each with its badge. Out of one, the one player's again.
-	 */
-	public void updateInfoBar()
-	{
-		JLabel playerName = listener.playerName();
-		JLabel clogInfoLabel = listener.clogInfoLabel();
-		if (comparisonMode)
-		{
-			playerName.setForeground(KillClogColors.COMPARE_BLUE);
-			tooltipController.setTooltipText(playerName, " ");
-			clogInfoLabel.setText(compared.rsn != null ? compared.rsn : "");
-			clogInfoLabel.setForeground(KillClogColors.COMPARE_RED);
-			tooltipController.setTooltipText(clogInfoLabel, " ");
-			clogInfoLabel.setIcon(null);
-			clogInfoLabel.setHorizontalAlignment(JLabel.RIGHT);
-			// The looked-up player's name keeps the identity the panel settled on, RuneLite's own type included.
-			AccountDisplay blue = listener.primaryIdentity();
-			listener.applyBadge(playerName, blue != null ? blue
-				: LookupQueries.accountDisplay(lookupSession.getHiscoreResult(), lookupSession.getNativeClogResult()));
-			listener.applyBadge(clogInfoLabel, compareAccountDisplay());
-		}
-		else
-		{
-			playerName.setForeground(listener.getInfoColor());
-			clogInfoLabel.setHorizontalAlignment(JLabel.RIGHT);
-			listener.restoreClogCellForCompare(lookupSession.getClogResult());
-		}
-	}
-
+	/** The rival's account type, for the badge beside their name. */
 	@Nullable
-	private AccountDisplay compareAccountDisplay()
+	AccountDisplay compareAccountDisplay()
 	{
 		return compared.selfType != null ? accountTypes.own(compared.selfType, compared.hiscore)
 			: accountTypes.displayIdentity(compared.hiscore, compared.clog, compared.rsn);
