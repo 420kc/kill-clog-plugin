@@ -43,6 +43,7 @@ public class CaTooltipTest
 			assertTrue(line + " in the label color: " + drawn, at >= 0);
 		}
 		assertEquals("no bar", 0, bars);
+		assertTrue("its card's count in the plain white: " + drawn, drawn.contains("0/0 " + NativeTooltip.valueColor.getRGB()));
 
 		// A boss with a task still draws its four bar parts.
 		card.setTasks(Collections.singletonList(vorkath), player);

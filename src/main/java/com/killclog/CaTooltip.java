@@ -73,7 +73,9 @@ class CaTooltip extends TitleTooltip
 	private void completed(int done, int total)
 	{
 		counts = new int[]{done, total};
-		setSubtitle("Completed: ", progressCountText(done, total), progressColor(done, total));
+		// A boss with no tasks has nothing to be done: its 0/0 in the plain value white, never as some done.
+		setSubtitle("Completed: ", progressCountText(done, total),
+			total > 0 || done < 0 ? progressColor(done, total) : NativeTooltip.valueColor);
 	}
 
 	/** This card lists one monster's tasks instead. */
