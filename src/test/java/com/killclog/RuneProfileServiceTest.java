@@ -545,6 +545,146 @@ public class RuneProfileServiceTest
 		assertEquals("held under the one shared key", Collections.singleton("a q p weed"), summaryCache().keySet());
 	}
 
+	private static String task(int index, boolean done)
+	{
+		return "{\"index\":" + index + ",\"tierId\":1,\"name\":\"T\",\"completed\":" + done + ",\"exempt\":false}";
+	}
+
+	private static final String TASKS = "{\"totalPoints\":6,\"tierReached\":null,\"data\":[" + task(0, true) + ","
+		+ task(1, false) + "," + task(33, true) + "," + task(127, true) + "," + task(654, true) + "]}";
+
+	@Test
+	public void runeProfilesTaskListReadsAsTheGamesVarps()
+	{
+		int[] varps = service.parseTasks(TASKS);
+		assertEquals("the game's 21 varps", CaTasks.DONE_VARPS.length, varps.length);
+		assertTrue(CaTasks.done(varps, 0));
+		assertFalse(CaTasks.done(varps, 1));
+		assertTrue(CaTasks.done(varps, 33));
+		assertTrue("bit 31 of the fourth varp", CaTasks.done(varps, 127));
+		assertTrue(CaTasks.done(varps, 654));
+		assertTrue("a task past the game's varps today widens them", CaTasks.done(service.parseTasks(
+			"{\"data\":[" + task(700, true) + "]}"), 700));
+		assertNull("none done, as RuneProfile answers an account it holds no tasks for",
+			service.parseTasks("{\"totalPoints\":0,\"data\":[" + task(0, false) + "]}"));
+		for (String bad : new String[]{"{}", "{\"data\":{}}", "[]", "{\"data\":[1]}",
+			"{\"data\":[{\"completed\":true}]}", "{\"data\":[{\"index\":3,\"completed\":\"yes\"}]}",
+			"{\"data\":[{\"index\":-1,\"completed\":true}]}", "{\"data\":[{\"index\":2.5,\"completed\":true}]}",
+			"{\"data\":[{\"index\":2048,\"completed\":true}]}", "{\"data\":[{\"index\":\"3\",\"completed\":true}]}"})
+		{
+			try
+			{
+				service.parseTasks(bad);
+				fail(bad + " is no reading, never none done");
+			}
+			catch (RuntimeException expected)
+			{
+				// garbled
+			}
+		}
+	}
+
+	@Test
+	public void aLookupAsksRuneProfileWhichTasksAreDoneOnlyWhereItsTiersHaveSome() throws Exception
+	{
+		AtomicInteger summaries = new AtomicInteger();
+		AtomicInteger taskLists = new AtomicInteger();
+		int[] taskCode = {200};
+		String[] summary = {"{\"combatAchievements\":[{\"name\":\"Easy\",\"completed\":4,\"total\":41}]}"};
+		OkHttpClient client = new OkHttpClient.Builder()
+			.addInterceptor(chain ->
+			{
+				boolean list = chain.request().url().encodedPath().endsWith("/combat-achievements/tasks");
+				(list ? taskLists : summaries).incrementAndGet();
+				return new Response.Builder()
+					.request(chain.request())
+					.protocol(Protocol.HTTP_1_1)
+					.code(list ? taskCode[0] : 200)
+					.message("canned")
+					.body(ResponseBody.create(MediaType.parse("application/json"), list ? TASKS : summary[0]))
+					.build();
+			})
+			.build();
+		service = new RuneProfileService(client, new Gson(), null);
+		try
+		{
+			CombatAchievementResult read = service.lookup("Task Probe").join();
+			assertEquals(4, TestViews.completed(read, CombatAchievementTier.EASY));
+			assertTrue(CaTasks.done(read.getTaskVarps(), 654));
+			assertTrue("and held with the tiers", CaTasks.done(service.getCached("Task Probe").getTaskVarps(), 33));
+			service.lookup("Task Probe").join();
+			assertEquals("asked once, then held as the summary is", 1, taskLists.get());
+
+			taskCode[0] = 500;
+			CombatAchievementResult failed = service.lookup("Failing Probe").join();
+			assertEquals("a failed list leaves the tiers", 4, TestViews.completed(failed, CombatAchievementTier.EASY));
+			assertNull(failed.getTaskVarps());
+
+			summary[0] = "{\"combatAchievements\":[{\"name\":\"Easy\",\"completed\":0,\"total\":41}]}";
+			int asked = taskLists.get();
+			assertNull(service.lookup("New Probe").join().getTaskVarps());
+			assertEquals("no tasks done, nothing to ask", asked, taskLists.get());
+		}
+		finally
+		{
+			client.dispatcher().executorService().shutdownNow();
+			client.connectionPool().evictAll();
+		}
+	}
+
+	@Test
+	public void aSlowTaskListNeverCostsTheTiersAndLandsForTheNextLookup() throws Exception
+	{
+		CountDownLatch release = new CountDownLatch(1);
+		OkHttpClient client = new OkHttpClient.Builder()
+			.addInterceptor(chain ->
+			{
+				boolean list = chain.request().url().encodedPath().endsWith("/combat-achievements/tasks");
+				if (list)
+				{
+					try
+					{
+						release.await(10, TimeUnit.SECONDS);
+					}
+					catch (InterruptedException e)
+					{
+						Thread.currentThread().interrupt();
+					}
+				}
+				return new Response.Builder()
+					.request(chain.request())
+					.protocol(Protocol.HTTP_1_1)
+					.code(200)
+					.message("canned")
+					.body(ResponseBody.create(MediaType.parse("application/json"), list ? TASKS
+						: "{\"combatAchievements\":[{\"name\":\"Easy\",\"completed\":4,\"total\":41}]}"))
+					.build();
+			})
+			.build();
+		service = new RuneProfileService(client, new Gson(), null);
+		try
+		{
+			long start = System.currentTimeMillis();
+			CombatAchievementResult read = service.lookup("Slow Probe").get(LookupFanout.CA_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+			assertTrue("inside the lookup's wait", System.currentTimeMillis() - start < LookupFanout.CA_TIMEOUT_SECONDS * 1000L);
+			assertEquals(4, TestViews.completed(read, CombatAchievementTier.EASY));
+			assertNull(read.getTaskVarps());
+			release.countDown();
+			long deadline = System.currentTimeMillis() + 5000;
+			while (service.getCached("Slow Probe").getTaskVarps() == null && System.currentTimeMillis() < deadline)
+			{
+				Thread.sleep(10);
+			}
+			assertTrue("landed later, held for the next lookup", CaTasks.done(service.getCached("Slow Probe").getTaskVarps(), 0));
+		}
+		finally
+		{
+			release.countDown();
+			client.dispatcher().executorService().shutdownNow();
+			client.connectionPool().evictAll();
+		}
+	}
+
 	/** Answers every RuneProfile summary with a clan named for the spelling asked, after {@code before} runs. */
 	private static OkHttpClient clanClient(InterruptibleStep before)
 	{

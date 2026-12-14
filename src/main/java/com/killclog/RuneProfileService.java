@@ -31,6 +31,11 @@ public class RuneProfileService
 {
 	private static final String BASE_URL = "https://api.runeprofile.com/v1/accounts/";
 	private static final String CLOG_SUFFIX = "/collection-log";
+	private static final String TASKS_SUFFIX = "/combat-achievements/tasks";
+	// Past any index the game's varps could hold (a task is a bit, 32 to a varp): an answer beyond it is no reading.
+	private static final int TASK_INDEX_LIMIT = 64 * 32;
+	// Under the lookup's wait for Combat Achievements (LookupFanout), with the tiers' own request before it.
+	private static final int TASKS_WAIT_SECONDS = 4;
 
 	// Shared by the summary's requests and the log's. One success clears it.
 	private final CircuitBreaker breaker = new CircuitBreaker("RuneProfile");
@@ -47,6 +52,8 @@ public class RuneProfileService
 	// The summary (Combat Achievements and account details) and the log: cached apart, for the same times.
 	private final HttpUtil.Lane<RuneProfileSummary> summaries = new HttpUtil.Lane<>(breaker);
 	private final HttpUtil.Lane<ClogResult> clogs = new HttpUtil.Lane<>(breaker);
+	// Which tasks are done, asked only for a player whose tiers are RuneProfile's, and cached as the summary is.
+	private final HttpUtil.Lane<int[]> tasks = new HttpUtil.Lane<>(breaker);
 
 
 	/** Clear transient failure cooldowns immediately (called on login); TTLs auto-expire otherwise. */
@@ -54,6 +61,7 @@ public class RuneProfileService
 	{
 		summaries.failed.clear();
 		clogs.failed.clear();
+		tasks.failed.clear();
 		breaker.reset();
 	}
 
@@ -64,8 +72,10 @@ public class RuneProfileService
 		{
 			return null;
 		}
-		RuneProfileSummary cached = summaries.values.get(RsnInputPolicy.key(playerName));
-		return cached != null ? rebased(cached.combatAchievements) : null;
+		String key = RsnInputPolicy.key(playerName);
+		RuneProfileSummary cached = summaries.values.get(key);
+		CombatAchievementResult tiers = cached != null ? rebased(cached.combatAchievements) : null;
+		return tiers != null ? tiers.withTasks(tasks.values.get(key)) : null;
 	}
 
 	/**
@@ -146,11 +156,101 @@ public class RuneProfileService
 		{
 			return CompletableFuture.completedFuture(own);
 		}
-		return summary.thenApply(held ->
+		return summary.thenCompose(held ->
 		{
 			CombatAchievementResult read = own(playerName);
-			return read != null ? read : held != null ? rebased(held.combatAchievements) : null;
+			CombatAchievementResult tiers = held != null ? rebased(held.combatAchievements) : null;
+			if (read != null || tiers == null || tiers.getTotalPoints() == 0)
+			{
+				return CompletableFuture.completedFuture(read != null ? read : tiers);
+			}
+			// Which of them are done, for the task lists. Without that answer, even a request that never started, the
+			// tiers still stand, and a slow one never holds them past the lookup's wait: it lands for the next lookup.
+			CompletableFuture<int[]> list;
+			try
+			{
+				list = lookupTasks(playerName).completeOnTimeout(null, TASKS_WAIT_SECONDS, TimeUnit.SECONDS);
+			}
+			catch (RuntimeException e)
+			{
+				list = new CompletableFuture<>();
+				list.completeExceptionally(e);
+			}
+			return list.handle((done, failure) ->
+			{
+				CombatAchievementResult now = own(playerName);
+				return now != null ? now : failure == null ? tiers.withTasks(done) : tiers;
+			});
 		});
+	}
+
+	private CompletableFuture<int[]> lookupTasks(String playerName)
+	{
+		String key = RsnInputPolicy.key(playerName);
+		return tasks.lookup(key, () -> HttpUtil.httpGet(httpClient, BASE_URL + HttpUtil.pathSegment(playerName)
+			+ TASKS_SUFFIX).thenApply(resp ->
+		{
+			if (resp.code == 200 && resp.body != null)
+			{
+				try
+				{
+					int[] done = parseTasks(resp.body);
+					breaker.reset();
+					if (done != null)
+					{
+						return tasks.ok(key, done);
+					}
+				}
+				catch (RuntimeException e)
+				{
+					log.debug("Failed to parse combat achievement tasks: {}", e.getMessage());
+					return tasks.fail(key);
+				}
+			}
+			else if (resp.code != 404)
+			{
+				return tasks.fail(key);
+			}
+			// Not there, or none done (RuneProfile reads every task as not done for an account it holds none for).
+			tasks.values.remove(key);
+			tasks.fetched.remove(key);
+			return tasks.missing(key);
+		}));
+	}
+
+	/**
+	 * Which tasks a RuneProfile answer says are done, as the game's varps hold them: each task's {@code index} is its
+	 * bit, 32 to a varp. Null when none is; an answer of the wrong shape throws, so it never reads as none done.
+	 */
+	@Nullable
+	int[] parseTasks(String json)
+	{
+		JsonArray data = Json.array(gson.fromJson(json, JsonObject.class), "data");
+		if (data == null)
+		{
+			throw new JsonParseException("no task list");
+		}
+		int[] varps = new int[CaTasks.DONE_VARPS.length];
+		boolean any = false;
+		for (JsonElement element : data)
+		{
+			JsonObject task = element.getAsJsonObject();
+			JsonPrimitive done = Json.primitive(task.get("completed"));
+			JsonPrimitive index = Json.primitive(task.get("index"));
+			if (done == null || !done.isBoolean() || index == null || !index.isNumber() || index.getAsDouble() < 0
+				|| index.getAsDouble() >= TASK_INDEX_LIMIT || index.getAsDouble() != index.getAsInt())
+			{
+				throw new JsonParseException("a task of the wrong shape");
+			}
+			if (done.getAsBoolean())
+			{
+				int i = index.getAsInt();
+				varps = i / 32 < varps.length ? varps : Arrays.copyOf(varps, i / 32 + 1);
+				varps[i / 32] |= 1 << (i % 32);
+				any = true;
+			}
+		}
+		return any ? varps : null;
 	}
 
 	/** The logged-in player's own tiers as this client holds them, asking nobody; null for anyone else, or with none held. */
