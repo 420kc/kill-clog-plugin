@@ -637,6 +637,10 @@ public class ClogService
 			() -> cachedCategories != null ? CompletableFuture.completedFuture(cachedCategories)
 				: httpGet(TEMPLE_CATEGORIES_URL).thenApply(json ->
 		{
+			if (json == null)
+			{
+				return null;
+			}
 			try
 			{
 				Type type = new TypeToken<Map<String, List<Integer>>>()
