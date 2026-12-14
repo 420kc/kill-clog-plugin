@@ -271,11 +271,7 @@ final class SkillClogSection
 			}
 			specs.computeIfAbsent(skill, s -> new ArrayList<>()).add(spec);
 		}
-		for (Map.Entry<Skill, List<Spec>> entry : specs.entrySet())
-		{
-			entry.setValue(Collections.unmodifiableList(entry.getValue()));
-		}
-		return Collections.unmodifiableMap(specs);
+		return specs;
 	}
 
 	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
