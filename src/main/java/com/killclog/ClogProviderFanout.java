@@ -105,16 +105,8 @@ final class ClogProviderFanout
 	/** One provider's answer within the time every provider gets, or none. */
 	static CompletableFuture<ClogResult> bounded(CompletableFuture<ClogResult> provider)
 	{
-		return providerOrNull(provider, providerTimeoutSeconds, TimeUnit.SECONDS);
-	}
-
-	private static CompletableFuture<ClogResult> providerOrNull(
-		CompletableFuture<ClogResult> future,
-		long timeout,
-		TimeUnit unit)
-	{
-		return future.copy()
-			.completeOnTimeout(null, timeout, unit)
+		return provider.copy()
+			.completeOnTimeout(null, providerTimeoutSeconds, TimeUnit.SECONDS)
 			.exceptionally(ex -> null);
 	}
 }
