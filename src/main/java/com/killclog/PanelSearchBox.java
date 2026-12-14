@@ -53,10 +53,6 @@ final class PanelSearchBox
 				tf.setCaretColor(Color.WHITE);
 				ClogHelper.antialias(tf);
 			}
-			else if (c instanceof Container)
-			{
-				styleSearchBar((Container) c);
-			}
 		}
 		return searchTextField;
 	}
