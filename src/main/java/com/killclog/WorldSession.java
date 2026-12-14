@@ -96,10 +96,7 @@ final class WorldSession
 		}
 		if (!game.equals(leagueCacheId))
 		{
-			if (leagueCache != null)
-			{
-				leagueCache.close();
-			}
+			close();
 			LocalClogCache created = leagueStores.apply(game);
 			opened.accept(created);
 			leagueCache = created;
@@ -115,9 +112,10 @@ final class WorldSession
 		String league = current == null || GameMode.MAIN.equals(current) ? null : current;
 		String active = activeLeague.get();
 		// Keyed on the mode itself, so a logout (no mode) ends a flip made on a main world.
-		if (!(current + "/" + active).equals(this.shown))
+		String now = current + "/" + active;
+		if (!now.equals(this.shown))
 		{
-			this.shown = current + "/" + active;
+			this.shown = now;
 			shown.show(league, league == null ? null : captureCache(), active);
 		}
 	}
