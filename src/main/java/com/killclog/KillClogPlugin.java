@@ -663,12 +663,13 @@ public class KillClogPlugin extends Plugin
 			panel::onWalkComplete, world.settled());
 	}
 
-	// Keeps the local player's Combat Achievements current when a task completes, and the game's catalog current when a
-	// tier's threshold moves (a Combat Achievement release).
+	// Keeps the local player's Combat Achievements current when a task completes, from its tier's count or the task's own
+	// varp, whichever the game sets first, and the game's catalog current when a tier's threshold moves (a Combat
+	// Achievement release).
 	@Subscribe
 	public void onVarbitChanged(VarbitChanged event)
 	{
-		if (CombatAchievementTier.isCaVarbit(event.getVarbitId()))
+		if (CombatAchievementTier.isCaVarbit(event.getVarbitId()) || CaTasks.isDoneVarp(event.getVarpId()))
 		{
 			sessionState.requestCaRead();
 		}

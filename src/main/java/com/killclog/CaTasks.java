@@ -125,6 +125,19 @@ final class CaTasks
 		return varps != null && index >= 0 && index / 32 < varps.length && (varps[index / 32] & (1 << (index % 32))) != 0;
 	}
 
+	/** Whether this varp holds tasks done: a change to it is a task done, to read again. */
+	static boolean isDoneVarp(int varpId)
+	{
+		for (int varp : DONE_VARPS)
+		{
+			if (varp == varpId)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** The completion varps as the game holds them now (client thread). */
 	static int[] read(Client client)
 	{
