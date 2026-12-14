@@ -32,7 +32,7 @@ public class CombatAchievementSyncTest
 		LocalCaCache cache = new LocalCaCache(new Gson(), new InlineScheduledExecutorService());
 		cache.open(null);
 		cache.serve(login);
-		cache.cacheResult(login.getName(), login.getAccountHash(), elite(), null);
+		cache.cacheResult(login.getName(), login.getAccountHash(), elite(), null, 0);
 		return cache;
 	}
 
@@ -64,12 +64,12 @@ public class CombatAchievementSyncTest
 		cache.serve(next);
 		assertNull("the next login sends none until it has read the game", cache.thisLogin(next));
 		assertNull("and the last one's never goes with it", cache.thisLogin(LOGIN));
-		cache.cacheResult("Tester", 42L, elite(), null);
+		cache.cacheResult("Tester", 42L, elite(), null, 0);
 		assertNotNull("then its own reading", cache.thisLogin(next));
 		assertNull("another account never sends this one's", cache.thisLogin(new Session(5, "Tester", 7L)));
 		Session other = new Session(6, "Tester", 7L);
 		cache.serve(other);
-		cache.cacheResult("Tester", 42L, elite(), null);
+		cache.cacheResult("Tester", 42L, elite(), null, 0);
 		assertNull("nor takes a reading of another account for its own", cache.thisLogin(other));
 		assertFalse("no reading, no field", sent(GameMode.MAIN, null).has("combat_achievements"));
 	}
@@ -102,7 +102,7 @@ public class CombatAchievementSyncTest
 		LocalCaCache cache = new LocalCaCache(new Gson(), new InlineScheduledExecutorService());
 		cache.open(null);
 		cache.serve(LOGIN);
-		cache.cacheResult(LOGIN.getName(), LOGIN.getAccountHash(), elite(), varps);
+		cache.cacheResult(LOGIN.getName(), LOGIN.getAccountHash(), elite(), varps, 0);
 		JsonObject body = sent(GameMode.MAIN, cache.thisLogin(LOGIN));
 		assertEquals(21, body.getAsJsonArray("combat_achievement_tasks").size());
 		assertFalse("a reading without them sends none", sent(GameMode.MAIN, captured(LOGIN).thisLogin(LOGIN))
@@ -133,29 +133,36 @@ public class CombatAchievementSyncTest
 		}
 	}
 
+	// The tasks the cards read: the reading CaCards picks.
+	private static int[] varps(CombatAchievementResult ca, ClogResult clog)
+	{
+		CombatAchievementResult player = CaCards.withTasks(ca, clog);
+		return player != null ? player.getTaskVarps() : null;
+	}
+
 	@Test
 	public void aCardsTasksAreTheShownTiersOwnOrTheOtherSourcesAtTheSamePoints()
 	{
 		int[] runeProfiles = {1};
 		int[] synceds = {3};
-		CombatAchievementResult rp = CombatAchievementResult.of(elite(), null).withTasks(runeProfiles);
+		CombatAchievementResult rp = CombatAchievementResult.of(elite(), null).withTasks(runeProfiles, 0);
 		ClogResult clog = new ClogResult("Tester", Map.of(), Map.of(), Map.of(), null, null);
-		assertArrayEquals("RuneProfile's alone", runeProfiles, CaCards.varps(rp, clog));
-		assertNull("nobody's", CaCards.varps(null, clog));
+		assertArrayEquals("RuneProfile's alone", runeProfiles, varps(rp, clog));
+		assertNull("nobody's", varps(null, clog));
 
 		clog.setSyncedCa(CombatAchievementResult.of(elite(), null));
 		assertArrayEquals("a tie goes to a sync from before it sent tasks: RuneProfile's are the same reading",
-			runeProfiles, CaCards.varps(rp, clog));
+			runeProfiles, varps(rp, clog));
 		Map<CombatAchievementTier, Integer> more = elite();
 		more.put(CombatAchievementTier.MASTER, 21);
 		clog.setSyncedCa(CombatAchievementResult.of(more, null));
-		assertNull("a fuller sync's tiers never take RuneProfile's older list", CaCards.varps(rp, clog));
-		clog.setSyncedCa(CombatAchievementResult.of(more, null).withTasks(synceds));
-		assertArrayEquals("its own list", synceds, CaCards.varps(rp, clog));
+		assertNull("a fuller sync's tiers never take RuneProfile's older list", varps(rp, clog));
+		clog.setSyncedCa(CombatAchievementResult.of(more, null).withTasks(synceds, 0));
+		assertArrayEquals("its own list", synceds, varps(rp, clog));
 		Map<CombatAchievementTier, Integer> fuller = new EnumMap<>(more);
 		fuller.put(CombatAchievementTier.GRANDMASTER, 1);
-		assertArrayEquals("a fuller RuneProfile's over a sync's list", runeProfiles, CaCards.varps(
-			CombatAchievementResult.of(fuller, null).withTasks(runeProfiles), clog));
+		assertArrayEquals("a fuller RuneProfile's over a sync's list", runeProfiles, varps(
+			CombatAchievementResult.of(fuller, null).withTasks(runeProfiles, 0), clog));
 	}
 
 	@Test
@@ -209,12 +216,12 @@ public class CombatAchievementSyncTest
 			threshold += (tier == CombatAchievementTier.MASTER ? 174 : tier.totalTasks) * tier.pointsPerTask;
 			org.mockito.Mockito.when(client.getVarbitValue(tier.thresholdVarbit)).thenReturn(threshold);
 		}
-		assertTrue(catalog.capture(client));
+		assertTrue(catalog.capture(client, new CaTasks()));
 		LocalCaCache cache = new LocalCaCache(new Gson(), new InlineScheduledExecutorService());
 		TestViews.set(cache, "caCatalog", catalog);
 		cache.open(null);
 		cache.serve(LOGIN);
-		cache.cacheResult("Tester", 42L, elite(), null);
+		cache.cacheResult("Tester", 42L, elite(), null, 0);
 		JsonObject master = sent(GameMode.MAIN, cache.thisLogin(LOGIN)).getAsJsonArray("combat_achievements").get(4)
 			.getAsJsonObject();
 		assertEquals(174, master.get("total").getAsInt());

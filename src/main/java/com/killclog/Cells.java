@@ -383,12 +383,12 @@ public class Cells
 	/** The game's Combat Achievements book on a boss's card, opening its tasks, once the player's are known. */
 	private void caBook(JLabel owner, ImgTooltip tip, String boss)
 	{
-		int[] varps = CaCards.varps(lookupSession.getCaResult(), lookupSession.getClogResult());
+		CombatAchievementResult player = CaCards.withTasks(lookupSession.getCaResult(), lookupSession.getClogResult());
 		java.util.List<CaTasks.Monster> monsters = caCards != null ? caCards.of(boss) : Collections.emptyList();
-		if (varps != null && !monsters.isEmpty())
+		if (player != null && !monsters.isEmpty())
 		{
-			tip.setCaBook(CaCards.allDone(monsters, varps),
-				press -> caCards.open(owner, press, monsters, varps, "< " + boss, caCards.backToOwner(owner)));
+			tip.setCaBook(CaCards.allDone(monsters, player),
+				press -> caCards.open(owner, press, monsters, player, "< " + boss, caCards.backToOwner(owner)));
 		}
 	}
 

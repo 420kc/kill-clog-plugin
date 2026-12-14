@@ -16,7 +16,8 @@ final class LocalCaReader
 		{
 			return false;
 		}
-		localCaCache.cacheResult(session.getName(), session.getAccountHash(), completed(client), CaTasks.read(client));
+		localCaCache.cacheResult(session.getName(), session.getAccountHash(), completed(client), CaTasks.read(client),
+			CaTasks.groupSize(client));
 		return true;
 	}
 

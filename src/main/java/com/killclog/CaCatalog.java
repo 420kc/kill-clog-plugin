@@ -11,19 +11,25 @@ import net.runelite.api.Client;
  * that day, so tiers worked out from here never trail the game as the fallback counts in {@link CombatAchievementTier}
  * or a site's older answer can.
  *
+ * A Group Ironman group of two to five is sent thresholds without the tasks it is spared ({@link CaTasks#exempt}), so a
+ * Group Ironman's catalog is counted from the game's task lists instead, as the game counts its own: the catalog is
+ * the whole game's, for every player looked up, and each group size's own is the whole less what that size is spared.
+ *
  * Read on the client thread and published whole through a volatile field, so a reader on another thread (RuneProfile's
  * parsing) sees one complete reading or none.
  */
 @Singleton
 final class CaCatalog
 {
-	private volatile Map<CombatAchievementTier, Integer> totals;
+	// Each tier's tasks, by the group size that counts them: 0 the whole game's, 2 to 5 a Group Ironman group's.
+	private volatile Map<Integer, Map<CombatAchievementTier, Integer>> totals;
 
 	/**
-	 * Read the six threshold varbits and work out each tier's task count. An unusable reading (the zeros before login,
-	 * or a half-updated set) keeps the last one.
+	 * Read the six threshold varbits and work out each tier's task count, or for a Group Ironman count the task lists.
+	 * An unusable reading (the zeros before login, a half-updated set, a Group Ironman's before the lists are read)
+	 * keeps the last one.
 	 */
-	boolean capture(Client client)
+	boolean capture(Client client, CaTasks tasks)
 	{
 		Map<CombatAchievementTier, Integer> thresholds = new EnumMap<>(CombatAchievementTier.class);
 		for (CombatAchievementTier tier : CombatAchievementTier.values())
@@ -36,14 +42,38 @@ final class CaCatalog
 		{
 			return false;
 		}
-		totals = Collections.unmodifiableMap(derived);
+		if (CaTasks.groupSize(client) > 0)
+		{
+			// Lowered thresholds can't say the whole game's: until the lists are read, the last reading stands.
+			derived = tasks.counts(0);
+			if (derived.size() != CombatAchievementTier.values().length)
+			{
+				return false;
+			}
+		}
+		Map<Integer, Map<CombatAchievementTier, Integer>> bySize = new HashMap<>();
+		bySize.put(0, Collections.unmodifiableMap(derived));
+		for (int size = 2; size <= 5; size++)
+		{
+			Map<CombatAchievementTier, Integer> own = new EnumMap<>(derived);
+			tasks.counts(size).forEach((tier, n) -> own.merge(tier, -n, Integer::sum));
+			bySize.put(size, Collections.unmodifiableMap(own));
+		}
+		totals = Collections.unmodifiableMap(bySize);
 		return true;
 	}
 
-	/** Current per-tier task totals, or null before a valid capture. */
+	/** The whole game's per-tier task totals, or null before a valid capture. */
 	Map<CombatAchievementTier, Integer> totals()
 	{
-		return totals;
+		return totals(0);
+	}
+
+	/** A Group Ironman group's per-tier task totals, its size 2 to 5; any other size, the whole game's. */
+	Map<CombatAchievementTier, Integer> totals(int groupSize)
+	{
+		Map<Integer, Map<CombatAchievementTier, Integer>> read = totals;
+		return read == null ? null : read.getOrDefault(groupSize, read.get(0));
 	}
 
 	void clear()

@@ -90,7 +90,7 @@ public class CaCardsTest
 	{
 		List<CaTasks.Monster> monsters = new ArrayList<>();
 		List<CaTasks.Task> one = Collections.singletonList(
-			new CaTasks.Task(0, CombatAchievementTier.EASY, "Kill Count", "A task", "Kill it once."));
+			new CaTasks.Task(0, CombatAchievementTier.EASY, "Kill Count", "A task", "Kill it once.", 0));
 		for (String name : GAME_BOSSES)
 		{
 			// The Fractured Archive has no tasks yet: its card has no book to open.

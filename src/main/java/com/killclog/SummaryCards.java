@@ -193,7 +193,7 @@ final class SummaryCards
 		// The Combat Achievements tier's reward leads the gear row, the capes after it.
 		CombatAchievementResult shownCa = CombatAchievementResult.shown(ca, clog != null ? clog.getSyncedCa() : null);
 		tip.setCombatAchievements(shownCa, itemManager);
-		caTile(owner, tip, shownCa != null ? shownCa.getTaskVarps() : null);
+		caTile(owner, tip, shownCa != null && shownCa.getTaskVarps() != null ? shownCa : null);
 		// Dizana's max cape takes the plain max cape's place, as the infernal max cape does; beside an infernal max
 		// cape, both show.
 		int quiver = LookupQueries.quiverItemId(hiscore, clog);
@@ -259,17 +259,17 @@ final class SummaryCards
 	}
 
 	/** The Tasks tile, once the game's tasks are read and a source says which are done; it opens them by boss. */
-	private void caTile(JLabel owner, PvmSummaryTooltip tip, @Nullable int[] varps)
+	private void caTile(JLabel owner, PvmSummaryTooltip tip, @Nullable CombatAchievementResult player)
 	{
 		List<CaTasks.Monster> monsters = caCards != null ? caCards.all() : Collections.emptyList();
-		if (varps == null || monsters.isEmpty())
+		if (player == null || monsters.isEmpty())
 		{
 			return;
 		}
 		CaTooltip all = new CaTooltip();
-		all.setTasks(monsters, varps);
+		all.setTasks(monsters, player);
 		tip.setCaTasks(all.counts(),
-			press -> caCards.open(owner, press, monsters, varps, "< Combat Profile", caCards.backToOwner(owner)));
+			press -> caCards.open(owner, press, monsters, player, "< Combat Profile", caCards.backToOwner(owner)));
 	}
 
 	JToolTip buildSkills(JLabel owner)

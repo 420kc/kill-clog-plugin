@@ -75,7 +75,8 @@ public class RuneProfileService
 		String key = RsnInputPolicy.key(playerName);
 		RuneProfileSummary cached = summaries.values.get(key);
 		CombatAchievementResult tiers = cached != null ? rebased(cached.combatAchievements) : null;
-		return tiers != null ? tiers.withTasks(tasks.values.get(key)) : null;
+		// No group size from RuneProfile: none of the player's tasks spared.
+		return tiers != null ? tiers.withTasks(tasks.values.get(key), 0) : null;
 	}
 
 	/**
@@ -179,7 +180,7 @@ public class RuneProfileService
 			return list.handle((done, failure) ->
 			{
 				CombatAchievementResult now = own(playerName);
-				return now != null ? now : failure == null ? tiers.withTasks(done) : tiers;
+				return now != null ? now : failure == null ? tiers.withTasks(done, 0) : tiers;
 			});
 		});
 	}

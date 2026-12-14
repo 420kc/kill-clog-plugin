@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import lombok.AllArgsConstructor;
 import net.runelite.api.*;
 import net.runelite.api.gameval.VarPlayerID;
+import net.runelite.api.gameval.VarbitID;
 
 /**
  * Every Combat Achievement task as the running game lists it, read once from its own enums on the client thread: each
@@ -33,6 +34,8 @@ final class CaTasks
 	private static final int PARAM_TYPE = 1311;
 	private static final int PARAM_MONSTER = 1312;
 	private static final int PARAM_BOSS_NAME = 1313;
+	// The largest Group Ironman group a task is spared for.
+	private static final int PARAM_GROUP_EXEMPT = 1425;
 	// The type a task's struct names, by its number.
 	private static final String[] TYPES = {"", "Stamina", "Perfection", "Kill Count", "Mechanical", "Restriction",
 		"Speed"};
@@ -45,6 +48,7 @@ final class CaTasks
 		final String type;
 		final String name;
 		final String description;
+		final int exemptUpTo;
 	}
 
 	@AllArgsConstructor
@@ -78,7 +82,7 @@ final class CaTasks
 					int type = s.getIntValue(PARAM_TYPE);
 					byMonster.computeIfAbsent(s.getIntValue(PARAM_MONSTER), k -> new ArrayList<>()).add(new Task(
 						s.getIntValue(PARAM_INDEX), tiers[t], type > 0 && type < TYPES.length ? TYPES[type] : "",
-						s.getStringValue(PARAM_NAME), s.getStringValue(PARAM_DESCRIPTION)));
+						s.getStringValue(PARAM_NAME), s.getStringValue(PARAM_DESCRIPTION), s.getIntValue(PARAM_GROUP_EXEMPT)));
 				}
 			}
 			List<Monster> next = new ArrayList<>();
@@ -115,6 +119,43 @@ final class CaTasks
 	{
 		List<Monster> read = monsters;
 		return read != null ? read : Collections.emptyList();
+	}
+
+	/**
+	 * Whether a Group Ironman group this size is spared the task, as the game decides (its script 5243): a group of two
+	 * to five no larger than the task's own limit, such as a 5-scale Nightmare for a group of four. The game neither
+	 * lists nor counts such a task. Anyone not in a group, size 0 or 1, is spared none.
+	 */
+	static boolean exempt(Task task, int groupSize)
+	{
+		return groupSize >= 2 && groupSize <= 5 && groupSize <= task.exemptUpTo;
+	}
+
+	/**
+	 * The logged-in player's Group Ironman group size, or 0 outside one: the game spares tasks only while the account
+	 * is a Group Ironman of any kind (its script 5262), so a size left over from an old group counts for nothing.
+	 */
+	static int groupSize(Client client)
+	{
+		int type = client.getVarbitValue(VarbitID.IRONMAN);
+		return type >= 4 && type <= 6 ? client.getVarbitValue(VarbitID.GIM_GROUPSIZE) : 0;
+	}
+
+	/** Each tier's tasks, every one (size 0) or those a group this size is spared; empty until the tasks are read. */
+	Map<CombatAchievementTier, Integer> counts(int groupSize)
+	{
+		Map<CombatAchievementTier, Integer> counts = new EnumMap<>(CombatAchievementTier.class);
+		for (Monster monster : monsters())
+		{
+			for (Task task : monster.tasks)
+			{
+				if (groupSize == 0 || exempt(task, groupSize))
+				{
+					counts.merge(task.tier, 1, Integer::sum);
+				}
+			}
+		}
+		return counts;
 	}
 
 	/** Whether a task's bit is set in the completion varps; false where the varps don't reach it. */

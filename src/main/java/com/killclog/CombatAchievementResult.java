@@ -2,6 +2,7 @@ package com.killclog;
 
 import com.google.gson.*;
 import java.util.*;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import lombok.*;
 
@@ -29,11 +30,14 @@ final class CombatAchievementResult
 	@Nullable
 	@Getter(AccessLevel.PACKAGE)
 	private final int[] taskVarps;
+	// The player's Group Ironman group, 2 to 5, which spares it some tasks; 0 when none or not known.
+	private final int groupSize;
 
 	private CombatAchievementResult(Map<CombatAchievementTier, Integer> completed,
-									Map<CombatAchievementTier, Integer> liveTotals, boolean fromGame, @Nullable int[] taskVarps)
+									Map<CombatAchievementTier, Integer> liveTotals, boolean fromGame, @Nullable int[] taskVarps, int groupSize)
 	{
 		this.taskVarps = taskVarps;
+		this.groupSize = groupSize;
 		this.completed = completed;
 		this.liveCatalog = liveTotals != null && !liveTotals.isEmpty();
 		this.fromGame = fromGame;
@@ -121,7 +125,7 @@ final class CombatAchievementResult
 		{
 			c.putAll(completed);
 		}
-		return new CombatAchievementResult(c, liveTotals, fromGame, null);
+		return new CombatAchievementResult(c, liveTotals, fromGame, null, 0);
 	}
 
 	/**
@@ -189,13 +193,37 @@ final class CombatAchievementResult
 		{
 			return this;
 		}
-		return new CombatAchievementResult(completed, liveTotals, fromGame, taskVarps);
+		return new CombatAchievementResult(completed, liveTotals, fromGame, taskVarps, groupSize);
 	}
 
-	/** This result with each task's completion, as the game's varps hold them. */
-	CombatAchievementResult withTasks(@Nullable int[] varps)
+	/** This result with each task's completion, as the game's varps hold them, and the player's group (0, none known). */
+	CombatAchievementResult withTasks(@Nullable int[] varps, int groupSize)
 	{
 		return varps == null ? this : new CombatAchievementResult(completed, liveCatalog ? currentTotals : null, fromGame,
-			varps.clone());
+			varps.clone(), groupSize);
+	}
+
+	/** Whether the player has done this task. */
+	boolean done(CaTasks.Task task)
+	{
+		return CaTasks.done(taskVarps, task.index);
+	}
+
+	/** Whether the player's Group Ironman group is spared this task. */
+	boolean spared(CaTasks.Task task)
+	{
+		return CaTasks.exempt(task, groupSize);
+	}
+
+	/** The monster's tasks that count for this player: all but those their group is spared, as the game counts them. */
+	List<CaTasks.Task> counted(CaTasks.Monster monster)
+	{
+		return monster.tasks.stream().filter(task -> !spared(task)).collect(Collectors.toList());
+	}
+
+	/** The group a spared task is spared for, as its note names it. */
+	int getGroupSize()
+	{
+		return groupSize;
 	}
 }

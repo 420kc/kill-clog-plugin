@@ -136,9 +136,9 @@ public class LocalCaCache
 		return activeFile != null && isActivePlayer(name) ? accounts.get(activeFile) : null;
 	}
 
-	/** Store per-tier completed counts for an account (sourced from game varbits) and persist. */
+	/** Store per-tier completed counts for an account (sourced from game varbits), its tasks and its group, and persist. */
 	public synchronized void cacheResult(String name, long accountHash, Map<CombatAchievementTier, Integer> completed,
-		@Nullable int[] tasks)
+		@Nullable int[] tasks, int groupSize)
 	{
 		if (name == null || completed == null || accountHash == -1)
 		{
@@ -155,7 +155,7 @@ public class LocalCaCache
 		}
 		CaData existing = accounts.get(file);
 		if (existing != null && !existing.saveFailed && completedByTier.equals(existing.completed)
-			&& name.equals(existing.playerName) && Arrays.equals(tasks, existing.tasks))
+			&& name.equals(existing.playerName) && Arrays.equals(tasks, existing.tasks) && groupSize == existing.groupSize)
 		{
 			return;
 		}
@@ -165,6 +165,7 @@ public class LocalCaCache
 		data.lastUpdated = Instant.now().toString();
 		data.completed = completedByTier;
 		data.tasks = tasks;
+		data.groupSize = groupSize;
 		accounts.put(file, data);
 		try
 		{
@@ -236,9 +237,10 @@ public class LocalCaCache
 		{
 			return null;
 		}
-		Map<CombatAchievementTier, Integer> live = caCatalog != null ? caCatalog.totals() : null;
+		// The game's tiers for the account's own group: a Group Ironman's tasks spared leave its totals, as the game's do.
+		Map<CombatAchievementTier, Integer> live = caCatalog != null ? caCatalog.totals(data.groupSize) : null;
 		return (served != null && served.equals(capturedIn) ? CombatAchievementResult.fromGame(completed, live)
-			: CombatAchievementResult.of(completed, live)).withTasks(data.tasks);
+			: CombatAchievementResult.of(completed, live)).withTasks(data.tasks, data.groupSize);
 	}
 
 	/** The tiers this login read from the game, for its sync; null before it has read them, so none from before go. */
@@ -257,5 +259,7 @@ public class LocalCaCache
 		// Each task done, the game's completion varps as read (CaTasks).
 		@Nullable
 		int[] tasks;
+		// The Group Ironman group, 2 to 5, which spares it some tasks (the game's GIM_GROUPSIZE); 0, none.
+		int groupSize;
 	}
 }

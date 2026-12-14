@@ -353,8 +353,8 @@ public class KillClogPlugin extends Plugin
 		nameAutocompleter.refreshClientSnapshot();
 		GimBadgeLoader.load(client);
 		clogIndex.ensureParsed(client, itemManager);
-		caCatalog.capture(client);
 		caTasks.ensureParsed(client);
+		caCatalog.capture(client, caTasks);
 		sessionState.requestAutoLookup(config.autoLookupOnLogin());
 		lookupMenu.warnIfPlayerMenuSlotUnavailable(client, config, chatNotifier, menuManager);
 		reconcileClogTotalsFromVarps();
@@ -705,7 +705,7 @@ public class KillClogPlugin extends Plugin
 		{
 			return false;
 		}
-		caCatalog.capture(client);
+		caCatalog.capture(client, caTasks);
 		return localCaReader.capture(client, sessions.current(), localCaCache);
 	}
 

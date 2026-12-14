@@ -321,7 +321,7 @@ final class TestViews
 	static CaCatalog caCatalog(Map<CombatAchievementTier, Integer> totals)
 	{
 		CaCatalog catalog = new CaCatalog();
-		set(catalog, "totals", Collections.unmodifiableMap(new EnumMap<>(totals)));
+		set(catalog, "totals", Collections.singletonMap(0, Collections.unmodifiableMap(new EnumMap<>(totals))));
 		return catalog;
 	}
 

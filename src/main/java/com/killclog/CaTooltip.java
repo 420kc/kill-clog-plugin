@@ -1,5 +1,7 @@
 package com.killclog;
 
+import java.awt.AlphaComposite;
+import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.event.MouseEvent;
@@ -21,10 +23,13 @@ class CaTooltip extends TitleTooltip
 	private static final int SWORD_LEFT = 15;
 	private static final int SWORD = 23;
 	private static final int TEXT_LEFT = SWORD_LEFT + SWORD + 4;
+	// How strongly a task the player's group is spared still shows.
+	private static final float SPARED_ALPHA = 0.45f;
 
 	private List<CaTasks.Monster> monsters = Collections.emptyList();
+	// Whose tasks: which are done, and which their group is spared; null, none known.
 	@Nullable
-	private int[] varps;
+	private CombatAchievementResult player;
 	// The one monster this card lists the tasks of; null, the card of every monster.
 	@Nullable
 	private CaTasks.Monster monster;
@@ -40,20 +45,20 @@ class CaTooltip extends TitleTooltip
 		super(CardBody.WINDOW, GameTile.HEIGHT + GameTile.GAP);
 	}
 
-	/** Every monster's tasks, and which are done (the game's completion varps; null, none known). */
-	void setTasks(List<CaTasks.Monster> monsters, @Nullable int[] varps)
+	/** Every monster's tasks, and which are done and which the player's group is spared (null, none known). */
+	void setTasks(List<CaTasks.Monster> monsters, @Nullable CombatAchievementResult player)
 	{
 		this.monsters = monsters;
-		this.varps = varps;
+		this.player = player;
 		int done = 0;
 		int total = 0;
 		for (CaTasks.Monster m : monsters)
 		{
-			total += m.tasks.size();
-			done += done(m);
+			total += tasks(m).size();
+			done += player != null ? done(m) : 0;
 		}
 		setTitle("Combat Achievements");
-		completed(varps != null ? done : -1, total);
+		completed(player != null ? done : -1, total);
 	}
 
 	/** Tasks done and every task this card counts: {done, total}, done -1 while unknown. */
@@ -76,7 +81,7 @@ class CaTooltip extends TitleTooltip
 	{
 		this.monster = monster;
 		setTitle(monster.name);
-		completed(varps != null ? done(monster) : -1, monster.tasks.size());
+		completed(player != null ? done(monster) : -1, tasks(monster).size());
 	}
 
 	/** Called with the monster's place in the list when the player presses its tile. */
@@ -88,11 +93,17 @@ class CaTooltip extends TitleTooltip
 	private int done(CaTasks.Monster m)
 	{
 		int done = 0;
-		for (CaTasks.Task task : m.tasks)
+		for (CaTasks.Task task : tasks(m))
 		{
-			done += CaTasks.done(varps, task.index) ? 1 : 0;
+			done += player.done(task) ? 1 : 0;
 		}
 		return done;
+	}
+
+	// A monster's tasks that count: every one while nobody's are known.
+	private List<CaTasks.Task> tasks(CaTasks.Monster m)
+	{
+		return player != null ? player.counted(m) : m.tasks;
 	}
 
 	@Override
@@ -109,17 +120,17 @@ class CaTooltip extends TitleTooltip
 				{
 					continue;
 				}
-				tiles.add(new GameTile.Tile(m.name, null, varps != null ? done(m) : -1, m.tasks.size())
+				tiles.add(new GameTile.Tile(m.name, null, player != null ? done(m) : -1, tasks(m).size())
 					.opens(onOpenMonster, i));
 			}
 			return new CardBody().add(CardBody.scroll(scroll, GameTile.named(tiles)));
 		}
-		CardBody tasks = new CardBody();
+		CardBody rows = new CardBody();
 		for (int i = 0; i < monster.tasks.size(); i++)
 		{
-			tasks.add(taskRow(monster.tasks.get(i), i % 2 == 1));
+			rows.add(taskRow(monster.tasks.get(i), i % 2 == 1));
 		}
-		return new CardBody().add(CardBody.scroll(scroll, tasks.asPart()));
+		return new CardBody().add(CardBody.scroll(scroll, rows.asPart()));
 	}
 
 	/** Called with the press that opened or closed a task, once the card has grown or shrunk to show it. */
@@ -133,10 +144,14 @@ class CaTooltip extends TitleTooltip
 	 * points and type under it in the label's orange, "(+3) Mechanical", on a shade that alternates with the next
 	 * row's. A press opens its description under them in white, the row's one value, as the game's + does, and closes
 	 * it again. The game writes "Type:", "points" and "Description:" on every row; Kill Clog leaves the repeats out.
+	 * A task the player's Group Ironman group is spared and hasn't done is greyed out, its type line saying so: the
+	 * game leaves it off the list.
 	 */
 	private CardBody.Part taskRow(CaTasks.Task task, boolean lighter)
 	{
-		String kind = "(+" + (task.tier.ordinal() + 1) + ") " + task.type;
+		boolean spared = player != null && player.spared(task) && !player.done(task);
+		String kind = "(+" + (task.tier.ordinal() + 1) + ") "
+			+ (spared ? "Not needed in a group of " + player.getGroupSize() : task.type);
 		String description = task.description;
 		boolean open = opened.get(task.index);
 		BufferedImage sword = CardSprites.caSwords[task.tier.ordinal()];
@@ -149,6 +164,11 @@ class CaTooltip extends TitleTooltip
 			boolean lit = c.card.tiles.opens(c, box, press -> toggle(press, task.index));
 			g.setColor(NativeTooltip.tileFill(lighter));
 			g.fillRect(box.x, box.y, box.width, box.height);
+			Composite before = g.getComposite();
+			if (spared)
+			{
+				g.setComposite(AlphaComposite.SrcOver.derive(SPARED_ALPHA));
+			}
 			// The + the game draws to open a task, a - while open; lit under the mouse.
 			int middle = y + ROW_PAD + LINE_HEIGHT;
 			g.setColor(lit ? NativeTooltip.valueColor : NativeTooltip.labelColor);
@@ -163,7 +183,7 @@ class CaTooltip extends TitleTooltip
 			}
 			int x = box.x + TEXT_LEFT;
 			int line = y + ROW_PAD + c.fm.getAscent();
-			g.setColor(varps == null ? MUTED_GRAY : CaTasks.done(varps, task.index) ? CLOG_GREEN : MUTED_GRAY);
+			g.setColor(player != null && player.done(task) ? CLOG_GREEN : MUTED_GRAY);
 			g.drawString(task.name, x, line);
 			line += LINE_HEIGHT;
 			g.setColor(NativeTooltip.labelColor);
@@ -177,6 +197,7 @@ class CaTooltip extends TitleTooltip
 					g.drawString(text, x, line);
 				}
 			}
+			g.setComposite(before);
 		});
 	}
 

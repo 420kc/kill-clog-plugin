@@ -513,7 +513,8 @@ public class KillclogService
 		{
 			CombatAchievementResult tiers = rows != null
 				? CombatAchievementResult.fromRows(rows, catalog != null ? catalog.totals() : null) : null;
-			return tiers != null ? tiers.withTasks(syncedTasks(root)) : null;
+			// A sync doesn't say the player's Group Ironman group, so it spares none of their tasks.
+			return tiers != null ? tiers.withTasks(syncedTasks(root), 0) : null;
 		}
 		catch (RuntimeException e)
 		{
