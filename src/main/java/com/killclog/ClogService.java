@@ -385,6 +385,7 @@ public class ClogService
 		return result != null ? result.withSources(true, false, false) : null;
 	}
 
+	@RequiredArgsConstructor
 	private static class PlayerClogData
 	{
 		final String canonicalName;
@@ -395,17 +396,6 @@ public class ClogService
 		final JsonObject figures;
 		/** Its import and catch-up moments (ClogDates.checkStamps), already taken off its items. */
 		final Set<String> checkStamps;
-
-		PlayerClogData(String canonicalName, Map<String, List<ClogResult.ClogItem>> obtainedItems,
-			String lastChanged, AccountType accountType, JsonObject figures, Set<String> checkStamps)
-		{
-			this.figures = figures;
-			this.checkStamps = checkStamps;
-			this.canonicalName = canonicalName;
-			this.obtainedItems = obtainedItems;
-			this.lastChanged = lastChanged;
-			this.accountType = accountType;
-		}
 	}
 
 	/**
