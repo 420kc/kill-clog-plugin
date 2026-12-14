@@ -40,12 +40,46 @@ public class EhbRatesTest
 		Map<String, double[]> rates = TestViews.<java.util.Map<String, double[]>>field(EhbRates.class, "RATES");
 		for (String boss : HiscoreService.bossNames())
 		{
-			double[] pair = rates.get(boss);
-			assertNotNull("No EHB rates entry for " + boss, pair);
-			assertEquals(2, pair.length);
-			assertTrue(boss + " main rate negative", pair[0] >= 0);
-			assertTrue(boss + " ironman rate negative", pair[1] >= 0);
+			double[] columns = rates.get(boss);
+			assertNotNull("No EHB rates entry for " + boss, columns);
+			assertEquals("main, ironman, ultimate ironman and 1 Defence", 4, columns.length);
+			for (double rate : columns)
+			{
+				assertTrue(boss + " has a negative rate", rate >= 0);
+			}
 		}
+	}
+
+	// Temple rates an ultimate ironman and a 1 Defence pure apart from an ironman and a main.
+	@Test
+	public void eachKindOfAccountTakesItsOwnOfTemplesRates()
+	{
+		Map<String, double[]> rates = TestViews.<java.util.Map<String, double[]>>field(EhbRates.class, "RATES");
+		double[] sire = rates.get("Abyssal Sire");
+		assertEquals("four different rates, so each column shows", 4, Arrays.stream(sire).distinct().count());
+		Map<String, Integer> kcs = new HashMap<>();
+		kcs.put("Abyssal Sire", 600);
+		assertEquals(600 / sire[0], EhbRates.compute(result(AccountType.REGULAR, kcs), null), 1e-9);
+		assertEquals("a skiller is a main", 600 / sire[0],
+			EhbRates.compute(on(HiscoreTable.SKILLER, AccountType.REGULAR, kcs), null), 1e-9);
+		assertEquals("a 1 Defence pure", 600 / sire[3],
+			EhbRates.compute(on(HiscoreTable.ONE_DEFENCE, AccountType.REGULAR, kcs), null), 1e-9);
+		for (AccountType iron : new AccountType[]{AccountType.IRONMAN, AccountType.HARDCORE_IRONMAN,
+			AccountType.GROUP_IRONMAN, AccountType.HARDCORE_GROUP_IRONMAN, AccountType.UNRANKED_GROUP_IRONMAN})
+		{
+			assertEquals(iron + " takes the ironman's", 600 / sire[1], EhbRates.compute(result(iron, kcs), null), 1e-9);
+		}
+		assertEquals("an ultimate ironman", 600 / sire[2],
+			EhbRates.compute(result(AccountType.ULTIMATE_IRONMAN, kcs), null), 1e-9);
+		// A Group Ironman found on the regular board with a pure's stats is still an ironman: the settled type leads.
+		assertEquals(600 / sire[1], EhbRates.compute(on(HiscoreTable.ONE_DEFENCE, AccountType.REGULAR, kcs),
+			AccountType.GROUP_IRONMAN), 1e-9);
+	}
+
+	private static HiscoreResult on(HiscoreTable table, AccountType type, Map<String, Integer> kcs)
+	{
+		return TestViews.hiscore(type, table, kcs, new HashMap<>(),
+			new HashMap<>(), new HashMap<>(), new HashMap<>(), 0, 0, 0, -1);
 	}
 
 	/** Temple rated both after they joined the hiscores (its table of 2026-10-28); a row left at 0 gives no hours. */
@@ -122,7 +156,7 @@ public class EhbRatesTest
 	}
 
 	@Test
-	public void testEveryIronmanModeUsesIronmanRates()
+	public void testEveryIronmanModeButTheUltimateUsesIronmanRates()
 	{
 		Map<String, Integer> kcs = new HashMap<>();
 		kcs.put("Vorkath", 340);
@@ -130,7 +164,8 @@ public class EhbRatesTest
 		double im = EhbRates.compute(regularTagged, AccountType.IRONMAN);
 		for (AccountType type : AccountType.values())
 		{
-			if (type == AccountType.REGULAR)
+			// An ultimate ironman has Temple's own rates.
+			if (type == AccountType.REGULAR || type == AccountType.ULTIMATE_IRONMAN)
 			{
 				continue;
 			}

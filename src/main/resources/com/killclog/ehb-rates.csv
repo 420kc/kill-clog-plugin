@@ -1,76 +1,76 @@
 # EHB rates by TempleOSRS (templeosrs.com)
-# source: https://templeosrs.com/api/rates/ehb_rates.php
+# source: https://templeosrs.com/api/rates/ehb_rates.php (?rate=im, uim and 1def for the others)
 # rates_last_updated: 2026-10-28 21:00:00
-# boss,main,ironman
-Abyssal Sire,50,44
-Alchemical Hydra,30,29
-Amoxliatl,85,71
-Araxxor,40,38
-Artio,60,50
-Barrows Chests,0,22
-Brutus,250,250
-Bryophyta,0,9
-Callisto,142,142
-Cal'varion,55,45
-Cerberus,65,54
-Chambers of Xeric,3.5,3.5
-Chambers of Xeric: Challenge Mode,3,3
-Chaos Elemental,120,48
-Chaos Fanatic,100,80
-Commander Zilyana,60,30
-Corporeal Beast,60,10
-Crazy Archaeologist,0,95
-Dagannoth Prime,105,100
-Dagannoth Rex,105,100
-Dagannoth Supreme,105,100
-Deranged Archaeologist,0,95
-Doom of Mokhaiotl,20,18
-Duke Sucellus,39,37
-General Graardor,58,31
-Giant Mole,125,97
-Grotesque Guardians,37,34
-Hespori,0,50
-Kalphite Queen,55,37
-King Black Dragon,130,75
-Kraken,100,90
-Kree'Arra,40,30
-K'ril Tsutsaroth,65,32
-Lunar Chests,18,18
-Mad Angel,55,50
-Mimic,0,50
-Maggot King,31,29
-Nex,13,15
-Nightmare,14,11
-Phosani's Nightmare,9.6,9.3
-Obor,0,12
-Phantom Muspah,30,27
-Sarachnis,110,67
-Scorpia,130,80
-Scurrius,70,60
-Shellbane Gryphon,95,95
-Skotizo,45,38
-Sol Heredit,2.7,2.8
-Spindel,55,50
-Tempoross,0,0
-The Fractured Archive,4,4
-The Gauntlet,10,10
-The Corrupted Gauntlet,7.2,7.2
-The Hueycoatl,9,9
-The Leviathan,31,27
-The Royal Titans,55,55
-The Whisperer,22,21
-Theatre of Blood,3.2,3.2
-Theatre of Blood: Hard Mode,3,3
-Thermonuclear Smoke Devil,150,100
-Tombs of Amascut,3.7,3.7
-Tombs of Amascut: Expert Mode,3,3
-TzKal-Zuk,1,1
-TzTok-Jad,2.5,2.2
-Vardorvis,39,37
-Venenatis,80,80
-Vet'ion,50,39
-Vorkath,34,34
-Wintertodt,0,0
-Yama,18,18
-Zalcano,0,0
-Zulrah,46,42
+# boss,main,ironman,ultimate ironman,1 defence
+Abyssal Sire,50,44,38,35
+Alchemical Hydra,30,29,26,25
+Amoxliatl,85,71,65,55
+Araxxor,40,38,35,25
+Artio,60,50,42,50
+Barrows Chests,0,22,20,0
+Brutus,250,250,250,200
+Bryophyta,0,9,7,0
+Callisto,142,142,45,85
+Cal'varion,55,45,40,50
+Cerberus,65,54,55,48
+Chambers of Xeric,3.5,3.5,3,2.9
+Chambers of Xeric: Challenge Mode,3,3,2.5,2.4
+Chaos Elemental,120,48,38,95
+Chaos Fanatic,100,80,60,100
+Commander Zilyana,60,30,29,26
+Corporeal Beast,60,10,8,60
+Crazy Archaeologist,0,95,62,0
+Dagannoth Prime,105,100,85,75
+Dagannoth Rex,105,100,85,75
+Dagannoth Supreme,105,100,85,75
+Deranged Archaeologist,0,95,85,0
+Doom of Mokhaiotl,20,18,16,16
+Duke Sucellus,39,37,35,27
+General Graardor,58,31,30,52
+Giant Mole,125,97,85,90
+Grotesque Guardians,37,34,34,23
+Hespori,0,50,30,0
+Kalphite Queen,55,37,33,35
+King Black Dragon,130,75,55,100
+Kraken,100,90,80,80
+Kree'Arra,40,30,25,23
+K'ril Tsutsaroth,65,32,28,50
+Lunar Chests,18,18,18,18
+Mad Angel,55,50,45,36
+Mimic,0,50,25,0
+Maggot King,31,29,28,33
+Nex,13,15,12,23
+Nightmare,14,11,11,12
+Phosani's Nightmare,9.6,9.3,8.5,7
+Obor,0,12,10,0
+Phantom Muspah,30,27,25,20
+Sarachnis,110,67,65,80
+Scorpia,130,80,38,130
+Scurrius,70,60,60,50
+Shellbane Gryphon,95,95,85,60
+Skotizo,45,38,30,30
+Sol Heredit,2.7,2.8,2.4,2
+Spindel,55,50,40,50
+Tempoross,0,0,0,0
+The Fractured Archive,4,4,3,2
+The Gauntlet,10,10,10,9
+The Corrupted Gauntlet,7.2,7.2,7.2,6.5
+The Hueycoatl,9,9,20,25
+The Leviathan,31,27,23,22
+The Royal Titans,55,55,55,50
+The Whisperer,22,21,20,19
+Theatre of Blood,3.2,3.2,2.9,2.9
+Theatre of Blood: Hard Mode,3,3,2.6,2.5
+Thermonuclear Smoke Devil,150,100,88,110
+Tombs of Amascut,3.7,3.7,3,3
+Tombs of Amascut: Expert Mode,3,3,2.5,2.5
+TzKal-Zuk,1,1,0.9,0.7
+TzTok-Jad,2.5,2.2,2.2,1.7
+Vardorvis,39,37,33,25
+Venenatis,80,80,35,35
+Vet'ion,50,39,35,45
+Vorkath,34,34,28,0
+Wintertodt,0,0,0,0
+Yama,18,18,16,16
+Zalcano,0,0,0,0
+Zulrah,46,42,36,35
