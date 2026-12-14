@@ -21,10 +21,8 @@ enum RankLeaderboard
 
 	static RankLeaderboard nativeOf(HiscoreResult result)
 	{
-		if (result.getHiscoreTable() == HiscoreTable.SKILLER) return SKILLER;
-		if (result.getHiscoreTable() == HiscoreTable.ONE_DEFENCE) return PURE;
-		if (result.getHiscoreTable() == HiscoreTable.HARDCORE_MAIN) return HARDCORE_MAIN;
-		return of(result.getAccountType());
+		RankLeaderboard board = result.getHiscoreTable().board;
+		return board != null ? board : of(result.getAccountType());
 	}
 
 	/** A solo Ironman type's own board; every other type, a group one among them, ranks on the normal board. */

@@ -1,5 +1,6 @@
 package com.killclog;
 
+import javax.annotation.Nullable;
 import lombok.*;
 
 /**
@@ -11,33 +12,18 @@ import lombok.*;
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 enum HiscoreTable
 {
-	STANDARD(null, null, null),
-	ONE_DEFENCE("hiscore_oldschool_skiller_defence", "pure.png", "Pure"),
-	SKILLER("hiscore_oldschool_skiller", "level_3_skiller.png", "Skiller"),
+	STANDARD(null),
+	ONE_DEFENCE(RankLeaderboard.PURE),
+	SKILLER(RankLeaderboard.SKILLER),
 	// Hardcore Worlds' characters, a main account's mode (RuneLite 1.13.6's HiscoreEndpoint.HARDCORE_MAIN).
-	HARDCORE_MAIN("hiscore_oldschool_hardcore_mains", "hardcore_main.png", "Hardcore Main");
+	HARDCORE_MAIN(RankLeaderboard.HARDCORE_MAIN);
 
-	private final String hiscoreKey;
-	private final String badgeResource;
-	private final String displayName;
-
-	String hiscoreKey()
-	{
-		return hiscoreKey;
-	}
+	/** The specialty board this table is, its endpoint, badge and name; null for the account type's own boards. */
+	@Nullable
+	final RankLeaderboard board;
 
 	boolean isSpecial()
 	{
-		return hiscoreKey != null;
-	}
-
-	String badgeResource()
-	{
-		return badgeResource;
-	}
-
-	String displayName()
-	{
-		return displayName;
+		return board != null;
 	}
 }

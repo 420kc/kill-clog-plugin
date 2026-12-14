@@ -203,8 +203,8 @@ public class HiscoreHardcoreWorldsTest
 	public void theBoardCarriesRuneLitesTableAndIcon()
 	{
 		assertEquals(TABLE, RankLeaderboard.HARDCORE_MAIN.endpoint);
-		assertEquals(TABLE, HiscoreTable.HARDCORE_MAIN.hiscoreKey());
-		assertEquals("hardcore_main.png", HiscoreTable.HARDCORE_MAIN.badgeResource());
+		assertSame(RankLeaderboard.HARDCORE_MAIN, HiscoreTable.HARDCORE_MAIN.board);
+		assertEquals("hardcore_main.png", RankLeaderboard.HARDCORE_MAIN.icon);
 		assertEquals(18, AccountBadgeResolver.hiscoreIcon(RankLeaderboard.HARDCORE_MAIN.icon).getWidth());
 	}
 }

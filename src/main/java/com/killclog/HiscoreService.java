@@ -126,7 +126,7 @@ public class HiscoreService
 
 	static final String LEAGUE_TABLE = "hiscore_oldschool_seasonal";
 	private static final String REGULAR_TABLE = "hiscore_oldschool";
-	private static final String HARDCORE_MAIN_TABLE = HiscoreTable.HARDCORE_MAIN.hiscoreKey();
+	private static final String HARDCORE_MAIN_TABLE = RankLeaderboard.HARDCORE_MAIN.endpoint;
 	// Whether the logged-in world is a Hardcore world, as the plugin last copied it on the client thread.
 	@Setter
 	private volatile java.util.function.BooleanSupplier onHardcoreWorld = () -> false;
@@ -487,7 +487,7 @@ public class HiscoreService
 			return CompletableFuture.completedFuture(result);
 		}
 
-		return fetchAsync(table.hiscoreKey(), encodedPlayer, null)
+		return fetchAsync(table.board.endpoint, encodedPlayer, null)
 			.thenApply(refinedBody ->
 			{
 				if (refinedBody == null)

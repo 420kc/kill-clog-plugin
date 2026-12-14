@@ -108,7 +108,7 @@ final class AccountDisplay
 		}
 		if (hiscoreTable.isSpecial())
 		{
-			return hiscoreTable.displayName();
+			return hiscoreTable.board.label;
 		}
 		return accountType != null ? accountLabel(accountType) : null;
 	}

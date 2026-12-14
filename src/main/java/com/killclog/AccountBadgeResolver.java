@@ -48,14 +48,14 @@ final class AccountBadgeResolver
 		{
 			// A Hardcore Main wears the game's badge once the client has it; RuneLite's tombstone before.
 			BufferedImage game = table == HiscoreTable.HARDCORE_MAIN ? GimBadgeLoader.getHardcoreMainBadge() : null;
-			return game != null ? game : staticBadge(table);
+			return game != null ? game : staticBadge(table.board);
 		}
 		AccountType type = display.accountType();
 		if (type == null)
 		{
 			return null;
 		}
-		return type.isGroupIronman() ? GimBadgeLoader.getGimBadge(type) : staticBadge(type);
+		return type.isGroupIronman() ? GimBadgeLoader.getGimBadge(type) : staticBadge(RankLeaderboard.of(type));
 	}
 
 	@Nullable
@@ -64,17 +64,11 @@ final class AccountBadgeResolver
 		return display != null ? display.label() : null;
 	}
 
+	/** A board's icon, a specialty table's or a solo Ironman's; none for the normal board (GIM badges are the game's). */
 	@Nullable
-	private static BufferedImage staticBadge(AccountType type)
+	private static BufferedImage staticBadge(RankLeaderboard board)
 	{
-		String resource = accountBadgeResource(type);
-		return loadHiscoreResource(resource);
-	}
-
-	@Nullable
-	private static BufferedImage staticBadge(HiscoreTable table)
-	{
-		return loadHiscoreResource(table.badgeResource());
+		return board != RankLeaderboard.NORMAL ? loadHiscoreResource(board.icon) : null;
 	}
 
 	/** RuneLite's own helm with the mark of the mode left drawn over it. */
@@ -130,12 +124,5 @@ final class AccountBadgeResolver
 	{
 		int width = (int) Math.round((double) badge.getWidth() / badge.getHeight() * height);
 		return ImageUtil.resizeImage(badge, width, height);
-	}
-
-	/** A solo Ironman's badge, its board's icon; none otherwise (GIM badges come from game modicons through AccountBadgeResolver). */
-	static String accountBadgeResource(AccountType type)
-	{
-		RankLeaderboard board = RankLeaderboard.of(type);
-		return board != RankLeaderboard.NORMAL ? board.icon : null;
 	}
 }
