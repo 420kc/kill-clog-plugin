@@ -20,7 +20,7 @@ import net.runelite.client.util.ImageUtil;
  * the message it was started for. Widgets are touched on the Swing thread only, and the setters post themselves there,
  * so the plugin calls them from any thread.
  */
-final class PanelStatusRow
+final class PanelStatusRow implements PublicationCoordinator.Feedback
 {
 	private static final String SYNC_HOVER_TEXT = "sync Collection Log";
 	private static final String SYNC_FAILURE_HOVER_TEXT = "sync failed - click to retry";
@@ -80,6 +80,9 @@ final class PanelStatusRow
 	// Shift-click on the character deletes it from killclog.com; while shift is held on it, its hover line says so.
 	@Setter(AccessLevel.PACKAGE)
 	private Runnable characterDeleteHandler;
+	// Your character published or deleted: the panel's own summary asks for it again.
+	@Setter(AccessLevel.PACKAGE)
+	private Runnable onCharacterChanged;
 	private boolean characterShift;
 	// Whether the character's last request was a delete, so its failure is offered back on shift, not on a plain click.
 	private boolean characterDeleteRequest;
@@ -554,13 +557,15 @@ final class PanelStatusRow
 		});
 	}
 
-	void showSyncProgress(boolean manual, String text, boolean autoClear)
+	@Override
+	public void showSyncProgress(boolean manual, String text, boolean autoClear)
 	{
 		syncFeedback.progress(manual, text, autoClear);
 	}
 
 	/** A result that shows nothing still keeps a failure for the control's next hover to say. */
-	void showSyncResult(boolean manual, boolean ok, String message)
+	@Override
+	public void showSyncResult(boolean manual, boolean ok, String message)
 	{
 		syncFeedback.complete(manual, ok, message);
 	}
@@ -569,7 +574,8 @@ final class PanelStatusRow
 	 * Drop the account's sync feedback, leaving lookup text and character status alone: only a message the sync owns
 	 * goes, and its expiry with it.
 	 */
-	void resetSyncFeedback()
+	@Override
+	public void resetSyncFeedback()
 	{
 		SwingUtilities.invokeLater(() ->
 		{
@@ -586,7 +592,8 @@ final class PanelStatusRow
 	 * PUBLISHED or FAILED completes the request, and the rest show as their
 	 * kind, a notice repeating its detail on hover.
 	 */
-	void showCharacterPublishStatus(CharacterStatus status, boolean autoClear, String detail)
+	@Override
+	public void showCharacterPublishStatus(CharacterStatus status, boolean autoClear, String detail)
 	{
 		runFeedbackOnEdt(() ->
 		{
@@ -627,6 +634,10 @@ final class PanelStatusRow
 					characterTooltipText(characterNoticeDetail != null ? characterNoticeDetail : characterFeedback.lastFailure()));
 			}
 		});
+		if ((status == CharacterStatus.PUBLISHED || status == CharacterStatus.DELETED) && onCharacterChanged != null)
+		{
+			onCharacterChanged.run();
+		}
 	}
 
 	void refreshSyncFeedbackSettings()

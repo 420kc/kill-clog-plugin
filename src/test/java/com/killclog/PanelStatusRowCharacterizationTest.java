@@ -96,21 +96,21 @@ public class PanelStatusRowCharacterizationTest
 	@Test
 	public void controlsRequireLocalDataAndTheirOwnSetting() throws Exception
 	{
-		panel.setSyncArrowEnabled(true);
-		panel.setCharacterPublishEnabled(true);
+		statusRow.setSyncArrowEnabled(true);
+		statusRow.setCharacterPublishEnabled(true);
 		drain();
 		edt(() -> assertControls(false, false));
-		panel.setControls(PanelStatusRow.Controls.READY);
+		statusRow.setControls(PanelStatusRow.Controls.READY);
 		drain();
 		edt(() -> assertControls(true, true));
-		panel.setSyncArrowEnabled(false);
+		statusRow.setSyncArrowEnabled(false);
 		drain();
 		edt(() -> assertControls(false, true));
-		panel.setSyncArrowEnabled(true);
-		panel.setCharacterPublishEnabled(false);
+		statusRow.setSyncArrowEnabled(true);
+		statusRow.setCharacterPublishEnabled(false);
 		drain();
 		edt(() -> assertControls(true, false));
-		panel.setControls(PanelStatusRow.Controls.HIDDEN);
+		statusRow.setControls(PanelStatusRow.Controls.HIDDEN);
 		drain();
 		edt(() -> assertControls(false, false));
 	}
@@ -118,9 +118,9 @@ public class PanelStatusRowCharacterizationTest
 	@Test
 	public void anEmptyLogShowsBothControlsLockedAndAClickOnlyExplains() throws Exception
 	{
-		panel.setSyncArrowEnabled(true);
-		panel.setCharacterPublishEnabled(true);
-		panel.setControls(PanelStatusRow.Controls.LOCKED);
+		statusRow.setSyncArrowEnabled(true);
+		statusRow.setCharacterPublishEnabled(true);
+		statusRow.setControls(PanelStatusRow.Controls.LOCKED);
 		drain();
 		edt(() ->
 		{
@@ -129,10 +129,10 @@ public class PanelStatusRowCharacterizationTest
 			AtomicInteger publishes = new AtomicInteger();
 			AtomicInteger deletes = new AtomicInteger();
 			AtomicInteger explained = new AtomicInteger();
-			panel.setKillclogSyncHandler(syncs::incrementAndGet);
-			panel.setCharacterPublishHandler(publishes::incrementAndGet);
-			panel.setCharacterDeleteHandler(deletes::incrementAndGet);
-			panel.setControlsLockedHandler(explained::incrementAndGet);
+			statusRow.setKillclogSyncHandler(syncs::incrementAndGet);
+			statusRow.setCharacterPublishHandler(publishes::incrementAndGet);
+			statusRow.setCharacterDeleteHandler(deletes::incrementAndGet);
+			statusRow.setLockedHandler(explained::incrementAndGet);
 			for (JLabel control : new JLabel[]{sync, character})
 			{
 				mouse(control, MouseEvent.MOUSE_ENTERED, MouseEvent.NOBUTTON);
@@ -149,7 +149,7 @@ public class PanelStatusRowCharacterizationTest
 			assertEquals(0, syncs.get() + publishes.get() + deletes.get());
 		});
 		// Its first item unlocks both.
-		panel.setControls(PanelStatusRow.Controls.READY);
+		statusRow.setControls(PanelStatusRow.Controls.READY);
 		drain();
 		edt(() ->
 		{
@@ -167,11 +167,11 @@ public class PanelStatusRowCharacterizationTest
 		edt(() ->
 		{
 			panel.onCompareStatus("Looking up player", Color.RED);
-			panel.showSyncProgress(true, "syncing...", false);
-			panel.showSyncResult(true, false, "HTTP 503");
-			panel.showCharacterPublishStatus(CharacterStatus.FAILED, true, "Render failed");
-			panel.showSyncResult(true, true, null);
-			panel.showCharacterPublishStatus(CharacterStatus.PUBLISHED, true, null);
+			statusRow.showSyncProgress(true, "syncing...", false);
+			statusRow.showSyncResult(true, false, "HTTP 503");
+			statusRow.showCharacterPublishStatus(CharacterStatus.FAILED, true, "Render failed");
+			statusRow.showSyncResult(true, true, null);
+			statusRow.showCharacterPublishStatus(CharacterStatus.PUBLISHED, true, null);
 			assertEquals("Looking up player", status.getText());
 			assertEquals(Color.RED, status.getForeground());
 			assertControls(false, false);
@@ -187,14 +187,14 @@ public class PanelStatusRowCharacterizationTest
 		enableControls();
 		edt(() ->
 		{
-			panel.showSyncProgress(true, "syncing...", false);
-			panel.showCharacterPublishStatus(CharacterStatus.RENDERING, false, null);
+			statusRow.showSyncProgress(true, "syncing...", false);
+			statusRow.showCharacterPublishStatus(CharacterStatus.RENDERING, false, null);
 			assertEquals("syncing...", status.getText());
-			panel.showSyncResult(true, true, null);
+			statusRow.showSyncResult(true, true, null);
 			assertEquals(" ", status.getText());
-			panel.showCharacterPublishStatus(CharacterStatus.RENDERING, false, null);
-			panel.showSyncProgress(true, "retrying...", false);
-			panel.showSyncResult(true, true, null);
+			statusRow.showCharacterPublishStatus(CharacterStatus.RENDERING, false, null);
+			statusRow.showSyncProgress(true, "retrying...", false);
+			statusRow.showSyncResult(true, true, null);
 			assertEquals(CharacterStatus.RENDERING.text, status.getText());
 			assertControls(false, false);
 		});
@@ -206,7 +206,7 @@ public class PanelStatusRowCharacterizationTest
 		enableControls();
 		edt(() ->
 		{
-			panel.showSyncResult(true, false, "HTTP 503");
+			statusRow.showSyncResult(true, false, "HTTP 503");
 			Timer expiry = expiry();
 			assertNotNull(expiry);
 			panel.onCompareStatus("Player not found", Color.RED);
@@ -222,7 +222,7 @@ public class PanelStatusRowCharacterizationTest
 		enableControls();
 		edt(() ->
 		{
-			panel.showSyncResult(false, false, "HTTP 503");
+			statusRow.showSyncResult(false, false, "HTTP 503");
 			assertEquals(" ", status.getText());
 			assertNull(expiry());
 			mouse(sync, MouseEvent.MOUSE_ENTERED, MouseEvent.NOBUTTON);
@@ -230,7 +230,7 @@ public class PanelStatusRowCharacterizationTest
 			assertEquals("HTTP 503", sync.getToolTipText());
 			mouse(sync, MouseEvent.MOUSE_EXITED, MouseEvent.NOBUTTON);
 			assertEquals(" ", status.getText());
-			panel.showSyncResult(false, true, null);
+			statusRow.showSyncResult(false, true, null);
 			assertNull(glowTimer("syncGlow"));
 			mouse(sync, MouseEvent.MOUSE_ENTERED, MouseEvent.NOBUTTON);
 			assertEquals("sync Collection Log", status.getText());
@@ -244,7 +244,7 @@ public class PanelStatusRowCharacterizationTest
 		enableControls();
 		edt(() ->
 		{
-			panel.showSyncResult(true, false, ControlFeedback.UPDATE_REQUIRED);
+			statusRow.showSyncResult(true, false, ControlFeedback.UPDATE_REQUIRED);
 			assertEquals("update needed", status.getText());
 			fire(expiry());
 			mouse(sync, MouseEvent.MOUSE_ENTERED, MouseEvent.NOBUTTON);
@@ -252,7 +252,7 @@ public class PanelStatusRowCharacterizationTest
 			assertEquals(ControlFeedback.UPDATE_REQUIRED, sync.getToolTipText());
 			mouse(sync, MouseEvent.MOUSE_EXITED, MouseEvent.NOBUTTON);
 
-			panel.showCharacterPublishStatus(CharacterStatus.FAILED, true, ControlFeedback.UPDATE_REQUIRED);
+			statusRow.showCharacterPublishStatus(CharacterStatus.FAILED, true, ControlFeedback.UPDATE_REQUIRED);
 			assertEquals("update needed", status.getText());
 			fire(expiry());
 			mouse(character, MouseEvent.MOUSE_ENTERED, MouseEvent.NOBUTTON);
@@ -266,7 +266,7 @@ public class PanelStatusRowCharacterizationTest
 		enableControls();
 		edt(() ->
 		{
-			panel.showCharacterPublishStatus(CharacterStatus.FAILED, true, "Bad <model> & retry");
+			statusRow.showCharacterPublishStatus(CharacterStatus.FAILED, true, "Bad <model> & retry");
 			assertEquals(CharacterStatus.FAILED.text, status.getText());
 			assertControls(false, false);
 			fire(expiry());
@@ -287,12 +287,12 @@ public class PanelStatusRowCharacterizationTest
 		enableControls();
 		edt(() ->
 		{
-			panel.showSyncResult(false, false, "Old sync failure");
-			panel.showCharacterPublishStatus(CharacterStatus.FAILED, true, "Old publish failure");
+			statusRow.showSyncResult(false, false, "Old sync failure");
+			statusRow.showCharacterPublishStatus(CharacterStatus.FAILED, true, "Old publish failure");
 			fire(expiry());
 		});
-		panel.setSyncArrowEnabled(false);
-		panel.setCharacterPublishEnabled(false);
+		statusRow.setSyncArrowEnabled(false);
+		statusRow.setCharacterPublishEnabled(false);
 		drain();
 		enableControls();
 		edt(() ->
@@ -315,8 +315,8 @@ public class PanelStatusRowCharacterizationTest
 		{
 			AtomicInteger syncClicks = new AtomicInteger();
 			AtomicInteger characterClicks = new AtomicInteger();
-			panel.setKillclogSyncHandler(syncClicks::incrementAndGet);
-			panel.setCharacterPublishHandler(characterClicks::incrementAndGet);
+			statusRow.setKillclogSyncHandler(syncClicks::incrementAndGet);
+			statusRow.setCharacterPublishHandler(characterClicks::incrementAndGet);
 			int height = status.getParent().getPreferredSize().height;
 			mouse(sync, MouseEvent.MOUSE_PRESSED, MouseEvent.BUTTON3);
 			mouse(character, MouseEvent.MOUSE_PRESSED, MouseEvent.BUTTON3);
@@ -326,7 +326,7 @@ public class PanelStatusRowCharacterizationTest
 			mouse(character, MouseEvent.MOUSE_PRESSED, MouseEvent.BUTTON1);
 			assertEquals(1, syncClicks.get());
 			assertEquals(1, characterClicks.get());
-			panel.showSyncProgress(true, "syncing...", false);
+			statusRow.showSyncProgress(true, "syncing...", false);
 			mouse(sync, MouseEvent.MOUSE_PRESSED, MouseEvent.BUTTON1);
 			mouse(character, MouseEvent.MOUSE_PRESSED, MouseEvent.BUTTON1);
 			assertEquals(1, syncClicks.get());
@@ -341,15 +341,15 @@ public class PanelStatusRowCharacterizationTest
 		enableControls();
 		edt(() ->
 		{
-			panel.showSyncResult(false, false, "Old account failure");
-			panel.showCharacterPublishStatus(CharacterStatus.RENDERING, false, null);
+			statusRow.showSyncResult(false, false, "Old account failure");
+			statusRow.showCharacterPublishStatus(CharacterStatus.RENDERING, false, null);
 		});
-		panel.resetSyncFeedback();
+		statusRow.resetSyncFeedback();
 		drain();
 		edt(() ->
 		{
 			assertEquals(CharacterStatus.RENDERING.text, status.getText());
-			panel.showCharacterPublishStatus(CharacterStatus.CLEAR, false, null);
+			statusRow.showCharacterPublishStatus(CharacterStatus.CLEAR, false, null);
 			mouse(sync, MouseEvent.MOUSE_ENTERED, MouseEvent.NOBUTTON);
 			assertEquals("sync Collection Log", status.getText());
 			assertNull(sync.getToolTipText());
@@ -362,8 +362,8 @@ public class PanelStatusRowCharacterizationTest
 		enableControls();
 		edt(() ->
 		{
-			panel.showSyncResult(true, true, null);
-			panel.showCharacterPublishStatus(CharacterStatus.PUBLISHED, false, null);
+			statusRow.showSyncResult(true, true, null);
+			statusRow.showCharacterPublishStatus(CharacterStatus.PUBLISHED, false, null);
 			Timer syncGlow = glowTimer("syncGlow");
 			Timer characterGlow = glowTimer("characterGlow");
 			assertTrue(syncGlow.isRunning());
@@ -380,7 +380,7 @@ public class PanelStatusRowCharacterizationTest
 		{
 			assertSame(sync, field("syncArrow", JLabel.class));
 			assertControls(true, true);
-			panel.showSyncResult(true, false, "Failure after restart");
+			statusRow.showSyncResult(true, false, "Failure after restart");
 			Timer failure = expiry();
 			assertTrue(failure.isRunning());
 			panel.shutdown();
@@ -430,8 +430,8 @@ public class PanelStatusRowCharacterizationTest
 		{
 			AtomicInteger publishes = new AtomicInteger();
 			AtomicInteger deletes = new AtomicInteger();
-			panel.setCharacterPublishHandler(publishes::incrementAndGet);
-			panel.setCharacterDeleteHandler(deletes::incrementAndGet);
+			statusRow.setCharacterPublishHandler(publishes::incrementAndGet);
+			statusRow.setCharacterDeleteHandler(deletes::incrementAndGet);
 			shifted(character, MouseEvent.MOUSE_ENTERED, MouseEvent.NOBUTTON);
 			assertEquals("delete character model", status.getText());
 			shifted(character, MouseEvent.MOUSE_PRESSED, MouseEvent.BUTTON1);
@@ -459,8 +459,8 @@ public class PanelStatusRowCharacterizationTest
 		{
 			AtomicInteger publishes = new AtomicInteger();
 			AtomicInteger deletes = new AtomicInteger();
-			panel.setCharacterPublishHandler(publishes::incrementAndGet);
-			panel.setCharacterDeleteHandler(deletes::incrementAndGet);
+			statusRow.setCharacterPublishHandler(publishes::incrementAndGet);
+			statusRow.setCharacterDeleteHandler(deletes::incrementAndGet);
 			// Shift let go before the click, with the pointer still: the press reads its own event, so it publishes.
 			shifted(character, MouseEvent.MOUSE_ENTERED, MouseEvent.NOBUTTON);
 			mouse(character, MouseEvent.MOUSE_PRESSED, MouseEvent.BUTTON1);
@@ -477,10 +477,10 @@ public class PanelStatusRowCharacterizationTest
 		{
 			AtomicInteger publishes = new AtomicInteger();
 			AtomicInteger deletes = new AtomicInteger();
-			panel.setCharacterPublishHandler(publishes::incrementAndGet);
-			panel.setCharacterDeleteHandler(deletes::incrementAndGet);
-			panel.showCharacterPublishStatus(CharacterStatus.DELETING, false, null);
-			panel.showCharacterPublishStatus(CharacterStatus.FAILED, true, "Too many requests. Try again shortly.");
+			statusRow.setCharacterPublishHandler(publishes::incrementAndGet);
+			statusRow.setCharacterDeleteHandler(deletes::incrementAndGet);
+			statusRow.showCharacterPublishStatus(CharacterStatus.DELETING, false, null);
+			statusRow.showCharacterPublishStatus(CharacterStatus.FAILED, true, "Too many requests. Try again shortly.");
 			fire(expiry());
 			mouse(character, MouseEvent.MOUSE_ENTERED, MouseEvent.NOBUTTON);
 			assertEquals("publish character", status.getText());
@@ -499,9 +499,9 @@ public class PanelStatusRowCharacterizationTest
 		enableControls();
 		edt(() ->
 		{
-			panel.showSyncResult(true, false, "HTTP 503");
+			statusRow.showSyncResult(true, false, "HTTP 503");
 			Timer first = expiry();
-			panel.showSyncResult(true, false, "HTTP 503 again");
+			statusRow.showSyncResult(true, false, "HTTP 503 again");
 			Timer second = expiry();
 			assertNotSame(first, second);
 			assertFalse(first.isRunning());
@@ -523,7 +523,7 @@ public class PanelStatusRowCharacterizationTest
 		enableControls();
 		edt(() ->
 		{
-			panel.showCharacterPublishStatus(CharacterStatus.APPEARANCE, true, "Cosmetic override");
+			statusRow.showCharacterPublishStatus(CharacterStatus.APPEARANCE, true, "Cosmetic override");
 			assertEquals(CharacterStatus.APPEARANCE.text, status.getText());
 			assertControls(true, true);
 			Timer notice = expiry();
@@ -548,38 +548,38 @@ public class PanelStatusRowCharacterizationTest
 		enableControls();
 		edt(() ->
 		{
-			panel.showSyncResult(true, true, null);
+			statusRow.showSyncResult(true, true, null);
 			assertNotNull(glowTimer("syncGlow"));
 			fire(glowTimer("syncGlow"));
 			assertNull(glowTimer("syncGlow"));
 
-			panel.showSyncProgress(true, "syncing...", false);
-			panel.showSyncResult(true, true, null);
+			statusRow.showSyncProgress(true, "syncing...", false);
+			statusRow.showSyncResult(true, true, null);
 			assertEquals(" ", status.getText());
 			assertNotNull(glowTimer("syncGlow"));
 			fire(glowTimer("syncGlow"));
 
 			mouse(sync, MouseEvent.MOUSE_ENTERED, MouseEvent.NOBUTTON);
-			panel.showSyncResult(true, true, null);
+			statusRow.showSyncResult(true, true, null);
 			assertEquals(" ", status.getText());
 			assertNotNull(glowTimer("syncGlow"));
 			mouse(sync, MouseEvent.MOUSE_EXITED, MouseEvent.NOBUTTON);
 			fire(glowTimer("syncGlow"));
 
 			mouse(character, MouseEvent.MOUSE_ENTERED, MouseEvent.NOBUTTON);
-			panel.showSyncResult(true, true, null);
+			statusRow.showSyncResult(true, true, null);
 			assertEquals("publish character", status.getText());
 			assertNull(glowTimer("syncGlow"));
 			mouse(character, MouseEvent.MOUSE_EXITED, MouseEvent.NOBUTTON);
 
-			panel.showCharacterPublishStatus(CharacterStatus.RENDERING, false, null);
-			panel.showSyncResult(true, true, null);
+			statusRow.showCharacterPublishStatus(CharacterStatus.RENDERING, false, null);
+			statusRow.showSyncResult(true, true, null);
 			assertEquals(CharacterStatus.RENDERING.text, status.getText());
 			assertNull(glowTimer("syncGlow"));
-			panel.showCharacterPublishStatus(CharacterStatus.CLEAR, false, null);
+			statusRow.showCharacterPublishStatus(CharacterStatus.CLEAR, false, null);
 
 			panel.onCompareStatus("Player not found", Color.RED);
-			panel.showSyncResult(true, true, null);
+			statusRow.showSyncResult(true, true, null);
 			assertEquals("Player not found", status.getText());
 			assertNull(glowTimer("syncGlow"));
 		});
@@ -589,8 +589,8 @@ public class PanelStatusRowCharacterizationTest
 	public void syncResetLeavesCharacterExpiryRunning() throws Exception
 	{
 		enableControls();
-		edt(() -> panel.showCharacterPublishStatus(CharacterStatus.FAILED, true, "Render failed"));
-		panel.resetSyncFeedback();
+		edt(() -> statusRow.showCharacterPublishStatus(CharacterStatus.FAILED, true, "Render failed"));
+		statusRow.resetSyncFeedback();
 		drain();
 		edt(() ->
 		{
@@ -612,9 +612,9 @@ public class PanelStatusRowCharacterizationTest
 
 	private void enableControls() throws Exception
 	{
-		panel.setSyncArrowEnabled(true);
-		panel.setControls(PanelStatusRow.Controls.READY);
-		panel.setCharacterPublishEnabled(true);
+		statusRow.setSyncArrowEnabled(true);
+		statusRow.setControls(PanelStatusRow.Controls.READY);
+		statusRow.setCharacterPublishEnabled(true);
 		drain();
 	}
 

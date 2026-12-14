@@ -62,6 +62,7 @@ public class PluginPublicationCharacterizationTest
 	private final QueuedScheduler executor = new QueuedScheduler();
 	private final Deque<Runnable> clientQueue = new ArrayDeque<>();
 	private final KillClogPanel panel = mock(KillClogPanel.class);
+	private final PanelStatusRow statusRow = mock(PanelStatusRow.class);
 	private final Client client = mock(Client.class);
 	private final ClientThread clientThread = mock(ClientThread.class);
 	private final LocalClogCache localClogCache = mock(LocalClogCache.class);
@@ -117,6 +118,7 @@ public class PluginPublicationCharacterizationTest
 	@Before
 	public void startPlugin() throws Exception
 	{
+		when(panel.getStatusRow()).thenReturn(statusRow);
 		Player local = mock(Player.class);
 		when(local.getName()).thenReturn(RSN);
 		when(client.getLocalPlayer()).thenReturn(local);
@@ -171,13 +173,13 @@ public class PluginPublicationCharacterizationTest
 		((SessionTracker) field("sessions")).update(client);
 
 		ArgumentCaptor<Runnable> handler = ArgumentCaptor.forClass(Runnable.class);
-		verify(panel).setKillclogSyncHandler(handler.capture());
+		verify(statusRow).setKillclogSyncHandler(handler.capture());
 		syncHandler = handler.getValue();
 		handler = ArgumentCaptor.forClass(Runnable.class);
-		verify(panel).setCharacterPublishHandler(handler.capture());
+		verify(statusRow).setCharacterPublishHandler(handler.capture());
 		publishHandler = handler.getValue();
 		handler = ArgumentCaptor.forClass(Runnable.class);
-		verify(panel).setCharacterDeleteHandler(handler.capture());
+		verify(statusRow).setCharacterDeleteHandler(handler.capture());
 		deleteHandler = handler.getValue();
 		handler = ArgumentCaptor.forClass(Runnable.class);
 		verify(localClogCache).setOwnLogChangedListener(handler.capture());
@@ -188,7 +190,7 @@ public class PluginPublicationCharacterizationTest
 		verify(panel).setSelfPbs(pbReader.capture());
 		selfPbs = pbReader.getValue();
 		selfPb = (league, boss) -> selfPbs.apply(league).apply(boss);
-		clearInvocations(panel, chatNotifier, localClogCache);
+		clearInvocations(panel, statusRow, chatNotifier, localClogCache);
 	}
 
 	@After
@@ -204,7 +206,7 @@ public class PluginPublicationCharacterizationTest
 		// A setting changed while Kill Clog was off reaches no panel; the re-enable applies it.
 		plugin.shutDown();
 		drainEdt();
-		clearInvocations(panel);
+		clearInvocations(panel, statusRow);
 		plugin.startUp();
 		drainEdt();
 		verify(panel).onConfigChanged("activityTrayToggle");
@@ -221,14 +223,14 @@ public class PluginPublicationCharacterizationTest
 		assertEquals(1, executor.live());
 		settle();
 		verify(chatNotifier).send(ChatNotice.SYNC_RESULT, "Syncing Collection Log...");
-		verify(panel).showSyncProgress(true, "syncing...", false);
+		verify(statusRow).showSyncProgress(true, "syncing...", false);
 		assertEquals(1, syncs.size());
 		verify(syncService).syncCollectionLog(you(),  any(),  any(),  any(),  any(),  eq(1),
 			eq(localClogCache),  eq("main"),  anyLong(),  anyBoolean(),  any());
 
 		syncs.get(0).complete(new SyncService.SyncResult(true, false, "Synced 12 items"));
 		settle();
-		verify(panel).showSyncResult(true, true, "Synced 12 items");
+		verify(statusRow).showSyncResult(true, true, "Synced 12 items");
 		verify(chatNotifier).send(ChatNotice.SYNC_RESULT, "Synced 12 items");
 	}
 
@@ -268,7 +270,7 @@ public class PluginPublicationCharacterizationTest
 		settle();
 		syncs.get(0).complete(SyncService.UNCHANGED);
 		settle();
-		verify(panel, never()).showSyncResult(anyBoolean(), anyBoolean(), any());
+		verify(statusRow, never()).showSyncResult(anyBoolean(), anyBoolean(), any());
 		verify(chatNotifier, never()).send(eq(ChatNotice.SYNC_RESULT), any());
 	}
 
@@ -301,9 +303,9 @@ public class PluginPublicationCharacterizationTest
 		syncs.get(1).complete(new SyncService.SyncResult(true, false, "Second"));
 		settle();
 		assertEquals(2, syncs.size());
-		verify(panel, times(2)).showSyncProgress(true, "syncing...", false);
-		verify(panel).showSyncResult(true, true, "First");
-		verify(panel).showSyncResult(true, true, "Second");
+		verify(statusRow, times(2)).showSyncProgress(true, "syncing...", false);
+		verify(statusRow).showSyncResult(true, true, "First");
+		verify(statusRow).showSyncResult(true, true, "Second");
 	}
 
 	@Test
@@ -312,18 +314,18 @@ public class PluginPublicationCharacterizationTest
 		when(localClogCache.ownLogReadyForActive()).thenReturn(true);
 		captureListener.run();
 		captureListener.run();
-		verify(panel, times(2)).setControls(PanelStatusRow.Controls.READY);
+		verify(statusRow, times(2)).setControls(PanelStatusRow.Controls.READY);
 		assertEquals(1, executor.live());
 		assertEquals(10_000L, executor.lastDelayMs());
 
 		settle();
 		verify(chatNotifier, never()).send(eq(ChatNotice.SYNC_RESULT), startsWith("Syncing"));
-		verify(panel).showSyncProgress(false, "syncing...", false);
+		verify(statusRow).showSyncProgress(false, "syncing...", false);
 		assertEquals(1, syncs.size());
 
 		syncs.get(0).complete(new SyncService.SyncResult(true, false, "Synced"));
 		settle();
-		verify(panel).showSyncResult(false, true, "Synced");
+		verify(statusRow).showSyncResult(false, true, "Synced");
 		verify(chatNotifier, never()).send(ChatNotice.SYNC_RESULT, "Synced");
 	}
 
@@ -405,9 +407,9 @@ public class PluginPublicationCharacterizationTest
 		logout();
 		settle();
 		assertTrue(syncs.isEmpty());
-		verify(panel, never()).showSyncProgress(anyBoolean(), any(), anyBoolean());
-		verify(panel).setControls(PanelStatusRow.Controls.HIDDEN);
-		verify(panel).resetSyncFeedback();
+		verify(statusRow, never()).showSyncProgress(anyBoolean(), any(), anyBoolean());
+		verify(statusRow).setControls(PanelStatusRow.Controls.HIDDEN);
+		verify(statusRow).resetSyncFeedback();
 	}
 
 	@Test
@@ -416,13 +418,13 @@ public class PluginPublicationCharacterizationTest
 		syncHandler.run();
 		settle();
 		assertEquals(1, syncs.size());
-		clearInvocations(panel, chatNotifier);
+		clearInvocations(panel, statusRow, chatNotifier);
 
 		logout();
 		settle();
 		syncs.get(0).complete(new SyncService.SyncResult(true, false, "Synced"));
 		settle();
-		verify(panel, never()).showSyncResult(anyBoolean(), anyBoolean(), any());
+		verify(statusRow, never()).showSyncResult(anyBoolean(), anyBoolean(), any());
 		verify(chatNotifier, never()).send(any(), any());
 		login();
 
@@ -442,7 +444,7 @@ public class PluginPublicationCharacterizationTest
 		login();
 		settle();
 		assertTrue(syncs.isEmpty());
-		verify(panel, never()).showSyncProgress(anyBoolean(), any(), anyBoolean());
+		verify(statusRow, never()).showSyncProgress(anyBoolean(), any(), anyBoolean());
 
 		syncHandler.run();
 		settle();
@@ -558,26 +560,26 @@ public class PluginPublicationCharacterizationTest
 
 		config.sync = false;
 		configChanged("killclogSync");
-		verify(panel).setSyncArrowEnabled(false);
-		verify(panel).setCharacterPublishEnabled(false);
+		verify(statusRow).setSyncArrowEnabled(false);
+		verify(statusRow).setCharacterPublishEnabled(false);
 		verify(configManager).unsetConfiguration("killclog", "characterModel");
 		config.character = false;
 
 		config.sync = true;
 		configChanged("killclogSync");
-		verify(panel).setSyncArrowEnabled(true);
+		verify(statusRow).setSyncArrowEnabled(true);
 		settle();
 		assertEquals(1, syncs.size());
 
 		syncs.get(0).complete(new SyncService.SyncResult(true, false, "Old"));
 		settle();
 		assertEquals(2, syncs.size());
-		verify(panel, never()).showSyncResult(anyBoolean(), anyBoolean(), eq("Old"));
+		verify(statusRow, never()).showSyncResult(anyBoolean(), anyBoolean(), eq("Old"));
 		verify(chatNotifier, never()).send(ChatNotice.SYNC_RESULT, "Old");
 
 		syncs.get(1).complete(new SyncService.SyncResult(true, false, "New"));
 		settle();
-		verify(panel).showSyncResult(true, true, "New");
+		verify(statusRow).showSyncResult(true, true, "New");
 	}
 
 	private static SyncService.SyncResult restarting()
@@ -593,14 +595,14 @@ public class PluginPublicationCharacterizationTest
 		settle();
 		syncs.get(0).complete(new SyncService.SyncResult(false, false, "Another sync holds the lock", true, 5));
 		settle();
-		verify(panel).showSyncProgress(true, "retrying...", false);
+		verify(statusRow).showSyncProgress(true, "retrying...", false);
 		assertEquals(5_000L, executor.lastDelayMs());
 		assertEquals(2, syncs.size());
 
 		syncs.get(1).complete(new SyncService.SyncResult(false, false, "Another sync holds the lock", true, 5));
 		settle();
 		assertEquals(2, syncs.size());
-		verify(panel).showSyncResult(true, false, "Another sync holds the lock");
+		verify(statusRow).showSyncResult(true, false, "Another sync holds the lock");
 		verify(chatNotifier).send(ChatNotice.SYNC_RESULT, "Another sync holds the lock");
 	}
 
@@ -618,12 +620,12 @@ public class PluginPublicationCharacterizationTest
 		// Nobody is watching an automatic sync: it waits twice the advised delay.
 		assertEquals(40_000L, executor.lastDelayMs());
 		assertEquals(2, syncs.size());
-		verify(panel, never()).showSyncResult(anyBoolean(), anyBoolean(), eq(failed));
+		verify(statusRow, never()).showSyncResult(anyBoolean(), anyBoolean(), eq(failed));
 		verify(chatNotifier, never()).send(ChatNotice.SYNC_RESULT, failed);
 
 		syncs.get(1).complete(new SyncService.SyncResult(true, false, "Synced"));
 		settle();
-		verify(panel).showSyncResult(false, true, "Synced");
+		verify(statusRow).showSyncResult(false, true, "Synced");
 		verify(chatNotifier, never()).send(eq(ChatNotice.SYNC_RESULT), any());
 	}
 
@@ -640,7 +642,7 @@ public class PluginPublicationCharacterizationTest
 		syncs.get(1).complete(new SyncService.SyncResult(false, false, failed, true, 20));
 		settle();
 		assertEquals(2, syncs.size());
-		verify(panel).showSyncResult(false, false, failed);
+		verify(statusRow).showSyncResult(false, false, failed);
 		verify(chatNotifier, times(1)).send(ChatNotice.SYNC_RESULT, failed);
 	}
 
@@ -841,7 +843,7 @@ public class PluginPublicationCharacterizationTest
 		settle();
 		assertEquals(2, syncs.size());
 		assertEquals(1, publishes.size());
-		verify(panel, never()).showCharacterPublishStatus(eq(CharacterStatus.FAILED),
+		verify(statusRow, never()).showCharacterPublishStatus(eq(CharacterStatus.FAILED),
 			anyBoolean(), any());
 
 		syncs.get(1).complete(new SyncService.SyncResult(true, false, "Synced"));
@@ -857,12 +859,12 @@ public class PluginPublicationCharacterizationTest
 		settle();
 		assertEquals(1, publishes.size());
 		verify(appearance).publishCurrent(you(), any());
-		verify(panel).showCharacterPublishStatus(CharacterStatus.RENDERING, false, null);
+		verify(statusRow).showCharacterPublishStatus(CharacterStatus.RENDERING, false, null);
 
 		publishes.get(0).complete(new ProfileAppearanceService.PublishResult(
 			ProfileAppearanceService.Outcome.PUBLISHED, "ok"));
 		settle();
-		verify(panel).showCharacterPublishStatus(CharacterStatus.PUBLISHED, true, "ok");
+		verify(statusRow).showCharacterPublishStatus(CharacterStatus.PUBLISHED, true, "ok");
 
 		publishHandler.run();
 		settle();
@@ -894,12 +896,12 @@ public class PluginPublicationCharacterizationTest
 		assertEquals(1, deletes.size());
 		assertEquals(0, publishes.size());
 		verify(appearance).deleteCurrent(you(), any());
-		verify(panel).showCharacterPublishStatus(CharacterStatus.DELETING, false, null);
+		verify(statusRow).showCharacterPublishStatus(CharacterStatus.DELETING, false, null);
 
 		deletes.get(0).complete(new ProfileAppearanceService.PublishResult(
 			ProfileAppearanceService.Outcome.DELETED, null));
 		settle();
-		verify(panel).showCharacterPublishStatus(CharacterStatus.DELETED, true, null);
+		verify(statusRow).showCharacterPublishStatus(CharacterStatus.DELETED, true, null);
 
 		publishHandler.run();
 		settle();
@@ -914,7 +916,7 @@ public class PluginPublicationCharacterizationTest
 		settle();
 		deletes.get(0).completeExceptionally(new java.io.IOException("offline"));
 		settle();
-		verify(panel).showCharacterPublishStatus(CharacterStatus.FAILED, true, null);
+		verify(statusRow).showCharacterPublishStatus(CharacterStatus.FAILED, true, null);
 
 		publishHandler.run();
 		settle();
@@ -930,21 +932,21 @@ public class PluginPublicationCharacterizationTest
 			ProfileAppearanceService.Outcome.PROFILE_REQUIRED, null));
 		settle();
 		assertEquals(1, syncs.size());
-		verify(panel, never()).showSyncProgress(anyBoolean(), any(), anyBoolean());
+		verify(statusRow, never()).showSyncProgress(anyBoolean(), any(), anyBoolean());
 		verify(chatNotifier, never()).send(any(), any());
 
 		syncs.get(0).complete(new SyncService.SyncResult(true, false, "Synced"));
 		settle();
 		assertEquals(ProfileAppearanceService.PUBLISH_RETRY_DELAY_MS, executor.lastDelayMs());
 		assertEquals(2, publishes.size());
-		verify(panel, never()).showSyncResult(anyBoolean(), anyBoolean(), any());
+		verify(statusRow, never()).showSyncResult(anyBoolean(), anyBoolean(), any());
 		// Rendering shows on the click, again when the publish parks behind the sync, and again on the retry.
-		verify(panel, times(3)).showCharacterPublishStatus(CharacterStatus.RENDERING, false, null);
+		verify(statusRow, times(3)).showCharacterPublishStatus(CharacterStatus.RENDERING, false, null);
 
 		publishes.get(1).complete(new ProfileAppearanceService.PublishResult(
 			ProfileAppearanceService.Outcome.PROFILE_REQUIRED, "still"));
 		settle();
-		verify(panel).showCharacterPublishStatus(CharacterStatus.FAILED, true, "still");
+		verify(statusRow).showCharacterPublishStatus(CharacterStatus.FAILED, true, "still");
 		assertEquals(1, syncs.size());
 		assertEquals(2, publishes.size());
 	}
@@ -959,8 +961,8 @@ public class PluginPublicationCharacterizationTest
 		settle();
 		syncs.get(0).complete(new SyncService.SyncResult(false, false, "Server unavailable"));
 		settle();
-		verify(panel).showCharacterPublishStatus(CharacterStatus.FAILED, true, null);
-		verify(panel, never()).showSyncResult(anyBoolean(), anyBoolean(), any());
+		verify(statusRow).showCharacterPublishStatus(CharacterStatus.FAILED, true, null);
+		verify(statusRow, never()).showSyncResult(anyBoolean(), anyBoolean(), any());
 		verify(chatNotifier).send(ChatNotice.SYNC_RESULT, "Server unavailable");
 		assertEquals(1, publishes.size());
 
@@ -978,16 +980,16 @@ public class PluginPublicationCharacterizationTest
 			ProfileAppearanceService.Outcome.PROFILE_REQUIRED, null));
 		settle();
 		assertEquals(1, syncs.size());
-		clearInvocations(panel);
+		clearInvocations(panel, statusRow);
 
 		logout();
 		settle();
-		verify(panel).showCharacterPublishStatus(CharacterStatus.CLEAR, false, null);
+		verify(statusRow).showCharacterPublishStatus(CharacterStatus.CLEAR, false, null);
 
 		syncs.get(0).complete(new SyncService.SyncResult(true, false, "Synced"));
 		settle();
-		verify(panel, never()).showCharacterPublishStatus(eq(CharacterStatus.FAILED), anyBoolean(), any());
-		verify(panel, never()).showSyncResult(anyBoolean(), anyBoolean(), any());
+		verify(statusRow, never()).showCharacterPublishStatus(eq(CharacterStatus.FAILED), anyBoolean(), any());
+		verify(statusRow, never()).showSyncResult(anyBoolean(), anyBoolean(), any());
 		assertEquals(1, publishes.size());
 	}
 
@@ -1001,16 +1003,16 @@ public class PluginPublicationCharacterizationTest
 		config.character = false;
 		configChanged("characterModel");
 		settle();
-		verify(panel).setCharacterPublishEnabled(false);
-		verify(panel).showCharacterPublishStatus(CharacterStatus.CLEAR, false, null);
+		verify(statusRow).setCharacterPublishEnabled(false);
+		verify(statusRow).showCharacterPublishStatus(CharacterStatus.CLEAR, false, null);
 		publishes.get(0).complete(new ProfileAppearanceService.PublishResult(
 			ProfileAppearanceService.Outcome.PUBLISHED, "late"));
 		settle();
-		verify(panel, never()).showCharacterPublishStatus(eq(CharacterStatus.PUBLISHED), anyBoolean(), any());
+		verify(statusRow, never()).showCharacterPublishStatus(eq(CharacterStatus.PUBLISHED), anyBoolean(), any());
 
 		config.character = true;
 		configChanged("characterModel");
-		verify(panel).setCharacterPublishEnabled(true);
+		verify(statusRow).setCharacterPublishEnabled(true);
 		publishHandler.run();
 		settle();
 		assertEquals(2, publishes.size());
@@ -1022,7 +1024,7 @@ public class PluginPublicationCharacterizationTest
 		syncHandler.run();
 		settle();
 		assertEquals(1, syncs.size());
-		clearInvocations(panel, chatNotifier);
+		clearInvocations(panel, statusRow, chatNotifier);
 
 		// RuneLite disables and re-enables the same plugin instance.
 		plugin.shutDown();
@@ -1031,9 +1033,9 @@ public class PluginPublicationCharacterizationTest
 		// The re-enabled plugin's login init runs on the client thread before the next press.
 		runClient();
 		ArgumentCaptor<Runnable> handler = ArgumentCaptor.forClass(Runnable.class);
-		verify(panel).setKillclogSyncHandler(handler.capture());
+		verify(statusRow).setKillclogSyncHandler(handler.capture());
 		syncHandler = handler.getValue();
-		clearInvocations(panel);
+		clearInvocations(panel, statusRow);
 
 		syncHandler.run();
 		settle();
@@ -1042,12 +1044,12 @@ public class PluginPublicationCharacterizationTest
 		syncs.get(0).complete(new SyncService.SyncResult(true, false, "Old"));
 		settle();
 		assertEquals(2, syncs.size());
-		verify(panel, never()).showSyncResult(anyBoolean(), anyBoolean(), eq("Old"));
+		verify(statusRow, never()).showSyncResult(anyBoolean(), anyBoolean(), eq("Old"));
 		verify(chatNotifier, never()).send(ChatNotice.SYNC_RESULT, "Old");
 
 		syncs.get(1).complete(new SyncService.SyncResult(true, false, "New"));
 		settle();
-		verify(panel).showSyncResult(true, true, "New");
+		verify(statusRow).showSyncResult(true, true, "New");
 	}
 
 	@Test
@@ -1095,7 +1097,7 @@ public class PluginPublicationCharacterizationTest
 		when(zulrah.getName()).thenReturn("Zulrah");
 		ticks(20);
 		assertTrue(((WorldSession) field("world")).mainSettled());
-		clearInvocations(panel);
+		clearInvocations(panel, statusRow);
 
 		// Every held item of a loot counts, an item the game files under another slot (an Unsired) as that slot.
 		plugin.onServerNpcLoot(new net.runelite.client.events.ServerNpcLoot(zulrah,
@@ -1107,7 +1109,7 @@ public class PluginPublicationCharacterizationTest
 		verify(panel, never()).onWalkComplete(any());
 
 		// Until a hop's world settles, its loot counts nowhere.
-		clearInvocations(localClogCache, panel);
+		clearInvocations(localClogCache, panel, statusRow);
 		hop();
 		ticks(1);
 		plugin.onServerNpcLoot(new net.runelite.client.events.ServerNpcLoot(zulrah,
@@ -1116,7 +1118,7 @@ public class PluginPublicationCharacterizationTest
 		verify(localClogCache, never()).addLiveDupe(any(), anyInt(), anyInt(), any());
 		ticks(20);
 
-		clearInvocations(localClogCache, panel);
+		clearInvocations(localClogCache, panel, statusRow);
 		LocalClogCache league = announceLeague();
 		when(league.addLiveDupe(any(), anyInt(), anyInt(), any())).thenReturn(true);
 		hop();
@@ -1152,7 +1154,7 @@ public class PluginPublicationCharacterizationTest
 		net.runelite.api.NPCComposition goblin = mock(net.runelite.api.NPCComposition.class);
 		when(goblin.getName()).thenReturn("Goblin");
 		ticks(20);
-		clearInvocations(panel);
+		clearInvocations(panel, statusRow);
 		plugin.onServerNpcLoot(new net.runelite.client.events.ServerNpcLoot(goblin,
 			List.of(new net.runelite.client.game.ItemStack(526, 1))));
 		drainEdt();
@@ -1426,22 +1428,22 @@ public class PluginPublicationCharacterizationTest
 		((ClogSessionState) field("sessionState")).requestAutoLookup(true);
 		ticks(9);
 		verify(localClogCache, never()).updateTotalsUpward(any(), anyInt(), anyInt());
-		verify(panel, never()).setControls(any());
+		verify(statusRow, never()).setControls(any());
 
 		// The tick the world settles on is the one the account's log is ready on, and the name it wore before shows.
 		ready[0] = true;
 		when(localClogCache.consumeRenameNotice()).thenReturn("Old Name", (String) null);
-		clearInvocations(localClogCache, chatNotifier, caCache, panel);
+		clearInvocations(localClogCache, chatNotifier, caCache, panel, statusRow);
 		ticks(1);
-		org.mockito.InOrder order = org.mockito.Mockito.inOrder(localClogCache, chatNotifier, caCache, panel);
+		org.mockito.InOrder order = org.mockito.Mockito.inOrder(localClogCache, chatNotifier, caCache, panel, statusRow);
 		order.verify(localClogCache).updateTotalsUpward(RSN, 5, 10);
-		order.verify(panel).setControls(any());
+		order.verify(statusRow).setControls(any());
 		order.verify(localClogCache).consumeRenameNotice();
 		order.verify(chatNotifier).send(ChatNotice.SYNC_RESULT,
 			"Kill Clog followed your name change from 'Old Name' - your Collection Log came along.");
 		order.verify(caCache).cacheResult(eq(RSN), anyLong(), any(), any());
 		order.verify(localClogCache).serve(any());
-		order.verify(panel).setControls(any());
+		order.verify(statusRow).setControls(any());
 	}
 
 	/** The login's lookup of you starts before the world settles; the tiers read once it has are handed to it. */
@@ -1478,8 +1480,8 @@ public class PluginPublicationCharacterizationTest
 		when(localClogCache.ownLogHasItems(RSN)).thenReturn(false);
 		((ClogSessionState) field("sessionState")).requestAutoLookup(true);
 		ticks(10);
-		verify(panel, never()).setControls(PanelStatusRow.Controls.LOCKED);
-		verify(panel, times(2)).setControls(PanelStatusRow.Controls.READY);
+		verify(statusRow, never()).setControls(PanelStatusRow.Controls.LOCKED);
+		verify(statusRow, times(2)).setControls(PanelStatusRow.Controls.READY);
 		settle();
 		assertEquals("the login's catch-up push", 1, syncs.size());
 	}
@@ -1494,7 +1496,7 @@ public class PluginPublicationCharacterizationTest
 		read.invoke(plugin, "Revenant kills", 57);
 		verify(localClogCache, never()).setPageCount(any(), any(), anyInt());
 		ticks(1);
-		org.mockito.Mockito.clearInvocations(panel);
+		org.mockito.Mockito.clearInvocations(panel, statusRow);
 		read.invoke(plugin, "Revenant kills", 57);
 		verify(localClogCache).setPageCount(RSN, "Revenant kills", 57);
 		SwingUtilities.invokeAndWait(() ->
@@ -1918,7 +1920,7 @@ public class PluginPublicationCharacterizationTest
 		configChanged("automaticSync");
 		syncs.get(0).complete(new SyncService.SyncResult(true, false, "Synced"));
 		settle();
-		verify(panel).resetSyncFeedback();
+		verify(statusRow).resetSyncFeedback();
 	}
 
 	// A character request waits only on its own sync, which only it ends, and that sync always ends it.
@@ -2021,7 +2023,7 @@ public class PluginPublicationCharacterizationTest
 		config.automatic = false;
 		configChanged("automaticSync");
 		settle();
-		verify(panel).resetSyncFeedback();
+		verify(statusRow).resetSyncFeedback();
 		assertEquals("the retry never goes", 1, syncs.size());
 	}
 
@@ -2119,8 +2121,8 @@ public class PluginPublicationCharacterizationTest
 			done.get(5, TimeUnit.SECONDS);
 		}
 		settle();
-		verify(panel, never()).showSyncProgress(false, "retrying...", false);
-		verify(panel, atLeastOnce()).resetSyncFeedback();
+		verify(statusRow, never()).showSyncProgress(false, "retrying...", false);
+		verify(statusRow, atLeastOnce()).resetSyncFeedback();
 		assertEquals(1, syncs.size());
 	}
 
@@ -2186,7 +2188,7 @@ public class PluginPublicationCharacterizationTest
 		world(net.runelite.api.WorldType.SEASONAL);
 		settle();
 		assertEquals(1, syncs.size());
-		verify(panel, atLeastOnce()).resetSyncFeedback();
+		verify(statusRow, atLeastOnce()).resetSyncFeedback();
 	}
 
 	@Test
@@ -2200,7 +2202,7 @@ public class PluginPublicationCharacterizationTest
 		syncs.get(0).complete(busy());
 		settle();
 		assertEquals(List.of("main"), sentModes());
-		verify(panel, atLeastOnce()).resetSyncFeedback();
+		verify(statusRow, atLeastOnce()).resetSyncFeedback();
 	}
 
 	@Test
@@ -2308,7 +2310,7 @@ public class PluginPublicationCharacterizationTest
 		withdraw.invoke(publication, moved);
 		publishes.get(0).complete(new ProfileAppearanceService.PublishResult(ProfileAppearanceService.Outcome.PUBLISHED, null));
 		settle();
-		verify(panel).showCharacterPublishStatus(CharacterStatus.PUBLISHED, true, null);
+		verify(statusRow).showCharacterPublishStatus(CharacterStatus.PUBLISHED, true, null);
 	}
 
 	@Test
@@ -2392,7 +2394,7 @@ public class PluginPublicationCharacterizationTest
 		withdraw.setAccessible(true);
 		withdraw.invoke(field("publication"), moved);
 		drainEdt();
-		verify(panel, never()).showCharacterPublishStatus(CharacterStatus.CLEAR, false, null);
+		verify(statusRow, never()).showCharacterPublishStatus(CharacterStatus.CLEAR, false, null);
 	}
 
 	/** The first half of a character withdrawal: its era moved, its cleanup not yet run. The new era. */
@@ -2706,7 +2708,7 @@ public class PluginPublicationCharacterizationTest
 		settle();
 		assertTrue("a League appearance never publishes", publishes.isEmpty());
 		// And says why, rather than a bare failure to click again.
-		verify(panel).showCharacterPublishStatus(CharacterStatus.FAILED, true,
+		verify(statusRow).showCharacterPublishStatus(CharacterStatus.FAILED, true,
 			"Characters are published and removed from the main game only.");
 	}
 
@@ -2717,8 +2719,8 @@ public class PluginPublicationCharacterizationTest
 		gameState = GameState.CONNECTION_LOST;
 		publishHandler.run();
 		settle();
-		verify(panel).showCharacterPublishStatus(eq(CharacterStatus.FAILED), eq(true), org.mockito.ArgumentMatchers.isNull());
-		verify(panel, never()).showCharacterPublishStatus(any(), anyBoolean(),
+		verify(statusRow).showCharacterPublishStatus(eq(CharacterStatus.FAILED), eq(true), org.mockito.ArgumentMatchers.isNull());
+		verify(statusRow, never()).showCharacterPublishStatus(any(), anyBoolean(),
 			eq("Characters are published and removed from the main game only."));
 	}
 
@@ -3226,7 +3228,7 @@ public class PluginPublicationCharacterizationTest
 		assertEquals("an empty capture schedules nothing", 0, executor.live());
 		when(league.ownLogReadyForActive()).thenReturn(true);
 		listener.getValue().run();
-		verify(panel).setControls(PanelStatusRow.Controls.READY);
+		verify(statusRow).setControls(PanelStatusRow.Controls.READY);
 		assertEquals(1, executor.live());
 		settle();
 		verify(syncService).syncCollectionLog(you(),  org.mockito.ArgumentMatchers.isNull(),  any(),  any(),  any(),  anyInt(),  eq(league),  eq("demonic-pacts"),  anyLong(),  anyBoolean(),  any());

@@ -6,6 +6,7 @@ import java.awt.image.BufferedImage;
 import java.util.concurrent.ThreadLocalRandom;
 import javax.annotation.Nullable;
 import javax.inject.Inject;
+import lombok.Getter;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import net.runelite.client.callback.ClientThread;
@@ -23,7 +24,7 @@ import net.runelite.client.util.ImageUtil;
  * writers: this panel for a lookup, and ComparisonController while comparing.
  */
 public class KillClogPanel extends PluginPanel
-	implements LookupSession.Listener, ComparisonController.Listener, PublicationCoordinator.Feedback
+	implements LookupSession.Listener, ComparisonController.Listener
 {
 
 	/** Info bar text color; only while the highlighter is on and the log is known. */
@@ -61,6 +62,8 @@ public class KillClogPanel extends PluginPanel
 	private ProgressHighlighter highlighter;
 	private JPanel infoRow;
 
+	// The killclog.com controls and every line of status: the plugin and the publication speak to it directly.
+	@Getter
 	private final PanelStatusRow statusRow;
 	private final IconTextField searchBar = new IconTextField();
 	private final JLabel playerName = new HoverLabel()
@@ -181,6 +184,8 @@ public class KillClogPanel extends PluginPanel
 		this.tooltipController = new TooltipController(config);
 		this.statusRow = new PanelStatusRow(config, spriteManager, tooltipController, KillClogColors.TEXT_DIM);
 		tooltipController.setCardCopied(statusRow::flashCardCopy);
+		// The player's own summary asks again at once: the character just published shows, a deleted one goes.
+		statusRow.setOnCharacterChanged(() -> portraits.published(localRsn));
 		this.unsyncedCatalog = new UnsyncedClogCatalog(clogService);
 		this.lookupSession = new LookupSession(hiscoreService, clogService, runeProfileService,
 			killclogService, config, this);
@@ -666,77 +671,6 @@ public class KillClogPanel extends PluginPanel
 	public AccountDisplay primaryIdentity()
 	{
 		return keptIdentity;
-	}
-
-	// ── killclog.com one-click controls: the plugin's view of the status row ──
-
-	void setKillclogSyncHandler(Runnable handler)
-	{
-		statusRow.setKillclogSyncHandler(handler);
-	}
-
-	void setCharacterDeleteHandler(Runnable handler)
-	{
-		statusRow.setCharacterDeleteHandler(handler);
-	}
-
-	void setCharacterPublishHandler(Runnable handler)
-	{
-		statusRow.setCharacterPublishHandler(handler);
-	}
-
-	void setSyncArrowEnabled(boolean enabled)
-	{
-		statusRow.setSyncArrowEnabled(enabled);
-	}
-
-	void setControls(PanelStatusRow.Controls state)
-	{
-		statusRow.setControls(state);
-	}
-
-	void setControlsLockedHandler(Runnable handler)
-	{
-		statusRow.setLockedHandler(handler);
-	}
-
-	void setCharacterPublishEnabled(boolean enabled)
-	{
-		statusRow.setCharacterPublishEnabled(enabled);
-	}
-
-	@Override
-	public void showSyncProgress(boolean manual, String text, boolean autoClear)
-	{
-		statusRow.showSyncProgress(manual, text, autoClear);
-	}
-
-	@Override
-	public void showSyncResult(boolean manual, boolean ok, String message)
-	{
-		statusRow.showSyncResult(manual, ok, message);
-	}
-
-	@Override
-	public void resetSyncFeedback()
-	{
-		statusRow.resetSyncFeedback();
-	}
-
-	@Override
-	public void showCharacterPublishStatus(CharacterStatus status, boolean autoClear, String detail)
-	{
-		statusRow.showCharacterPublishStatus(status, autoClear, detail);
-		if (status == CharacterStatus.PUBLISHED || status == CharacterStatus.DELETED)
-		{
-			// The player's own summary asks again at once: the character just published shows, a deleted one goes.
-			portraits.published(localRsn);
-		}
-	}
-
-	void refreshSyncFeedbackSettings()
-	{
-		statusRow.refreshSyncFeedbackSettings();
 	}
 
 	// Lookup flow.

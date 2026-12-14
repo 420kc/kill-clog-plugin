@@ -69,6 +69,8 @@ public class KillClogPlugin extends Plugin
 	@Inject
 	private Provider<KillClogPanel> panelProvider;
 	private KillClogPanel panel;
+	// The panel's killclog.com controls and status line, which the publication and this plugin speak to.
+	private PanelStatusRow statusRow;
 
 	@Inject
 	private Provider<MenuManager> menuManager;
@@ -199,6 +201,7 @@ public class KillClogPlugin extends Plugin
 		if (panel == null)
 		{
 			panel = panelProvider.get();
+			statusRow = panel.getStatusRow();
 			clientThread.invokeLater(() -> CardSprites.load(client, spriteManager));
 		}
 		else
@@ -237,7 +240,7 @@ public class KillClogPlugin extends Plugin
 		if (publication == null)
 		{
 			publication = new PublicationCoordinator(config, configManager, clientThread, executor,
-				sessions, syncService, profileAppearanceService, chatNotifier, panel,
+				sessions, syncService, profileAppearanceService, chatNotifier, statusRow,
 				() -> world.mainSettled() ? getLocalAccountType() : null, world::mode,
 				() -> world.hardcoreXp(client.getWorldType(), client::getOverallExperience), world::cacheFor,
 				killclogService::leagueProfileType);
@@ -247,17 +250,17 @@ public class KillClogPlugin extends Plugin
 		clogPbs = new ClogPbs(configManager, this::pageCountRead, this::heldPageCount);
 		killLog = new KillLog(configManager);
 		syncSettings.enforce();
-		panel.setKillclogSyncHandler(publication::manualSync);
-		panel.setCharacterPublishHandler(publication::publishCharacter);
-		panel.setCharacterDeleteHandler(publication::deleteCharacter);
-		panel.setControlsLockedHandler(() -> clientThread.invokeLater(() -> chatNotifier.send(ChatNotice.SYNC_HELP,
+		statusRow.setKillclogSyncHandler(publication::manualSync);
+		statusRow.setCharacterPublishHandler(publication::publishCharacter);
+		statusRow.setCharacterDeleteHandler(publication::deleteCharacter);
+		statusRow.setLockedHandler(() -> clientThread.invokeLater(() -> chatNotifier.send(ChatNotice.SYNC_HELP,
 			"Open your Collection Log once so Kill Clog can read it: the chalice and the character button unlock"
 				+ " when setup finishes.")));
 		panel.setSelfPbs(this::selfPbs);
 		// The first tick hands the panel and chat this world's game again.
 		world.showAgain();
-		panel.setSyncArrowEnabled(config.killclogSync());
-		panel.setCharacterPublishEnabled(publication.characterPublishingEnabled());
+		statusRow.setSyncArrowEnabled(config.killclogSync());
+		statusRow.setCharacterPublishEnabled(publication.characterPublishingEnabled());
 		// The sync trigger lives at the data seam: anything that lands in your own log (a walk, a live unlock)
 		// schedules a debounced push.
 		localClogCache.setOwnLogChangedListener(() -> ownLogChanged(localClogCache));
@@ -344,7 +347,7 @@ public class KillClogPlugin extends Plugin
 			}
 			else
 			{
-				panel.setControls(PanelStatusRow.Controls.HIDDEN);
+				statusRow.setControls(PanelStatusRow.Controls.HIDDEN);
 			}
 		}
 
@@ -420,7 +423,7 @@ public class KillClogPlugin extends Plugin
 	private void ownLogServing(LocalClogCache cache, String name)
 	{
 		boolean hasLocalClog = cache.ownLogReady(name);
-		panel.setControls(controls(hasLocalClog));
+		statusRow.setControls(controls(hasLocalClog));
 		if (hasLocalClog)
 		{
 			// The log may have loaded after the settle tick's counter reads skipped it: read them for it now.
@@ -496,8 +499,8 @@ public class KillClogPlugin extends Plugin
 			SwingUtilities.invokeLater(() -> panel.setLoggedInPlayer(null, null));
 			// The sync affordance belongs to the account that just ended. Hiding
 			// it also fences a success callback queued during the logout handoff.
-			panel.setControls(PanelStatusRow.Controls.HIDDEN);
-			panel.resetSyncFeedback();
+			statusRow.setControls(PanelStatusRow.Controls.HIDDEN);
+			statusRow.resetSyncFeedback();
 			clogWalk.reset();
 			liveClogSync.reset();
 			unlocks.clear();
@@ -726,7 +729,7 @@ public class KillClogPlugin extends Plugin
 		// truth, and its profile shows from the first login rather than the first item.
 		if (cache.ownLogReadyForActive())
 		{
-			panel.setControls(PanelStatusRow.Controls.READY);
+			statusRow.setControls(PanelStatusRow.Controls.READY);
 			// A first capture makes the log the settle tick's counter reads found missing: read them now, ahead of the
 			// debounced push, so a new setup's first sync carries its gambles.
 			clientThread.invokeLater(this::reconcileClogTotalsFromVarps);
@@ -887,7 +890,7 @@ public class KillClogPlugin extends Plugin
 					// The login often arrives before the player's name can be read. This tick waits until the store has
 					// settled whose log it holds, so a file left under the name by another account can never show as
 					// the player's own.
-					panel.setControls(controls(cache.ownLogReady(name)));
+					statusRow.setControls(controls(cache.ownLogReady(name)));
 					captureLocalCa();
 					AccountType acctType = getLocalAccountType();
 					SwingUtilities.invokeLater(() ->
@@ -1025,7 +1028,7 @@ public class KillClogPlugin extends Plugin
 			// The opt-in pushes the log of the login and era it was made in: a logout can land while this runs.
 			int optedInEra = publication.syncEra();
 			Session optedIn = sessions.current();
-			panel.setSyncArrowEnabled(config.killclogSync());
+			statusRow.setSyncArrowEnabled(config.killclogSync());
 			if (config.killclogSync())
 			{
 				syncSettings.syncTurnedOn();
@@ -1043,7 +1046,7 @@ public class KillClogPlugin extends Plugin
 		}
 		else if ("silentAutomaticSync".equals(event.getKey()))
 		{
-			panel.refreshSyncFeedbackSettings();
+			statusRow.refreshSyncFeedbackSettings();
 		}
 		else if ("automaticSync".equals(event.getKey()))
 		{
@@ -1083,7 +1086,7 @@ public class KillClogPlugin extends Plugin
 	private void characterPublishFollowsSettings()
 	{
 		boolean enabled = publication.characterPublishingEnabled();
-		panel.setCharacterPublishEnabled(enabled);
+		statusRow.setCharacterPublishEnabled(enabled);
 		if (!enabled)
 		{
 			publication.cancelCharacterPublish();
