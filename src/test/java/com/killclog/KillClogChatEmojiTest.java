@@ -1,6 +1,7 @@
 package com.killclog;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.runelite.api.ChatMessageType;
@@ -211,5 +212,22 @@ public class KillClogChatEmojiTest
 		verify(items, never()).getImage(PanelData.COLLECTION_LOG_ITEM_ID, 1, false);
 		book.loaded();
 		verify(chatIcons).updateChatIcon(eq(5), argThat(icon -> icon.getHeight() == 14));
+	}
+
+	@Test
+	@SuppressWarnings("unchecked")
+	public void eachTriggerShowsItsOwnItem() throws Exception
+	{
+		java.lang.reflect.Field field = KillClogChatEmoji.class.getDeclaredField("TRIGGER_ITEMS");
+		field.setAccessible(true);
+		Map<String, Integer> items = (Map<String, Integer>) field.get(null);
+		Map<String, Integer> expected = new LinkedHashMap<>();
+		expected.put(KillClogChatEmoji.KILLCLOG_TRIGGER, PanelData.COLLECTION_LOG_ITEM_ID);
+		expected.put(KillClogChatEmoji.CLOG_TRIGGER, PanelData.COLLECTION_LOG_ITEM_ID);
+		expected.put(KillClogChatEmoji.GREEN_TRIGGER, net.runelite.api.gameval.ItemID.GUTHIXBOOK_COMPLETE);
+		expected.put(KillClogChatEmoji.RUNE_TRIGGER, 30591);
+		expected.put(KillClogChatEmoji.DRAGON_TRIGGER, 30593);
+		expected.put(KillClogChatEmoji.GILDED_TRIGGER, 30595);
+		assertEquals(new ArrayList<>(expected.entrySet()), new ArrayList<>(items.entrySet()));
 	}
 }

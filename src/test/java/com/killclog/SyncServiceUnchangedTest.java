@@ -252,4 +252,26 @@ public class SyncServiceUnchangedTest
 		push();
 		org.mockito.Mockito.verify(cache).pageCountsSent("Tester", Map.of("Revenant kills", 1204));
 	}
+
+	@Test
+	public void eachItemIsSentOnceWithACountOfAtLeastOneAndItsPagesSorted() throws Exception
+	{
+		ClogResult.ClogItem none = new ClogResult.ClogItem(1, 0, null);
+		ClogResult.ClogItem negative = new ClogResult.ClogItem(1, -3, null);
+		Map<String, List<ClogResult.ClogItem>> pages = new java.util.LinkedHashMap<>();
+		pages.put("zulrah", List.of(none));
+		pages.put("abyssal_sire", List.of(negative, none));
+		log = new ClogResult("Tester", pages, Map.of("zulrah", List.of(1), "abyssal_sire", List.of(1)), Map.of(),
+			null, null);
+		push();
+
+		okio.Buffer body = new okio.Buffer();
+		sent.get(0).body().writeTo(body);
+		com.google.gson.JsonArray items = new Gson().fromJson(body.readUtf8(), com.google.gson.JsonObject.class)
+			.getAsJsonArray("clog");
+		assertEquals(1, items.size());
+		com.google.gson.JsonObject item = items.get(0).getAsJsonObject();
+		assertEquals(1, item.get("quantity").getAsInt());
+		assertEquals("[\"abyssal_sire\",\"zulrah\"]", item.get("categories").toString());
+	}
 }

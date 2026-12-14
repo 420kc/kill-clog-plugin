@@ -8,6 +8,20 @@ import static org.junit.Assert.*;
 public class HttpUtilLaneTest
 {
 	@Test
+	public void anAnswerTakenClosesATrippedBreaker()
+	{
+		CircuitBreaker breaker = new CircuitBreaker("test");
+		HttpUtil.Lane<String> lane = new HttpUtil.Lane<>(breaker);
+		for (int i = 0; i < 5; i++)
+		{
+			breaker.failure();
+		}
+		assertTrue(breaker.isOpen());
+		lane.ok("name", "value");
+		assertFalse(breaker.isOpen());
+	}
+
+	@Test
 	public void aLaneHoldsAtMostTheCapAndTheStalestNameGoesFirst()
 	{
 		HttpUtil.Lane<String> lane = new HttpUtil.Lane<>(new CircuitBreaker("test"));
