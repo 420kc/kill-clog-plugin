@@ -113,6 +113,7 @@ final class PublicationCoordinator
 	 * attempt whose line speaks for it while it waits (0 for none).
 	 */
 	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+	@With(AccessLevel.PRIVATE)
 	static final class Push
 	{
 		private static final java.util.concurrent.atomic.AtomicLong ASKED = new java.util.concurrent.atomic.AtomicLong();
@@ -146,14 +147,8 @@ final class PublicationCoordinator
 		{
 			Set<String> spent = new HashSet<>(retried);
 			spent.add(game);
-			return new Push(session, era, game, manual, forCharacter, asked, Collections.unmodifiableSet(spent), attempt,
-				true, automaticEra, true, owed);
-		}
-
-		Push withoutCharacter()
-		{
-			return new Push(session, era, mode, manual, NONE, asked, retried, line, retryOfAsk, automaticEra, holdsWait,
-				owed);
+			return withMode(game).withRetried(Collections.unmodifiableSet(spent)).withLine(attempt).withRetryOfAsk(true)
+				.withHoldsWait(true);
 		}
 
 		/**
@@ -171,8 +166,8 @@ final class PublicationCoordinator
 			owes.addAll(waiting.owed);
 			owes.remove(game(mode));
 			// The later Automatic sync era stands, as a merge keeps it, so a push owed here is never refused for an older one.
-			return new Push(session, era, mode, manual, forCharacter, asked, retried, line, retryOfAsk,
-				Math.max(automaticEra, waiting.automaticEra), holdsWait, Collections.unmodifiableSet(owes));
+			return withAutomaticEra(Math.max(automaticEra, waiting.automaticEra))
+				.withOwed(Collections.unmodifiableSet(owes));
 		}
 
 		/** Whether its one advised retry is spent for its game: it never retries again. */
@@ -437,7 +432,7 @@ final class PublicationCoordinator
 	/** A push whose character request was withdrawn is just a push again, so it goes, or not, on its own terms. */
 	private Push live(Push push)
 	{
-		return push.forCharacter == NONE || waitingFor(push.forCharacter) ? push : push.withoutCharacter();
+		return push.forCharacter == NONE || waitingFor(push.forCharacter) ? push : push.withForCharacter(NONE);
 	}
 
 	/**
