@@ -655,8 +655,7 @@ public class LocalClogCache
 	private void dateUnnamedFinds(Map<String, List<ClogResult.ClogItem>> read,
 		Map<String, List<ClogResult.ClogItem>> held)
 	{
-		Set<Integer> had = new HashSet<>();
-		held.values().forEach(items -> items.forEach(item -> had.add(item.getId())));
+		Set<Integer> had = ids(held);
 		Set<Integer> found = new HashSet<>();
 		read.values().forEach(items -> items.forEach(item ->
 		{
@@ -665,9 +664,7 @@ public class LocalClogCache
 				found.add(item.getId());
 			}
 		}));
-		Set<Integer> all = new HashSet<>();
-		read.values().forEach(items -> items.forEach(item -> all.add(item.getId())));
-		Long cameAt = all.containsAll(had) ? sessionFinds.cameAt(found.size()) : null;
+		Long cameAt = ids(read).containsAll(had) ? sessionFinds.cameAt(found.size()) : null;
 		if (cameAt == null)
 		{
 			return;
@@ -868,9 +865,15 @@ public class LocalClogCache
 		{
 			return false;
 		}
-		Set<Integer> held = new HashSet<>();
-		data.obtained.values().forEach(items -> items.forEach(item -> held.add(item.getId())));
-		return ClogResult.listsAnothersItems(held, providerItems);
+		return ClogResult.listsAnothersItems(ids(data.obtained), providerItems);
+	}
+
+	/** Every item id a log's pages hold. */
+	private static Set<Integer> ids(Map<String, List<ClogResult.ClogItem>> pages)
+	{
+		Set<Integer> ids = new HashSet<>();
+		pages.values().forEach(items -> items.forEach(item -> ids.add(item.getId())));
+		return ids;
 	}
 
 	/**
