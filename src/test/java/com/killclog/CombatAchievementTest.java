@@ -279,4 +279,16 @@ public class CombatAchievementTest
 			TestViews.total(r, CombatAchievementTier.HARD));
 		assertEquals(0, TestViews.completed(r, CombatAchievementTier.MASTER));
 	}
+
+	@Test
+	public void aRowWhoseTotalIsGarbledThrowsRatherThanReadingAsNoneDone()
+	{
+		com.google.gson.JsonArray rows = new com.google.gson.JsonArray();
+		com.google.gson.JsonObject row = new com.google.gson.JsonObject();
+		row.addProperty("name", "Easy");
+		row.addProperty("completed", 3);
+		row.addProperty("total", "x");
+		rows.add(row);
+		assertThrows(RuntimeException.class, () -> CombatAchievementResult.fromRows(rows, null));
+	}
 }

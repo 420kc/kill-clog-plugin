@@ -99,4 +99,16 @@ public class CircuitBreakerTest
 		trip();
 		assertEquals(60_000, cooldown());
 	}
+
+	@Test
+	public void anAnswerBetweenFailuresLeavesTheCountRunningUntilTheBreakerTrips()
+	{
+		for (int i = 0; i < 4; i++)
+		{
+			breaker.failure();
+		}
+		breaker.success();
+		breaker.failure();
+		assertTrue("only a trip is closed by a success", breaker.isOpen());
+	}
 }

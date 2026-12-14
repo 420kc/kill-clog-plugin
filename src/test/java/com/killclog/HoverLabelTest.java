@@ -51,4 +51,15 @@ public class HoverLabelTest
 			}
 		}
 	}
+
+	@Test
+	public void aLabelWithACardToOpenLightsOutsideAComparison()
+	{
+		HoverLabel label = new HoverLabel();
+		label.setForeground(K4);
+		label.setToolTipText("its card");
+		HoverLabel.installHover(label, () -> false);
+		hover(label, MouseEvent.MOUSE_ENTERED);
+		assertEquals(K2, label.getForeground());
+	}
 }
