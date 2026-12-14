@@ -25,11 +25,7 @@ final class TooltipItemNameResolver
 
 	void resolve(ClogResult result)
 	{
-		Set<Integer> allIds = new HashSet<>();
-		for (ClogResult.ClogItem item : result.allObtained())
-		{
-			allIds.add(item.getId());
-		}
+		Set<Integer> allIds = result.ids();
 		for (List<Integer> ids : result.getCategoryItems().values())
 		{
 			allIds.addAll(ids);

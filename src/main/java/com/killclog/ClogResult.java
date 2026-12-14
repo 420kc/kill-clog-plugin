@@ -370,9 +370,7 @@ public class ClogResult
 		{
 			return false;
 		}
-		Set<Integer> whole = new HashSet<>();
-		allObtained().forEach(item -> whole.add(item.getId()));
-		return listsAnothersItems(whole, temple.obtainedItems);
+		return listsAnothersItems(ids(), temple.obtainedItems);
 	}
 
 	/**
@@ -473,12 +471,15 @@ public class ClogResult
 	 */
 	static int coverageCount(ClogResult result)
 	{
-		Set<Integer> distinct = new HashSet<>();
-		for (ClogItem item : result.allObtained())
-		{
-			distinct.add(item.getId());
-		}
-		return distinct.size();
+		return result.ids().size();
+	}
+
+	/** Every item id the log holds, an item on several pages once. */
+	Set<Integer> ids()
+	{
+		Set<Integer> ids = new HashSet<>();
+		allObtained().forEach(item -> ids.add(item.getId()));
+		return ids;
 	}
 
 	private static ClogResult chooseFuller(ClogResult temple, ClogResult rp)
