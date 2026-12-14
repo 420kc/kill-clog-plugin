@@ -70,20 +70,15 @@ final class TooltipItemLink
 		}
 	}
 
+	/** A chompy hat's rank, else the name given, else "Item " and the id when there's none or it's blank or "null". */
 	static String itemName(Map<Integer, String> itemNames, int itemId)
 	{
-		String hatName = displayName(itemId, null);
-		if (hatName != null) return hatName;
-		if (itemNames == null)
-		{
-			return fallbackName(itemId);
-		}
-		String name = itemNames.get(itemId);
+		String name = itemNames != null ? itemNames.get(itemId) : null;
 		if (name == null || name.trim().isEmpty() || "null".equalsIgnoreCase(name))
 		{
-			return fallbackName(itemId);
+			name = fallbackName(itemId);
 		}
-		return name;
+		return displayName(itemId, name);
 	}
 
 	/** A page name, and after a '#' the section on it, as the wiki's URLs write them. */
