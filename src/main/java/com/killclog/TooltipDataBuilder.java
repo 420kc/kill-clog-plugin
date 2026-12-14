@@ -293,7 +293,8 @@ final class TooltipDataBuilder
 	{
 		List<Integer> canonicalItems = canonicalItemIds(itemIds);
 		// The catalog's items with no player holding any: the count unknown, nothing obtained.
-		return itemData(displayName, -1, canonicalItems.size(), canonicalItems, new LinkedHashMap<>(), catalog).rank(rank).rankTracked(rankTracked).kcLabel(kcLabel).kc(kc).build();
+		return itemData(displayName, -1, canonicalItems.size(), canonicalItems, new LinkedHashMap<>(), catalog)
+			.rank(rank).rankTracked(rankTracked).kcLabel(kcLabel).kc(kc).build();
 	}
 
 	private List<Integer> canonicalItemIds(@Nullable List<Integer> itemIds)

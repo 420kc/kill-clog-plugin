@@ -562,7 +562,11 @@ public class ClogService
 	public List<Integer> getCategoryCatalogIds(String category)
 	{
 		Map<String, List<Integer>> cats = cachedCategories;
-		return cats != null ? cats.get(category) : null;
+		if (cats == null)
+		{
+			return null;
+		}
+		return cats.get(category);
 	}
 
 	/**
