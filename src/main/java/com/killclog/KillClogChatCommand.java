@@ -124,12 +124,8 @@ class KillClogChatCommand
 		Map<String, ClogTarget> m = new HashMap<>();
 		for (String[] row : CatalogTsv.rows(KillClogChatCommand.class, "chat-clue-aliases.tsv", 2))
 		{
-			HiscoreSkill tier;
-			try
-			{
-				tier = HiscoreSkill.valueOf("CLUE_SCROLL_" + row[1]);
-			}
-			catch (IllegalArgumentException e)
+			HiscoreSkill tier = PanelData.skillNamed("CLUE_SCROLL_" + row[1]);
+			if (tier == null)
 			{
 				continue;
 			}
@@ -306,8 +302,7 @@ class KillClogChatCommand
 		}
 
 		String rsn = resolveTargetRsn(chatMessage);
-		ClogTarget known = target;
-		String label = known != null ? pageLabel(known, index) : "Collection Log";
+		String label = target != null ? pageLabel(target, index) : "Collection Log";
 		lookup(rsn).whenComplete((cl, error) ->
 		{
 			if (error != null)
@@ -322,7 +317,7 @@ class KillClogChatCommand
 			{
 				try
 				{
-					reply(chatMessage, query, known, index, rsn, cl, missingMode);
+					reply(chatMessage, query, target, index, rsn, cl, missingMode);
 				}
 				catch (RuntimeException e)
 				{
@@ -483,9 +478,7 @@ class KillClogChatCommand
 		}
 		catch (RuntimeException e)
 		{
-			CompletableFuture<ClogResult> failed = new CompletableFuture<>();
-			failed.completeExceptionally(e);
-			return failed;
+			return CompletableFuture.failedFuture(e);
 		}
 		return asked.thenApply(cl ->
 		{
