@@ -50,40 +50,6 @@ final class ClogHelper
 		return count;
 	}
 
-	/**
-	 * Obtained trophy items from anywhere in the log, in the order the ids
-	 * are listed. Items the player does not own are left out entirely.
-	 */
-	static List<ClogResult.ClogItem> obtainedSpecialItems(int[] specialIds, ClogResult clogResult)
-	{
-		List<ClogResult.ClogItem> found = new ArrayList<>();
-		if (clogResult == null)
-		{
-			return found;
-		}
-		for (int specialId : specialIds)
-		{
-			for (List<ClogResult.ClogItem> items : clogResult.getObtainedItems().values())
-			{
-				ClogResult.ClogItem match = null;
-				for (ClogResult.ClogItem item : items)
-				{
-					if (item.getId() == specialId)
-					{
-						match = item;
-						break;
-					}
-				}
-				if (match != null)
-				{
-					found.add(match);
-					break;
-				}
-			}
-		}
-		return found;
-	}
-
 	// The Rare shelf's row, as killclog.com's profile card lays it: more rares wrap to the next.
 	static final int RARES_PER_ROW = 6;
 
@@ -93,13 +59,19 @@ final class ClogHelper
 	 */
 	static List<ClogResult.ClogItem> rareItems(ClogResult clog)
 	{
+		// Each item's first record in the log, taken once.
+		Map<Integer, ClogResult.ClogItem> held = new HashMap<>();
+		if (clog != null)
+		{
+			clog.allObtained().forEach(item -> held.putIfAbsent(item.getId(), item));
+		}
 		List<ClogResult.ClogItem> rares = new ArrayList<>();
-		Set<Integer> seen = new HashSet<>();
 		for (int[] ids : new int[][]{PanelData.SPECIAL_ITEM_IDS, PanelData.THIRD_AGE_ITEMS, PanelData.MEGARARE_ITEM_IDS})
 		{
-			for (ClogResult.ClogItem item : obtainedSpecialItems(ids, clog))
+			for (int id : ids)
 			{
-				if (seen.add(item.getId()))
+				ClogResult.ClogItem item = held.remove(id);
+				if (item != null)
 				{
 					rares.add(item);
 				}
