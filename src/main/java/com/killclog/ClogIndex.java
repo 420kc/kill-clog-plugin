@@ -25,8 +25,6 @@ final class ClogIndex
 	private static final int PARAM_CATEGORY_NAME = 689;
 	private static final int PARAM_CATEGORY_ITEMS = 690;
 	private static final Map<Integer, Integer> FALLBACK_ITEM_REMAPS = fallbackItemRemaps();
-	private static final ClogItemCanonicalizer FALLBACK_CANONICALIZER =
-		new ClogItemCanonicalizer(Collections.emptyMap(), FALLBACK_ITEM_REMAPS);
 
 	/** One reading, filled as it is read and published whole: never changed once published. */
 	private static final class Snapshot
@@ -79,13 +77,16 @@ final class ClogIndex
 		}
 	}
 
-	private volatile Snapshot snapshot;
+	// No reading yet: no pages, and only the known aliases fold items.
+	private static final Snapshot UNREAD = new Snapshot().done(FALLBACK_ITEM_REMAPS);
+
+	private volatile Snapshot snapshot = UNREAD;
 	// A failed read is tried again on the next login or logout; it warns once until a read succeeds.
 	private boolean warned;
 
 	boolean ensureParsed(Client client, ItemManager itemManager)
 	{
-		if (snapshot != null)
+		if (snapshot != UNREAD)
 		{
 			return true;
 		}
@@ -148,14 +149,14 @@ final class ClogIndex
 				log.warn("Failed to parse clog enums", e);
 			}
 			warned = true;
-			snapshot = null;
+			snapshot = UNREAD;
 			return false;
 		}
 	}
 
 	void clear()
 	{
-		snapshot = null;
+		snapshot = UNREAD;
 	}
 
 	/** A log laid on the game's own pages, whichever source sent it; as sent before the client has read the log. */
@@ -167,33 +168,27 @@ final class ClogIndex
 
 	boolean isParsed()
 	{
-		return snapshot != null;
+		return snapshot != UNREAD;
 	}
 
 	List<Integer> itemIdsForName(String itemKey)
 	{
-		Snapshot s = snapshot;
-		return s != null ? s.itemNameIds.get(itemKey) : null;
+		return snapshot.itemNameIds.get(itemKey);
 	}
 
 	List<String> categoryKeysForItem(int itemId)
 	{
-		Snapshot s = snapshot;
-		return s != null ? s.itemCategoryKeys.get(canonicalItemId(itemId)) : null;
+		return snapshot.itemCategoryKeys.get(canonicalItemId(itemId));
 	}
 
 	int canonicalItemId(int itemId)
 	{
-		Snapshot s = snapshot;
-		return s != null
-			? s.canonicalizer.canonicalItemId(itemId) : fallbackCanonicalItemId(itemId);
+		return snapshot.canonicalizer.canonicalItemId(itemId);
 	}
 
 	List<ClogResult.ClogItem> canonicalizeItems(List<ClogResult.ClogItem> items)
 	{
-		Snapshot s = snapshot;
-		return s != null ? s.canonicalizer.canonicalizeItems(items)
-			: FALLBACK_CANONICALIZER.canonicalizeItems(items);
+		return snapshot.canonicalizer.canonicalizeItems(items);
 	}
 
 	static int fallbackCanonicalItemId(int itemId)
@@ -201,54 +196,39 @@ final class ClogIndex
 		return canonicalItemId(itemId, FALLBACK_ITEM_REMAPS);
 	}
 
-	@Nullable
 	/** Every log item's name, from the game cache; empty until the log's catalog is parsed. Read-only. */
 	Map<Integer, String> itemNames()
 	{
-		Snapshot s = snapshot;
-		return s != null ? Collections.unmodifiableMap(s.itemNames) : Collections.emptyMap();
+		return Collections.unmodifiableMap(snapshot.itemNames);
 	}
 
 	String itemName(ClogResult result, int itemId)
 	{
 		String direct = result.getItemName(itemId);
-		if (direct != null)
-		{
-			return direct;
-		}
-		Snapshot s = snapshot;
-		if (s != null)
-		{
-			return s.itemNames.get(itemId);
-		}
-		return null;
+		return direct != null ? direct : snapshot.itemNames.get(itemId);
 	}
 
 	Set<String> categoryKeys()
 	{
-		Snapshot s = snapshot;
-		return s != null ? s.categoryItems.keySet() : Collections.emptySet();
+		return snapshot.categoryItems.keySet();
 	}
 
 	Map<String, List<Integer>> categoryItems()
 	{
-		Snapshot s = snapshot;
-		return s != null ? s.categoryItems : Collections.emptyMap();
+		return snapshot.categoryItems;
 	}
 
 	/** The game's tabs in order, each with its pages' keys in order; empty when unparsed. */
 	Map<String, List<String>> tabPages()
 	{
-		Snapshot s = snapshot;
-		return s != null ? Collections.unmodifiableMap(s.tabCategoryKeys) : Collections.emptyMap();
+		return Collections.unmodifiableMap(snapshot.tabCategoryKeys);
 	}
 
 	/** A page's name as the game shows it, or null. */
 	@Nullable
 	String pageName(String key)
 	{
-		Snapshot s = snapshot;
-		return s != null ? s.categoryNames.get(key) : null;
+		return snapshot.categoryNames.get(key);
 	}
 
 	/** Each tab's progress on {@code clog}, its totals counted on the game's own items. */
@@ -270,10 +250,6 @@ final class ClogIndex
 	{
 		Map<String, int[]> progress = new LinkedHashMap<>();
 		Snapshot s = snapshot;
-		if (s == null)
-		{
-			return progress;
-		}
 		Set<Integer> obtained = new HashSet<>();
 		for (ClogResult.ClogItem item : clog.allObtained())
 		{
@@ -309,7 +285,8 @@ final class ClogIndex
 	@Nullable
 	Object generation()
 	{
-		return snapshot;
+		Snapshot s = snapshot;
+		return s != UNREAD ? s : null;
 	}
 
 	/**
@@ -320,11 +297,7 @@ final class ClogIndex
 	CatalogCopy copyCatalog()
 	{
 		Snapshot s = snapshot;
-		if (s == null)
-		{
-			return null;
-		}
-		return new CatalogCopy(s, ClogResult.copyPages(s.categoryItems), new HashMap<>(s.itemNames));
+		return s == UNREAD ? null : new CatalogCopy(s, ClogResult.copyPages(s.categoryItems), new HashMap<>(s.itemNames));
 	}
 
 	/** Test seam with the pages' own names, for the structure the sync shares. */
@@ -360,8 +333,7 @@ final class ClogIndex
 
 	int categoryCount()
 	{
-		Snapshot s = snapshot;
-		return s != null ? s.categoryItems.size() : 0;
+		return snapshot.categoryItems.size();
 	}
 
 	private static Map<Integer, Integer> readCanonicalItemIds(Client client)
