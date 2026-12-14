@@ -397,7 +397,7 @@ public class KillClogPanel extends PluginPanel
 			this::toggleBossViewStyle);
 		panel.add(infoRow);
 
-		iconCache.loadRuntimeIcons(cells);
+		iconCache.loadRuntimeIcons();
 		return panel;
 	}
 

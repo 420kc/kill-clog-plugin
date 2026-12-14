@@ -50,7 +50,7 @@ final class PanelIconCache
 			? maxCapeTip : cape == PanelData.INFERNAL_CAPE_ITEM_ID ? infernalCapeTip : null;
 	}
 
-	void loadRuntimeIcons(Cells cells)
+	void loadRuntimeIcons()
 	{
 		// Cape and clog tier icons via ItemManager.
 		clientThread.invokeLater(() ->
@@ -114,7 +114,6 @@ final class PanelIconCache
 
 	static BufferedImage iconToImage(ImageIcon icon)
 	{
-		if (icon == null) return null;
 		BufferedImage img = new BufferedImage(
 			icon.getIconWidth(), icon.getIconHeight(), BufferedImage.TYPE_INT_ARGB);
 		Graphics2D g = img.createGraphics();
