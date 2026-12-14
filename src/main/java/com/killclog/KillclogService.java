@@ -418,17 +418,14 @@ public class KillclogService
 			// A sync leaves out the pages a player has nothing on, and that says something: they hold none of those
 			// items. Each gets its catalog total, so a lookup the sync wins shows every boss as 0 of N on a dimmed grid
 			// rather than as a player with no log.
-			if (clogService != null || clogIndex != null)
+			for (String catalogKey : pageKeys())
 			{
-				for (String catalogKey : pageKeys())
+				if (!categoryItems.containsKey(catalogKey))
 				{
-					if (!categoryItems.containsKey(catalogKey))
+					List<Integer> ids = pageItems(catalogKey);
+					if (ids != null)
 					{
-						List<Integer> ids = pageItems(catalogKey);
-						if (ids != null)
-						{
-							categoryItems.put(catalogKey, ids);
-						}
+						categoryItems.put(catalogKey, ids);
 					}
 				}
 			}
