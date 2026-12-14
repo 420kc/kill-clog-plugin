@@ -515,12 +515,36 @@ public class KillclogService
 		CaCatalog catalog = caCatalog;
 		try
 		{
-			return rows != null ? CombatAchievementResult.fromRows(rows, catalog != null ? catalog.totals() : null) : null;
+			CombatAchievementResult tiers = rows != null
+				? CombatAchievementResult.fromRows(rows, catalog != null ? catalog.totals() : null) : null;
+			return tiers != null ? tiers.withTasks(syncedTasks(root)) : null;
 		}
 		catch (RuntimeException e)
 		{
 			return null;
 		}
+	}
+
+	/** Each task done as their sync sent it (2.9.0); null when it sent none or a list that isn't whole numbers. */
+	@Nullable
+	private static int[] syncedTasks(JsonObject root)
+	{
+		JsonArray varps = Json.array(root, "combat_achievement_tasks");
+		if (varps == null || varps.size() == 0)
+		{
+			return null;
+		}
+		int[] tasks = new int[varps.size()];
+		for (int i = 0; i < tasks.length; i++)
+		{
+			JsonPrimitive varp = Json.primitive(varps.get(i));
+			if (varp == null || !varp.isNumber() || varp.getAsDouble() != varp.getAsInt())
+			{
+				return null;
+			}
+			tasks[i] = varp.getAsInt();
+		}
+		return tasks;
 	}
 
 	private static Map<String, Double> parsePbs(JsonObject root)

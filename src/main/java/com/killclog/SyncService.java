@@ -205,6 +205,11 @@ class SyncService
 		if (main && ca != null)
 		{
 			root.add("combat_achievements", ca.toRows());
+			// And each task done, as the game's completion varps hold them, for your lookups' task lists.
+			if (ca.getTaskVarps() != null)
+			{
+				root.add("combat_achievement_tasks", gson.toJsonTree(ca.getTaskVarps()));
+			}
 		}
 		return wire(gson, root);
 	}

@@ -93,6 +93,47 @@ public class CombatAchievementSyncTest
 	}
 
 	@Test
+	public void eachTaskDoneRidesTheSyncAndReadsBackOnTheirLookup()
+	{
+		int[] varps = new int[CaTasks.DONE_VARPS.length];
+		varps[0] = 1;
+		varps[3] = Integer.MIN_VALUE;
+		varps[20] = 1 << 14;
+		LocalCaCache cache = new LocalCaCache(new Gson(), new InlineScheduledExecutorService());
+		cache.open(null);
+		cache.serve(LOGIN);
+		cache.cacheResult(LOGIN.getName(), LOGIN.getAccountHash(), elite(), varps);
+		JsonObject body = sent(GameMode.MAIN, cache.thisLogin(LOGIN));
+		assertEquals(21, body.getAsJsonArray("combat_achievement_tasks").size());
+		assertFalse("a reading without them sends none", sent(GameMode.MAIN, captured(LOGIN).thisLogin(LOGIN))
+			.has("combat_achievement_tasks"));
+		assertFalse("nor does a League world's sync", sent("demonic-pacts", cache.thisLogin(LOGIN))
+			.has("combat_achievement_tasks"));
+
+		// The proof view serves them back as sent: a lookup of the player reads every task, bit 31 and all.
+		JsonObject served = new JsonObject();
+		served.add("clog", new Gson().fromJson("{\"items_by_category\":{}}", JsonObject.class));
+		served.add("combat_achievements", body.get("combat_achievements"));
+		served.add("combat_achievement_tasks", body.get("combat_achievement_tasks"));
+		CombatAchievementResult read = new KillclogService(null, new Gson(), null)
+			.parseProofView("Tester", served.toString(), "tester").getSyncedCa();
+		assertArrayEquals(varps, read.getTaskVarps());
+		assertTrue(CaTasks.done(read.getTaskVarps(), 0));
+		assertTrue("the task bit 31 of the fourth varp holds", CaTasks.done(read.getTaskVarps(), 3 * 32 + 31));
+		assertTrue(CaTasks.done(read.getTaskVarps(), 654));
+		assertFalse(CaTasks.done(read.getTaskVarps(), 1));
+
+		for (String bad : new String[]{"[1.5]", "[\"7\"]", "[{}]", "[]", "{}"})
+		{
+			served.add("combat_achievement_tasks", new Gson().fromJson(bad, JsonElement.class));
+			CombatAchievementResult garbled = new KillclogService(null, new Gson(), null)
+				.parseProofView("Tester", served.toString(), "tester").getSyncedCa();
+			assertEquals(bad + " still reads the tiers", CombatAchievementTier.ELITE, garbled.getTier());
+			assertNull(bad + " is no reading of tasks", garbled.getTaskVarps());
+		}
+	}
+
+	@Test
 	public void theSyncedTiersSurviveACombineWhicheverLogWins()
 	{
 		CombatAchievementResult tiers = CombatAchievementResult.of(elite(), null);
