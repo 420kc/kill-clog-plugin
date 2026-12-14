@@ -1095,6 +1095,41 @@ public class PvmSummaryTooltipTest
 	}
 
 	@Test
+	public void theBossesAndTasksTilesNameWhatAPressOpensInGreen()
+	{
+		PvmSummaryTooltip tip = card();
+		tip.setBossesLog(new int[]{16, 72});
+		tip.setCaTasks(new int[]{384, 655}, press -> { });
+		BufferedImage image = render(painted(tip));
+		int row = TestViews.tiles(image).get(0).y;
+		List<Point> pvm = new ArrayList<>();
+		for (Point tile : TestViews.tiles(image))
+		{
+			if (tile.y == row)
+			{
+				pvm.add(tile);
+			}
+		}
+		Point bosses = pvm.get(pvm.size() - 2);
+		Point tasks = pvm.get(pvm.size() - 1);
+		move(tip, bosses.x + 10, bosses.y + 10);
+		assertEquals("View Collection Log: Bosses", tip.getHeaderHoverLineText());
+		assertEquals(TitleTooltip.CLOG_GREEN, tip.getHeaderHoverLineColor());
+		move(tip, tasks.x + 10, tasks.y + 10);
+		assertEquals("View Combat Achievement Tasks", tip.getHeaderHoverLineText());
+		assertEquals(TitleTooltip.CLOG_GREEN, tip.getHeaderHoverLineColor());
+
+		// With no log the Bosses tile opens nothing, so the band names nothing.
+		PvmSummaryTooltip bare = card();
+		BufferedImage none = render(painted(bare));
+		Point unlogged = TestViews.tiles(none, GameTile.PAGE_WIDTH, GameTile.HEIGHT).stream()
+			.filter(tile -> tile.y == TestViews.tiles(none).get(0).y).reduce((first, second) -> second).get();
+		move(bare, unlogged.x + 10, unlogged.y + 10);
+		String named = bare.getHeaderHoverLineText();
+		assertTrue(named, named == null || named.isEmpty());
+	}
+
+	@Test
 	public void theBossesTileDrawsItsLogsLineAndASmallIconSitsInTheMiddleOfItsSlot()
 	{
 		// The logs' bar is drawn where a tile's bar sits: with a log it adds pixels there, without one it doesn't.
