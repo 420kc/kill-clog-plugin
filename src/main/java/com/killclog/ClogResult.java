@@ -156,25 +156,27 @@ public class ClogResult
 	}
 
 	/**
-	 * This log with the sources a combine found it in. A cached answer is shared by lookups that overlap, and their
-	 * requests can end differently (a timeout, a cancel), so a combine never changes it: each returns a copy of its
-	 * own.
+	 * Every combine's one rule: the winner's log on a copy, marked with every source either side came from, filled
+	 * from the loser ({@link #carryFrom}), of the account type given, with Recent from first's and second's dates. A
+	 * cached answer is shared by lookups that overlap, and their requests can end differently (a timeout, a cancel),
+	 * so a combine never changes it: each returns a copy of its own. Where a log came from is what each side was
+	 * marked with, never the place it was handed in: your own log can sit where TempleOSRS's would.
 	 */
-	private ClogResult copyWithProvenance(boolean temple, boolean runeProfile, boolean killclog,
-		AccountType fallbackType)
+	private static ClogResult combine(ClogResult winner, ClogResult loser, AccountType type, ClogResult first,
+		ClogResult second)
 	{
-		AccountType accountType = providerAccountType != null ? providerAccountType : fallbackType;
-		return copyWithProvenanceAndAccountType(temple, runeProfile, killclog, accountType);
+		ClogResult copy = new ClogResult(winner, type);
+		copy.fromTemple = either(winner, loser, ClogResult::isFromTemple);
+		copy.fromRuneProfile = either(winner, loser, ClogResult::isFromRuneProfile);
+		copy.fromKillclog = either(winner, loser, ClogResult::isFromKillclog);
+		copy.fromLocal = either(winner, loser, ClogResult::isFromLocal);
+		return copy.carryFrom(loser).withDatedHistory(first, second);
 	}
 
-	private ClogResult copyWithProvenanceAndAccountType(boolean temple, boolean runeProfile,
-		boolean killclog, AccountType accountType)
+	/** The winner's account type, or the loser's where the winner's site names none. */
+	private static AccountType typeOf(ClogResult winner, ClogResult loser)
 	{
-		ClogResult copy = new ClogResult(this, accountType);
-		copy.fromTemple = temple;
-		copy.fromRuneProfile = runeProfile;
-		copy.fromKillclog = killclog;
-		return copy;
+		return winner.providerAccountType != null || loser == null ? winner.providerAccountType : loser.providerAccountType;
 	}
 
 	/**
@@ -183,8 +185,11 @@ public class ClogResult
 	 */
 	ClogResult withSources(boolean temple, boolean runeProfile, boolean killclog)
 	{
-		return copyWithProvenanceAndAccountType(
-			temple, runeProfile, killclog, providerAccountType);
+		ClogResult copy = new ClogResult(this, providerAccountType);
+		copy.fromTemple = temple;
+		copy.fromRuneProfile = runeProfile;
+		copy.fromKillclog = killclog;
+		return copy;
 	}
 
 	/** This log with the account type its site's profile names, on a copy; itself when there is none to give. */
@@ -347,18 +352,8 @@ public class ClogResult
 	public static ClogResult pickFullerProvider(ClogResult temple, ClogResult rp)
 	{
 		ClogResult winner = chooseFuller(temple, rp);
-		if (winner == null)
-		{
-			return null;
-		}
-		// Where the log came from is what each was marked with, never the place it was handed in: your own log can sit
-		// where TempleOSRS's would.
 		ClogResult loser = winner == temple ? rp : temple;
-		return winner.copyWithProvenance(either(temple, rp, ClogResult::isFromTemple),
-			either(temple, rp, ClogResult::isFromRuneProfile), either(temple, rp, ClogResult::isFromKillclog),
-			loser != null ? loser.providerAccountType : null)
-			.withLocalSource(either(temple, rp, ClogResult::isFromLocal)).carryFrom(loser)
-			.withDatedHistory(temple, rp);
+		return winner == null ? null : combine(winner, loser, typeOf(winner, loser), temple, rp);
 	}
 
 	/**
@@ -421,43 +416,23 @@ public class ClogResult
 	 */
 	public static ClogResult pickFullest(ClogResult provider, ClogResult killclog)
 	{
-		if (provider == null && killclog == null)
-		{
-			return null;
-		}
-		if (killclog == null)
+		if (provider == null || killclog == null)
 		{
 			// Copied even though the composed caller hands us pickFullerProvider's
 			// own copy: this method must be safe on cached instances too.
-			return provider.copyWithProvenance(
-				provider.fromTemple, provider.fromRuneProfile, provider.fromKillclog, null)
-				.withDatedHistory(provider, null);
+			ClogResult only = provider != null ? provider : killclog;
+			return only == null ? null : combine(only, null, only.providerAccountType, only, null);
 		}
-		if (provider == null)
-		{
-			return killclog.copyWithProvenance(
-				killclog.fromTemple, killclog.fromRuneProfile, killclog.fromKillclog, null)
-				.withDatedHistory(killclog, null);
-		}
-		boolean templeSource = either(provider, killclog, ClogResult::isFromTemple);
-		boolean runeProfileSource = either(provider, killclog, ClogResult::isFromRuneProfile);
-		boolean killclogSource = either(provider, killclog, ClogResult::isFromKillclog);
 		// The game's counter describes the account, not the list sent: a six-item partial sync still carries the
 		// account's full count, and racing on that number would let it shrink a complete provider log.
 		if (coverageCount(killclog) >= coverageCount(provider))
 		{
-			return killclog.copyWithProvenance(
-				templeSource, runeProfileSource, killclogSource,
-				provider.providerAccountType).withLocalSource(either(provider, killclog, ClogResult::isFromLocal)).carryFrom(provider)
-				.withDatedHistory(provider, killclog);
+			return combine(killclog, provider, typeOf(killclog, provider), provider, killclog);
 		}
 		AccountType syncedType = killclog.providerAccountType;
-		AccountType accountType = syncedType != null && syncedType.isGroupIronman()
-			? syncedType : provider.providerAccountType;
-		return provider.copyWithProvenanceAndAccountType(
-			templeSource, runeProfileSource, killclogSource, accountType)
-			.withLocalSource(either(provider, killclog, ClogResult::isFromLocal)).carryFrom(killclog)
-			.withDatedHistory(provider, killclog);
+		// A Group Ironman's own sync names the group's type, which no site's log may override.
+		return combine(provider, killclog, syncedType != null && syncedType.isGroupIronman() ? syncedType
+			: provider.providerAccountType, provider, killclog);
 	}
 
 	/** A merge carries a source when either side came from it. */
