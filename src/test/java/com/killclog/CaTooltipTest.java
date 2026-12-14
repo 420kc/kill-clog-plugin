@@ -49,6 +49,25 @@ public class CaTooltipTest
 		assertEquals(4, paint(card, new ArrayList<>()));
 	}
 
+	@Test
+	public void aMonsterThatIsntABossCountsButHasNoTile()
+	{
+		// The game's Bosses list ends at Zulrah: Glough's task counts in the card's total, with no tile of its own.
+		CaTasks.Monster vorkath = new CaTasks.Monster("Vorkath", true, Collections.singletonList(
+			new CaTasks.Task(0, CombatAchievementTier.EASY, "Kill Count", "Task", "Do it.", 0)));
+		CaTasks.Monster glough = new CaTasks.Monster("Glough", false, Collections.singletonList(
+			new CaTasks.Task(1, CombatAchievementTier.EASY, "Kill Count", "Task", "Do it.", 0)));
+		CaTooltip card = new CaTooltip();
+		card.setTasks(Arrays.asList(vorkath, glough), CombatAchievementResult.of(
+			new java.util.EnumMap<>(CombatAchievementTier.class), null).withTasks(new int[CaTasks.DONE_VARPS.length], 0));
+		List<String> drawn = new ArrayList<>();
+		assertEquals("one tile's bar", 4, paint(card, drawn));
+		String text = drawn.toString();
+		assertTrue(text, text.contains("Vorkath "));
+		assertTrue(text, !text.contains("Glough"));
+		org.junit.Assert.assertArrayEquals(new int[]{0, 2}, card.counts());
+	}
+
 	/** Paints the card, recording each string with its color; returns how many bar parts it framed. */
 	private static int paint(CaTooltip card, List<String> drawn)
 	{
