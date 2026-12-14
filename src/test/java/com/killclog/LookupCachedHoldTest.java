@@ -73,7 +73,7 @@ public class LookupCachedHoldTest
 			org.mockito.Mockito.mock(KillclogService.class),
 			new KillClogConfig()
 			{
-			}, listener);
+			}, listener, new ClogIndex());
 	}
 
 	/** The 600 ms cached reveal is a local one-shot timer; wait it out in real time. */

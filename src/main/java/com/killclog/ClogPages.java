@@ -36,9 +36,8 @@ final class ClogPages
 	private final LookupSession lookupSession;
 	private final TooltipDataBuilder tooltipDataBuilder;
 	private final KillClogConfig config;
-	@Setter
-	@Nullable
-	private ClogIndex clogIndex;
+	// The game's own Collection Log, the one the plugin reads; empty until the client has read it.
+	private final ClogIndex clogIndex;
 
 	/**
 	 * A tab's press: the tab's pages replace the card it came from (the Collection Log, or the Combat Profile's
@@ -70,17 +69,13 @@ final class ClogPages
 	List<String> searchPages()
 	{
 		List<String> keys = new ArrayList<>();
-		ClogIndex index = clogIndex;
-		if (index != null)
+		for (List<String> tab : clogIndex.tabPages().values())
 		{
-			for (List<String> tab : index.tabPages().values())
+			for (String key : tab)
 			{
-				for (String key : tab)
+				if (!PAGE_BOSSES.containsKey(key))
 				{
-					if (!PAGE_BOSSES.containsKey(key))
-					{
-						keys.add(key);
-					}
+					keys.add(key);
 				}
 			}
 		}
@@ -94,12 +89,11 @@ final class ClogPages
 	Set<String> pagesWithItem(String query)
 	{
 		Set<String> keys = new HashSet<>();
-		ClogIndex index = clogIndex;
-		if (index != null && query.length() >= 3)
+		if (query.length() >= 3)
 		{
-			index.itemNames().forEach((id, name) ->
+			clogIndex.itemNames().forEach((id, name) ->
 			{
-				List<String> on = KillClogChatCommand.normalize(name).contains(query) ? index.categoryKeysForItem(id) : null;
+				List<String> on = KillClogChatCommand.normalize(name).contains(query) ? clogIndex.categoryKeysForItem(id) : null;
 				keys.addAll(on != null ? on : Collections.emptyList());
 			});
 		}
@@ -161,9 +155,7 @@ final class ClogPages
 	/** One player's side of a tab: each page's count from the popup its row opens. */
 	private ClogTabTooltip side(JComponent owner, String tab, @Nullable ClogResult clog, boolean red, String home)
 	{
-		ClogIndex index = clogIndex;
-		List<String> keys = index != null ? index.tabPages().getOrDefault(tab, Collections.emptyList())
-			: Collections.emptyList();
+		List<String> keys = clogIndex.tabPages().getOrDefault(tab, Collections.emptyList());
 		String[] names = new String[keys.size()];
 		int[] obtained = new int[keys.size()];
 		int[] total = new int[keys.size()];
@@ -178,8 +170,7 @@ final class ClogPages
 			obtained[i] = data != null ? data.obtainedCount : -1;
 			total[i] = data != null ? data.totalItems : items.size();
 		}
-		Map<String, int[]> progress = clog == null || index == null ? Collections.emptyMap()
-			: index.tabProgress(clog);
+		Map<String, int[]> progress = clog == null ? Collections.emptyMap() : clogIndex.tabProgress(clog);
 
 		ClogTabTooltip card = new ClogTabTooltip();
 		card.setComponent(owner);
@@ -248,13 +239,13 @@ final class ClogPages
 
 	String name(String key)
 	{
-		String name = clogIndex != null ? clogIndex.pageName(key) : null;
+		String name = clogIndex.pageName(key);
 		return name != null ? name : key;
 	}
 
 	private List<Integer> items(String key)
 	{
-		List<Integer> items = clogIndex != null ? clogIndex.categoryItems().get(key) : null;
+		List<Integer> items = clogIndex.categoryItems().get(key);
 		return items != null ? items : Collections.emptyList();
 	}
 
@@ -263,7 +254,7 @@ final class ClogPages
 		Set<Integer> distinct = new HashSet<>();
 		for (int item : items)
 		{
-			distinct.add(clogIndex != null ? clogIndex.canonicalItemId(item) : item);
+			distinct.add(clogIndex.canonicalItemId(item));
 		}
 		return distinct;
 	}

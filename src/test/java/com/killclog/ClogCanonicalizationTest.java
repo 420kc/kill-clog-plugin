@@ -69,8 +69,7 @@ public class ClogCanonicalizationTest
 		assertTrue(tithe.primary().obtainedIds().containsAll(
 			Arrays.asList(13646, 13642, 13640, 13644)));
 
-		TooltipDataBuilder builder = new TooltipDataBuilder(null);
-		builder.setClogIndex(index);
+		TooltipDataBuilder builder = new TooltipDataBuilder(null, index);
 		TooltipData tooltip = builder.buildTooltipData(
 			"Tithe Farm", "tithe_farm", -1, result);
 		assertEquals(7, tooltip.totalItems);

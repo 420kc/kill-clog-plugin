@@ -36,6 +36,8 @@ import static org.mockito.Mockito.when;
 /** The real panel following the world's game; no network or game client is started. */
 public class LeagueViewPanelTest
 {
+	// The panel's own Collection Log index, as the plugin hands it over.
+	private final ClogIndex index = new ClogIndex();
 	private boolean selectorOn = true;
 	private final KillClogConfig config = new KillClogConfig()
 	{
@@ -78,7 +80,7 @@ public class LeagueViewPanelTest
 		SwingUtilities.invokeAndWait(() ->
 		{
 			panel = new KillClogPanel(hiscores, clogs, runeProfile, killclog, config, mock(ConfigManager.class), sprites,
-				mock(ItemManager.class), mock(ClientThread.class), new SkillIconManager(), mock(PlayerPortraits.class));
+				mock(ItemManager.class), mock(ClientThread.class), new SkillIconManager(), mock(PlayerPortraits.class), index);
 			session = field(panel, "lookupSession", LookupSession.class);
 		});
 	}
@@ -293,7 +295,6 @@ public class LeagueViewPanelTest
 	@Test
 	public void yourTooltipsInALeagueFromAnotherWorldShowItsEmptyLog() throws Exception
 	{
-		ClogIndex index = new ClogIndex();
 		TestViews.publish(index, Map.of("zulrah", java.util.List.of(1, 2, 3)), Map.of());
 		Cells cells = field(panel, "cells", Cells.class);
 		Map<?, ?> tooltips = field(cells, "tooltipDataMap", Map.class);
@@ -303,7 +304,6 @@ public class LeagueViewPanelTest
 			new java.util.HashMap<>(), new java.util.HashMap<>(), 100, 1000L, 30, 1);
 		SwingUtilities.invokeAndWait(() ->
 		{
-			panel.setClogIndex(index);
 			panel.setLoggedInPlayer("Me", AccountType.REGULAR);
 			session.adoptState(row, null, null, "Me");
 			cells.rebuildPrimaryTooltips();
@@ -318,7 +318,6 @@ public class LeagueViewPanelTest
 	public void oneGridRebuildAsksForYourPbsOnce() throws Exception
 	{
 		// RuneLite lists every saved profile each time your PBs are asked for, so the grid asks once for all bosses.
-		ClogIndex index = new ClogIndex();
 		TestViews.publish(index, Map.of("zulrah", java.util.List.of(1, 2, 3), "vorkath", java.util.List.of(4)), Map.of());
 		Cells cells = field(panel, "cells", Cells.class);
 		Map<?, ?> bossCells = field(cells, "bossLabels", Map.class);
@@ -326,7 +325,6 @@ public class LeagueViewPanelTest
 		java.util.List<String> read = new java.util.ArrayList<>();
 		SwingUtilities.invokeAndWait(() ->
 		{
-			panel.setClogIndex(index);
 			panel.setSelfPbs(league ->
 			{
 				asks.incrementAndGet();
@@ -1099,7 +1097,6 @@ public class LeagueViewPanelTest
 	public void aRaidCellsCardShowsTheEntryCountTheLogCarries() throws Exception
 	{
 		// The panel's own boss cells build their card with the looked-up player's log.
-		ClogIndex index = new ClogIndex();
 		TestViews.publish(index, Map.of("tombs_of_amascut", java.util.List.of(1, 2, 3)), Map.of());
 		Cells cells = field(panel, "cells", Cells.class);
 		Map<?, ?> tooltips = field(cells, "tooltipDataMap", Map.class);
@@ -1113,7 +1110,6 @@ public class LeagueViewPanelTest
 		log.getPageCounts().put("Tombs of Amascut (Entry) completions", 19);
 		SwingUtilities.invokeAndWait(() ->
 		{
-			panel.setClogIndex(index);
 			panel.setLoggedInPlayer("Me", AccountType.REGULAR);
 			session.adoptState(row, log, null, "Someone");
 			cells.rebuildPrimaryTooltips();

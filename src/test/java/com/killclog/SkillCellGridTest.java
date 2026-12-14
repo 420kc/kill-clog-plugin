@@ -495,18 +495,18 @@ public class SkillCellGridTest
 	private static SkillCellGrid grid(KillClogConfig config)
 	{
 		return new SkillCellGrid(new SkillIconManager(),
-			new TooltipController(config), bareComparison(config), config, null);
+			new TooltipController(config), bareComparison(config), config, null, new ClogIndex());
 	}
 
 	private static ComparisonController bareComparison(KillClogConfig config)
 	{
 		// A panel with no badges on its header, its blue player named Blue.
 		return new ComparisonController(null, null, null, null, null,
-			config, new TooltipController(config), null, new UnsyncedClogCatalog(null),
+			config, new TooltipController(config), null, new UnsyncedClogCatalog(null, new ClogIndex()),
 			(ComparisonController.Listener) Proxy.newProxyInstance(
 				SkillCellGridTest.class.getClassLoader(), new Class<?>[]{ComparisonController.Listener.class},
 				(proxy, method, args) -> method.getName().equals("comparisonBlueName") ? "Blue"
-					: method.getReturnType() == JLabel.class ? new JLabel() : null));
+					: method.getReturnType() == JLabel.class ? new JLabel() : null), new ClogIndex());
 	}
 
 	private static void paint(TitleTooltip tooltip)

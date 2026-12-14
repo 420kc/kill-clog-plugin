@@ -83,13 +83,13 @@ public class LookupSession
 
 	public LookupSession(HiscoreService hiscoreService, ClogService clogService,
 		RuneProfileService runeProfileService, KillclogService killclogService,
-		KillClogConfig config, Listener listener)
+		KillClogConfig config, Listener listener, ClogIndex clogIndex)
 	{
 		this.hiscoreService = hiscoreService;
 		this.clogService = clogService;
 		this.config = config;
 		this.listener = listener;
-		this.fanout = new LookupFanout(hiscoreService, clogService, runeProfileService, killclogService);
+		this.fanout = new LookupFanout(hiscoreService, clogService, runeProfileService, killclogService, clogIndex);
 	}
 
 	/** Which game the next lookups read: a League, or null for the main game. */
@@ -102,12 +102,6 @@ public class LookupSession
 	boolean onKillclog(String player)
 	{
 		return fanout.onKillclog(player);
-	}
-
-	/** The game's own pages, which every log these lookups show is laid on. */
-	void setClogIndex(@Nullable ClogIndex clogIndex)
-	{
-		fanout.setClogIndex(clogIndex);
 	}
 
 	@Nullable

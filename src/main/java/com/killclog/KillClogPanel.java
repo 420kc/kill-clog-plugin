@@ -167,7 +167,7 @@ public class KillClogPanel extends PluginPanel
 		KillClogConfig config, ConfigManager configManager,
 		SpriteManager spriteManager,
 		ItemManager itemManager, ClientThread clientThread,
-		SkillIconManager skillIconManager, PlayerPortraits portraits)
+		SkillIconManager skillIconManager, PlayerPortraits portraits, ClogIndex clogIndex)
 	{
 		super(true); // wrap in JScrollPane
 		this.clogService = clogService;
@@ -178,7 +178,7 @@ public class KillClogPanel extends PluginPanel
 		this.spriteManager = spriteManager;
 		this.itemManager = itemManager;
 		this.clientThread = clientThread;
-		this.tooltipDataBuilder = new TooltipDataBuilder(itemManager);
+		this.tooltipDataBuilder = new TooltipDataBuilder(itemManager, clogIndex);
 		this.iconCache = new PanelIconCache(itemManager, clientThread, spriteManager);
 		this.accountTypes = new PanelAccountTypes(runeProfileService);
 		this.tooltipController = new TooltipController(config);
@@ -186,23 +186,23 @@ public class KillClogPanel extends PluginPanel
 		tooltipController.setCardCopied(statusRow::flashCardCopy);
 		// The player's own summary asks again at once: the character just published shows, a deleted one goes.
 		statusRow.setOnCharacterChanged(() -> portraits.published(localRsn));
-		this.unsyncedCatalog = new UnsyncedClogCatalog(clogService);
+		this.unsyncedCatalog = new UnsyncedClogCatalog(clogService, clogIndex);
 		this.lookupSession = new LookupSession(hiscoreService, clogService, runeProfileService,
-			killclogService, config, this);
+			killclogService, config, this, clogIndex);
 		this.comparison = new ComparisonController(hiscoreService, clogService, runeProfileService,
-			killclogService, lookupSession, config, tooltipController, tooltipDataBuilder, unsyncedCatalog, this);
+			killclogService, lookupSession, config, tooltipController, tooltipDataBuilder, unsyncedCatalog, this, clogIndex);
 		this.rankSelector = new RankSelector(hiscoreService::lookupRanks, hiscoreService::notOnBoard, this::refreshRankDisplay);
 		this.lookupSession.setRankView(rankSelector::view);
 		this.comparison.setVirtualTotalLevel(
 			() -> SkillCellGrid.virtualTotalLevelEnabled(configManager));
 		this.skillCellGrid = new SkillCellGrid(skillIconManager, tooltipController, comparison,
-			config, itemManager);
+			config, itemManager, clogIndex);
 		this.cells = new Cells(spriteManager, itemManager, tooltipController, comparison, tooltipDataBuilder, lookupSession, unsyncedCatalog, killclogService, league -> selfPbs.apply(league), config,
-			rankSelector, () -> localRsn);
-		this.clogPages = new ClogPages(tooltipController, cells, comparison, lookupSession, tooltipDataBuilder, config);
+			rankSelector, () -> localRsn, clogIndex);
+		this.clogPages = new ClogPages(tooltipController, cells, comparison, lookupSession, tooltipDataBuilder, config, clogIndex);
 		this.summaryCards = new SummaryCards(lookupSession, comparison, cells, tooltipController, itemManager,
 			config::cardLinks, clogPages, clogService, runeProfileService, portraits, iconCache, unsyncedCatalog,
-			() -> localRsn, this::comparisonBlueName);
+			() -> localRsn, this::comparisonBlueName, clogIndex);
 		this.itemNameResolver = new TooltipItemNameResolver(clientThread, itemManager,
 			this::onTooltipItemNamesResolved);
 		this.unsyncedCatalog.setResolver(itemNameResolver::resolve);
@@ -1057,18 +1057,6 @@ public class KillClogPanel extends PluginPanel
 		cards.setTasks(caTasks);
 		summaryCards.setCaCards(cards);
 		cells.setCaCards(cards);
-	}
-
-	public void setClogIndex(ClogIndex clogIndex)
-	{
-		summaryCards.setClogIndex(clogIndex);
-		cells.setClogIndex(clogIndex);
-		unsyncedCatalog.setClogIndex(clogIndex);
-		clogPages.setClogIndex(clogIndex);
-		comparison.setClogIndex(clogIndex);
-		lookupSession.setClogIndex(clogIndex);
-		skillCellGrid.setClogIndex(clogIndex);
-		tooltipDataBuilder.setClogIndex(clogIndex);
 	}
 
 	public void onConfigChanged(String key)

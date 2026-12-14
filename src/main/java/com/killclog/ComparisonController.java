@@ -166,7 +166,7 @@ public class ComparisonController
 		RuneProfileService runeProfileService, KillclogService killclogService,
 		LookupSession lookupSession,
 		KillClogConfig config, TooltipController tooltipController,
-		TooltipDataBuilder tooltipDataBuilder, UnsyncedClogCatalog unsyncedCatalog, Listener listener)
+		TooltipDataBuilder tooltipDataBuilder, UnsyncedClogCatalog unsyncedCatalog, Listener listener, ClogIndex clogIndex)
 	{
 		this.accountTypes = new PanelAccountTypes(runeProfileService);
 		this.lookupSession = lookupSession;
@@ -175,7 +175,7 @@ public class ComparisonController
 		this.tooltipDataBuilder = tooltipDataBuilder;
 		this.unsyncedCatalog = unsyncedCatalog;
 		this.listener = listener;
-		this.fanout = new LookupFanout(hiscoreService, clogService, runeProfileService, killclogService);
+		this.fanout = new LookupFanout(hiscoreService, clogService, runeProfileService, killclogService, clogIndex);
 	}
 
 	/** The comparison reads the same game as the main lookup. */
@@ -192,11 +192,6 @@ public class ComparisonController
 	public void setCells(@Nullable Cells cells)
 	{
 		this.cells = cells;
-	}
-
-	public void setClogIndex(@Nullable ClogIndex clogIndex)
-	{
-		fanout.setClogIndex(clogIndex);
 	}
 
 	// Lifecycle

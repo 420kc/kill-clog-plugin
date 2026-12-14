@@ -187,7 +187,7 @@ public class LookupHoldTest
 			org.mockito.Mockito.mock(KillclogService.class),
 			new KillClogConfig()
 			{
-			}, listener);
+			}, listener, new ClogIndex());
 		edt(() -> session.start("Red", "Blue", AccountType.REGULAR));
 		hiscore.complete(hiscore(7));
 		edt(() ->

@@ -39,6 +39,8 @@ import static org.mockito.Mockito.when;
 /** Exercise the real panel's pre-lookup reset; no network or game client is started. */
 public class PanelCellResetCharacterizationTest
 {
+	// The panel's own Collection Log index, as the plugin hands it over.
+	private final ClogIndex index = new ClogIndex();
 	private static final String DASH = ClogHelper.pad("--");
 
 	private final KillClogConfig config = new KillClogConfig()
@@ -68,7 +70,7 @@ public class PanelCellResetCharacterizationTest
 			panel = new KillClogPanel(mock(HiscoreService.class), catalog,
 				mock(RuneProfileService.class), mock(KillclogService.class),
 				config, mock(ConfigManager.class), sprites,
-				mock(ItemManager.class), mock(ClientThread.class), new SkillIconManager(), mock(PlayerPortraits.class));
+				mock(ItemManager.class), mock(ClientThread.class), new SkillIconManager(), mock(PlayerPortraits.class), index);
 			cells = field("cells", Cells.class);
 			highlighter = field("highlighter", ProgressHighlighter.class);
 			searchRow = field("searchRowController", SearchRowController.class);
@@ -257,7 +259,7 @@ public class PanelCellResetCharacterizationTest
 		cells.renderHiscore(hiscore);
 		cells.renderClog(clog);
 		cells.getTooltipDataMap().put(HiscoreSkill.ZULRAH,
-			new TooltipDataBuilder(null).buildClueRareData("3rd Age", PanelData.CLOG_THIRD_AGE, clog));
+			new TooltipDataBuilder(null, new ClogIndex()).buildClueRareData("3rd Age", PanelData.CLOG_THIRD_AGE, clog));
 		highlighter.colorEmptyCells();
 		searchRow.setCompareVisible(true);
 		panel.playerName().setText("Seeded");

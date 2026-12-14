@@ -247,7 +247,7 @@ public class LiveKillCountTest
 			new KillClogConfig()
 			{
 			}, (LookupSession.Listener) Proxy.newProxyInstance(getClass().getClassLoader(),
-				new Class<?>[]{LookupSession.Listener.class}, (proxy, method, args) -> null));
+				new Class<?>[]{LookupSession.Listener.class}, (proxy, method, args) -> null), new ClogIndex());
 		assertFalse("nothing shown", session.liveKill("Tester", "Tester", "Vorkath", 501));
 		session.adoptState(row(Map.of("Vorkath", 500)), null, null, "Tester");
 		assertFalse("someone else's client", session.liveKill("Tester", "Other", "Vorkath", 501));

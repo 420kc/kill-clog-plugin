@@ -39,14 +39,15 @@ final class SkillCellGrid
 	private ClogResult comparedClog;
 	@Nullable
 	private ClogResult catalog;
-	@Nullable
-	private ClogIndex clogIndex;
+	// The game's own Collection Log, the one the plugin reads; empty until the client has read it.
+	private final ClogIndex clogIndex;
 	private boolean virtualLevels;
 
 	SkillCellGrid(SkillIconManager skillIconManager,
 		TooltipController tooltipController, ComparisonController comparison,
-		KillClogConfig config, @Nullable ItemManager itemManager)
+		KillClogConfig config, @Nullable ItemManager itemManager, ClogIndex clogIndex)
 	{
+		this.clogIndex = clogIndex;
 		this.comparison = comparison;
 		this.tooltipController = tooltipController;
 		this.config = config;
@@ -151,11 +152,6 @@ final class SkillCellGrid
 			label.setForeground(ColorScheme.LIGHT_GRAY_COLOR);
 			label.setHorizontalAlignment(JLabel.LEADING);
 		}
-	}
-
-	void setClogIndex(@Nullable ClogIndex clogIndex)
-	{
-		this.clogIndex = clogIndex;
 	}
 
 	private JToolTip buildTooltip(JLabel owner, Skill skill)

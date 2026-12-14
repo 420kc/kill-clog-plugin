@@ -225,7 +225,6 @@ public class KillClogPlugin extends Plugin
 			running = true;
 		}
 		panel.setNameAutocompleter(nameAutocompleter);
-		panel.setClogIndex(clogIndex);
 		panel.setCaTasks(caTasks);
 		playerClans = new PlayerClans(client, chatIconManager, runeProfileService, world::mainSettled, config::shareClan);
 		panel.setClans(playerClans);

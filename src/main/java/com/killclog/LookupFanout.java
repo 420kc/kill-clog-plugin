@@ -27,6 +27,8 @@ final class LookupFanout
 	private final ClogService clogService;
 	private final RuneProfileService runeProfileService;
 	private final KillclogService killclogService;
+	// The game's own pages once the client has read the log: every log a lookup shows is laid on them.
+	private final ClogIndex clogIndex;
 
 	/** Monotonic counter. Each {@link #begin} increments; callbacks compare their stamp against it. */
 	private volatile int version = 0;
@@ -40,9 +42,6 @@ final class LookupFanout
 	@Getter(AccessLevel.PACKAGE)
 	@Nullable private volatile String league;
 	@Nullable private LocalClogCache leagueLog;
-	// The game's own pages once the client has read the log: every log a lookup shows is laid on them.
-	@Setter(AccessLevel.PACKAGE)
-	@Nullable private volatile ClogIndex clogIndex;
 
 	void readLeague(@Nullable String league, @Nullable LocalClogCache leagueLog)
 	{
@@ -108,8 +107,7 @@ final class LookupFanout
 	@Nullable
 	private ClogResult onGamePages(@Nullable ClogResult clog)
 	{
-		ClogIndex index = clogIndex;
-		return index != null ? index.laid(clog) : clog;
+		return clogIndex.laid(clog);
 	}
 
 	/** Open a new fetch generation and return its version stamp. */

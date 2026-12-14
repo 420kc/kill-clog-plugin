@@ -240,7 +240,7 @@ public class LookupOutageTest
 		ClogService temple = mock(ClogService.class);
 		RuneProfileService runeProfile = mock(RuneProfileService.class);
 		KillclogService killclog = mock(KillclogService.class);
-		LookupFanout fanout = new LookupFanout(null, temple, runeProfile, killclog);
+		LookupFanout fanout = new LookupFanout(null, temple, runeProfile, killclog, new ClogIndex());
 		assertFalse(fanout.logUnanswered("Marni"));
 		assertFalse(fanout.logUnanswered(null));
 		when(runeProfile.clogUnanswered("Marni")).thenReturn(true);
@@ -258,7 +258,7 @@ public class LookupOutageTest
 		assertTrue(fanout.logUnanswered("Marni"));
 		// The card asks through its lookup: every source there too.
 		LookupSession session = new LookupSession(mock(HiscoreService.class), temple, runeProfile, killclog,
-			mock(KillClogConfig.class), mock(LookupSession.Listener.class));
+			mock(KillClogConfig.class), mock(LookupSession.Listener.class), new ClogIndex());
 		assertFalse(session.logUnanswered("Zezima"));
 		when(runeProfile.clogUnanswered("Zezima")).thenReturn(true);
 		assertTrue(session.logUnanswered("Zezima"));
@@ -479,7 +479,7 @@ public class LookupOutageTest
 			ClogService temple = new ClogService(client, new Gson(), cache);
 			LookupSession.Listener card = mock(LookupSession.Listener.class);
 			LookupSession session = new LookupSession(heldHiscores(), temple, runeProfile(CompletableFuture.completedFuture(null)),
-				noSync(), mock(KillClogConfig.class), card);
+				noSync(), mock(KillClogConfig.class), card, new ClogIndex());
 			assertTrue("kept as the lookup begins", cache.hasDataFor("Foo"));
 			LookupTestFixture.edt(() -> session.start("Foo", "Blue", AccountType.REGULAR));
 			Thread.sleep(1500);
@@ -512,7 +512,7 @@ public class LookupOutageTest
 		assertNotNull(get(answered.lookup("Foo")));
 		LookupSession.Listener card = mock(LookupSession.Listener.class);
 		LookupSession session = new LookupSession(heldHiscores(), answered, runeProfile(new CompletableFuture<>()), noSync(),
-			mock(KillClogConfig.class), card);
+			mock(KillClogConfig.class), card, new ClogIndex());
 		LookupTestFixture.edt(() -> session.start("Foo", "Blue", AccountType.REGULAR));
 		Thread.sleep(1200);
 		LookupTestFixture.edt(() -> verify(card).onCachedResult(eq("Foo"), notNull(), notNull(), isNull()));
@@ -532,7 +532,7 @@ public class LookupOutageTest
 		delay[0] = 1800;
 		LookupSession.Listener yourCard = mock(LookupSession.Listener.class);
 		LookupSession yourSession = new LookupSession(heldHiscores(), yours, runeProfile(new CompletableFuture<>()),
-			noSync(), mock(KillClogConfig.class), yourCard);
+			noSync(), mock(KillClogConfig.class), yourCard, new ClogIndex());
 		LookupTestFixture.edt(() -> yourSession.start("Main", "Main", AccountType.REGULAR));
 		Thread.sleep(1200);
 		LookupTestFixture.edt(() -> verify(yourCard).onCachedResult(eq("Main"), notNull(), notNull(), any()));
@@ -546,7 +546,7 @@ public class LookupOutageTest
 		assertTrue(StoreLogin.activate(alts, "Main", 79L));
 		LookupSession.Listener altCard = mock(LookupSession.Listener.class);
 		LookupSession altSession = new LookupSession(heldHiscores(), new ClogService(client, new Gson(), alts),
-			runeProfile(new CompletableFuture<>()), noSync(), mock(KillClogConfig.class), altCard);
+			runeProfile(new CompletableFuture<>()), noSync(), mock(KillClogConfig.class), altCard, new ClogIndex());
 		LookupTestFixture.edt(() -> altSession.start("Alt", "Main", AccountType.REGULAR));
 		Thread.sleep(1200);
 		LookupTestFixture.edt(() -> verify(altCard).onCachedResult(eq("Alt"), notNull(), notNull(), isNull()));
@@ -568,7 +568,7 @@ public class LookupOutageTest
 		});
 		LookupSession.Listener ownCopyCard = mock(LookupSession.Listener.class);
 		LookupSession ownCopy = new LookupSession(heldHiscores(), new ClogService(noLog, new Gson(), unbound),
-			runeProfile(CompletableFuture.completedFuture(null)), noSync(), mock(KillClogConfig.class), ownCopyCard);
+			runeProfile(CompletableFuture.completedFuture(null)), noSync(), mock(KillClogConfig.class), ownCopyCard, new ClogIndex());
 		LookupTestFixture.edt(() -> ownCopy.start("Foo", "Foo", AccountType.REGULAR));
 		Thread.sleep(1500);
 		LookupTestFixture.edt(() ->

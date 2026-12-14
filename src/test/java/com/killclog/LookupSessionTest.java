@@ -29,7 +29,7 @@ public class LookupSessionTest
 				org.mockito.Mockito.mock(RuneProfileService.class), org.mockito.Mockito.mock(KillclogService.class),
 				new KillClogConfig()
 				{
-				}, listener);
+				}, listener, new ClogIndex());
 			SwingUtilities.invokeAndWait(() -> session.start(typed, "My\u00A0Name", AccountType.REGULAR));
 			org.mockito.Mockito.verify(listener).onLookupStart(org.mockito.ArgumentMatchers.eq(typed),
 				org.mockito.ArgumentMatchers.eq(true), org.mockito.ArgumentMatchers.anyBoolean());
@@ -47,7 +47,7 @@ public class LookupSessionTest
 		LookupSession session = new LookupSession(hiscores, org.mockito.Mockito.mock(ClogService.class),
 			org.mockito.Mockito.mock(RuneProfileService.class), killclog, new KillClogConfig()
 			{
-			}, org.mockito.Mockito.mock(LookupSession.Listener.class));
+			}, org.mockito.Mockito.mock(LookupSession.Listener.class), new ClogIndex());
 		session.readLeague("demonic-pacts", null);
 		SwingUtilities.invokeAndWait(() -> session.start("Friend", "Me", AccountType.REGULAR));
 		org.mockito.Mockito.verify(hiscores).lookupLeague("Friend");
@@ -76,7 +76,7 @@ public class LookupSessionTest
 		LookupSession session = new LookupSession(hiscores, clogs, org.mockito.Mockito.mock(RuneProfileService.class),
 			killclog, new KillClogConfig()
 			{
-			}, listener);
+			}, listener, new ClogIndex());
 		SwingUtilities.invokeAndWait(() -> session.start("Me", "Me", AccountType.REGULAR));
 		Thread.sleep(900);
 		org.mockito.ArgumentCaptor<ClogResult> shown = org.mockito.ArgumentCaptor.forClass(ClogResult.class);
@@ -106,7 +106,7 @@ public class LookupSessionTest
 		LookupSession session = new LookupSession(hiscores, clogs, org.mockito.Mockito.mock(RuneProfileService.class),
 			org.mockito.Mockito.mock(KillclogService.class), new KillClogConfig()
 			{
-			}, listener);
+			}, listener, new ClogIndex());
 		session.readLeague("demonic-pacts", own);
 		SwingUtilities.invokeAndWait(() ->
 		{
@@ -147,7 +147,7 @@ public class LookupSessionTest
 			LookupSession session = new LookupSession(hiscores, clogs, runeProfile,
 				org.mockito.Mockito.mock(KillclogService.class), new KillClogConfig()
 				{
-				}, listener);
+				}, listener, new ClogIndex());
 			if (inLeague)
 			{
 				session.readLeague("demonic-pacts", leagueLog);
@@ -445,7 +445,7 @@ public class LookupSessionTest
 		{
 		};
 		LookupSession session = new LookupSession(hiscores, clogs, runeProfile, org.mockito.Mockito.mock(KillclogService.class),
-			config, listener);
+			config, listener, new ClogIndex());
 		holder[0] = session;
 		ClogResult partial = new ClogResult("Missing", Collections.emptyMap(),
 			Collections.emptyMap(), Collections.emptyMap(), "2026-09-10", null);
@@ -483,7 +483,7 @@ public class LookupSessionTest
 			org.mockito.Mockito.mock(ClogService.class), org.mockito.Mockito.mock(RuneProfileService.class), null,
 			new KillClogConfig()
 			{
-			}, org.mockito.Mockito.mock(LookupSession.Listener.class));
+			}, org.mockito.Mockito.mock(LookupSession.Listener.class), new ClogIndex());
 		ClogResult log = new ClogResult("Friend", java.util.Collections.emptyMap(), java.util.Collections.emptyMap(),
 			java.util.Collections.emptyMap(), "2026-10-20T12:00:00Z", null);
 		session.adoptState(null, log, null, "Friend");

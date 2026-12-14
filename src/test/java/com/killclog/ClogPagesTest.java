@@ -34,16 +34,15 @@ public class ClogPagesTest
 	@Test
 	public void anItemsNameFindsEveryPageThatHoldsIt()
 	{
+		ClogIndex index = mock(ClogIndex.class);
 		ClogPages pages = new ClogPages(mock(TooltipController.class), mock(Cells.class), mock(ComparisonController.class),
 			mock(LookupSession.class), mock(TooltipDataBuilder.class), new KillClogConfig()
 			{
-			});
-		ClogIndex index = mock(ClogIndex.class);
+			}, index);
 		when(index.itemNames()).thenReturn(java.util.Map.of(20997, "Twisted bow", 11920, "Dragon pickaxe", 22981, "Ferocious gloves"));
 		when(index.categoryKeysForItem(20997)).thenReturn(java.util.List.of("chambers_of_xeric"));
 		when(index.categoryKeysForItem(11920)).thenReturn(java.util.List.of("king_black_dragon", "kalphite_queen"));
 		when(index.categoryKeysForItem(22981)).thenReturn(java.util.List.of("alchemical_hydra"));
-		pages.setClogIndex(index);
 
 		assertEquals(Set.of("chambers_of_xeric"), pages.pagesWithItem("twisted bow"));
 		assertEquals(Set.of("king_black_dragon", "kalphite_queen"), pages.pagesWithItem("pickaxe"));
@@ -87,15 +86,14 @@ public class ClogPagesTest
 		Cells cells = mock(Cells.class);
 		TooltipData preview = TooltipData.builder().name("Castle Wars").totalItems(3).build();
 		when(cells.pageData(eq("Castle Wars"), eq(java.util.Arrays.asList(1, 2, 3)), isNull())).thenReturn(preview);
+		ClogIndex index = new ClogIndex();
 		ClogPages pages = new ClogPages(mock(TooltipController.class), cells, mock(ComparisonController.class),
 			mock(LookupSession.class), mock(TooltipDataBuilder.class), new KillClogConfig()
 			{
-			});
-		ClogIndex index = new ClogIndex();
+			}, index);
 		TestViews.publish(index, java.util.Map.of("castle_wars", java.util.Arrays.asList(1, 2, 3)),
 			java.util.Collections.emptyMap(), java.util.Map.of("Minigames", java.util.List.of("castle_wars")),
 			java.util.Collections.emptyMap(), java.util.Map.of("castle_wars", "Castle Wars"));
-		pages.setClogIndex(index);
 		javax.swing.JLabel owner = new javax.swing.JLabel();
 		new javax.swing.JPanel().add(owner);
 
@@ -114,15 +112,14 @@ public class ClogPagesTest
 		Cells cells = mock(Cells.class);
 		when(cells.awaitsOwnSetup()).thenReturn(true);
 		when(cells.pageData(any(), any(), isNull())).thenReturn(TooltipData.builder().name("Castle Wars").totalItems(3).build());
+		ClogIndex index = new ClogIndex();
 		ClogPages pages = new ClogPages(mock(TooltipController.class), cells, mock(ComparisonController.class),
 			mock(LookupSession.class), mock(TooltipDataBuilder.class), new KillClogConfig()
 			{
-			});
-		ClogIndex index = new ClogIndex();
+			}, index);
 		TestViews.publish(index, java.util.Map.of("castle_wars", java.util.Arrays.asList(1, 2, 3)),
 			java.util.Collections.emptyMap(), java.util.Map.of("Minigames", java.util.List.of("castle_wars")),
 			java.util.Collections.emptyMap(), java.util.Map.of("castle_wars", "Castle Wars"));
-		pages.setClogIndex(index);
 		javax.swing.JLabel owner = new javax.swing.JLabel();
 		new javax.swing.JPanel().add(owner);
 
@@ -137,17 +134,16 @@ public class ClogPagesTest
 		TooltipController controller = mock(TooltipController.class);
 		Cells cells = mock(Cells.class);
 		when(cells.buildPageTooltip(any(), any(), any(), any())).thenAnswer(i -> new ClogTabTooltip());
+		ClogIndex index = new ClogIndex();
 		ClogPages pages = new ClogPages(controller, cells, mock(ComparisonController.class), mock(LookupSession.class),
 			mock(TooltipDataBuilder.class), new KillClogConfig()
 			{
-			});
-		ClogIndex index = new ClogIndex();
+			}, index);
 		java.util.Map<String, java.util.List<Integer>> categories = new java.util.LinkedHashMap<>();
 		categories.put("zulrah", java.util.Arrays.asList(1, 2, 3));
 		java.util.Map<String, java.util.List<String>> tabs = new java.util.LinkedHashMap<>();
 		tabs.put("Bosses", java.util.Collections.singletonList("zulrah"));
 		TestViews.publish(index, categories, java.util.Collections.emptyMap(), tabs, java.util.Collections.emptyMap());
-		pages.setClogIndex(index);
 		javax.swing.JLabel combat = new javax.swing.JLabel()
 		{
 			@Override

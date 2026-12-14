@@ -45,6 +45,8 @@ import static org.mockito.Mockito.when;
 /** The real panel's summary cells hand their modals the right player's data. */
 public class TraySummaryWiringTest
 {
+	// The panel's own Collection Log index, as the plugin hands it over.
+	private final ClogIndex index = new ClogIndex();
 	private SkillDisplay skillDisplay = SkillDisplay.FIXED;
 	private TooltipMode mode = TooltipMode.CLICK;
 	private int previewsDismissed;
@@ -96,7 +98,7 @@ public class TraySummaryWiringTest
 			panel = new KillClogPanel(mock(HiscoreService.class), catalog,
 				mock(RuneProfileService.class), mock(KillclogService.class),
 				config, mock(ConfigManager.class), sprites,
-				items, clientThread, new SkillIconManager(), mock(PlayerPortraits.class));
+				items, clientThread, new SkillIconManager(), mock(PlayerPortraits.class), index);
 			cells = field(panel, "cells", Cells.class);
 			clues = cells.getActivityLabels().get(HiscoreSkill.CLUE_SCROLL_ALL);
 			// Nothing here is on a screen, so the pin is recorded instead of shown.
@@ -174,7 +176,6 @@ public class TraySummaryWiringTest
 	@Test
 	public void theClueSummarysHeaderReadsThePanelsCluesTabTheCluesDoneAndTheRankBesideThem() throws Exception
 	{
-		ClogIndex index = new ClogIndex();
 		List<Integer> page = new ArrayList<>();
 		for (int id : PanelData.THIRD_AGE_ITEMS)
 		{
@@ -199,7 +200,6 @@ public class TraySummaryWiringTest
 			activities, ranks, Collections.emptyMap(), 0, 0L, 0, 100);
 		edt(() ->
 		{
-			panel.setClogIndex(index);
 			ClogResult clog = clog("Seeded", 1, true);
 			field(panel, "lookupSession", LookupSession.class).adoptState(ranked, clog, null, "Seeded");
 			cells.renderHiscore(ranked);

@@ -31,7 +31,7 @@ public class SummaryCardsTest
 	{
 		return new SummaryCards(session, comparison, cells, tooltips, mock(ItemManager.class),
 			() -> CardLinks.ON, pages, mock(ClogService.class), mock(RuneProfileService.class), mock(PlayerPortraits.class),
-			mock(PanelIconCache.class), mock(UnsyncedClogCatalog.class), () -> null, () -> "--");
+			mock(PanelIconCache.class), mock(UnsyncedClogCatalog.class), () -> null, () -> "--", new ClogIndex());
 	}
 
 	@Test
@@ -56,7 +56,7 @@ public class SummaryCardsTest
 			SummaryCards built = new SummaryCards(mock(LookupSession.class), comparison, mock(Cells.class), tooltips,
 				mock(ItemManager.class), () -> links, mock(ClogPages.class), mock(ClogService.class),
 				mock(RuneProfileService.class), mock(PlayerPortraits.class), mock(PanelIconCache.class),
-				mock(UnsyncedClogCatalog.class), () -> null, () -> "--");
+				mock(UnsyncedClogCatalog.class), () -> null, () -> "--", new ClogIndex());
 			SkillsTooltip tip = (SkillsTooltip) built.buildSkills(owner);
 			assertSame(links, TestViews.field(tip, "links"));
 			CardBody.ClickRows hours = tip.tiles;

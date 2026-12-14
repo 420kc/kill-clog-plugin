@@ -36,6 +36,8 @@ import static org.mockito.Mockito.when;
 /** Exercise the real panel through its extracted status row; no network or game client is started. */
 public class PanelStatusRowCharacterizationTest
 {
+	// The panel's own Collection Log index, as the plugin hands it over.
+	private final ClogIndex index = new ClogIndex();
 	private KillClogPanel panel;
 	private PanelStatusRow statusRow;
 	private JLabel status;
@@ -74,7 +76,7 @@ public class PanelStatusRowCharacterizationTest
 			panel = new KillClogPanel(mock(HiscoreService.class), catalog,
 				mock(RuneProfileService.class), mock(KillclogService.class),
 				config, mock(ConfigManager.class), sprites,
-				mock(ItemManager.class), mock(ClientThread.class), new SkillIconManager(), mock(PlayerPortraits.class));
+				mock(ItemManager.class), mock(ClientThread.class), new SkillIconManager(), mock(PlayerPortraits.class), index);
 			statusRow = field(panel, "statusRow", PanelStatusRow.class);
 			status = field("searchStatus", JLabel.class);
 			sync = field("syncArrow", JLabel.class);

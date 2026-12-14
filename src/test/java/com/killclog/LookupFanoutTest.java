@@ -18,7 +18,7 @@ public class LookupFanoutTest
 	@Test
 	public void testGenerationStateMachine()
 	{
-		LookupFanout fanout = new LookupFanout(null, null, null, null);
+		LookupFanout fanout = new LookupFanout(null, null, null, null, new ClogIndex());
 		assertFalse(fanout.isInFlight());
 
 		int first = fanout.begin();
@@ -61,7 +61,7 @@ public class LookupFanoutTest
 		when(hiscores.lookupLeague("Friend")).thenReturn(CompletableFuture.completedFuture(row));
 		when(killclog.lookupClog("Friend", "demonic-pacts")).thenReturn(CompletableFuture.completedFuture(theirs));
 		when(clogs.lookupLocal(own, "Me")).thenReturn(CompletableFuture.completedFuture(mine));
-		LookupFanout fanout = new LookupFanout(hiscores, clogs, runeProfile, killclog);
+		LookupFanout fanout = new LookupFanout(hiscores, clogs, runeProfile, killclog, new ClogIndex());
 		fanout.readLeague("demonic-pacts", own);
 		int stamp = fanout.begin();
 		List<Object> shown = new ArrayList<>();
@@ -96,7 +96,7 @@ public class LookupFanoutTest
 		{
 			KillclogService killclog = mock(KillclogService.class);
 			when(killclog.lookupClog("Friend", "demonic-pacts")).thenReturn(new CompletableFuture<>());
-			LookupFanout fanout = new LookupFanout(null, null, null, killclog);
+			LookupFanout fanout = new LookupFanout(null, null, null, killclog, new ClogIndex());
 			fanout.readLeague("demonic-pacts", null);
 			CompletableFuture<ClogResult> shown = new CompletableFuture<>();
 			fanout.fetchClog("Friend", false, fanout.begin(), shown::complete, () -> shown.complete(null));
@@ -124,7 +124,7 @@ public class LookupFanoutTest
 		when(killclog.cachedClog("Me")).thenReturn(sync);
 		when(main.isFromLocal()).thenReturn(true);
 		when(main.withKillsFrom(sync)).thenReturn(lent);
-		LookupFanout fanout = new LookupFanout(null, clogs, null, killclog);
+		LookupFanout fanout = new LookupFanout(null, clogs, null, killclog, new ClogIndex());
 		assertSame("with the kills your sync last lent it, asking nothing", lent, fanout.ownLog("Me"));
 		verify(killclog, never()).lookupClog(any());
 		fanout.readLeague("demonic-pacts", own);
@@ -153,7 +153,9 @@ public class LookupFanoutTest
 		when(clogs.lookup("Me")).thenReturn(CompletableFuture.completedFuture(own));
 		when(clogs.getCachedResult("Me")).thenReturn(own);
 		when(killclog.cachedClog("Me")).thenAnswer(asked -> held.get());
-		LookupFanout fanout = new LookupFanout(null, clogs, runeProfile, killclog);
+		ClogIndex pages = mock(ClogIndex.class);
+		when(pages.laid(any())).thenAnswer(laid -> laid.getArgument(0));
+		LookupFanout fanout = new LookupFanout(null, clogs, runeProfile, killclog, pages);
 		List<Integer> drawn = new ArrayList<>();
 		java.util.function.Consumer<ClogResult> draw = log -> drawn.add(log.allObtained().get(0).getObtainedAtKc());
 		long kept = ClogProviderFanout.providerTimeoutSeconds;
@@ -167,9 +169,6 @@ public class LookupFanoutTest
 
 			CompletableFuture<ClogResult> added = new CompletableFuture<>();
 			when(killclog.lookupClog("Me")).thenReturn(added);
-			ClogIndex pages = mock(ClogIndex.class);
-			when(pages.laid(any())).thenAnswer(laid -> laid.getArgument(0));
-			fanout.setClogIndex(pages);
 			fanout.fetchClog("Me", true, fanout.begin(), draw, null);
 			drain();
 			assertEquals("your log never waits for your sync", List.of(0, 0), drawn);
@@ -240,7 +239,7 @@ public class LookupFanoutTest
 			when(clogs.getCachedResult("Me")).thenReturn(stored);
 			when(killclog.cachedClog("Me")).thenAnswer(asked -> held.get());
 			when(killclog.lookupClog("Me")).thenReturn(answer);
-			LookupFanout fanout = new LookupFanout(null, clogs, mock(RuneProfileService.class), killclog);
+			LookupFanout fanout = new LookupFanout(null, clogs, mock(RuneProfileService.class), killclog, new ClogIndex());
 			List<ClogResult> drawn = new ArrayList<>();
 			fanout.fetchClog("Me", true, fanout.begin(), drawn::add, null);
 			drain();
@@ -266,7 +265,7 @@ public class LookupFanoutTest
 		when(clogs.lookup("Friend")).thenReturn(CompletableFuture.completedFuture(theirs));
 		when(runeProfile.lookupClog("Friend")).thenReturn(CompletableFuture.completedFuture(null));
 		when(killclog.lookupClog("Friend")).thenReturn(CompletableFuture.completedFuture(null));
-		LookupFanout fanout = new LookupFanout(null, clogs, runeProfile, killclog);
+		LookupFanout fanout = new LookupFanout(null, clogs, runeProfile, killclog, new ClogIndex());
 		List<ClogResult> drawn = new ArrayList<>();
 		fanout.fetchClog("Friend", false, fanout.begin(), drawn::add, null);
 		drain();
@@ -287,7 +286,7 @@ public class LookupFanoutTest
 		when(clogs.lookup("Me")).thenReturn(slow);
 		when(killclog.cachedClog("Me")).thenAnswer(asked -> held.get());
 		when(killclog.lookupClog("Me")).thenReturn(new CompletableFuture<>());
-		LookupFanout fanout = new LookupFanout(null, clogs, mock(RuneProfileService.class), killclog);
+		LookupFanout fanout = new LookupFanout(null, clogs, mock(RuneProfileService.class), killclog, new ClogIndex());
 		List<Integer> drawn = new ArrayList<>();
 		long kept = ClogProviderFanout.providerTimeoutSeconds;
 		ClogProviderFanout.providerTimeoutSeconds = 1;
@@ -340,7 +339,7 @@ public class LookupFanoutTest
 		// Jagex holds the request open past the lookup's own deadline (shortened here, so the test needn't wait it out).
 		HiscoreService silent = org.mockito.Mockito.mock(HiscoreService.class);
 		org.mockito.Mockito.when(silent.lookup("Quiet", null)).thenReturn(new CompletableFuture<>());
-		LookupFanout fanout = new LookupFanout(silent, null, null, null);
+		LookupFanout fanout = new LookupFanout(silent, null, null, null, new ClogIndex());
 		java.util.concurrent.CountDownLatch delivered = new java.util.concurrent.CountDownLatch(1);
 		java.util.concurrent.atomic.AtomicReference<String> shown = new java.util.concurrent.atomic.AtomicReference<>();
 		LookupFanout.hiscoreTimeoutSeconds = 1;

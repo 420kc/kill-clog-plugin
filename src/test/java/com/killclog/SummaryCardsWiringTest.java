@@ -42,6 +42,8 @@ import static org.mockito.Mockito.when;
  */
 public class SummaryCardsWiringTest
 {
+	// The panel's own Collection Log index, as the plugin hands it over.
+	private final ClogIndex index = new ClogIndex();
 	private static final String PLAYER = "Seeded Name";
 	private final ClogService clogs = mock(ClogService.class);
 	private final RuneProfileService runeProfile = mock(RuneProfileService.class);
@@ -72,7 +74,7 @@ public class SummaryCardsWiringTest
 			panel = new KillClogPanel(mock(HiscoreService.class), clogs, runeProfile, killclog,
 				new KillClogConfig()
 				{
-				}, configManager, sprites, items, clientThread, new SkillIconManager(), portraits);
+				}, configManager, sprites, items, clientThread, new SkillIconManager(), portraits, index);
 			// The capes' sprites, as the client thread leaves them once loaded.
 			PanelIconCache icons = TestViews.field(panel, "iconCache");
 			TestViews.set(icons, "maxCapeTip", new BufferedImage(36, 32, BufferedImage.TYPE_INT_ARGB));
@@ -118,7 +120,6 @@ public class SummaryCardsWiringTest
 	@Test
 	public void theCombatProfilesBossesTileReadsTheLogsBossesTabAndNoOtherTab() throws Exception
 	{
-		ClogIndex index = new ClogIndex();
 		Map<String, List<String>> tabs = new LinkedHashMap<>();
 		tabs.put("Bosses", List.of("fortis_colosseum"));
 		tabs.put("Other", List.of("all_pets"));
@@ -127,7 +128,6 @@ public class SummaryCardsWiringTest
 		AtomicReference<int[]> log = new AtomicReference<>();
 		SwingUtilities.invokeAndWait(() ->
 		{
-			panel.setClogIndex(index);
 			seed(hiscore(false, false, 1), quiver(PLAYER));
 			log.set(TestViews.field(panel.combatCell().createToolTip(), "bossesLog"));
 		});
@@ -213,13 +213,11 @@ public class SummaryCardsWiringTest
 	public void aPageWithNoLogPreviewsItsItemsFromTheGamesCatalog() throws Exception
 	{
 		// 11/15 review: Cells.pageData returning no preview, 2.8.1's notice, passed every test (ClogPagesTest mocks Cells).
-		ClogIndex index = new ClogIndex();
 		TestViews.publish(index, Map.of("castle_wars", Arrays.asList(4509, 4510)), Collections.emptyMap(),
 			Map.of("Minigames", List.of("castle_wars")), Collections.emptyMap(), Map.of("castle_wars", "Castle Wars"));
 		TooltipData[] preview = new TooltipData[1];
 		SwingUtilities.invokeAndWait(() ->
 		{
-			panel.setClogIndex(index);
 			Cells cells = TestViews.field(panel, "cells");
 			preview[0] = cells.pageData("Castle Wars", Arrays.asList(4509, 4510), null);
 		});

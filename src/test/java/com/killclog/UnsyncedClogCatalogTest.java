@@ -19,8 +19,7 @@ public class UnsyncedClogCatalogTest
 			Collections.singletonMap("vorkath", java.util.Arrays.asList(1, 2)),
 			twoNames());
 
-		UnsyncedClogCatalog catalog = new UnsyncedClogCatalog(null);
-		catalog.setClogIndex(index);
+		UnsyncedClogCatalog catalog = new UnsyncedClogCatalog(null, index);
 
 		ClogResult first = catalog.result();
 		assertNotNull(first);

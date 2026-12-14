@@ -10,7 +10,7 @@ import static org.junit.Assert.*;
 
 public class TooltipDataBuilderTest
 {
-	private final TooltipDataBuilder builder = new TooltipDataBuilder(null);
+	private final TooltipDataBuilder builder = new TooltipDataBuilder(null, new ClogIndex());
 
 	private static ClogResult clogWith(Map<String, List<Integer>> categories,
 		Map<String, List<ClogResult.ClogItem>> obtained)

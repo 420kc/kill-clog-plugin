@@ -41,14 +41,13 @@ public class Cells
 	private final UnsyncedClogCatalog unsyncedCatalog;
 	private final RankSelector ranks;
 	private final Supplier<String> localRsn;
+	// The game's own Collection Log, the one the plugin reads; empty until the client has read it.
+	private final ClogIndex clogIndex;
 	// The game's own log once read, which counts the Clue Summary's Clues tab.
 	// Combat Achievements' cards, once the game's tasks are read.
 	@Setter
 	@Nullable
 	private CaCards caCards;
-	@Setter
-	@Nullable
-	private ClogIndex clogIndex;
 
 	// Tooltip data caches
 	@Getter
@@ -86,8 +85,9 @@ public class Cells
 		TooltipDataBuilder tooltipDataBuilder, LookupSession lookupSession,
 		UnsyncedClogCatalog unsyncedCatalog, KillclogService killclogService,
 		Function<String, UnaryOperator<String>> selfPbs, KillClogConfig config, RankSelector ranks,
-		Supplier<String> localRsn)
+		Supplier<String> localRsn, ClogIndex clogIndex)
 	{
+		this.clogIndex = clogIndex;
 		this.config = config;
 		this.ranks = ranks;
 		this.localRsn = localRsn;
@@ -491,7 +491,7 @@ public class Cells
 			line == ClueSummaryTooltip.MIMIC ? HiscoreSkill.MIMIC : PanelData.CLUE_TIERS[line - 1])));
 		tip.setComponent(owner);
 		tip.setClueIcon(icon(owner));
-		tip.setData(result, clog != null && clogIndex != null ? clogIndex.tabProgress(clog).get("Clues") : null,
+		tip.setData(result, clog != null ? clogIndex.tabProgress(clog).get("Clues") : null,
 			config.showTooltipRank());
 		return tip;
 	}

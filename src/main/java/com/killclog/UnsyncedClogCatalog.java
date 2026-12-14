@@ -16,18 +16,12 @@ final class UnsyncedClogCatalog
 	private static final String CATALOG_NAME = "Collection Log";
 
 	private final ClogService clogService;
+	// The game's own Collection Log, the one the plugin reads; empty until the client has read it.
+	private final ClogIndex clogIndex;
 	private Consumer<ClogResult> resolver = UnsyncedClogCatalog::noop;
-	@Nullable private ClogIndex clogIndex;
 	@Nullable private ClogResult indexCatalog;
 	@Nullable private ClogResult fallbackCatalog;
 	@Nullable private Object builtFrom;
-
-	void setClogIndex(@Nullable ClogIndex clogIndex)
-	{
-		this.clogIndex = clogIndex;
-		this.indexCatalog = null;
-		this.builtFrom = null;
-	}
 
 	void setResolver(@Nullable Consumer<ClogResult> resolver)
 	{
@@ -53,7 +47,7 @@ final class UnsyncedClogCatalog
 	private ClogResult indexCatalog()
 	{
 		ClogIndex index = clogIndex;
-		if (index == null || index.generation() == null)
+		if (index.generation() == null)
 		{
 			return null;
 		}

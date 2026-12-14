@@ -212,7 +212,7 @@ public class KillClogPanelTest
 			null,
 			null
 		);
-		TooltipDataBuilder builder = new TooltipDataBuilder(null);
+		TooltipDataBuilder builder = new TooltipDataBuilder(null, new ClogIndex());
 
 		TooltipData thirdAge = builder.buildClueRareData("3rd Age", PanelData.CLOG_THIRD_AGE, result);
 		assertNotNull(thirdAge);
@@ -239,7 +239,7 @@ public class KillClogPanelTest
 			null,
 			null
 		);
-		TooltipDataBuilder builder = new TooltipDataBuilder(null);
+		TooltipDataBuilder builder = new TooltipDataBuilder(null, new ClogIndex());
 
 		TooltipData thirdAge = builder.buildClueRareData("3rd Age", PanelData.CLOG_THIRD_AGE, result);
 		assertNotNull(thirdAge);
@@ -261,7 +261,7 @@ public class KillClogPanelTest
 			null,
 			null
 		);
-		TooltipDataBuilder builder = new TooltipDataBuilder(null);
+		TooltipDataBuilder builder = new TooltipDataBuilder(null, new ClogIndex());
 
 		TooltipData thirdAge = builder.buildClueRareData("3rd Age", PanelData.CLOG_THIRD_AGE, result);
 		assertNotNull(thirdAge);

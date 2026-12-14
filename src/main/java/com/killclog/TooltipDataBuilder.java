@@ -12,13 +12,8 @@ import net.runelite.client.hiscore.HiscoreSkill;
 final class TooltipDataBuilder
 {
 	private final ItemManager itemManager;
-	@Nullable
-	private ClogIndex clogIndex;
-
-	void setClogIndex(@Nullable ClogIndex clogIndex)
-	{
-		this.clogIndex = clogIndex;
-	}
+	// The game's own Collection Log, the one the plugin reads; empty until the client has read it.
+	private final ClogIndex clogIndex;
 
 	/** A page's card data, or null when the log has no items for the page. */
 	TooltipData buildTooltipData(String displayName, String category, int rank, ClogResult clogResult)
@@ -322,8 +317,7 @@ final class TooltipDataBuilder
 
 	private int canonicalItemId(int itemId)
 	{
-		return clogIndex != null
-			? clogIndex.canonicalItemId(itemId) : ClogIndex.fallbackCanonicalItemId(itemId);
+		return clogIndex.canonicalItemId(itemId);
 	}
 
 	/** Trigger async loads for all tooltip items. */

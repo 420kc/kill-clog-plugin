@@ -33,6 +33,8 @@ import static org.mockito.Mockito.when;
 /** The real panel hands the Collection Log card its tabs and its tier sprite. */
 public class ClogSummaryWiringTest
 {
+	// The panel's own Collection Log index, as the plugin hands it over.
+	private final ClogIndex index = new ClogIndex();
 	private final ItemManager items = mock(ItemManager.class);
 	private KillClogPanel panel;
 
@@ -53,7 +55,7 @@ public class ClogSummaryWiringTest
 			new KillClogConfig()
 			{
 			}, mock(ConfigManager.class), sprites,
-			items, mock(ClientThread.class), new SkillIconManager(), mock(PlayerPortraits.class)));
+			items, mock(ClientThread.class), new SkillIconManager(), mock(PlayerPortraits.class), index));
 	}
 
 	@After
@@ -74,7 +76,6 @@ public class ClogSummaryWiringTest
 		Map<String, List<String>> tabs = new LinkedHashMap<>();
 		tabs.put("Bosses", Collections.singletonList("zulrah"));
 		tabs.put("Other", Collections.singletonList("slayer"));
-		ClogIndex index = new ClogIndex();
 		TestViews.publish(index, categories, Collections.emptyMap(), tabs, Collections.emptyMap());
 
 		Map<String, List<ClogResult.ClogItem>> obtained = new LinkedHashMap<>();
@@ -89,7 +90,6 @@ public class ClogSummaryWiringTest
 		{
 			try
 			{
-				panel.setClogIndex(index);
 				tip[0] = (ClogSummaryTooltip) build.invoke(TestViews.field(panel, "summaryCards"), new JLabel(), null, clog, "Probe", null);
 			}
 			catch (ReflectiveOperationException e)

@@ -32,10 +32,9 @@ final class SummaryCards
 	// Who is logged in now (a lookup of them is your own), and the comparison's blue side's name: the panel's to keep.
 	private final Supplier<String> localRsn;
 	private final Supplier<String> blueName;
-	// The game's own log once read, which counts a log on its own items, and the clans once the client has them.
-	@Setter
-	@Nullable
-	private ClogIndex clogIndex;
+	// The game's own log, which counts a log on its own items once read.
+	private final ClogIndex clogIndex;
+	// The clans, once the client has them.
 	@Setter
 	@Nullable
 	private PlayerClans clans;
@@ -120,11 +119,8 @@ final class SummaryCards
 		{
 			int[] totals = totals(clog);
 			tip.setTierData(totals[0], totals[1], iconCache.clogTierImages());
-			if (clogIndex != null)
-			{
-				tip.setTabs(clogIndex.tabProgress(clog, totals), itemManager);
-				tip.setOnOpenTab((press, tab) -> clogPages.openTab(owner, press, tab, "< Collection Log"));
-			}
+			tip.setTabs(clogIndex.tabProgress(clog, totals), itemManager);
+			tip.setOnOpenTab((press, tab) -> clogPages.openTab(owner, press, tab, "< Collection Log"));
 			tip.setClogSources(clog, clogService.onTemple(playerRsn), runeProfileService.hasProfile(playerRsn),
 				lookupSession.onKillclog(playerRsn));
 			boolean stale = LookupQueries.isSyncStale(lastChanged, 90);
@@ -132,7 +128,7 @@ final class SummaryCards
 			if (sync != null) tip.setSyncData(sync, stale);
 			tip.setRareItems(ClogHelper.rareItems(clog), clog, itemManager);
 			tip.setRecentItems(LookupQueries.getRecentItems(clog, ClogSummaryTooltip.RECENT_SHOWN,
-				clogIndex != null ? clogIndex::canonicalItemId : IntUnaryOperator.identity()), clog, itemManager);
+				clogIndex::canonicalItemId), clog, itemManager);
 		}
 		else
 		{
@@ -174,7 +170,7 @@ final class SummaryCards
 	/** A log's obtained and total counts, counted on the game's own items once the game's log has been read. */
 	private int[] totals(ClogResult log)
 	{
-		return clogIndex != null ? ClogHelper.sumClogTotals(log, clogIndex::canonicalItemId) : ClogHelper.sumClogTotals(log);
+		return ClogHelper.sumClogTotals(log, clogIndex::canonicalItemId);
 	}
 
 	JToolTip buildPvm(JLabel owner)
@@ -239,7 +235,7 @@ final class SummaryCards
 		tip.setPvp(hiscore, clog, cells.getPvpActivityIcons());
 		tip.setEhb(LookupQueries.ehb(hiscore, clog));
 		tip.setSlayer(hiscore, clog);
-		if (clog != null && clogIndex != null)
+		if (clog != null)
 		{
 			tip.setBossesLog(clogIndex.tabProgress(clog).get("Bosses"));
 		}

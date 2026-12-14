@@ -19,6 +19,8 @@ import static org.mockito.Mockito.*;
 /** The real panel's activity tray under Activity Tray Divider Toggle, from a stored open or shut tray. */
 public class PanelActivityTrayTest
 {
+	// The panel's own Collection Log index, as the plugin hands it over.
+	private final ClogIndex index = new ClogIndex();
 	private boolean storedOpen;
 	private boolean toggle;
 	private final KillClogConfig config = new KillClogConfig()
@@ -51,7 +53,7 @@ public class PanelActivityTrayTest
 		}).when(sprites).getSpriteAsync(anyInt(), anyInt(), ArgumentMatchers.<Consumer<BufferedImage>>any());
 		SwingUtilities.invokeAndWait(() -> panel = new KillClogPanel(mock(HiscoreService.class), catalog,
 			mock(RuneProfileService.class), mock(KillclogService.class), config, configManager, sprites,
-			mock(ItemManager.class), mock(ClientThread.class), new SkillIconManager(), mock(PlayerPortraits.class)));
+			mock(ItemManager.class), mock(ClientThread.class), new SkillIconManager(), mock(PlayerPortraits.class), index));
 	}
 
 	@After
