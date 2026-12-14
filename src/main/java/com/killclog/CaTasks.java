@@ -99,7 +99,8 @@ final class CaTasks
 					true, tasks != null ? tasks : Collections.emptyList()));
 			}
 			EnumComposition names = client.getEnum(ENUM_MONSTER_NAMES);
-			// A monster the game gives no name (the Giant Cave's three giants) reads as Other, its tasks together.
+			// A monster the names enum lacks reads as its default, None, as the game's own Monster line does (the Giant
+			// Cave's three giants); one it names with nothing reads as Other, their tasks together (undead thralls).
 			Map<String, List<Task>> others = new LinkedHashMap<>();
 			new TreeMap<>(byMonster).forEach((key, tasks) -> others.computeIfAbsent(
 				Optional.ofNullable(names.getStringValue(key)).filter(n -> !n.isEmpty()).orElse("Other"),
