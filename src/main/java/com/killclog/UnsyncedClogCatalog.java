@@ -46,18 +46,13 @@ final class UnsyncedClogCatalog
 	@Nullable
 	private ClogResult indexCatalog()
 	{
-		ClogIndex index = clogIndex;
-		if (index.generation() == null)
-		{
-			return null;
-		}
-
 		// generation() names one reading. When it moves, copyCatalog() takes pages and item names from a single
 		// reading, which may be newer than the one just named; the copy is kept under the reading it really came from,
 		// so the two always match.
-		if (indexCatalog == null || builtFrom != index.generation())
+		if (indexCatalog == null || builtFrom != clogIndex.generation())
 		{
-			ClogIndex.CatalogCopy copy = index.copyCatalog();
+			// Null before the game's log is read, or since it was cleared.
+			ClogIndex.CatalogCopy copy = clogIndex.copyCatalog();
 			if (copy == null)
 			{
 				return null;
