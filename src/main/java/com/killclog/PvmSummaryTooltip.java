@@ -84,12 +84,10 @@ public class PvmSummaryTooltip extends TitleTooltip
 	@Setter
 	@Nullable
 	private Consumer<MouseEvent> onOpenBosses;
-	// The Tasks tile: every Combat Achievement task done over all of them, the tier's reward as its picture, and what a
-	// press on it opens (null counts, tasks not known for this player).
+	// The Tasks tile: every Combat Achievement task done over all of them, and what a press on it opens (null counts,
+	// tasks not known for this player).
 	@Nullable
 	private int[] caTasks;
-	@Nullable
-	private Image caSprite;
 	@Nullable
 	private Consumer<MouseEvent> onOpenCa;
 	// The most killed boss's tile: the boss, its icon and its log.
@@ -168,7 +166,6 @@ public class PvmSummaryTooltip extends TitleTooltip
 		if (caRows && caResult.getTier() != null)
 		{
 			addGear(caResult.getTier().reward, tierDisplayName(caResult) + " Combat Achievements", itemManager);
-			caSprite = itemSprite(caResult.getTier().reward, itemManager);
 		}
 	}
 
@@ -288,10 +285,11 @@ public class PvmSummaryTooltip extends TitleTooltip
 		// With no log, a muted "--", as a PvP tile without a score.
 		GameTile.Tile bosses = new GameTile.Tile("Bosses", bossesSprite, bossesLog).opens(onOpenBosses);
 		pvm.add(bossesLog != null ? bosses : bosses.count(MISSING));
-		// Tasks, every Combat Achievement task, opening them by boss, once a source says which are done.
+		// Tasks, every Combat Achievement task, opening them by boss, once a source says which are done: the game's
+		// Combat Achievements book, as on a boss's card, the same for every player whatever their tier.
 		if (caTasks != null)
 		{
-			pvm.add(new GameTile.Tile("Tasks", caSprite, caTasks).opens(onOpenCa));
+			pvm.add(new GameTile.Tile("Tasks", CardSprites.caBook, caTasks).opens(onOpenCa));
 		}
 		body.add(CardBody.gap(SECTION_GAP)).add(GameTile.grid(pvm));
 		// Raids lead the sections under the band, each tile opening its raid's own popup once the client knows the raid.
