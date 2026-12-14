@@ -1361,6 +1361,23 @@ public class PluginPublicationCharacterizationTest
 		verify(caCache).cacheResult(eq(RSN), anyLong(), any(), any());
 	}
 
+	/** A task done reads your Combat Achievements again from the task's own varp, once, on the next tick (2.9.0). */
+	@Test
+	public void aTaskDoneReadsYourCombatAchievementsAgainFromItsOwnVarp() throws Exception
+	{
+		LocalCaCache caCache = (LocalCaCache) field("localCaCache");
+		ticks(10);
+		clearInvocations(caCache);
+		varp(VarPlayerID.CA_TASK_COMPLETED_5);
+		varp(VarPlayerID.CA_TASK_COMPLETED_20);
+		verify(caCache, never()).cacheResult(any(), anyLong(), any(), any());
+		ticks(3);
+		verify(caCache).cacheResult(eq(RSN), anyLong(), any(), any());
+		varp(VarPlayerID.COLLECTION_COUNT);
+		ticks(3);
+		verify(caCache).cacheResult(eq(RSN), anyLong(), any(), any());
+	}
+
 	/** A League world's Combat Achievements are the League character's: they're never read as your own (2.8.3). */
 	@Test
 	public void aLeagueWorldsCombatAchievementsAreNeverRead() throws Exception
