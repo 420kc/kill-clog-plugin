@@ -133,7 +133,7 @@ public class KillClogPanelTest
 	{
 		assertEquals(
 			"BOSS_NAMES (HiscoreService) and BOSSES (PanelData) have different lengths",
-			HiscoreService.bossCount(),
+			HiscoreService.bossNames().length,
 			PanelData.bossCount());
 	}
 

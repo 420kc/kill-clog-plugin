@@ -91,7 +91,7 @@ public class HiscoreParsingTest
 		// Every boss the hiscores carry gets its row.
 		assertEquals(420, result.getKc("Abyssal Sire"));
 		assertEquals(420, result.getKc("Zulrah"));
-		assertEquals(HiscoreService.bossCount(), result.getBossKills().size());
+		assertEquals(HiscoreService.bossNames().length, result.getBossKills().size());
 	}
 
 	@Test

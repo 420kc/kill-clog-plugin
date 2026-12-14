@@ -84,12 +84,6 @@ public class HiscoreService
 		return SKILL_NAMES;
 	}
 
-	/** Number of bosses the hiscores carry. Used by tests to detect drift. */
-	static int bossCount()
-	{
-		return bossNames().length;
-	}
-
 	/** Boss names as the hiscores spell them. */
 	static String[] bossNames()
 	{
