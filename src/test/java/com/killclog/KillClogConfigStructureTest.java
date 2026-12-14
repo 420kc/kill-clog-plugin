@@ -22,7 +22,7 @@ public class KillClogConfigStructureTest
 		"menuOnChat", "menuOnPrivateMessages", "menuOnGroupIronman",
 		"tooltipMode", "hoverStyle", "virtualLevels", "cardLinks",
 		"chatNewClogMessages", "showChatEmojis", "showTooltipKc",
-		"showTooltipPb", "showTooltipRank", "completionistHighlighter",
+		"showTooltipPb", "showTooltipRank", "completionistHighlighter", "highlightTasks",
 		"infoBarColor", "completedClogColor", "missing1Color",
 		"inProgressClogColor", "emptyClogColor", "activitiesExpanded",
 		"bossListView", "seenSelfGreeting", "killclogSync", "characterModel");

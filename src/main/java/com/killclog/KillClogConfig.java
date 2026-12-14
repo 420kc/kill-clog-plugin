@@ -422,6 +422,18 @@ public interface KillClogConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "highlightTasks",
+		name = "Bosses By Tasks",
+		description = "Color boss counts by Combat Achievement tasks done instead of Collection Log progress",
+		section = completionistSection,
+		position = 1
+	)
+	default boolean highlightTasks()
+	{
+		return false;
+	}
+
+	@ConfigItem(
 		keyName = "infoBarColor",
 		name = "Summary Bar Text",
 		description = "The summary bar's text: name, log count, PvM, total level and PvP",

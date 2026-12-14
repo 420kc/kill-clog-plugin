@@ -1,7 +1,9 @@
 package com.killclog;
 
 import java.util.*;
+import javax.annotation.Nullable;
 import javax.swing.JLabel;
+import lombok.Setter;
 import net.runelite.client.hiscore.HiscoreSkill;
 import net.runelite.client.ui.ColorScheme;
 
@@ -16,6 +18,10 @@ final class ProgressHighlighter
 	private final Map<HiscoreSkill, JLabel> activityLabels;
 	private final Map<HiscoreSkill, JLabel> clueTierLabels;
 	private final KillClogConfig config;
+	// Combat Achievements' tasks by boss, once the game's are read.
+	@Setter
+	@Nullable
+	private CaCards caCards;
 
 	ProgressHighlighter(
 		Map<HiscoreSkill, JLabel> bossLabels,
@@ -29,19 +35,34 @@ final class ProgressHighlighter
 		this.config = config;
 	}
 
-	/** Color boss, activity and clue tier cells by clog completion progress. */
-	void colorCellsByCompletion(HiscoreResult hiscoreResult, ClogResult clogResult)
+	/**
+	 * Color boss, activity and clue tier cells by clog completion progress; with the setting, a boss's by its Combat
+	 * Achievement tasks done instead, once the player's are known (the clues and activities, which have none, keep the
+	 * log's).
+	 */
+	void colorCellsByCompletion(HiscoreResult hiscoreResult, @Nullable ClogResult clogResult,
+		@Nullable CombatAchievementResult ca)
 	{
+		CombatAchievementResult tasks = config.highlightTasks() ? CaCards.withTasks(ca, clogResult) : null;
+		for (Map.Entry<HiscoreSkill, JLabel> entry : bossLabels.entrySet())
+		{
+			String hiscoreName = PanelData.hiscoreName(entry.getKey().getName());
+			if (hiscoreResult.getKc(hiscoreName) <= 0)
+			{
+				continue;
+			}
+			if (tasks != null)
+			{
+				colorByTasks(entry.getValue(), hiscoreName, tasks);
+			}
+			else if (clogResult != null && !config.highlightTasks())
+			{
+				colorByCompletion(entry.getValue(), ClogService.bossToCategory(hiscoreName), clogResult);
+			}
+		}
 		if (clogResult == null)
 		{
 			return;
-		}
-
-		for (Map.Entry<HiscoreSkill, JLabel> entry : bossLabels.entrySet())
-		{
-			HiscoreSkill skill = entry.getKey();
-			String hiscoreName = PanelData.hiscoreName(skill.getName());
-			colorBossCell(entry.getValue(), hiscoreName, hiscoreResult, clogResult);
 		}
 		colorClueTiers(hiscoreResult, clogResult);
 
@@ -80,14 +101,14 @@ final class ProgressHighlighter
 
 	// Private helpers.
 
-	private void colorBossCell(JLabel label, String hiscoreName,
-		HiscoreResult hiscoreResult, ClogResult clogResult)
+	/** A boss's tasks done over those that count, by the log's colors: a boss with none to do keeps its plain color. */
+	private void colorByTasks(JLabel label, String hiscoreName, CombatAchievementResult player)
 	{
-
-		int kc = hiscoreResult.getKc(hiscoreName);
-		if (kc <= 0) return;
-
-		colorByCompletion(label, ClogService.bossToCategory(hiscoreName), clogResult);
+		int[] counts = caCards != null ? CaCards.counts(caCards.of(hiscoreName), player) : new int[2];
+		if (counts[1] > 0)
+		{
+			label.setForeground(ClogHelper.clogColor(counts[0], counts[1], config));
+		}
 	}
 
 	private void colorClueTiers(HiscoreResult hiscoreResult, ClogResult clogResult)

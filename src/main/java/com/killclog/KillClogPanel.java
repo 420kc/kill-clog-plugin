@@ -906,14 +906,16 @@ public class KillClogPanel extends PluginPanel
 		renderLevels(lookupSession.getHiscoreResult());
 
 		cells.renderHiscore(lookupSession.getHiscoreResult());
-		if (lookupSession.getClogResult() != null)
+		ClogResult clog = lookupSession.getClogResult();
+		if (clog != null)
 		{
-			cells.renderClog(lookupSession.getClogResult());
-			if (config.completionistHighlighter())
-			{
-				highlighter.colorCellsByCompletion(lookupSession.getHiscoreResult(), lookupSession.getClogResult());
-				highlighter.colorEmptyCells();
-			}
+			cells.renderClog(clog);
+		}
+		// Bosses by their tasks need no log: a player's tasks may come without one.
+		if (config.completionistHighlighter() && (clog != null || highlightsTasks()))
+		{
+			highlighter.colorCellsByCompletion(lookupSession.getHiscoreResult(), clog, lookupSession.getCaResult());
+			highlighter.colorEmptyCells();
 		}
 
 		if (comparison.isComparisonMode())
@@ -923,6 +925,11 @@ public class KillClogPanel extends PluginPanel
 		}
 		bossListView.refresh();
 		refreshSkillDisplay();
+	}
+
+	private boolean highlightsTasks()
+	{
+		return config.completionistHighlighter() && config.highlightTasks();
 	}
 
 	/** Combat and total level follow the board on show; a board without a row shows dashes. */
@@ -1076,6 +1083,7 @@ public class KillClogPanel extends PluginPanel
 		cards.setTasks(caTasks);
 		summaryCards.setCaCards(cards);
 		cells.setCaCards(cards);
+		highlighter.setCaCards(cards);
 	}
 
 	public void onConfigChanged(String key)
@@ -1093,6 +1101,7 @@ public class KillClogPanel extends PluginPanel
 				activitiesTray.setClickable(config.activityTrayToggle());
 				break;
 			case "completionistHighlighter":
+			case "highlightTasks":
 			case "completedClogColor":
 			case "missing1Color":
 			case "inProgressClogColor":
@@ -1324,6 +1333,11 @@ public class KillClogPanel extends PluginPanel
 	{
 		if (lookupVersionAtFire == lookupSession.getLookupVersion())
 		{
+			// The tasks a highlighter by tasks colors the bosses by, often after the log.
+			if (highlightsTasks())
+			{
+				renderResults();
+			}
 			// Late evidence, like RuneProfile's group type, renews the kept identity in either view.
 			if (comparison.isComparisonMode() && isIdentityRowShowing())
 			{
