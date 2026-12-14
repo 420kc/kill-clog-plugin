@@ -154,7 +154,7 @@ final class SkillClogSection
 
 	boolean hasHeading()
 	{
-		return heading != null && !heading.isEmpty();
+		return heading != null;
 	}
 
 	boolean isCategory(String expectedCategory)
@@ -295,6 +295,7 @@ final class SkillClogSection
 		}
 	}
 
+	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 	private static final class Spec
 	{
 		@Nullable
@@ -304,15 +305,5 @@ final class SkillClogSection
 		private final List<Integer> itemIds;
 		private final Set<Integer> rowStarts;
 		private final boolean rest;
-
-		private Spec(@Nullable String heading, @Nullable String category,
-			List<Integer> itemIds, Set<Integer> rowStarts, boolean rest)
-		{
-			this.heading = heading;
-			this.category = category;
-			this.rest = rest;
-			this.itemIds = Collections.unmodifiableList(new ArrayList<>(itemIds));
-			this.rowStarts = rowStarts;
-		}
 	}
 }
