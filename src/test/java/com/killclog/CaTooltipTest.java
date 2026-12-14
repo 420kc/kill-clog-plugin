@@ -1,0 +1,87 @@
+package com.killclog;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import org.junit.Test;
+import org.mockito.AdditionalAnswers;
+
+public class CaTooltipTest
+{
+	@Test
+	public void aBossWithNoTasksReadsPlainAndDrawsNoBar()
+	{
+		// The Fractured Archive has no tasks: the game's list draws its name plain and no bar, never as done.
+		CaTasks.Monster archive = new CaTasks.Monster("The Fractured Archive", true, Collections.emptyList());
+		CaTasks.Monster vorkath = new CaTasks.Monster("Vorkath", true, Collections.singletonList(
+			new CaTasks.Task(0, CombatAchievementTier.EASY, "Kill Count", "Task", "Do it.", 0)));
+		Map<CombatAchievementTier, Integer> none = new java.util.EnumMap<>(CombatAchievementTier.class);
+		CombatAchievementResult player = CombatAchievementResult.of(none, null)
+			.withTasks(new int[CaTasks.DONE_VARPS.length], 0);
+
+		CaTooltip card = new CaTooltip();
+		card.setTasks(Collections.singletonList(archive), player);
+		List<String> drawn = new ArrayList<>();
+		int bars = paint(card, drawn);
+		for (String line : Arrays.asList("The Fractured", "Archive"))
+		{
+			int at = drawn.indexOf(line + " " + NativeTooltip.labelColor.getRGB());
+			assertTrue(line + " in the label color: " + drawn, at >= 0);
+		}
+		assertEquals("no bar", 0, bars);
+
+		// A boss with a task still draws its four bar parts.
+		card.setTasks(Collections.singletonList(vorkath), player);
+		assertEquals(4, paint(card, new ArrayList<>()));
+	}
+
+	/** Paints the card, recording each string with its color; returns how many bar parts it framed. */
+	private static int paint(CaTooltip card, List<String> drawn)
+	{
+		Dimension size = card.getPreferredSize();
+		card.setSize(size);
+		BufferedImage image = new BufferedImage(size.width, size.height, BufferedImage.TYPE_INT_ARGB);
+		Graphics2D real = image.createGraphics();
+		Graphics2D g = mock(Graphics2D.class, AdditionalAnswers.delegatesTo(real));
+		Color[] color = {null};
+		doAnswer(call ->
+		{
+			color[0] = call.getArgument(0);
+			real.setColor(color[0]);
+			return null;
+		}).when(g).setColor(org.mockito.ArgumentMatchers.any());
+		doAnswer(call ->
+		{
+			drawn.add(call.getArgument(0) + " " + color[0].getRGB());
+			return null;
+		}).when(g).drawString(anyString(), anyInt(), anyInt());
+		int[] bars = {0};
+		doAnswer(call ->
+		{
+			// A bar part's frame is 6 px tall, its fill inside it.
+			bars[0] += (int) call.getArgument(3) == 6 ? 1 : 0;
+			real.drawRect(call.getArgument(0), call.getArgument(1), call.getArgument(2), call.getArgument(3));
+			return null;
+		}).when(g).drawRect(anyInt(), anyInt(), anyInt(), anyInt());
+		// Its parts paint on copies of the graphics: they record too, and leave the one image to the end.
+		doReturn(g).when(g).create();
+		doNothing().when(g).dispose();
+		card.paint(g);
+		real.dispose();
+		return bars[0];
+	}
+}

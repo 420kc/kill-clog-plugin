@@ -243,7 +243,8 @@ final class GameTile
 		// A grid's tiles come in the three sizes baked.
 		g.drawImage(box.height == PAGE_HEIGHT ? PAGE_FRAME : box.width == WIDTH ? FRAME : WIDE_FRAME, box.x, box.y, null);
 		boolean known = tile.obtained >= 0;
-		boolean complete = known && tile.obtained >= tile.total;
+		// Nothing to hold is nothing done: a boss with no tasks reads plain and draws no bar, as the game's list.
+		boolean complete = known && tile.total > 0 && tile.obtained >= tile.total;
 		Color color = known && tile.wear != null ? tile.wear : TitleTooltip.progressColor(tile.obtained, tile.total);
 		int center = box.x + box.width / 2;
 		boolean page = box.height == PAGE_HEIGHT;
@@ -287,7 +288,7 @@ final class GameTile
 		g.setFont(font);
 
 		// No bar while the log is unknown: an empty one would read as nothing held.
-		if (!known)
+		if (!known || tile.total <= 0)
 		{
 			return;
 		}
