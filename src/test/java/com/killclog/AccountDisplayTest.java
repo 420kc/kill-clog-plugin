@@ -91,7 +91,7 @@ public class AccountDisplayTest
 				}
 			}
 		}
-		assertNull(AccountDisplay.of(AccountType.IRONMAN, HiscoreTable.STANDARD).former());
+		assertNull(AccountDisplay.of(AccountType.IRONMAN, HiscoreTable.STANDARD).former);
 	}
 
 	@Test
@@ -106,7 +106,7 @@ public class AccountDisplayTest
 		for (int i = 0; i < shown.length; i++)
 		{
 			AccountDisplay display = shown[i];
-			AccountDisplay.Former former = display.former();
+			AccountDisplay.Former former = display.former;
 			BufferedImage helm = AccountBadgeResolver.badge(AccountDisplay.of(helms[i], HiscoreTable.STANDARD));
 			BufferedImage mark = ImageUtil.loadImageResource(AccountBadgeResolver.class, marks[i]);
 			BufferedImage badge = AccountBadgeResolver.badge(display);

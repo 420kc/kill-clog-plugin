@@ -26,7 +26,7 @@ final class AccountBadgeResolver
 		{
 			return null;
 		}
-		AccountType type = display.accountType();
+		AccountType type = display.accountType;
 		// The game's own chat badges keep their size; RuneLite's hiscore icons come down to it.
 		boolean game = type != null && type.isGroupIronman() || badge == GimBadgeLoader.getHardcoreMainBadge();
 		return new ImageIcon(game ? badge : resize(badge, 15));
@@ -39,18 +39,18 @@ final class AccountBadgeResolver
 		{
 			return null;
 		}
-		if (display.former() != null)
+		if (display.former != null)
 		{
-			return formerBadge(display.former());
+			return formerBadge(display.former);
 		}
-		HiscoreTable table = display.hiscoreTable();
+		HiscoreTable table = display.hiscoreTable;
 		if (table.isSpecial())
 		{
 			// A Hardcore Main wears the game's badge once the client has it; RuneLite's tombstone before.
 			BufferedImage game = table == HiscoreTable.HARDCORE_MAIN ? GimBadgeLoader.getHardcoreMainBadge() : null;
 			return game != null ? game : staticBadge(table.board);
 		}
-		AccountType type = display.accountType();
+		AccountType type = display.accountType;
 		if (type == null)
 		{
 			return null;

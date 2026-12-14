@@ -24,10 +24,11 @@ final class AccountDisplay
 
 	}
 
-	private final AccountType accountType;
-	private final HiscoreTable hiscoreTable;
 	@Nullable
-	private final Former former;
+	final AccountType accountType;
+	final HiscoreTable hiscoreTable;
+	@Nullable
+	final Former former;
 
 	private AccountDisplay(@Nullable AccountType accountType, @Nullable HiscoreTable hiscoreTable,
 		@Nullable Former former)
@@ -80,23 +81,6 @@ final class AccountDisplay
 			: accountType == AccountType.REGULAR && (board == RankLeaderboard.IRONMAN
 			|| board == RankLeaderboard.HARDCORE || board == RankLeaderboard.ULTIMATE) ? Former.DE_IRONED : null;
 		return left != null ? new AccountDisplay(accountType, hiscoreTable, left) : this;
-	}
-
-	@Nullable
-	Former former()
-	{
-		return former;
-	}
-
-	@Nullable
-	AccountType accountType()
-	{
-		return accountType;
-	}
-
-	HiscoreTable hiscoreTable()
-	{
-		return hiscoreTable;
 	}
 
 	@Nullable

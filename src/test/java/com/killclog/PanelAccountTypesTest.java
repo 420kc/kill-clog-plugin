@@ -131,8 +131,8 @@ public class PanelAccountTypesTest
 
 	private static void assertDisplay(AccountDisplay display, AccountType type, HiscoreTable table, String label)
 	{
-		assertEquals(type, display.accountType());
-		assertEquals(table, display.hiscoreTable());
+		assertEquals(type, display.accountType);
+		assertEquals(table, display.hiscoreTable);
 		assertEquals(label, display.label());
 	}
 
