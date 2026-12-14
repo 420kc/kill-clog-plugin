@@ -45,8 +45,7 @@ final class ClogLookupMenu
 	void refresh(KillClogConfig config, Provider<MenuManager> menuManager)
 	{
 		menuManager.get().removePlayerMenuItem(menuOption);
-		menuOption = config.menuLabel().getLabel();
-		setPlayerMenuItemEnabled(config, menuManager, config.playerMenuLookup());
+		start(config, menuManager);
 	}
 
 	void warnIfPlayerMenuSlotUnavailable(Client client, KillClogConfig config,
