@@ -1,6 +1,5 @@
 package com.killclog;
 
-import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.event.MouseEvent;
@@ -8,6 +7,7 @@ import java.awt.image.BufferedImage;
 import java.util.*;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.ToIntFunction;
 import javax.annotation.Nullable;
 
 /**
@@ -144,12 +144,12 @@ class CaTooltip extends TitleTooltip
 		String description = DESCRIPTION + task.description;
 		boolean open = opened.get(task.index);
 		BufferedImage sword = CardSprites.caSwords[task.tier.ordinal()];
-		return CardBody.part(c -> GameTile.ROW, c -> ROW_PAD * 2 + LINE_HEIGHT * (2
-			+ (open ? lines(c.fm, description, textWidth()).size() : 0)), (c, y) ->
+		ToIntFunction<CardBody.Ctx> height = c -> ROW_PAD * 2 + LINE_HEIGHT * (2
+			+ (open ? GameTile.wrap(description, c.fm, textWidth()).length : 0));
+		return CardBody.part(c -> GameTile.ROW, height, (c, y) ->
 		{
 			Graphics2D g = c.g;
-			int height = ROW_PAD * 2 + LINE_HEIGHT * (2 + (open ? lines(c.fm, description, textWidth()).size() : 0));
-			Rectangle box = new Rectangle(c.inset(), y, c.w - 2 * c.inset(), height);
+			Rectangle box = new Rectangle(c.inset(), y, c.w - 2 * c.inset(), height.applyAsInt(c));
 			boolean lit = c.card.tiles.opens(c, box, press -> toggle(press, task.index));
 			g.setColor(NativeTooltip.tileFill(lighter));
 			g.fillRect(box.x, box.y, box.width, box.height);
@@ -170,16 +170,16 @@ class CaTooltip extends TitleTooltip
 			g.setColor(varps == null ? MUTED_GRAY : CaTasks.done(varps, task.index) ? CLOG_GREEN : MUTED_GRAY);
 			g.drawString(task.name, x, line);
 			line += LINE_HEIGHT;
-			labelled(c, type, value, x, line);
+			drawLabelValue(g, c.fm, x, line, type, value, valueColor);
 			if (open)
 			{
-				for (String text : lines(c.fm, description, textWidth()))
+				for (String text : GameTile.wrap(description, c.fm, textWidth()))
 				{
 					line += LINE_HEIGHT;
 					// The first line starts with its label, which takes the label's color.
 					if (text.startsWith(DESCRIPTION))
 					{
-						labelled(c, DESCRIPTION, text.substring(DESCRIPTION.length()), x, line);
+						drawLabelValue(g, c.fm, x, line, DESCRIPTION, text.substring(DESCRIPTION.length()), valueColor);
 					}
 					else
 					{
@@ -189,14 +189,6 @@ class CaTooltip extends TitleTooltip
 				}
 			}
 		});
-	}
-
-	private static void labelled(CardBody.Ctx c, String label, String value, int x, int baseline)
-	{
-		c.g.setColor(NativeTooltip.labelColor);
-		c.g.drawString(label, x, baseline);
-		c.g.setColor(NativeTooltip.valueColor);
-		c.g.drawString(value, x + c.fm.stringWidth(label), baseline);
 	}
 
 	private static int textWidth()
@@ -212,29 +204,5 @@ class CaTooltip extends TitleTooltip
 			onResize.accept(press);
 		}
 		repaint();
-	}
-
-	private static List<String> lines(FontMetrics fm, String text, int width)
-	{
-		List<String> lines = new ArrayList<>();
-		StringBuilder line = new StringBuilder();
-		for (String word : text.split(" "))
-		{
-			String next = line.length() == 0 ? word : line + " " + word;
-			if (line.length() > 0 && fm.stringWidth(next) > width)
-			{
-				lines.add(line.toString());
-				line = new StringBuilder(word);
-			}
-			else
-			{
-				line = new StringBuilder(next);
-			}
-		}
-		if (line.length() > 0)
-		{
-			lines.add(line.toString());
-		}
-		return lines;
 	}
 }

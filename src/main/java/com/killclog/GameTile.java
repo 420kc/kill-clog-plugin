@@ -318,9 +318,8 @@ final class GameTile
 		return box.x + (box.width - fm.stringWidth(text)) / 2;
 	}
 
-	/** A name broken at the space that leaves its longer half shortest. */
-	/** A name broken at its spaces into as few lines as fit the width. */
-	private static String[] wrap(String name, FontMetrics fm, int width)
+	/** Text broken at its spaces into as few lines as fit the width, a word too long for it on a line of its own. */
+	static String[] wrap(String name, FontMetrics fm, int width)
 	{
 		List<String> lines = new java.util.ArrayList<>();
 		String line = "";
@@ -338,6 +337,7 @@ final class GameTile
 		return lines.toArray(new String[0]);
 	}
 
+	/** A name broken at the space that leaves its longer half shortest. */
 	private static String[] split(String name, FontMetrics fm)
 	{
 		String[] best = {name};
