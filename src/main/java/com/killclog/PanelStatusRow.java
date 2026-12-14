@@ -34,22 +34,17 @@ final class PanelStatusRow implements PublicationCoordinator.Feedback
 	// k1: the brand lime. Status chrome, not data coloring, so it does not
 	// route through the user-themable completion color.
 	private static final Color SYNC_K1 = new Color(78, 240, 21);
-	private static final ImageIcon SYNC_CHALICE_DIM = chaliceTinted(0.45f, null);
-	private static final ImageIcon SYNC_CHALICE_LIT = chaliceTinted(1f, null);
-	private static final ImageIcon SYNC_CHALICE_SYNCED = chaliceTinted(1f, SYNC_K1);
 	// Locked: grey and fainter than at rest, and hovering never lights it.
 	private static final Color LOCKED_GREY = new Color(150, 150, 150);
-	private static final ImageIcon SYNC_CHALICE_LOCKED = chaliceTinted(0.35f, LOCKED_GREY);
 
 	private final JPanel row;
 	private final JLabel searchStatus = new JLabel(" ");
-	private final JLabel syncArrow = new JLabel();
-	private final JLabel characterPublish = new JLabel();
 	private final Color textDim;
 	private final SpriteManager spriteManager;
 	private final TooltipController tooltipController;
-	private final ControlFeedback syncFeedback;
-	private final ControlFeedback characterFeedback;
+	// The chalice, which syncs your log, and the character, which publishes your model.
+	private final Control sync;
+	private final Control character;
 	private String characterNoticeText;
 	private String characterNoticeDetail;
 	/** What the row shows now; null while blank. */
@@ -67,12 +62,10 @@ final class PanelStatusRow implements PublicationCoordinator.Feedback
 		READY
 	}
 
-	private boolean syncArrowEnabled;
 	private Controls controls = Controls.HIDDEN;
 	// A click on either control while locked: the chat explains, nothing is sent.
 	@Setter(AccessLevel.PACKAGE)
 	private Runnable lockedHandler;
-	private boolean characterPublishEnabled;
 	@Setter(AccessLevel.PACKAGE)
 	private Runnable killclogSyncHandler;
 	@Setter(AccessLevel.PACKAGE)
@@ -86,12 +79,6 @@ final class PanelStatusRow implements PublicationCoordinator.Feedback
 	private boolean characterShift;
 	// Whether the character's last request was a delete, so its failure is offered back on shift, not on a plain click.
 	private boolean characterDeleteRequest;
-	private BufferedImage characterBase;
-	private boolean syncChaliceHovered;
-	// Each control's success glow: the chalice's after a sync, the character's after a publish.
-	private final Glow syncGlow = new Glow(() -> refreshSyncChalice(this.syncChaliceHovered));
-	private final Glow characterGlow = new Glow(() -> refreshCharacterIcon(this.characterHovered));
-	private boolean characterHovered;
 
 	PanelStatusRow(KillClogConfig config, SpriteManager spriteManager,
 		TooltipController tooltipController, Color textDim)
@@ -99,12 +86,9 @@ final class PanelStatusRow implements PublicationCoordinator.Feedback
 		this.spriteManager = spriteManager;
 		this.tooltipController = tooltipController;
 		this.textDim = textDim;
-		this.syncFeedback = new ControlFeedback(config,
-			(kind, text, autoClear) -> showFeedback(Owner.SYNC, kind, text, autoClear),
-			this::flashSyncSuccess, "sync failed");
-		this.characterFeedback = new ControlFeedback(config,
-			(kind, text, autoClear) -> showFeedback(Owner.CHARACTER, kind, text, autoClear),
-			this::flashCharacterSuccess, CharacterStatus.FAILED.text);
+		this.sync = new Control(config, Owner.SYNC, "sync failed", 4, 5);
+		this.character = new Control(config, Owner.CHARACTER, CharacterStatus.FAILED.text, 3, 2);
+		sync.base = chaliceBase();
 		PanelSearchBox.configureStatus(searchStatus, textDim);
 		this.row = build();
 	}
@@ -230,9 +214,10 @@ final class PanelStatusRow implements PublicationCoordinator.Feedback
 	 * The chalice's and the character's mouse: hovering lights the control, puts its tooltip up and its hover line
 	 * in the status, leaving takes them down, and a left press runs its handler while it shows.
 	 */
-	private MouseAdapter controlMouse(JLabel control, Owner owner, Consumer<Boolean> hover,
-		Supplier<String> tooltip, Supplier<String> hoverText, Supplier<Runnable> handler)
+	private MouseAdapter controlMouse(Control c, Supplier<String> tooltip, Supplier<String> hoverText,
+		Supplier<Runnable> handler)
 	{
+		JLabel control = c.label;
 		return new MouseAdapter()
 		{
 			@Override
@@ -240,18 +225,18 @@ final class PanelStatusRow implements PublicationCoordinator.Feedback
 			{
 				if (control.isVisible())
 				{
-					hover.accept(true);
+					c.hover(true);
 					tooltipController.setTooltipText(control, tooltip.get());
-					show(new StatusMessage(owner, Kind.HOVER, hoverText.get(), hoverColor()));
+					show(new StatusMessage(c.owner, Kind.HOVER, hoverText.get(), hoverColor()));
 				}
 			}
 
 			@Override
 			public void mouseExited(MouseEvent e)
 			{
-				hover.accept(false);
+				c.hover(false);
 				tooltipController.setTooltipText(control, null);
-				clearYielding(owner);
+				clearYielding(c.owner);
 			}
 
 			@Override
@@ -276,11 +261,11 @@ final class PanelStatusRow implements PublicationCoordinator.Feedback
 		if (characterShift)
 		{
 			return characterDeleteRequest
-				? characterFeedback.hoverText(CHARACTER_DELETE_HOVER_TEXT, CHARACTER_DELETE_FAILURE_HOVER_TEXT)
+				? character.feedback.hoverText(CHARACTER_DELETE_HOVER_TEXT, CHARACTER_DELETE_FAILURE_HOVER_TEXT)
 				: CHARACTER_DELETE_HOVER_TEXT;
 		}
 		return characterNoticeText != null ? characterNoticeText : characterDeleteRequest ? CHARACTER_HOVER_TEXT
-			: characterFeedback.hoverText(CHARACTER_HOVER_TEXT, CHARACTER_FAILURE_HOVER_TEXT);
+			: character.feedback.hoverText(CHARACTER_HOVER_TEXT, CHARACTER_FAILURE_HOVER_TEXT);
 	}
 
 	/** A control's hover line: k1 green for what a click does, the not-found red while it is locked. */
@@ -297,42 +282,26 @@ final class PanelStatusRow implements PublicationCoordinator.Feedback
 			return;
 		}
 		characterShift = down;
-		if (characterHovered && ownedBy(Owner.CHARACTER) && current.kind == Kind.HOVER)
+		if (character.hovered && ownedBy(Owner.CHARACTER) && current.kind == Kind.HOVER)
 		{
 			show(new StatusMessage(Owner.CHARACTER, Kind.HOVER, characterHoverText(), hoverColor()));
 		}
 	}
 
-	/** The chalice's feedback, tooltip, hover and glow, as before any sync. */
-	private void clearSyncState()
-	{
-		syncFeedback.reset();
-		tooltipController.setTooltipText(syncArrow, null);
-		syncChaliceHovered = false;
-		syncGlow.clear();
-	}
-
-	/** The character control's notice, failure, hover and glow, gone. */
+	/** The character control's notice, failure, tooltip, hover and glow, gone. */
 	private void clearCharacterState()
 	{
-		characterFeedback.reset();
+		character.reset();
 		characterNoticeText = null;
 		characterNoticeDetail = null;
-		characterHovered = false;
 		characterDeleteRequest = false;
-		characterGlow.clear();
 	}
 
 	private JPanel build()
 	{
-		syncArrow.setIcon(SYNC_CHALICE_DIM);
-		tooltipController.trackTooltipComponent(syncArrow);
-		tooltipController.trackTooltipComponent(characterPublish);
-		characterPublish.setBorder(BorderFactory.createEmptyBorder(0, 3, 6, 2));
-		characterPublish.setVerticalAlignment(JLabel.CENTER);
-		characterPublish.setVisible(false);
+		sync.refresh();
 		// Added first, so shift is known before the hover line and the press are read.
-		characterPublish.addMouseListener(new MouseAdapter()
+		character.label.addMouseListener(new MouseAdapter()
 		{
 			@Override
 			public void mouseEntered(MouseEvent e)
@@ -352,7 +321,7 @@ final class PanelStatusRow implements PublicationCoordinator.Feedback
 				characterShift = e.isShiftDown();
 			}
 		});
-		characterPublish.addMouseMotionListener(new MouseMotionAdapter()
+		character.label.addMouseMotionListener(new MouseMotionAdapter()
 		{
 			@Override
 			public void mouseMoved(MouseEvent e)
@@ -360,28 +329,16 @@ final class PanelStatusRow implements PublicationCoordinator.Feedback
 				setCharacterShift(e.isShiftDown());
 			}
 		});
-		characterPublish.addMouseListener(controlMouse(characterPublish, Owner.CHARACTER, hovered ->
-		{
-			characterHovered = hovered;
-			refreshCharacterIcon(hovered);
-		}, () -> controls == Controls.LOCKED ? null : characterTooltipText(characterNoticeDetail != null
-			? characterNoticeDetail : characterFeedback.lastFailure()), this::characterHoverText,
+		character.label.addMouseListener(controlMouse(character, () -> controls == Controls.LOCKED ? null
+			: characterTooltipText(characterNoticeDetail != null ? characterNoticeDetail : character.feedback.lastFailure()),
+			this::characterHoverText,
 			() -> controls == Controls.LOCKED ? lockedHandler
 				: characterShift ? characterDeleteHandler : characterPublishHandler));
 		requestCharacterIcon();
 
-		// Centered in the band between the panel's top and the search bar: the status row is taller than that band, so
-		// the bottom inset lifts the icon to the band's middle.
-		syncArrow.setBorder(BorderFactory.createEmptyBorder(0, 4, 6, 5));
-		syncArrow.setVerticalAlignment(JLabel.CENTER);
-		syncArrow.setVisible(false);
-		syncArrow.addMouseListener(controlMouse(syncArrow, Owner.SYNC, hovered ->
-		{
-			syncChaliceHovered = hovered;
-			refreshSyncChalice(hovered);
-		}, () -> controls == Controls.LOCKED ? null : syncFeedback.lastFailure(),
+		sync.label.addMouseListener(controlMouse(sync, () -> controls == Controls.LOCKED ? null : sync.feedback.lastFailure(),
 			() -> controls == Controls.LOCKED ? LOCKED_HOVER_TEXT
-				: syncFeedback.hoverText(SYNC_HOVER_TEXT, SYNC_FAILURE_HOVER_TEXT),
+				: sync.feedback.hoverText(SYNC_HOVER_TEXT, SYNC_FAILURE_HOVER_TEXT),
 			() -> controls == Controls.LOCKED ? lockedHandler : killclogSyncHandler));
 
 		JPanel row = new JPanel(new BorderLayout());
@@ -394,8 +351,8 @@ final class PanelStatusRow implements PublicationCoordinator.Feedback
 		JPanel actions = new JPanel();
 		actions.setLayout(new BoxLayout(actions, BoxLayout.X_AXIS));
 		actions.setOpaque(false);
-		actions.add(characterPublish);
-		actions.add(syncArrow);
+		actions.add(character.label);
+		actions.add(sync.label);
 		row.add(actions, BorderLayout.EAST);
 		return row;
 	}
@@ -428,11 +385,6 @@ final class PanelStatusRow implements PublicationCoordinator.Feedback
 		return out;
 	}
 
-	private static ImageIcon chaliceTinted(float alpha, Color tint)
-	{
-		return imageTinted(chaliceBase(), alpha, tint);
-	}
-
 	private static ImageIcon imageTinted(BufferedImage base, float alpha, Color tint)
 	{
 		return new ImageIcon(KillClogIcons.recolor(base, argb ->
@@ -453,12 +405,6 @@ final class PanelStatusRow implements PublicationCoordinator.Feedback
 		}));
 	}
 
-	private void refreshSyncChalice(boolean hovered)
-	{
-		syncArrow.setIcon(controls == Controls.LOCKED ? SYNC_CHALICE_LOCKED : syncGlow.lit() ? SYNC_CHALICE_SYNCED
-			: hovered ? SYNC_CHALICE_LIT : SYNC_CHALICE_DIM);
-	}
-
 	/** Any thread; also re-run after a sprite reload so a resource pack swap redraws the icon. */
 	void requestCharacterIcon()
 	{
@@ -473,31 +419,20 @@ final class PanelStatusRow implements PublicationCoordinator.Feedback
 			BufferedImage resized = ImageUtil.resizeImage(sprite, width, height);
 			SwingUtilities.invokeLater(() ->
 			{
-				characterBase = resized;
-				refreshCharacterIcon(false);
+				character.base = resized;
+				character.refresh();
 				refreshControlsVisibility();
 			});
 		});
 	}
 
-	private void refreshCharacterIcon(boolean hovered)
-	{
-		if (characterBase == null)
-		{
-			characterPublish.setIcon(null);
-			return;
-		}
-		boolean locked = controls == Controls.LOCKED;
-		characterPublish.setIcon(imageTinted(characterBase,
-			locked ? 0.35f : characterGlow.lit() || hovered ? 1f : 0.45f,
-			locked ? LOCKED_GREY : characterGlow.lit() ? SYNC_K1 : null));
-	}
-
 	private void refreshControlsVisibility()
 	{
 		boolean visible = controls != Controls.HIDDEN && free();
-		syncArrow.setVisible(syncArrowEnabled && visible);
-		characterPublish.setVisible(characterPublishEnabled && characterBase != null && visible);
+		for (Control c : new Control[]{sync, character})
+		{
+			c.label.setVisible(c.enabled && c.base != null && visible);
+		}
 	}
 
 	private static String characterTooltipText(String detail)
@@ -512,15 +447,7 @@ final class PanelStatusRow implements PublicationCoordinator.Feedback
 	/** The plugin flips this with the sync checkbox; off hides the arrow. */
 	void setSyncArrowEnabled(boolean enabled)
 	{
-		SwingUtilities.invokeLater(() ->
-		{
-			syncArrowEnabled = enabled;
-			if (!enabled)
-			{
-				clearSyncState();
-			}
-			refreshControlsVisibility();
-		});
+		sync.setEnabled(enabled, sync::reset);
 	}
 
 	/**
@@ -534,40 +461,31 @@ final class PanelStatusRow implements PublicationCoordinator.Feedback
 			controls = state;
 			if (state != Controls.READY)
 			{
-				syncChaliceHovered = false;
-				syncGlow.clear();
+				sync.hovered = false;
+				sync.glow.clear();
 			}
-			refreshSyncChalice(syncChaliceHovered);
-			refreshCharacterIcon(characterHovered);
+			sync.refresh();
+			character.refresh();
 			refreshControlsVisibility();
 		});
 	}
 
 	void setCharacterPublishEnabled(boolean enabled)
 	{
-		SwingUtilities.invokeLater(() ->
-		{
-			characterPublishEnabled = enabled;
-			if (!enabled)
-			{
-				clearCharacterState();
-				tooltipController.setTooltipText(characterPublish, null);
-			}
-			refreshControlsVisibility();
-		});
+		character.setEnabled(enabled, this::clearCharacterState);
 	}
 
 	@Override
 	public void showSyncProgress(boolean manual, String text, boolean autoClear)
 	{
-		syncFeedback.progress(manual, text, autoClear);
+		sync.feedback.progress(manual, text, autoClear);
 	}
 
 	/** A result that shows nothing still keeps a failure for the control's next hover to say. */
 	@Override
 	public void showSyncResult(boolean manual, boolean ok, String message)
 	{
-		syncFeedback.complete(manual, ok, message);
+		sync.feedback.complete(manual, ok, message);
 	}
 
 	/**
@@ -579,7 +497,7 @@ final class PanelStatusRow implements PublicationCoordinator.Feedback
 	{
 		SwingUtilities.invokeLater(() ->
 		{
-			clearSyncState();
+			sync.reset();
 			if (ownedBy(Owner.SYNC))
 			{
 				clear();
@@ -601,9 +519,9 @@ final class PanelStatusRow implements PublicationCoordinator.Feedback
 			characterNoticeDetail = null;
 			if (status == CharacterStatus.CLEAR)
 			{
-				characterFeedback.reset();
-				tooltipController.setTooltipText(characterPublish, null);
-				characterGlow.clear();
+				character.feedback.reset();
+				tooltipController.setTooltipText(character.label, null);
+				character.glow.clear();
 				if (ownedBy(Owner.CHARACTER))
 				{
 					clear();
@@ -611,12 +529,12 @@ final class PanelStatusRow implements PublicationCoordinator.Feedback
 			}
 			else if (status.kind == null)
 			{
-				characterFeedback.complete(true, status == CharacterStatus.PUBLISHED, detail != null
+				character.feedback.complete(true, status == CharacterStatus.PUBLISHED, detail != null
 					? detail : "Character failed. Click to retry.");
 			}
 			else
 			{
-				characterFeedback.reset();
+				character.feedback.reset();
 				if (status.kind == Kind.PROGRESS)
 				{
 					characterDeleteRequest = status == CharacterStatus.DELETING;
@@ -626,12 +544,12 @@ final class PanelStatusRow implements PublicationCoordinator.Feedback
 					characterNoticeText = (status == CharacterStatus.PENDING ? CharacterStatus.UNKNOWN : status).text;
 					characterNoticeDetail = detail;
 				}
-				characterFeedback.show(true, status.kind, status.text, autoClear);
+				character.feedback.show(true, status.kind, status.text, autoClear);
 			}
-			if (characterHovered)
+			if (character.hovered)
 			{
-				tooltipController.setTooltipText(characterPublish,
-					characterTooltipText(characterNoticeDetail != null ? characterNoticeDetail : characterFeedback.lastFailure()));
+				tooltipController.setTooltipText(character.label,
+					characterTooltipText(characterNoticeDetail != null ? characterNoticeDetail : character.feedback.lastFailure()));
 			}
 		});
 		if ((status == CharacterStatus.PUBLISHED || status == CharacterStatus.DELETED) && onCharacterChanged != null)
@@ -650,8 +568,8 @@ final class PanelStatusRow implements PublicationCoordinator.Feedback
 			{
 				clear();
 			}
-			syncGlow.clear();
-			characterGlow.clear();
+			sync.glow.clear();
+			character.glow.clear();
 		});
 	}
 
@@ -660,10 +578,10 @@ final class PanelStatusRow implements PublicationCoordinator.Feedback
 	{
 		// The line goes too: a "syncing..." kept past a disable would stick, and hold the chalice hidden, once re-enabled.
 		clear();
-		syncArrowEnabled = false;
+		sync.enabled = false;
 		controls = Controls.HIDDEN;
 		characterShift = false;
-		clearSyncState();
+		sync.reset();
 		clearCharacterState();
 		refreshControlsVisibility();
 	}
@@ -687,65 +605,110 @@ final class PanelStatusRow implements PublicationCoordinator.Feedback
 	 * owner's, so lookup text is never written over. Progress is in k1; notices and results stay dim. A message that
 	 * clears itself does so on its own timer, which clears nothing else. Any thread.
 	 */
-	private void showFeedback(Owner owner, Kind kind, String text, boolean autoClear)
+	private void showFeedback(Control c, Kind kind, String text, boolean autoClear)
 	{
 		runFeedbackOnEdt(() ->
 		{
-			if (!free() && !ownedBy(owner))
+			if (!free() && !ownedBy(c.owner))
 			{
 				return;
 			}
-			if (owner == Owner.SYNC)
-			{
-				syncGlow.clear();
-			}
-			else
-			{
-				characterGlow.clear();
-			}
-			StatusMessage message = new StatusMessage(owner, kind, text,
+			c.glow.clear();
+			StatusMessage message = new StatusMessage(c.owner, kind, text,
 				kind == Kind.PROGRESS ? SYNC_K1 : textDim);
 			show(message);
 			if (autoClear)
 			{
-				expireIfCurrent(message, owner == Owner.SYNC ? SYNC_EXPIRY_MS : CHARACTER_EXPIRY_MS);
+				expireIfCurrent(message, c.owner == Owner.SYNC ? SYNC_EXPIRY_MS : CHARACTER_EXPIRY_MS);
 			}
 		});
 	}
 
 	/**
-	 * A sync that succeeds shows on the icon alone, so the shared line never moves. It flashes over an empty line or
-	 * the sync's own text, never over lookup or character text.
+	 * One of the row's controls: its label, which shows while it's on and the line is free, its feedback and its
+	 * success glow (the chalice's after a sync, the character's after a publish), and its icon: dim at rest, full under
+	 * the cursor, k1 green while it glows, and grey and fainter while locked, when hovering never lights it.
 	 */
-	private void flashSyncSuccess()
+	private final class Control
 	{
-		runFeedbackOnEdt(() ->
-		{
-			if (!syncArrowEnabled || controls != Controls.READY
-				|| current != null && !ownedBy(Owner.SYNC))
-			{
-				return;
-			}
-			if (ownedBy(Owner.SYNC))
-			{
-				clear();
-			}
-			syncGlow.flash();
-		});
-	}
+		final JLabel label = new JLabel();
+		final Owner owner;
+		final ControlFeedback feedback;
+		final Glow glow = new Glow(this::refresh);
+		BufferedImage base;
+		boolean hovered;
+		boolean enabled;
 
-	private void flashCharacterSuccess()
-	{
-		if (!characterPublishEnabled || controls != Controls.READY
-			|| !free() && !ownedBy(Owner.CHARACTER))
+		Control(KillClogConfig config, Owner owner, String failed, int left, int right)
 		{
-			return;
+			this.owner = owner;
+			feedback = new ControlFeedback(config, (kind, text, autoClear) -> showFeedback(this, kind, text, autoClear),
+				this::flash, failed);
+			// Centered in the band between the panel's top and the search bar: the status row is taller than that band,
+			// so the bottom inset lifts the icon to the band's middle.
+			label.setBorder(BorderFactory.createEmptyBorder(0, left, 6, right));
+			label.setVerticalAlignment(JLabel.CENTER);
+			label.setVisible(false);
+			tooltipController.trackTooltipComponent(label);
 		}
-		if (ownedBy(Owner.CHARACTER))
+
+		void refresh()
 		{
-			clear();
+			boolean locked = controls == Controls.LOCKED;
+			label.setIcon(base == null ? null : imageTinted(base, locked ? 0.35f : glow.lit() || hovered ? 1f : 0.45f,
+				locked ? LOCKED_GREY : glow.lit() ? SYNC_K1 : null));
 		}
-		characterGlow.flash();
+
+		void hover(boolean on)
+		{
+			hovered = on;
+			refresh();
+		}
+
+		/** Its feedback, tooltip, hover and glow, as before any request. */
+		void reset()
+		{
+			feedback.reset();
+			tooltipController.setTooltipText(label, null);
+			hovered = false;
+			glow.clear();
+		}
+
+		/** Its setting turned on or off; off takes its state with it ({@code off}). Any thread. */
+		void setEnabled(boolean on, Runnable off)
+		{
+			SwingUtilities.invokeLater(() ->
+			{
+				enabled = on;
+				if (!on)
+				{
+					off.run();
+				}
+				refreshControlsVisibility();
+			});
+		}
+
+		/**
+		 * A success shows on the icon alone, so the shared line never moves: over an empty line or the control's own
+		 * text, never over lookup text. The chalice also never lights over the character's hover line or notice; the
+		 * character does over the chalice's.
+		 */
+		void flash()
+		{
+			runFeedbackOnEdt(() ->
+			{
+				if (!enabled || controls != Controls.READY
+					|| !ownedBy(owner) && (owner == Owner.SYNC ? current != null : !free()))
+				{
+					return;
+				}
+				if (ownedBy(owner))
+				{
+					clear();
+				}
+				glow.flash();
+			});
+		}
 	}
 
 	/** A control's success glow: lit at once, out again on its own after 2.5 s, its icon redrawn each way. */

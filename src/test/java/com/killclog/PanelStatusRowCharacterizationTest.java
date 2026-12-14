@@ -79,8 +79,8 @@ public class PanelStatusRowCharacterizationTest
 				mock(ItemManager.class), mock(ClientThread.class), new SkillIconManager(), mock(PlayerPortraits.class), index);
 			statusRow = field(panel, "statusRow", PanelStatusRow.class);
 			status = field("searchStatus", JLabel.class);
-			sync = field("syncArrow", JLabel.class);
-			character = field("characterPublish", JLabel.class);
+			sync = label("sync");
+			character = label("character");
 		});
 		drain();
 	}
@@ -178,8 +178,8 @@ public class PanelStatusRowCharacterizationTest
 			assertEquals(Color.RED, status.getForeground());
 			assertControls(false, false);
 			assertNull(expiry());
-			assertNull(glowTimer("syncGlow"));
-			assertNull(glowTimer("characterGlow"));
+			assertNull(glowTimer("sync"));
+			assertNull(glowTimer("character"));
 		});
 	}
 
@@ -233,7 +233,7 @@ public class PanelStatusRowCharacterizationTest
 			mouse(sync, MouseEvent.MOUSE_EXITED, MouseEvent.NOBUTTON);
 			assertEquals(" ", status.getText());
 			statusRow.showSyncResult(false, true, null);
-			assertNull(glowTimer("syncGlow"));
+			assertNull(glowTimer("sync"));
 			mouse(sync, MouseEvent.MOUSE_ENTERED, MouseEvent.NOBUTTON);
 			assertEquals("sync Collection Log", status.getText());
 			assertNull(sync.getToolTipText());
@@ -366,21 +366,21 @@ public class PanelStatusRowCharacterizationTest
 		{
 			statusRow.showSyncResult(true, true, null);
 			statusRow.showCharacterPublishStatus(CharacterStatus.PUBLISHED, false, null);
-			Timer syncGlow = glowTimer("syncGlow");
-			Timer characterGlow = glowTimer("characterGlow");
+			Timer syncGlow = glowTimer("sync");
+			Timer characterGlow = glowTimer("character");
 			assertTrue(syncGlow.isRunning());
 			assertTrue(characterGlow.isRunning());
 			panel.shutdown();
 			assertFalse(syncGlow.isRunning());
 			assertFalse(characterGlow.isRunning());
-			assertNull(glowTimer("syncGlow"));
-			assertNull(glowTimer("characterGlow"));
+			assertNull(glowTimer("sync"));
+			assertNull(glowTimer("character"));
 			assertControls(false, false);
 		});
 		enableControls();
 		edt(() ->
 		{
-			assertSame(sync, field("syncArrow", JLabel.class));
+			assertSame(sync, label("sync"));
 			assertControls(true, true);
 			statusRow.showSyncResult(true, false, "Failure after restart");
 			Timer failure = expiry();
@@ -551,39 +551,39 @@ public class PanelStatusRowCharacterizationTest
 		edt(() ->
 		{
 			statusRow.showSyncResult(true, true, null);
-			assertNotNull(glowTimer("syncGlow"));
-			fire(glowTimer("syncGlow"));
-			assertNull(glowTimer("syncGlow"));
+			assertNotNull(glowTimer("sync"));
+			fire(glowTimer("sync"));
+			assertNull(glowTimer("sync"));
 
 			statusRow.showSyncProgress(true, "syncing...", false);
 			statusRow.showSyncResult(true, true, null);
 			assertEquals(" ", status.getText());
-			assertNotNull(glowTimer("syncGlow"));
-			fire(glowTimer("syncGlow"));
+			assertNotNull(glowTimer("sync"));
+			fire(glowTimer("sync"));
 
 			mouse(sync, MouseEvent.MOUSE_ENTERED, MouseEvent.NOBUTTON);
 			statusRow.showSyncResult(true, true, null);
 			assertEquals(" ", status.getText());
-			assertNotNull(glowTimer("syncGlow"));
+			assertNotNull(glowTimer("sync"));
 			mouse(sync, MouseEvent.MOUSE_EXITED, MouseEvent.NOBUTTON);
-			fire(glowTimer("syncGlow"));
+			fire(glowTimer("sync"));
 
 			mouse(character, MouseEvent.MOUSE_ENTERED, MouseEvent.NOBUTTON);
 			statusRow.showSyncResult(true, true, null);
 			assertEquals("publish character", status.getText());
-			assertNull(glowTimer("syncGlow"));
+			assertNull(glowTimer("sync"));
 			mouse(character, MouseEvent.MOUSE_EXITED, MouseEvent.NOBUTTON);
 
 			statusRow.showCharacterPublishStatus(CharacterStatus.RENDERING, false, null);
 			statusRow.showSyncResult(true, true, null);
 			assertEquals(CharacterStatus.RENDERING.text, status.getText());
-			assertNull(glowTimer("syncGlow"));
+			assertNull(glowTimer("sync"));
 			statusRow.showCharacterPublishStatus(CharacterStatus.CLEAR, false, null);
 
 			panel.onCompareStatus("Player not found", Color.RED);
 			statusRow.showSyncResult(true, true, null);
 			assertEquals("Player not found", status.getText());
-			assertNull(glowTimer("syncGlow"));
+			assertNull(glowTimer("sync"));
 		});
 	}
 
@@ -652,9 +652,15 @@ public class PanelStatusRowCharacterizationTest
 	}
 
 	/** A control's success glow's running timer, or null when it is out. */
-	private Timer glowTimer(String glow)
+	private Timer glowTimer(String control)
 	{
-		return field(field(glow, Object.class), "timer", Timer.class);
+		return field(field(field(control, Object.class), "glow", Object.class), "timer", Timer.class);
+	}
+
+	/** A control's label: the chalice's ("sync") or the character's. */
+	private JLabel label(String control)
+	{
+		return field(field(control, Object.class), "label", JLabel.class);
 	}
 
 	private static <T> T field(Object owner, String name, Class<T> type)
