@@ -579,14 +579,8 @@ public class LocalClogCache
 		}
 		if (existing != null && !ownLog)
 		{
-			if (existing.uniqueObtained > data.uniqueObtained)
-			{
-				data.uniqueObtained = existing.uniqueObtained;
-			}
-			if (existing.uniqueTotal > data.uniqueTotal)
-			{
-				data.uniqueTotal = existing.uniqueTotal;
-			}
+			data.uniqueObtained = Math.max(data.uniqueObtained, existing.uniqueObtained);
+			data.uniqueTotal = Math.max(data.uniqueTotal, existing.uniqueTotal);
 		}
 		// The game only ever counts gambles up, so a log that doesn't carry the count keeps the one held.
 		data.highGambles = Math.max(data.highGambles, result.getHighGambles());
