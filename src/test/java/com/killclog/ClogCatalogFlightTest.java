@@ -20,7 +20,7 @@ import static org.junit.Assert.*;
 
 public class ClogCatalogFlightTest
 {
-	@Test
+	@Test(timeout = 10_000)
 	public void immediateFailureCanRetryAndCacheSuccess() throws Exception
 	{
 		for (String name : List.of("fetchCategories"))
@@ -40,7 +40,7 @@ public class ClogCatalogFlightTest
 		}
 	}
 
-	@Test
+	@Test(timeout = 10_000)
 	public void delayedFailureIsSharedAndNextRequestCanSucceed() throws Exception
 	{
 		for (String name : List.of("fetchCategories"))
@@ -66,7 +66,7 @@ public class ClogCatalogFlightTest
 		}
 	}
 
-	@Test
+	@Test(timeout = 10_000)
 	public void immediateSuccessReturnsStableFuture() throws Exception
 	{
 		for (String name : List.of("fetchCategories"))
@@ -80,7 +80,7 @@ public class ClogCatalogFlightTest
 		}
 	}
 
-	@Test
+	@Test(timeout = 10_000)
 	public void itemNamesComeFromTheGameCacheIndexWithNoRequest() throws Exception
 	{
 		// Untradeables included (a pet here): the game cache names every log item, and naming one sends nothing.
