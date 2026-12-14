@@ -243,8 +243,7 @@ final class PersonalBests
 			{
 				for (String key : configManager.getRSProfileConfigurationKeys(lane.group, profile, lane.prefix))
 				{
-					Double seconds = configManager.getConfiguration(lane.group, profile, key,
-						(java.lang.reflect.Type) double.class);
+					Double seconds = configManager.getConfiguration(lane.group, profile, key, double.class);
 					Matcher variant = VARIANT.matcher(key.substring(lane.prefix.length()));
 					if (seconds != null && seconds > 0 && variant.matches())
 					{
@@ -274,7 +273,7 @@ final class PersonalBests
 		if (time.lane == Lane.CLOG)
 		{
 			pb.readAt = configManager.getConfiguration(time.lane.group, time.profile, ClogPbs.READ_PREFIX + time.key,
-				(java.lang.reflect.Type) long.class);
+				long.class);
 		}
 		return pb;
 	}
