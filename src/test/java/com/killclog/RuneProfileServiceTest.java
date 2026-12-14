@@ -936,70 +936,70 @@ public class RuneProfileServiceTest
 	@Test
 	public void testNormalizePageKeySimple()
 	{
-		assertEquals("zulrah", RuneProfileService.normalizePageKey("Zulrah"));
-		assertEquals("vorkath", RuneProfileService.normalizePageKey("Vorkath"));
-		assertEquals("cerberus", RuneProfileService.normalizePageKey("Cerberus"));
+		assertEquals("zulrah", ClogService.bossToCategory("Zulrah"));
+		assertEquals("vorkath", ClogService.bossToCategory("Vorkath"));
+		assertEquals("cerberus", ClogService.bossToCategory("Cerberus"));
 	}
 
 	@Test
 	public void testNormalizePageKeySpaces()
 	{
-		assertEquals("dagannoth_kings", RuneProfileService.normalizePageKey("Dagannoth Kings"));
-		assertEquals("chambers_of_xeric", RuneProfileService.normalizePageKey("Chambers of Xeric"));
-		assertEquals("theatre_of_blood", RuneProfileService.normalizePageKey("Theatre of Blood"));
+		assertEquals("dagannoth_kings", ClogService.bossToCategory("Dagannoth Kings"));
+		assertEquals("chambers_of_xeric", ClogService.bossToCategory("Chambers of Xeric"));
+		assertEquals("theatre_of_blood", ClogService.bossToCategory("Theatre of Blood"));
 	}
 
 	@Test
 	public void testNormalizePageKeyApostrophe()
 	{
 		// Kree'arra has an override because naive normalization gives "kreearra".
-		assertEquals("kree_arra", RuneProfileService.normalizePageKey("Kree'arra"));
+		assertEquals("kree_arra", ClogService.bossToCategory("Kree'arra"));
 		// Other apostrophes strip normally, joining adjacent characters.
-		assertEquals("kril_tsutsaroth", RuneProfileService.normalizePageKey("K'ril Tsutsaroth"));
+		assertEquals("kril_tsutsaroth", ClogService.bossToCategory("K'ril Tsutsaroth"));
 	}
 
 	@Test
 	public void testNormalizePageKeyThePrefix()
 	{
 		// "The Hueycoatl" and "The Royal Titans" strip "The" by override.
-		assertEquals("hueycoatl", RuneProfileService.normalizePageKey("The Hueycoatl"));
-		assertEquals("royal_titans", RuneProfileService.normalizePageKey("The Royal Titans"));
+		assertEquals("hueycoatl", ClogService.bossToCategory("The Hueycoatl"));
+		assertEquals("royal_titans", ClogService.bossToCategory("The Royal Titans"));
 		// Other "The" names keep it through normal normalization.
-		assertEquals("the_nightmare", RuneProfileService.normalizePageKey("The Nightmare"));
-		assertEquals("the_gauntlet", RuneProfileService.normalizePageKey("The Gauntlet"));
+		assertEquals("the_nightmare", ClogService.bossToCategory("The Nightmare"));
+		assertEquals("the_gauntlet", ClogService.bossToCategory("The Gauntlet"));
 	}
 
 	@Test
 	public void testNormalizePageKeyCommanderZilyana()
 	{
-		assertEquals("commander_zilyana", RuneProfileService.normalizePageKey("Commander Zilyana"));
+		assertEquals("commander_zilyana", ClogService.bossToCategory("Commander Zilyana"));
 	}
 
 	@Test
 	public void testNormalizePageKeySpecialChars()
 	{
 		// Parentheses, colons, hyphens -> underscore, then trailing underscores trimmed
-		assertEquals("fortis_colosseum", RuneProfileService.normalizePageKey("Fortis Colosseum"));
-		assertEquals("tombs_of_amascut", RuneProfileService.normalizePageKey("Tombs of Amascut"));
+		assertEquals("fortis_colosseum", ClogService.bossToCategory("Fortis Colosseum"));
+		assertEquals("tombs_of_amascut", ClogService.bossToCategory("Tombs of Amascut"));
 	}
 
 	@Test
 	public void testNormalizePageKeySharesBossCategoryCanon()
 	{
-		assertEquals("callisto_and_artio", RuneProfileService.normalizePageKey("Artio"));
-		assertEquals("callisto_and_artio", RuneProfileService.normalizePageKey("Callisto"));
-		assertEquals("vetion_and_calvarion", RuneProfileService.normalizePageKey("Cal'varion"));
-		assertEquals("vetion_and_calvarion", RuneProfileService.normalizePageKey("Vet'ion"));
-		assertEquals("venenatis_and_spindel", RuneProfileService.normalizePageKey("Venenatis"));
-		assertEquals("venenatis_and_spindel", RuneProfileService.normalizePageKey("Spindel"));
-		assertEquals("chambers_of_xeric", RuneProfileService.normalizePageKey("Chambers of Xeric: Challenge Mode"));
-		assertEquals("theatre_of_blood", RuneProfileService.normalizePageKey("Theatre of Blood: Hard Mode"));
-		assertEquals("tombs_of_amascut", RuneProfileService.normalizePageKey("Tombs of Amascut: Expert Mode"));
-		assertEquals("the_fight_caves", RuneProfileService.normalizePageKey("TzTok-Jad"));
-		assertEquals("the_inferno", RuneProfileService.normalizePageKey("TzKal-Zuk"));
-		assertEquals("the_nightmare", RuneProfileService.normalizePageKey("Phosani's Nightmare"));
-		assertEquals("the_gauntlet", RuneProfileService.normalizePageKey("The Corrupted Gauntlet"));
-		assertEquals("moons_of_peril", RuneProfileService.normalizePageKey("Lunar Chests"));
+		assertEquals("callisto_and_artio", ClogService.bossToCategory("Artio"));
+		assertEquals("callisto_and_artio", ClogService.bossToCategory("Callisto"));
+		assertEquals("vetion_and_calvarion", ClogService.bossToCategory("Cal'varion"));
+		assertEquals("vetion_and_calvarion", ClogService.bossToCategory("Vet'ion"));
+		assertEquals("venenatis_and_spindel", ClogService.bossToCategory("Venenatis"));
+		assertEquals("venenatis_and_spindel", ClogService.bossToCategory("Spindel"));
+		assertEquals("chambers_of_xeric", ClogService.bossToCategory("Chambers of Xeric: Challenge Mode"));
+		assertEquals("theatre_of_blood", ClogService.bossToCategory("Theatre of Blood: Hard Mode"));
+		assertEquals("tombs_of_amascut", ClogService.bossToCategory("Tombs of Amascut: Expert Mode"));
+		assertEquals("the_fight_caves", ClogService.bossToCategory("TzTok-Jad"));
+		assertEquals("the_inferno", ClogService.bossToCategory("TzKal-Zuk"));
+		assertEquals("the_nightmare", ClogService.bossToCategory("Phosani's Nightmare"));
+		assertEquals("the_gauntlet", ClogService.bossToCategory("The Corrupted Gauntlet"));
+		assertEquals("moons_of_peril", ClogService.bossToCategory("Lunar Chests"));
 	}
 
 	/** The old per-map names, now each lane's own maps ("summaryFetchTimes" is the summary lane's fetched). */

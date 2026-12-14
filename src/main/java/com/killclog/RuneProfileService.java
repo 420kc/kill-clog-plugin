@@ -446,7 +446,7 @@ public class RuneProfileService
 						continue;
 					}
 
-					String categoryKey = normalizePageKey(pageName);
+					String categoryKey = ClogService.bossToCategory(pageName);
 					List<ClogResult.ClogItem> obtained = new ArrayList<>();
 					List<Integer> allIds = new ArrayList<>();
 
@@ -502,12 +502,6 @@ public class RuneProfileService
 			log.debug("Failed to parse RuneProfile Collection Log: {}", e.getMessage());
 			return null;
 		}
-	}
-
-	/** A RuneProfile page name as the plugin names pages, the names TempleOSRS's pages and the boss grid go by. */
-	static String normalizePageKey(String pageName)
-	{
-		return ClogService.bossToCategory(pageName);
 	}
 
 	@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
