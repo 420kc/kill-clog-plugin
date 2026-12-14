@@ -387,7 +387,8 @@ public class Cells
 		java.util.List<CaTasks.Monster> monsters = caCards != null ? caCards.of(boss) : Collections.emptyList();
 		if (player != null && !monsters.isEmpty())
 		{
-			tip.setCaBook(CaCards.allDone(monsters, player),
+			int[] counts = CaCards.counts(monsters, player);
+			tip.setCaBook(counts[0] == counts[1],
 				press -> caCards.open(owner, press, monsters, player, "< " + boss, caCards.backToOwner(owner)));
 		}
 	}

@@ -77,20 +77,19 @@ class CaCards
 		return other != null && other.getTotalPoints() == shown.getTotalPoints() && other.getTaskVarps() != null ? other : null;
 	}
 
-	/** Whether every one of these monsters' tasks that counts for the player is done. */
-	static boolean allDone(List<CaTasks.Monster> monsters, CombatAchievementResult player)
+	/** These monsters' tasks that count for the player: {done, all}. */
+	static int[] counts(List<CaTasks.Monster> monsters, CombatAchievementResult player)
 	{
+		int[] counts = new int[2];
 		for (CaTasks.Monster m : monsters)
 		{
 			for (CaTasks.Task task : player.counted(m))
 			{
-				if (!player.done(task))
-				{
-					return false;
-				}
+				counts[0] += player.done(task) ? 1 : 0;
+				counts[1]++;
 			}
 		}
-		return true;
+		return counts;
 	}
 
 	/** Opens these monsters' card where the owner's was, its way back named {@code backLabel}. */

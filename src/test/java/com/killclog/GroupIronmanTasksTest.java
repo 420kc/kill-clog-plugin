@@ -257,8 +257,8 @@ public class GroupIronmanTasksTest
 		CombatAchievementResult four = CombatAchievementResult.of(counts(1, 1, 1, 1, 1, 1), null).withTasks(varps, 4);
 		CombatAchievementResult solo = CombatAchievementResult.of(counts(1, 1, 1, 1, 1, 1), null).withTasks(varps, 0);
 		List<CaTasks.Monster> monsters = Collections.singletonList(nightmare);
-		assertTrue("the task left undone is one the group is spared", CaCards.allDone(monsters, four));
-		assertFalse(CaCards.allDone(monsters, solo));
+		assertArrayEquals("the task left undone is one the group is spared", new int[]{1, 1}, CaCards.counts(monsters, four));
+		assertArrayEquals(new int[]{2, 3}, CaCards.counts(monsters, solo));
 
 		CaTooltip card = new CaTooltip();
 		card.setTasks(monsters, four);
