@@ -83,7 +83,7 @@ final class PublicationCoordinator
 	// the next sync that lands ends the doubling, and a refusal made here (no log set up yet) rests nothing.
 	private long restUntil;
 	private int failures;
-	/* package */ java.util.function.LongSupplier clock = System::currentTimeMillis;
+	/* package */ LongSupplier clock = System::currentTimeMillis;
 	// The attempt whose line ("syncing...", "retrying...") the row shows, 0 for none: a line comes down only for its own.
 	private volatile int lineAttempt;
 
