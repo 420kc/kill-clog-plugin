@@ -187,6 +187,14 @@ final class ClogIndex
 		return snapshot.canonicalizer.canonicalItemId(itemId);
 	}
 
+	/** These items on the game's slots, each slot once, in the order first listed. */
+	Set<Integer> canonicalItemIds(Collection<Integer> itemIds)
+	{
+		Set<Integer> slots = new LinkedHashSet<>();
+		itemIds.forEach(id -> slots.add(canonicalItemId(id)));
+		return slots;
+	}
+
 	List<ClogResult.ClogItem> canonicalizeItems(List<ClogResult.ClogItem> items)
 	{
 		return snapshot.canonicalizer.canonicalizeItems(items);

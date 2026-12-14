@@ -88,10 +88,10 @@ final class TooltipDataBuilder
 		Set<Integer> own = new HashSet<>(items);
 		for (ClogResult.ClogItem item : clogResult.allObtained())
 		{
-			if (item.hasKill() && own.contains(canonicalItemId(item.getId()))
+			if (item.hasKill() && own.contains(clogIndex.canonicalItemId(item.getId()))
 				&& counts.contains(PersonalBests.words(item.getObtainedFrom())))
 			{
-				kills.putIfAbsent(canonicalItemId(item.getId()), item.getObtainedAtKc());
+				kills.putIfAbsent(clogIndex.canonicalItemId(item.getId()), item.getObtainedAtKc());
 			}
 		}
 		return kills;
@@ -211,7 +211,7 @@ final class TooltipDataBuilder
 		{
 			for (ClogResult.ClogItem item : obtained)
 			{
-				counts.merge(canonicalItemId(item.getId()), item.getCount(), Integer::max);
+				counts.merge(clogIndex.canonicalItemId(item.getId()), item.getCount(), Integer::max);
 			}
 		}
 		return counts;
@@ -303,21 +303,7 @@ final class TooltipDataBuilder
 
 	private List<Integer> canonicalItemIds(@Nullable List<Integer> itemIds)
 	{
-		if (itemIds == null)
-		{
-			return null;
-		}
-		Set<Integer> distinct = new java.util.LinkedHashSet<>();
-		for (int itemId : itemIds)
-		{
-			distinct.add(canonicalItemId(itemId));
-		}
-		return new ArrayList<>(distinct);
-	}
-
-	private int canonicalItemId(int itemId)
-	{
-		return clogIndex.canonicalItemId(itemId);
+		return itemIds != null ? new ArrayList<>(clogIndex.canonicalItemIds(itemIds)) : null;
 	}
 
 	/** Trigger async loads for all tooltip items. */

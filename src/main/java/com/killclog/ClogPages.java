@@ -117,7 +117,7 @@ final class ClogPages
 	int[] count(String key)
 	{
 		TooltipData data = data(key, name(key), lookupSession.getClogResult(), false);
-		return new int[]{data != null ? data.obtainedCount : -1, data != null ? data.totalItems : distinct(items(key)).size()};
+		return new int[]{data != null ? data.obtainedCount : -1, data != null ? data.totalItems : clogIndex.canonicalItemIds(items(key)).size()};
 	}
 
 	/** A page's popup: its panel cell's card when it has one, a Clue Summary rare row's, else the page's own grid. */
@@ -164,7 +164,7 @@ final class ClogPages
 		{
 			String key = keys.get(i);
 			names[i] = name(key);
-			Set<Integer> items = distinct(items(key));
+			Set<Integer> items = clogIndex.canonicalItemIds(items(key));
 			slots.addAll(items);
 			TooltipData data = data(key, names[i], clog, red);
 			obtained[i] = data != null ? data.obtainedCount : -1;
@@ -247,16 +247,6 @@ final class ClogPages
 	{
 		List<Integer> items = clogIndex.categoryItems().get(key);
 		return items != null ? items : Collections.emptyList();
-	}
-
-	private Set<Integer> distinct(List<Integer> items)
-	{
-		Set<Integer> distinct = new HashSet<>();
-		for (int item : items)
-		{
-			distinct.add(clogIndex.canonicalItemId(item));
-		}
-		return distinct;
 	}
 
 	/** The new card where the summary was: under the same cell, from the same source. */
