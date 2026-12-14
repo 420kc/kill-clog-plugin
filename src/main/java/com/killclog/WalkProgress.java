@@ -31,13 +31,11 @@ final class WalkProgress
 
 	void arm(int tickCount, int clogCount, int clogTotal)
 	{
+		reset();
 		active = true;
 		startTickCount = tickCount;
-		finalizeTickCount = -1;
 		this.clogCount = clogCount;
 		this.clogTotal = clogTotal;
-		obtained.clear();
-		obtainedIds.clear();
 	}
 
 	void captureScriptArguments(Object[] args, int tickCount)
