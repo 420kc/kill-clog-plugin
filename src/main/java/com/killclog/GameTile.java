@@ -232,16 +232,8 @@ final class GameTile
 		Graphics2D g = c.g;
 		g.setColor(NativeTooltip.tileFill(hovered));
 		g.fillRect(box.x, box.y, box.width, box.height);
-		BufferedImage frame = box.height == HEIGHT ? box.width == WIDTH ? FRAME : WIDE_FRAME
-			: box.width == PAGE_WIDTH ? PAGE_FRAME : null;
-		if (frame != null)
-		{
-			g.drawImage(frame, box.x, box.y, null);
-		}
-		else
-		{
-			frame(g, box);
-		}
+		// A grid's tiles come in the three sizes baked.
+		g.drawImage(box.height == PAGE_HEIGHT ? PAGE_FRAME : box.width == WIDTH ? FRAME : WIDE_FRAME, box.x, box.y, null);
 		boolean known = tile.obtained >= 0;
 		boolean complete = known && tile.obtained >= tile.total;
 		Color color = known && tile.wear != null ? tile.wear : TitleTooltip.progressColor(tile.obtained, tile.total);
