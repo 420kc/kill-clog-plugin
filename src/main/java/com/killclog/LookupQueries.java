@@ -218,13 +218,13 @@ final class LookupQueries
 		if (syncTime == null) return null;
 		String date = syncTime.format(DateTimeFormatter.ofPattern(stale ? "MMM d ''yy" : "MMM d"));
 		// Elapsed real time, not wall-clock time: a daylight-saving change never shifts it by an hour.
-		long days = java.time.Duration.between(Instant.parse(ClogDates.iso(lastChanged)), Instant.now()).toDays();
+		long days = Duration.between(Instant.parse(ClogDates.iso(lastChanged)), Instant.now()).toDays();
 		return days < 1 ? date : date + " (" + days + "d ago)";
 	}
 
 	static boolean isSyncStale(String lastChanged, int days)
 	{
 		String iso = ClogDates.iso(lastChanged);
-		return iso == null || Instant.parse(iso).isBefore(Instant.now().minus(java.time.Duration.ofDays(days)));
+		return iso == null || Instant.parse(iso).isBefore(Instant.now().minus(Duration.ofDays(days)));
 	}
 }

@@ -547,10 +547,10 @@ public class ClogService
 	}
 
 	/** Every category key in the loaded catalog, or empty when it hasn't loaded. */
-	public java.util.Set<String> getCatalogCategoryKeys()
+	public Set<String> getCatalogCategoryKeys()
 	{
 		Map<String, List<Integer>> cats = cachedCategories;
-		return cats != null ? new java.util.HashSet<>(cats.keySet()) : java.util.Collections.emptySet();
+		return cats != null ? new HashSet<>(cats.keySet()) : Collections.emptySet();
 	}
 
 	/**
@@ -562,11 +562,7 @@ public class ClogService
 	public List<Integer> getCategoryCatalogIds(String category)
 	{
 		Map<String, List<Integer>> cats = cachedCategories;
-		if (cats == null)
-		{
-			return null;
-		}
-		return cats.get(category);
+		return cats != null ? cats.get(category) : null;
 	}
 
 	/**
