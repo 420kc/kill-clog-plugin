@@ -134,6 +134,31 @@ public class CombatAchievementSyncTest
 	}
 
 	@Test
+	public void aCardsTasksAreTheShownTiersOwnOrTheOtherSourcesAtTheSamePoints()
+	{
+		int[] runeProfiles = {1};
+		int[] synceds = {3};
+		CombatAchievementResult rp = CombatAchievementResult.of(elite(), null).withTasks(runeProfiles);
+		ClogResult clog = new ClogResult("Tester", Map.of(), Map.of(), Map.of(), null, null);
+		assertArrayEquals("RuneProfile's alone", runeProfiles, CaCards.varps(rp, clog));
+		assertNull("nobody's", CaCards.varps(null, clog));
+
+		clog.setSyncedCa(CombatAchievementResult.of(elite(), null));
+		assertArrayEquals("a tie goes to a sync from before it sent tasks: RuneProfile's are the same reading",
+			runeProfiles, CaCards.varps(rp, clog));
+		Map<CombatAchievementTier, Integer> more = elite();
+		more.put(CombatAchievementTier.MASTER, 21);
+		clog.setSyncedCa(CombatAchievementResult.of(more, null));
+		assertNull("a fuller sync's tiers never take RuneProfile's older list", CaCards.varps(rp, clog));
+		clog.setSyncedCa(CombatAchievementResult.of(more, null).withTasks(synceds));
+		assertArrayEquals("its own list", synceds, CaCards.varps(rp, clog));
+		Map<CombatAchievementTier, Integer> fuller = new EnumMap<>(more);
+		fuller.put(CombatAchievementTier.GRANDMASTER, 1);
+		assertArrayEquals("a fuller RuneProfile's over a sync's list", runeProfiles, CaCards.varps(
+			CombatAchievementResult.of(fuller, null).withTasks(runeProfiles), clog));
+	}
+
+	@Test
 	public void theSyncedTiersSurviveACombineWhicheverLogWins()
 	{
 		CombatAchievementResult tiers = CombatAchievementResult.of(elite(), null);

@@ -60,12 +60,22 @@ class CaCards
 		return lower.startsWith("the ") ? lower.substring(4) : lower;
 	}
 
-	/** The player's tasks done, their own game's read before their sync's; null, none known. */
+	/**
+	 * The player's tasks done, from the tiers shown (their own game's, else the fuller of their sync's and
+	 * RuneProfile's); null, none known. Tiers shown without a task list (a sync from before it sent one, which a tie
+	 * goes to) take the other source's at the same points: the same reading.
+	 */
 	@Nullable
 	static int[] varps(@Nullable CombatAchievementResult ca, @Nullable ClogResult clog)
 	{
-		CombatAchievementResult shown = CombatAchievementResult.shown(ca, clog != null ? clog.getSyncedCa() : null);
-		return shown != null ? shown.getTaskVarps() : null;
+		CombatAchievementResult synced = clog != null ? clog.getSyncedCa() : null;
+		CombatAchievementResult shown = CombatAchievementResult.shown(ca, synced);
+		if (shown == null || shown.getTaskVarps() != null)
+		{
+			return shown != null ? shown.getTaskVarps() : null;
+		}
+		CombatAchievementResult other = shown == ca ? synced : ca;
+		return other != null && other.getTotalPoints() == shown.getTotalPoints() ? other.getTaskVarps() : null;
 	}
 
 	/** Whether every one of these monsters' tasks is done. */
