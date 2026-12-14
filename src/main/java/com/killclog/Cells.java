@@ -43,7 +43,6 @@ public class Cells
 	private final Supplier<String> localRsn;
 	// The game's own Collection Log, the one the plugin reads; empty until the client has read it.
 	private final ClogIndex clogIndex;
-	// The game's own log once read, which counts the Clue Summary's Clues tab.
 	// Combat Achievements' cards, once the game's tasks are read.
 	@Setter
 	@Nullable
