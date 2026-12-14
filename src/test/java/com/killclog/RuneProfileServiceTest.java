@@ -105,12 +105,22 @@ public class RuneProfileServiceTest
 		}
 		CaCatalog catalog = new CaCatalog();
 		TestViews.set(catalog, "totals", Map.of(0, whole, 4, four));
+		// Looked up before your first login reads the catalog: no group known yet, so Master against the whole game.
+		CombatAchievementResult early = service.parseCombatAchievements("{\"data\":[" + rows + "]}");
+		assertEquals(0, early.getGroupSize());
+		summaryCache().put("early", new RuneProfileService.RuneProfileSummary(AccountType.GROUP_IRONMAN, early, null, null));
+		longCache("summaryFetchTimes").put("early", System.currentTimeMillis());
 		TestViews.inject(service, catalog);
 		CombatAchievementResult mate = service.parseCombatAchievements("{\"data\":[" + rows + "]}");
 		assertEquals(CombatAchievementTier.GRANDMASTER, mate.getTier());
 		summaryCache().put("mate", new RuneProfileService.RuneProfileSummary(AccountType.GROUP_IRONMAN, mate, null, null));
 		longCache("summaryFetchTimes").put("mate", System.currentTimeMillis());
 		assertEquals(CombatAchievementTier.GRANDMASTER, service.getCached("mate").getTier());
+		// Once it's read, the early answer reads their group's, as a fresh one does.
+		CombatAchievementResult healed = service.getCached("early");
+		assertEquals(4, healed.getGroupSize());
+		assertEquals(CombatAchievementTier.GRANDMASTER, healed.getTier());
+		assertEquals((int) four.get(CombatAchievementTier.MASTER), TestViews.total(healed, CombatAchievementTier.MASTER));
 	}
 
 	@Test

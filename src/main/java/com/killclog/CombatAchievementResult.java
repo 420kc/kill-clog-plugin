@@ -32,12 +32,18 @@ final class CombatAchievementResult
 	private final int[] taskVarps;
 	// The player's Group Ironman group, 2 to 5, which spares it some tasks; 0 when none or not known.
 	private final int groupSize;
+	// The source's own per-tier counts, which say the group once the catalog is read; null for your own game's.
+	@Nullable
+	@Getter(AccessLevel.PACKAGE)
+	private final Map<CombatAchievementTier, Integer> sourceTotals;
 
 	private CombatAchievementResult(Map<CombatAchievementTier, Integer> completed,
-									Map<CombatAchievementTier, Integer> liveTotals, boolean fromGame, @Nullable int[] taskVarps, int groupSize)
+									Map<CombatAchievementTier, Integer> liveTotals, boolean fromGame, @Nullable int[] taskVarps, int groupSize,
+									@Nullable Map<CombatAchievementTier, Integer> sourceTotals)
 	{
 		this.taskVarps = taskVarps;
 		this.groupSize = groupSize;
+		this.sourceTotals = sourceTotals;
 		this.completed = completed;
 		this.liveCatalog = liveTotals != null && !liveTotals.isEmpty();
 		this.fromGame = fromGame;
@@ -125,7 +131,7 @@ final class CombatAchievementResult
 		{
 			c.putAll(completed);
 		}
-		return new CombatAchievementResult(c, liveTotals, fromGame, null, groupSize);
+		return new CombatAchievementResult(c, liveTotals, fromGame, null, groupSize, null);
 	}
 
 	/**
@@ -150,7 +156,7 @@ final class CombatAchievementResult
 		}
 		int group = catalog != null ? catalog.groupOf(totals) : 0;
 		return completed.isEmpty() ? null
-			: build(completed, catalog != null ? catalog.totals(group) : null, false, group);
+			: new CombatAchievementResult(completed, catalog != null ? catalog.totals(group) : null, false, null, group, totals);
 	}
 
 	/** The rows your sync sends: every tier's tasks done and the game's count for it. */
@@ -183,28 +189,28 @@ final class CombatAchievementResult
 	}
 
 	/**
-	 * This result worked out again against the game's totals, or itself when it already used them. A cached result is
-	 * built once and served until it ages out, so one built before the catalog was read (or across a release) is put
-	 * right as it is read rather than served stale.
+	 * This result worked out again against the game's totals for this group, or itself when it already used them. A
+	 * cached result is built once and served until it ages out, so one built before the catalog was read (or across a
+	 * release) is put right as it is read rather than served stale.
 	 */
-	CombatAchievementResult rebasedOn(Map<CombatAchievementTier, Integer> liveTotals)
+	CombatAchievementResult rebasedOn(Map<CombatAchievementTier, Integer> liveTotals, int group)
 	{
 		if (liveTotals == null || liveTotals.isEmpty())
 		{
 			return this;
 		}
-		if (liveCatalog && currentTotals.equals(liveTotals))
+		if (liveCatalog && currentTotals.equals(liveTotals) && group == groupSize)
 		{
 			return this;
 		}
-		return new CombatAchievementResult(completed, liveTotals, fromGame, taskVarps, groupSize);
+		return new CombatAchievementResult(completed, liveTotals, fromGame, taskVarps, group, sourceTotals);
 	}
 
 	/** This result with each task's completion, as the game's varps hold them, and the player's group (0, none known). */
 	CombatAchievementResult withTasks(@Nullable int[] varps, int groupSize)
 	{
 		return varps == null ? this : new CombatAchievementResult(completed, liveCatalog ? currentTotals : null, fromGame,
-			varps.clone(), groupSize);
+			varps.clone(), groupSize, sourceTotals);
 	}
 
 	/** Whether the player has done this task. */

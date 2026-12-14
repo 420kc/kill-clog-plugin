@@ -80,7 +80,8 @@ public class RuneProfileService
 
 	/**
 	 * A cached result is put right against the catalog as it is read: one worked out before the catalog was read (or
-	 * across a release) must not serve its old tier until it ages out.
+	 * across a release) must not serve its old tier until it ages out. Its rows' own counts say its group again, which
+	 * a result built before the catalog couldn't know.
 	 */
 	@Nullable
 	private CombatAchievementResult rebased(@Nullable CombatAchievementResult result)
@@ -90,7 +91,8 @@ public class RuneProfileService
 		{
 			return result;
 		}
-		return result.rebasedOn(catalog.totals(result.getGroupSize()));
+		int group = result.getSourceTotals() != null ? catalog.groupOf(result.getSourceTotals()) : result.getGroupSize();
+		return result.rebasedOn(catalog.totals(group), group);
 	}
 
 	/** RuneProfile's account type from its last answer for this name, or null without one. */

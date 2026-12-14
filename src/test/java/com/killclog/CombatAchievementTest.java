@@ -187,11 +187,11 @@ public class CombatAchievementTest
 		assertEquals(CombatAchievementTier.GRANDMASTER, stale.getTier());
 
 		Map<CombatAchievementTier, Integer> live = liveCatalogWithNewBatch();
-		CombatAchievementResult healed = stale.rebasedOn(live);
+		CombatAchievementResult healed = stale.rebasedOn(live, 0);
 		assertEquals(CombatAchievementTier.MASTER, healed.getTier());
 		assertEquals(129, TestViews.total(healed, CombatAchievementTier.GRANDMASTER));
-		assertSame(healed, healed.rebasedOn(live));
-		assertSame(stale, stale.rebasedOn(null));
+		assertSame(healed, healed.rebasedOn(live, 0));
+		assertSame(stale, stale.rebasedOn(null, 0));
 	}
 
 	@Test
