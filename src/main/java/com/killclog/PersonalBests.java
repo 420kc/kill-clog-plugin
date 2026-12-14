@@ -290,8 +290,9 @@ final class PersonalBests
 		return count.find() ? Integer.parseInt(count.group()) : -1;
 	}
 
+	/** A RuneLite profile's key as its config keys are filed: "rsprofile." in front, once. */
 	@Nullable
-	private static String withPrefix(@Nullable String key)
+	static String withPrefix(@Nullable String key)
 	{
 		return key == null || key.startsWith("rsprofile.") ? key : "rsprofile." + key;
 	}

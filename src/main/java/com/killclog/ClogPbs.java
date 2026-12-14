@@ -262,13 +262,8 @@ final class ClogPbs
 	/** The account's times from before the page check, once a session: they are never read, so they only go. */
 	private void clearOldTimes()
 	{
-		String profile = configManager.getRSProfileKey();
-		if (profile == null)
-		{
-			return;
-		}
-		profile = profile.startsWith("rsprofile.") ? profile : "rsprofile." + profile;
-		if (!cleared.add(profile))
+		String profile = PersonalBests.withPrefix(configManager.getRSProfileKey());
+		if (profile == null || !cleared.add(profile))
 		{
 			return;
 		}
