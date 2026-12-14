@@ -9,7 +9,7 @@ final class SkillGridOrder
 	static final int ROWS = 8;
 	static final int COLUMNS = 3;
 
-	private static final Skill[] ORDER = {
+	private static final List<Skill> SKILLS = List.of(
 		Skill.ATTACK, Skill.HITPOINTS, Skill.MINING,
 		Skill.STRENGTH, Skill.AGILITY, Skill.SMITHING,
 		Skill.DEFENCE, Skill.HERBLORE, Skill.FISHING,
@@ -17,11 +17,7 @@ final class SkillGridOrder
 		Skill.PRAYER, Skill.CRAFTING, Skill.FIREMAKING,
 		Skill.MAGIC, Skill.FLETCHING, Skill.WOODCUTTING,
 		Skill.RUNECRAFT, Skill.SLAYER, Skill.FARMING,
-		Skill.CONSTRUCTION, Skill.HUNTER, Skill.SAILING,
-	};
-
-	private static final List<Skill> SKILLS =
-		Collections.unmodifiableList(Arrays.asList(ORDER));
+		Skill.CONSTRUCTION, Skill.HUNTER, Skill.SAILING);
 
 	private SkillGridOrder()
 	{
