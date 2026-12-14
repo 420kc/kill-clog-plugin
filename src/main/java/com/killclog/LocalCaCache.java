@@ -219,7 +219,7 @@ public class LocalCaCache
 	public synchronized CombatAchievementResult getCached(String name)
 	{
 		CaData data = active(name);
-		if (data == null || data.completed == null || data.completed.isEmpty())
+		if (data == null)
 		{
 			return null;
 		}

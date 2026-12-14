@@ -110,7 +110,7 @@ final class AccountDisplay
 		{
 			return hiscoreTable.board.label;
 		}
-		return accountType != null ? accountLabel(accountType) : null;
+		return accountLabel(accountType);
 	}
 
 	static String accountLabel(AccountType type)
