@@ -683,19 +683,16 @@ public class LocalClogCache
 
 	private static boolean sameCapture(PlayerClogData data, PlayerClogData prior)
 	{
-		if (prior == null || data.uniqueObtained != prior.uniqueObtained
-			|| data.uniqueTotal != prior.uniqueTotal
-			|| !Objects.equals(data.playerName, prior.playerName)
-			|| !Objects.equals(data.ownerHash, prior.ownerHash)
-			|| data.providerAccountType != prior.providerAccountType
-			|| !Objects.equals(data.lastChanged, prior.lastChanged)
-			|| !Objects.equals(data.pendingUnlocks, prior.pendingUnlocks)
-			|| data.firstPartySetupComplete != prior.firstPartySetupComplete
-			|| !Objects.equals(data.categories, prior.categories))
-		{
-			return false;
-		}
-		return Objects.equals(data.obtained, prior.obtained);
+		return prior != null && data.uniqueObtained == prior.uniqueObtained
+			&& data.uniqueTotal == prior.uniqueTotal
+			&& Objects.equals(data.playerName, prior.playerName)
+			&& Objects.equals(data.ownerHash, prior.ownerHash)
+			&& data.providerAccountType == prior.providerAccountType
+			&& Objects.equals(data.lastChanged, prior.lastChanged)
+			&& Objects.equals(data.pendingUnlocks, prior.pendingUnlocks)
+			&& data.firstPartySetupComplete == prior.firstPartySetupComplete
+			&& Objects.equals(data.categories, prior.categories)
+			&& Objects.equals(data.obtained, prior.obtained);
 	}
 
 
