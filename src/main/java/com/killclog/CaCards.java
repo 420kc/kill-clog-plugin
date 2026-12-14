@@ -1,0 +1,126 @@
+package com.killclog;
+
+import java.awt.event.MouseEvent;
+import java.util.*;
+import java.util.function.Consumer;
+import javax.annotation.Nullable;
+import javax.swing.*;
+import lombok.RequiredArgsConstructor;
+import lombok.Setter;
+
+/**
+ * Combat Achievements' cards and the way between them: every boss's from the Combat Profile, a boss's own from its
+ * Collection Log card. Several bosses open as their tiles, one straight to its tasks, each leading back where it came
+ * from.
+ */
+@RequiredArgsConstructor
+class CaCards
+{
+	private static final Map<String, String> RENAMED = new HashMap<>();
+
+	static
+	{
+		for (String[] row : CatalogTsv.rows(CaCards.class, "ca-bosses.tsv", 2))
+		{
+			RENAMED.put(row[0], row[1]);
+		}
+	}
+
+	private final TooltipController tooltipController;
+	// The game's tasks once read.
+	@Setter
+	@Nullable
+	private CaTasks tasks;
+
+	/** Every monster with tasks, in the game's order; none before the game's are read. */
+	List<CaTasks.Monster> all()
+	{
+		return tasks != null ? tasks.monsters() : Collections.emptyList();
+	}
+
+	/** A Collection Log boss's Combat Achievements bosses: its own name's and its modes'. */
+	List<CaTasks.Monster> of(String hiscoreName)
+	{
+		String name = plain(RENAMED.getOrDefault(hiscoreName, hiscoreName));
+		List<CaTasks.Monster> found = new ArrayList<>();
+		for (CaTasks.Monster m : all())
+		{
+			String own = plain(m.name);
+			if (m.boss && (own.equals(name) || own.startsWith(name + ":")))
+			{
+				found.add(m);
+			}
+		}
+		return found;
+	}
+
+	private static String plain(String name)
+	{
+		String lower = name.toLowerCase(Locale.ROOT);
+		return lower.startsWith("the ") ? lower.substring(4) : lower;
+	}
+
+	/** The player's tasks done, their own game's read before their sync's; null, none known. */
+	@Nullable
+	static int[] varps(@Nullable CombatAchievementResult ca, @Nullable ClogResult clog)
+	{
+		CombatAchievementResult shown = CombatAchievementResult.shown(ca, clog != null ? clog.getSyncedCa() : null);
+		return shown != null ? shown.getTaskVarps() : null;
+	}
+
+	/** Whether every one of these monsters' tasks is done. */
+	static boolean allDone(List<CaTasks.Monster> monsters, int[] varps)
+	{
+		for (CaTasks.Monster m : monsters)
+		{
+			for (CaTasks.Task task : m.tasks)
+			{
+				if (!CaTasks.done(varps, task.index))
+				{
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	/** Opens these monsters' card where the owner's was, its way back named {@code backLabel}. */
+	void open(JLabel owner, MouseEvent press, List<CaTasks.Monster> monsters, int[] varps, String backLabel,
+		Consumer<MouseEvent> back)
+	{
+		if (monsters.size() == 1)
+		{
+			openTasks(owner, press, monsters.get(0), varps, backLabel, back);
+			return;
+		}
+		CaTooltip card = new CaTooltip();
+		card.setComponent(owner);
+		card.setTasks(monsters, varps);
+		card.setOnOpenMonster((tile, i) -> openTasks(owner, tile, monsters.get(i), varps, "< Combat Achievements",
+			again -> open(owner, again, monsters, varps, backLabel, back)));
+		pin(owner, press, TitleTooltip.withBack(card, backLabel, back));
+	}
+
+	private void openTasks(JLabel owner, MouseEvent press, CaTasks.Monster monster, int[] varps, String backLabel,
+		Consumer<MouseEvent> back)
+	{
+		CaTooltip card = new CaTooltip();
+		card.setComponent(owner);
+		card.setTasks(Collections.singletonList(monster), varps);
+		card.showMonster(monster);
+		// A task opened or closed lays the card down again at its new height, where it was.
+		card.setOnResize(toggle -> pin(owner, toggle, card));
+		pin(owner, press, TitleTooltip.withBack(card, backLabel, back));
+	}
+
+	/** The way back to the card the owner opens itself. */
+	Consumer<MouseEvent> backToOwner(JLabel owner)
+	{
+		return back -> pin(owner, back, owner.createToolTip());
+	}
+
+	private void pin(JLabel owner, MouseEvent press, JToolTip card)
+	{
+		tooltipController.pinTooltipFromPress(owner, (JPanel) owner.getParent(), press, card);
+	}
+}

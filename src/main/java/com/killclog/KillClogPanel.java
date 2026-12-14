@@ -1119,7 +1119,10 @@ public class KillClogPanel extends PluginPanel
 
 	void setCaTasks(CaTasks caTasks)
 	{
-		summaryCards.setCaTasks(caTasks);
+		CaCards cards = new CaCards(tooltipController);
+		cards.setTasks(caTasks);
+		summaryCards.setCaCards(cards);
+		cells.setCaCards(cards);
 	}
 
 	public void setClogIndex(ClogIndex clogIndex)

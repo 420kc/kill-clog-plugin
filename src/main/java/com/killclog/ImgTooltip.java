@@ -1,6 +1,11 @@
 package com.killclog;
 
+import java.awt.Rectangle;
+import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
 import java.util.*;
+import java.util.function.Consumer;
+import javax.annotation.Nullable;
 import lombok.Setter;
 import net.runelite.client.game.ItemManager;
 
@@ -22,6 +27,10 @@ public class ImgTooltip extends TitleTooltip
 	@Setter
 	private Map<Integer, Integer> kills = Collections.emptyMap();
 	private TooltipItemSprites itemSprites;
+	// The boss's Combat Achievements, opened from the game's book at the title's right; null, no book.
+	@Nullable
+	private Consumer<MouseEvent> onOpenCa;
+	private boolean caDone;
 	// The window holds whole sprite rows and moves a row a notch, so a scrolled grid never shows half a sprite.
 	ImgTooltip()
 	{
@@ -61,6 +70,13 @@ public class ImgTooltip extends TitleTooltip
 			this);
 	}
 
+	/** The game's Combat Achievements book beside the title, its name green in the band once every task is done. */
+	void setCaBook(boolean allDone, Consumer<MouseEvent> onOpen)
+	{
+		caDone = allDone;
+		onOpenCa = onOpen;
+	}
+
 	@Override
 	protected CardBody body()
 	{
@@ -68,6 +84,19 @@ public class ImgTooltip extends TitleTooltip
 		if (getTitle() == null)
 		{
 			return body;
+		}
+		BufferedImage book = CardSprites.caBook;
+		if (onOpenCa != null && book != null)
+		{
+			body.add(CardBody.row(0, c -> headerTextWidth() + HEADER_CORNER_GAP + book.getWidth(), (c, y) ->
+			{
+				Rectangle title = titleArea();
+				Rectangle box = new Rectangle(c.w - c.inset() - book.getWidth(),
+					title.y + (title.height - book.getHeight()) / 2 - 1, book.getWidth(), book.getHeight());
+				tiles.opens(c, box, onOpenCa);
+				c.g.drawImage(book, box.x, box.y, null);
+				c.hits.add(new TooltipItemHover.HitBox(0, -1, "Combat Achievements", box, caDone));
+			}));
 		}
 		if (allItemIds == null || allItemIds.isEmpty())
 		{

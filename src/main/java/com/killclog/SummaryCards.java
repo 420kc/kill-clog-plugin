@@ -39,10 +39,10 @@ final class SummaryCards
 	@Setter
 	@Nullable
 	private PlayerClans clans;
-	// The game's Combat Achievement tasks once read.
+	// Combat Achievements' cards, once the game's tasks are read.
 	@Setter
 	@Nullable
-	private CaTasks caTasks;
+	private CaCards caCards;
 
 	/**
 	 * The Player Summary, or both players' side by side while comparing, the blue side under its comparison name; held
@@ -270,35 +270,15 @@ final class SummaryCards
 	/** The Tasks tile, once the game's tasks are read and a source says which are done; it opens them by boss. */
 	private void caTile(JLabel owner, PvmSummaryTooltip tip, @Nullable int[] varps)
 	{
-		CaTasks tasks = caTasks;
-		if (tasks == null || varps == null || tasks.monsters().isEmpty())
+		List<CaTasks.Monster> monsters = caCards != null ? caCards.all() : Collections.emptyList();
+		if (varps == null || monsters.isEmpty())
 		{
 			return;
 		}
-		CaTooltip all = caCard(owner, tasks, varps);
+		CaTooltip all = new CaTooltip();
+		all.setTasks(monsters, varps);
 		tip.setCaTasks(all.counts(),
-			press -> tooltipController.openInPlace(owner, press, caCard(owner, tasks, varps), "< Combat Profile"));
-	}
-
-	/** Every boss's tasks, as tiles; a boss opens its own, leading back here. */
-	private CaTooltip caCard(JLabel owner, CaTasks tasks, int[] varps)
-	{
-		CaTooltip card = new CaTooltip();
-		card.setComponent(owner);
-		card.setTasks(tasks.monsters(), varps);
-		card.setOnOpenMonster((press, i) ->
-		{
-			CaTooltip one = new CaTooltip();
-			one.setComponent(owner);
-			one.setTasks(tasks.monsters(), varps);
-			one.showMonster(tasks.monsters().get(i));
-			// A task opened or closed lays the card down again at its new height, where it was.
-			one.setOnResize(toggle -> tooltipController.pinTooltipFromPress(owner, (JPanel) owner.getParent(), toggle, one));
-			tooltipController.pinTooltipFromPress(owner, (JPanel) owner.getParent(), press,
-				TitleTooltip.withBack(one, "< Combat Achievements", back -> tooltipController.openInPlace(owner, back,
-					caCard(owner, tasks, varps), "< Combat Profile")));
-		});
-		return card;
+			press -> caCards.open(owner, press, monsters, varps, "< Combat Profile", caCards.backToOwner(owner)));
 	}
 
 	JToolTip buildSkills(JLabel owner)

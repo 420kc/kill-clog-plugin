@@ -42,6 +42,10 @@ public class Cells
 	private final RankSelector ranks;
 	private final Supplier<String> localRsn;
 	// The game's own log once read, which counts the Clue Summary's Clues tab.
+	// Combat Achievements' cards, once the game's tasks are read.
+	@Setter
+	@Nullable
+	private CaCards caCards;
 	@Setter
 	@Nullable
 	private ClogIndex clogIndex;
@@ -369,7 +373,24 @@ public class Cells
 	{
 		HiscoreSkill card = PanelData.card(boss);
 		TooltipData red = comparison.getCompareTooltipData(boss);
-		return gridTooltip(owner, tooltipDataMap.get(boss), () -> red, card.getName(), PanelData.bossWikiPage(card));
+		String wikiPage = PanelData.bossWikiPage(card);
+		ImgTooltip blue = cellCard(owner, tooltipDataMap.get(boss), card.getName(), lookupSession.getHiscoreResult(),
+			lookupSession.getCurrentLookupRsn(), wikiPage);
+		caBook(owner, blue, card.getName());
+		return comparison.held(owner, blue, () -> cellCard(owner, red, card.getName(), comparison.getCompareHiscoreResult(),
+			comparison.getCompareRsn(), wikiPage));
+	}
+
+	/** The game's Combat Achievements book on a boss's card, opening its tasks, once the player's are known. */
+	private void caBook(JLabel owner, ImgTooltip tip, String boss)
+	{
+		int[] varps = CaCards.varps(lookupSession.getCaResult(), lookupSession.getClogResult());
+		java.util.List<CaTasks.Monster> monsters = caCards != null ? caCards.of(boss) : Collections.emptyList();
+		if (varps != null && !monsters.isEmpty())
+		{
+			tip.setCaBook(CaCards.allDone(monsters, varps),
+				press -> caCards.open(owner, press, monsters, varps, "< " + boss, caCards.backToOwner(owner)));
+		}
 	}
 
 	/**
