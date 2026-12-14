@@ -42,8 +42,12 @@ public class ClueSummaryTooltip extends TitleTooltip
 	@Setter
 	@Nullable
 	private Image clueIcon;
+	// Called with the rare row index when the player presses one.
+	@Setter(AccessLevel.PACKAGE)
 	@Nullable
 	private BiConsumer<MouseEvent, Integer> onOpenRare;
+	// Called with the line (1 to 6 the tiers, 7 Mimic) when the player presses one.
+	@Setter(AccessLevel.PACKAGE)
 	@Nullable
 	private BiConsumer<MouseEvent, Integer> onOpenLine;
 
@@ -107,18 +111,6 @@ public class ClueSummaryTooltip extends TitleTooltip
 	void setRare(int row, @Nullable int[] counts)
 	{
 		rareCounts[row] = counts;
-	}
-
-	/** Called with the line (1 to 6 the tiers, 7 Mimic) when the player presses one. */
-	void setOnOpenLine(@Nullable BiConsumer<MouseEvent, Integer> onOpenLine)
-	{
-		this.onOpenLine = onOpenLine;
-	}
-
-	/** Called with the rare row index when the player presses one. */
-	void setOnOpenRare(@Nullable BiConsumer<MouseEvent, Integer> onOpenRare)
-	{
-		this.onOpenRare = onOpenRare;
 	}
 
 	@Override
