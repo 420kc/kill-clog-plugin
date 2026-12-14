@@ -139,11 +139,6 @@ final class CaTasks
 	/** The completion varps as the game holds them now (client thread). */
 	static int[] read(Client client)
 	{
-		int[] varps = new int[DONE_VARPS.length];
-		for (int i = 0; i < varps.length; i++)
-		{
-			varps[i] = client.getVarpValue(DONE_VARPS[i]);
-		}
-		return varps;
+		return Arrays.stream(DONE_VARPS).map(client::getVarpValue).toArray();
 	}
 }

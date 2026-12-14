@@ -1,6 +1,6 @@
 package com.killclog;
 
-import java.util.Map;
+import java.util.*;
 import lombok.*;
 import net.runelite.api.gameval.VarbitID;
 
@@ -61,21 +61,10 @@ enum CombatAchievementTier
 		return reward;
 	}
 
-	/** Match a RuneProfile tier row name. */
+	/** Match a RuneProfile tier row name; null for none, a null name included. */
 	static CombatAchievementTier fromName(String name)
 	{
-		if (name == null)
-		{
-			return null;
-		}
-		for (CombatAchievementTier tier : values())
-		{
-			if (tier.name().equalsIgnoreCase(name))
-			{
-				return tier;
-			}
-		}
-		return null;
+		return Arrays.stream(values()).filter(tier -> tier.name().equalsIgnoreCase(name)).findFirst().orElse(null);
 	}
 
 	/**

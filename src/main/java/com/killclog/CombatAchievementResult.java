@@ -46,15 +46,10 @@ final class CombatAchievementResult
 		}
 		this.currentTotals = totals;
 
-		int points = 0;
-		for (Map.Entry<CombatAchievementTier, Integer> entry : completed.entrySet())
-		{
-			points += entry.getValue() * entry.getKey().pointsPerTask();
-		}
-		this.totalPoints = points;
+		this.totalPoints = completed.entrySet().stream().mapToInt(e -> e.getValue() * e.getKey().pointsPerTask()).sum();
 		this.tier = isAllComplete()
 			? CombatAchievementTier.GRANDMASTER
-			: CombatAchievementTier.highestForPoints(points, currentTotals);
+			: CombatAchievementTier.highestForPoints(totalPoints, currentTotals);
 	}
 
 	/**
@@ -78,16 +73,8 @@ final class CombatAchievementResult
 	/** True when every task in every tier is completed against the current catalog. */
 	boolean isAllComplete()
 	{
-		for (CombatAchievementTier loopTier : CombatAchievementTier.values())
-		{
-			int done = completed.getOrDefault(loopTier, 0);
-			int need = currentTotals.getOrDefault(loopTier, loopTier.totalTasks());
-			if (done < need)
-			{
-				return false;
-			}
-		}
-		return true;
+		return Arrays.stream(CombatAchievementTier.values())
+			.allMatch(t -> completed.getOrDefault(t, 0) >= currentTotals.getOrDefault(t, t.totalTasks()));
 	}
 
 	/**
