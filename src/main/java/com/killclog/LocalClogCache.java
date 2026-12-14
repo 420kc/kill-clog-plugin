@@ -596,9 +596,12 @@ public class LocalClogCache
 			data.providerAccountType = result.getProviderAccountType();
 		}
 		// A provider result builds on what the lookup held; a capture replaces it whole.
-		boolean builds = !ownLog && existing != null;
-		data.obtained = builds ? new HashMap<>(data.obtained) : new HashMap<>();
-		data.categories = builds ? new HashMap<>(data.categories) : new HashMap<>();
+		// The copy above already holds the lookup's own maps to build on.
+		if (ownLog || existing == null)
+		{
+			data.obtained = new HashMap<>();
+			data.categories = new HashMap<>();
+		}
 
 		// What each held item carries, whichever page holds it: an item keeps its date and kill when the game renames
 		// or moves its page, and the earlier date where two pages disagree.
