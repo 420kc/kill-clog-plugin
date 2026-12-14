@@ -84,7 +84,7 @@ final class LookupFanout
 	@Nullable
 	ClogResult shown(String player, @Nullable ClogResult log)
 	{
-		return onGamePages(league == null ? lent(log, killclogService.cachedClog(player)) : log);
+		return clogIndex.laid(league == null ? lent(log, killclogService.cachedClog(player)) : log);
 	}
 
 	/**
@@ -101,13 +101,6 @@ final class LookupFanout
 	boolean onKillclog(String player)
 	{
 		return killclogService.isSynced(player);
-	}
-
-	/** A log on the game's own pages ({@link ClogIndex#laid}). */
-	@Nullable
-	private ClogResult onGamePages(@Nullable ClogResult clog)
-	{
-		return clogIndex.laid(clog);
 	}
 
 	/** Open a new fetch generation and return its version stamp. */
@@ -240,7 +233,7 @@ final class LookupFanout
 					ClogResult now = lent(log, killclogService.cachedClog(player));
 					if (log != null && !lent(log, held).allObtained().equals(now.allObtained()))
 					{
-						onResult.accept(onGamePages(now));
+						onResult.accept(clogIndex.laid(now));
 					}
 				}));
 		}
