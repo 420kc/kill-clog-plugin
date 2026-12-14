@@ -5,7 +5,6 @@ import java.io.IOException;
 import java.nio.file.*;
 import java.nio.file.attribute.FileTime;
 import java.time.*;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.Supplier;
@@ -825,9 +824,6 @@ public class LocalClogCache
 		return changed;
 	}
 
-	private static final DateTimeFormatter LIVE_UNLOCK_DATE_FMT =
-		DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-
 	private static String liveUnlockDate()
 	{
 		return liveUnlockDate(System.currentTimeMillis());
@@ -835,7 +831,7 @@ public class LocalClogCache
 
 	private static String liveUnlockDate(long at)
 	{
-		return LocalDateTime.ofInstant(Instant.ofEpochMilli(at), ZoneOffset.UTC).format(LIVE_UNLOCK_DATE_FMT);
+		return ClogDates.LOCAL.format(Instant.ofEpochMilli(at).atOffset(ZoneOffset.UTC));
 	}
 
 	// Upward-only. Every date here shares the yyyy-MM-dd HH:mm:ss shape, so

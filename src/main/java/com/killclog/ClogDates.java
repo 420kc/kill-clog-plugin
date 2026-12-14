@@ -7,7 +7,8 @@ import java.util.*;
 /** Acquisition dates are UTC; a sync receipt is never an acquisition date. */
 final class ClogDates
 {
-	private static final DateTimeFormatter LOCAL = DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm:ss")
+	// The stored date shape, UTC: every log date and live unlock is written in it.
+	static final DateTimeFormatter LOCAL = DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm:ss")
 		.withResolverStyle(ResolverStyle.STRICT);
 	private static final Instant EARLIEST = Instant.parse("2013-02-22T00:00:00Z");
 
