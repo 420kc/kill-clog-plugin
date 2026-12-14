@@ -13,7 +13,7 @@ final class PendingClogUnlock
 
 	PendingClogUnlock(List<Integer> candidates, String date, String ownerHash)
 	{
-		this.candidates = new ArrayList<>(new java.util.TreeSet<>(candidates));
+		this.candidates = new ArrayList<>(new TreeSet<>(candidates));
 		this.date = date;
 		this.ownerHash = ownerHash;
 	}
