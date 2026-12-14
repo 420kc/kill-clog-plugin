@@ -188,8 +188,7 @@ public class ClogService
 			result = result.withLocalSource(true);
 			if (within(temple(key).datesAnswered, CLOG_TTL_MS))
 			{
-				result = markTempleSource(result);
-				setTempleFigures(result, temple(key).ownFigures);
+				result = templeLog(result, temple(key).ownFigures);
 			}
 		}
 		else if (within(temple(key).fetched, CLOG_TTL_MS))
@@ -260,8 +259,7 @@ public class ClogService
 						{
 							result = result.withLocalSource(true);
 						}
-						setTempleFigures(result, fromTemple ? temple(RsnInputPolicy.key(playerName)).ownFigures : null);
-						return fromTemple ? markTempleSource(result) : result;
+						return fromTemple ? templeLog(result, temple(RsnInputPolicy.key(playerName)).ownFigures) : result;
 					});
 			}
 			// No local cache yet, so the panel shows the sync prompt.
@@ -275,9 +273,8 @@ public class ClogService
 		{
 			log.debug("Using fresh cached clog for '{}' ({}s old)",
 				playerName, (System.currentTimeMillis() - seen.fetched) / 1000);
-			ClogResult result = logFrom(localClogCache, playerName);
-			setTempleFigures(result, temple(normalizedName).figures);
-			return CompletableFuture.completedFuture(markTempleSource(result));
+			return CompletableFuture.completedFuture(
+				templeLog(logFrom(localClogCache, playerName), temple(normalizedName).figures));
 		}
 
 		// Skip TempleOSRS if it failed for this player within the cooldown window.
@@ -315,16 +312,15 @@ public class ClogService
 					{
 						AccountType accountType = templeType(playerData, stats);
 
-						ClogResult result = new ClogResult(
+						double[] figures = templeFigures(playerData, stats);
+						ClogResult result = templeLog(new ClogResult(
 							playerData.canonicalName,
 							playerData.obtainedItems,
 							categories != null ? categories : new HashMap<>(),
 							names,
 							playerData.lastChanged,
 							accountType
-						).withSources(true, false, false);
-						double[] figures = templeFigures(playerData, stats);
-						setTempleFigures(result, figures);
+						), figures);
 						localClogCache.cacheResult(result, playerData.checkStamps);
 						note(normalizedName, t ->
 						{
@@ -393,8 +389,10 @@ public class ClogService
 		}
 	}
 
-	private static ClogResult markTempleSource(ClogResult result)
+	/** A log credited to TempleOSRS, with its EHP and EHC; null stays null. */
+	private static ClogResult templeLog(@Nullable ClogResult result, @Nullable double[] figures)
 	{
+		setTempleFigures(result, figures);
 		return result != null ? result.withSources(true, false, false) : null;
 	}
 
