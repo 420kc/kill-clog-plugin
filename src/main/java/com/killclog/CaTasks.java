@@ -91,12 +91,10 @@ final class CaTasks
 			Arrays.sort(keys);
 			for (int key : keys)
 			{
+				// A boss with no tasks yet (a new raid's, until the game adds them) keeps its place, as the game's does.
 				List<Task> tasks = byMonster.remove(key);
-				if (tasks != null)
-				{
-					next.add(new Monster(client.getStructComposition(bosses.getIntValue(key)).getStringValue(PARAM_BOSS_NAME),
-						true, tasks));
-				}
+				next.add(new Monster(client.getStructComposition(bosses.getIntValue(key)).getStringValue(PARAM_BOSS_NAME),
+					true, tasks != null ? tasks : Collections.emptyList()));
 			}
 			EnumComposition names = client.getEnum(ENUM_MONSTER_NAMES);
 			// A monster the game gives no name (the Giant Cave's three giants) reads as Other, its tasks together.

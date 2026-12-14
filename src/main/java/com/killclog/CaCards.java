@@ -38,7 +38,7 @@ class CaCards
 		return tasks != null ? tasks.monsters() : Collections.emptyList();
 	}
 
-	/** A Collection Log boss's Combat Achievements bosses: its own name's and its modes'. */
+	/** A Collection Log boss's Combat Achievements bosses with tasks: its own name's and its modes'. */
 	List<CaTasks.Monster> of(String hiscoreName)
 	{
 		String name = plain(RENAMED.getOrDefault(hiscoreName, hiscoreName));
@@ -46,7 +46,7 @@ class CaCards
 		for (CaTasks.Monster m : all())
 		{
 			String own = plain(m.name);
-			if (m.boss && (own.equals(name) || own.startsWith(name + ":")))
+			if (m.boss && !m.tasks.isEmpty() && (own.equals(name) || own.startsWith(name + ":")))
 			{
 				found.add(m);
 			}

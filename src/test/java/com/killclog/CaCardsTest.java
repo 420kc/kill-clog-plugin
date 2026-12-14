@@ -89,12 +89,16 @@ public class CaCardsTest
 	private static CaCards cards() throws ReflectiveOperationException
 	{
 		List<CaTasks.Monster> monsters = new ArrayList<>();
+		List<CaTasks.Task> one = Collections.singletonList(
+			new CaTasks.Task(0, CombatAchievementTier.EASY, "Kill Count", "A task", "Kill it once."));
 		for (String name : GAME_BOSSES)
 		{
-			monsters.add(new CaTasks.Monster(name, true, Collections.emptyList()));
+			// The Fractured Archive has no tasks yet: its card has no book to open.
+			monsters.add(new CaTasks.Monster(name, true,
+				name.equals("The Fractured Archive") ? Collections.emptyList() : one));
 		}
 		// A monster that isn't a boss is never a boss card's, whatever its name.
-		monsters.add(new CaTasks.Monster("Vorkath", false, Collections.emptyList()));
+		monsters.add(new CaTasks.Monster("Vorkath", false, one));
 		CaTasks tasks = new CaTasks();
 		java.lang.reflect.Field field = CaTasks.class.getDeclaredField("monsters");
 		field.setAccessible(true);
@@ -127,7 +131,7 @@ public class CaCardsTest
 	}
 
 	@Test
-	public void everyGameBossButTheInfernosChallengesHasABossCardThatOpensIt() throws ReflectiveOperationException
+	public void everyGameBossWithTasksButTheInfernosChallengesHasABossCardThatOpensIt() throws ReflectiveOperationException
 	{
 		CaCards cards = cards();
 		Set<String> reached = new HashSet<>();
@@ -140,6 +144,6 @@ public class CaCardsTest
 		}
 		Set<String> missed = new TreeSet<>(Arrays.asList(GAME_BOSSES));
 		missed.removeAll(reached);
-		assertEquals(new TreeSet<>(Collections.singletonList("TzHaar-Ket-Rak's Challenges")), missed);
+		assertEquals(new TreeSet<>(Arrays.asList("The Fractured Archive", "TzHaar-Ket-Rak's Challenges")), missed);
 	}
 }
