@@ -211,14 +211,15 @@ final class ClogIndex
 		return Collections.unmodifiableMap(snapshot.itemNames);
 	}
 
+	/** The pages' keys, and below each page's items, read-only: the unread reading is every index's until it reads. */
 	Set<String> categoryKeys()
 	{
-		return snapshot.categoryItems.keySet();
+		return categoryItems().keySet();
 	}
 
 	Map<String, List<Integer>> categoryItems()
 	{
-		return snapshot.categoryItems;
+		return Collections.unmodifiableMap(snapshot.categoryItems);
 	}
 
 	/** The game's tabs in order, each with its pages' keys in order; empty when unparsed. */
