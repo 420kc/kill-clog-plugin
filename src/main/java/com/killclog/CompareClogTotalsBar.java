@@ -115,10 +115,8 @@ final class CompareClogTotalsBar
 		panel.addMouseListener(clickHandler);
 		blueTotal.addMouseListener(clickHandler);
 		redTotal.addMouseListener(clickHandler);
-		HoverLabel.installHover(blueTotal,
-			() -> blueTotal.getToolTipText() != null || comparisonMode.getAsBoolean());
-		HoverLabel.installHover(redTotal,
-			() -> redTotal.getToolTipText() != null || comparisonMode.getAsBoolean());
+		HoverLabel.installHover(blueTotal, comparisonMode);
+		HoverLabel.installHover(redTotal, comparisonMode);
 	}
 
 	private void layoutLabels()

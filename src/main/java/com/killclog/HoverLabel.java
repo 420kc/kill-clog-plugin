@@ -18,14 +18,15 @@ class HoverLabel extends JLabel
 		super(" ");
 	}
 
-	static void installHover(JLabel label, BooleanSupplier answers)
+	/** Hover answers on a label with a card to open, and on every label of a comparison. */
+	static void installHover(JLabel label, BooleanSupplier comparisonMode)
 	{
 		label.addMouseListener(new MouseAdapter()
 		{
 			@Override
 			public void mouseEntered(MouseEvent e)
 			{
-				label.putClientProperty("hovered", answers.getAsBoolean() ? true : null);
+				label.putClientProperty("hovered", label.getToolTipText() != null || comparisonMode.getAsBoolean() ? true : null);
 				label.repaint();
 			}
 

@@ -92,7 +92,7 @@ final class PanelInfoBar
 				}
 			}
 		});
-		HoverLabel.installHover(label, () -> label.getToolTipText() != null || comparisonMode.getAsBoolean());
+		HoverLabel.installHover(label, comparisonMode);
 	}
 
 	/**
