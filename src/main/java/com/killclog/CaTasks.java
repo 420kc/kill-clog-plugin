@@ -85,7 +85,11 @@ final class CaTasks
 			}
 			List<Monster> next = new ArrayList<>();
 			EnumComposition bosses = client.getEnum(ENUM_BOSSES);
-			for (int key : bosses.getKeys())
+			// In the order the game's Bosses list shows them, its bosses' own: near enough alphabetical, by when each
+			// came, where the enum keeps its raids first.
+			int[] keys = bosses.getKeys().clone();
+			Arrays.sort(keys);
+			for (int key : keys)
 			{
 				List<Task> tasks = byMonster.remove(key);
 				if (tasks != null)
