@@ -116,8 +116,7 @@ final class ClogPages
 	/** The looked-up player's obtained and total on a page, as its popup counts them; obtained is -1 without a log. */
 	int[] count(String key)
 	{
-		TooltipData data = data(key, name(key), lookupSession.getClogResult(), false);
-		return new int[]{data != null ? data.obtainedCount : -1, data != null ? data.totalItems : clogIndex.canonicalItemIds(items(key)).size()};
+		return count(key, lookupSession.getClogResult(), false);
 	}
 
 	/** A page's popup: its panel cell's card when it has one, a Clue Summary rare row's, else the page's own grid. */
@@ -164,11 +163,10 @@ final class ClogPages
 		{
 			String key = keys.get(i);
 			names[i] = name(key);
-			Set<Integer> items = clogIndex.canonicalItemIds(items(key));
-			slots.addAll(items);
-			TooltipData data = data(key, names[i], clog, red);
-			obtained[i] = data != null ? data.obtainedCount : -1;
-			total[i] = data != null ? data.totalItems : items.size();
+			slots.addAll(clogIndex.canonicalItemIds(items(key)));
+			int[] count = count(key, clog, red);
+			obtained[i] = count[0];
+			total[i] = count[1];
 		}
 		Map<String, int[]> progress = clog == null ? Collections.emptyMap() : clogIndex.tabProgress(clog);
 
@@ -182,17 +180,21 @@ final class ClogPages
 		return card;
 	}
 
-	/** A page's data for one player, from the popup it opens: one count wherever the page is listed. */
-	@Nullable
-	private TooltipData data(String key, String name, @Nullable ClogResult clog, boolean red)
+	/**
+	 * A page's obtained and total for one player, from the popup it opens: one count wherever the page is listed;
+	 * obtained is -1 without a log.
+	 */
+	private int[] count(String key, @Nullable ClogResult clog, boolean red)
 	{
+		String name = name(key);
 		HiscoreSkill cell = cell(key, name);
 		int rare = rare(key);
-		return cell == null && rare < 0 ? cells.pageData(name, items(key), clog)
+		TooltipData data = cell == null && rare < 0 ? cells.pageData(name, items(key), clog)
 			: rare >= 0 ? cells.rareData(rare, red)
 			: !red ? cells.getTooltipDataMap().get(cell)
 			: PanelData.CLUE_CATEGORIES.containsKey(cell) ? comparison.buildCompareClueTierData(cell)
 			: comparison.getCompareTooltipData(cell);
+		return new int[]{data != null ? data.obtainedCount : -1, data != null ? data.totalItems : clogIndex.canonicalItemIds(items(key)).size()};
 	}
 
 	/**
