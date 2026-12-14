@@ -12,8 +12,8 @@ import javax.annotation.Nullable;
 
 /**
  * Combat Achievements, opened from the Combat Profile's tile where it was: every boss in the game's own Bosses order,
- * then every other monster with tasks, as the game's tiles three across, each its tasks done and bar; a boss opens its
- * tasks, as rows of the game's own task list.
+ * as the game's tiles three across, each its tasks done and bar, and every task counted; a boss opens its tasks, as rows
+ * of the game's own task list.
  */
 class CaTooltip extends TitleTooltip
 {
@@ -107,6 +107,11 @@ class CaTooltip extends TitleTooltip
 			for (int i = 0; i < monsters.size(); i++)
 			{
 				CaTasks.Monster m = monsters.get(i);
+				// The game's Bosses list, which ends at Zulrah: a monster that isn't a boss counts, but has no tile.
+				if (!m.boss)
+				{
+					continue;
+				}
 				tiles.add(new GameTile.Tile(m.name, null, varps != null ? done(m) : -1, m.tasks.size())
 					.opens(onOpenMonster, i));
 			}
