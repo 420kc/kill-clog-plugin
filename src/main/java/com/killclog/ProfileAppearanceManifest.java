@@ -1,12 +1,12 @@
 package com.killclog;
 
 import com.google.gson.annotations.SerializedName;
-import java.util.Arrays;
 import javax.annotation.Nullable;
 import lombok.*;
 import net.runelite.api.*;
 
 /** Fixed, data-only PlayerComposition recipe accepted by killclog.com. */
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
 final class ProfileAppearanceManifest
 {
 	static final String SCHEMA = "killclog.appearance.v3";
@@ -26,29 +26,15 @@ final class ProfileAppearanceManifest
 	private final int[] colors;
 	private final Override[] overrides;
 
+	// A transformed player is never captured.
 	@SerializedName("transformed_npc_id")
-	private final int transformedNpcId;
+	private final int transformedNpcId = -1;
 
 	@SerializedName("follower_npc_id")
 	private final int followerNpcId;
 
 	@SerializedName("idle_pose_animation")
 	private final int idlePoseAnimation;
-
-	private ProfileAppearanceManifest(String gameBuild, String clientVersion, int gender,
-		int[] equipment, int[] colors, Override[] overrides, int transformedNpcId,
-		int followerNpcId, int idlePoseAnimation)
-	{
-		this.gameBuild = gameBuild;
-		this.clientVersion = clientVersion;
-		this.gender = gender;
-		this.equipment = Arrays.copyOf(equipment, equipment.length);
-		this.colors = Arrays.copyOf(colors, colors.length);
-		this.overrides = Arrays.copyOf(overrides, overrides.length);
-		this.transformedNpcId = transformedNpcId;
-		this.followerNpcId = followerNpcId;
-		this.idlePoseAnimation = idlePoseAnimation;
-	}
 
 	@Nullable
 	static ProfileAppearanceManifest capture(PlayerComposition composition, int gameBuild,
@@ -85,14 +71,15 @@ final class ProfileAppearanceManifest
 					toInts(value.getTextureToReplaceWith()));
 			}
 		}
-		return new ProfileAppearanceManifest(Integer.toString(gameBuild), clientVersion,
-			gender, equipment, colors, overrides, -1, followerNpcId, idlePoseAnimation);
+		// The client's own arrays change as the player does: the manifest keeps copies.
+		return new ProfileAppearanceManifest(Integer.toString(gameBuild), clientVersion, gender,
+			equipment.clone(), colors.clone(), overrides, followerNpcId, idlePoseAnimation);
 	}
 
 	ProfileAppearanceManifest withFollower(int npcId)
 	{
 		return new ProfileAppearanceManifest(gameBuild, clientVersion, gender, equipment,
-			colors, overrides, transformedNpcId, npcId, idlePoseAnimation);
+			colors, overrides, npcId, idlePoseAnimation);
 	}
 
 	/** Reject an original snapshot that predates the current equipped items. */
