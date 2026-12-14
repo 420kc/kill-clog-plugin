@@ -301,24 +301,25 @@ public class ClogResult
 	 */
 	private ClogResult carryFrom(ClogResult other)
 	{
-		if (other != null)
+		if (other == null)
 		{
-			highGambles = Math.max(highGambles, other.highGambles);
-			other.pageCounts.forEach(pageCounts::putIfAbsent);
-			syncedCa = syncedCa != null ? syncedCa : other.syncedCa;
+			return this;
 		}
-		if (other != null && templeEhp < 0 && templeEhc < 0)
+		highGambles = Math.max(highGambles, other.highGambles);
+		other.pageCounts.forEach(pageCounts::putIfAbsent);
+		syncedCa = syncedCa != null ? syncedCa : other.syncedCa;
+		if (templeEhp < 0 && templeEhc < 0)
 		{
 			templeEhp = other.templeEhp;
 			templeEhc = other.templeEhc;
 		}
-		if (other != null && !syncedClanKnown)
+		if (!syncedClanKnown)
 		{
 			syncedClan = other.syncedClan;
 			syncedClanKnown = other.syncedClanKnown;
 			syncedClanTitle = other.syncedClanTitle;
 		}
-		return other != null ? withKillsFrom(other) : this;
+		return withKillsFrom(other);
 	}
 
 	public boolean isItemResolved(int id)
