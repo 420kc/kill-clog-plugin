@@ -75,7 +75,7 @@ final class CombatAchievementResult
 	double tierProgress()
 	{
 		int[] span = tierSpan();
-		return Math.min(1, (double) (totalPoints - span[0]) / (span[1] - span[0]));
+		return span[1] > span[0] ? Math.min(1, (double) (totalPoints - span[0]) / (span[1] - span[0])) : 1;
 	}
 
 	/**
