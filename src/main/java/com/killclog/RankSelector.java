@@ -231,18 +231,9 @@ final class RankSelector extends JPanel
 			button.setSelected(active);
 			button.setBorder(BorderFactory.createMatteBorder(0, 0, 2, 0,
 				active ? ColorScheme.BRAND_ORANGE : new Color(0, 0, 0, 0)));
-			String hint = entry.getKey().label + " Hiscores";
-			if (active)
-			{
-				hint += notice(blueName, blue);
-			}
-			button.setToolTipText(hint);
+			String notice = active ? notices.get(blue) : null;
+			button.setToolTipText(entry.getKey().label + " Hiscores"
+				+ (notice == null || notice.isEmpty() ? "" : " - " + blueName + ": " + notice));
 		}
-	}
-
-	private String notice(String name, HiscoreResult result)
-	{
-		String notice = notices.get(result);
-		return notice == null || notice.isEmpty() ? "" : " - " + name + ": " + notice;
 	}
 }
