@@ -860,7 +860,7 @@ public class LocalClogCache
 	 */
 	public synchronized boolean anothersLog(String playerName, Map<String, List<ClogResult.ClogItem>> providerItems)
 	{
-		PlayerClogData data = ready && serving(playerName) ? own.get(activeHashKey) : null;
+		PlayerClogData data = ownLog(playerName);
 		if (data == null || !data.firstPartySetupComplete || data.runStartedAt != null)
 		{
 			return false;
