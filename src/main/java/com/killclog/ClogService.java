@@ -179,19 +179,16 @@ public class ClogService
 		{
 			return null;
 		}
-		ClogResult result = logFrom(localClogCache, playerName);
 		// Temple's EHP and EHC ride along as a lookup attaches them, under the same freshness, so a log rebuilt
 		// here (a local capture, the log opened) keeps the Experience & Efficiency card's figures.
 		String key = RsnInputPolicy.key(playerName);
-		if (result != null && localClogCache.isActivePlayer(playerName))
+		if (localClogCache.isActivePlayer(playerName))
 		{
-			result = result.withLocalSource(true);
-			if (within(temple(key).datesAnswered, CLOG_TTL_MS))
-			{
-				result = templeLog(result, temple(key).ownFigures);
-			}
+			ClogResult own = localResult(localClogCache, playerName);
+			return within(temple(key).datesAnswered, CLOG_TTL_MS) ? templeLog(own, temple(key).ownFigures) : own;
 		}
-		else if (within(temple(key).fetched, CLOG_TTL_MS))
+		ClogResult result = logFrom(localClogCache, playerName);
+		if (within(temple(key).fetched, CLOG_TTL_MS))
 		{
 			setTempleFigures(result, temple(key).figures);
 		}
@@ -215,11 +212,7 @@ public class ClogService
 	@Nullable
 	ClogResult localResult(LocalClogCache cache, String playerName)
 	{
-		if (!cache.isActivePlayer(playerName) || !cache.hasDataFor(playerName))
-		{
-			return null;
-		}
-		ClogResult result = logFrom(cache, playerName);
+		ClogResult result = cache.isActivePlayer(playerName) ? logFrom(cache, playerName) : null;
 		return result != null ? result.withLocalSource(true) : null;
 	}
 
@@ -280,11 +273,7 @@ public class ClogService
 		// Skip TempleOSRS if it failed for this player within the cooldown window.
 		if (within(seen.failed, HttpUtil.Lane.FAILURE_TTL_MS))
 		{
-			if (localClogCache.hasDataFor(playerName))
-			{
-				return CompletableFuture.completedFuture(logFrom(localClogCache, playerName));
-			}
-			return CompletableFuture.completedFuture(null);
+			return CompletableFuture.completedFuture(logFrom(localClogCache, playerName));
 		}
 
 		// Build the TempleOSRS lane, with local cache as fallback.
