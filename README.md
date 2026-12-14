@@ -39,7 +39,7 @@ Hover an item to name it, green when you have it and red when you don't.
 
 Shift-click anything that opens a card, or right-click it and choose **Copy**, and the card is copied to your clipboard as a picture, ready to paste into Discord.
 
-![A Shift+click on IronBone11's Combat Profile cell copies the whole card, PvP section included, ready to paste into Discord](screenshots/copy-as-picture.png)
+![A Shift+click on 420 kc's Combat Profile cell copies the whole card, PvP section included, ready to paste into Discord](screenshots/copy-as-picture.png)
 
 The Player Summary's top bar links to the player's Kill Clog, TempleOSRS and RuneProfile pages. The Combat Profile shows their prestige cape and Dizana's quiver, which becomes Dizana's max cape in the max cape's place once they're maxed.
 
