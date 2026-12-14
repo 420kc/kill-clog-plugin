@@ -1429,24 +1429,12 @@ public class LocalClogCache
 	/** Shallow copy sufficient for async disk write. */
 	private static PlayerClogData shallowCopy(PlayerClogData src)
 	{
-		PlayerClogData copy = new PlayerClogData();
-		copy.playerName = src.playerName;
-		copy.lastChanged = src.lastChanged;
-		copy.ownerHash = src.ownerHash;
-		copy.providerAccountType = src.providerAccountType;
-		copy.uniqueObtained = src.uniqueObtained;
-		copy.uniqueTotal = src.uniqueTotal;
-		copy.highGambles = src.highGambles;
+		PlayerClogData copy = src.clone();
 		copy.pageCounts = src.pageCounts != null ? new HashMap<>(src.pageCounts) : null;
 		copy.pageCountsUnsent = src.pageCountsUnsent != null ? new HashSet<>(src.pageCountsUnsent) : null;
 		copy.categories = new HashMap<>(src.categories);
 		copy.obtained = new HashMap<>(src.obtained);
-		copy.firstPartySetupComplete = src.firstPartySetupComplete;
 		copy.pendingUnlocks = src.pendingUnlocks != null ? new ArrayList<>(src.pendingUnlocks) : null;
-		copy.overallXp = src.overallXp;
-		copy.runCount = src.runCount;
-		copy.runStartedAt = src.runStartedAt;
-		copy.runStartXp = src.runStartXp;
 		return copy;
 	}
 }

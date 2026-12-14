@@ -3,7 +3,7 @@ package com.killclog;
 import java.util.*;
 
 /** One player's Collection Log as {@link LocalClogCache} keeps it on disk, a JSON file per player. */
-class PlayerClogData
+class PlayerClogData implements Cloneable
 {
 	String playerName;
 	String lastChanged;
@@ -36,4 +36,18 @@ class PlayerClogData
 	int runCount;
 	String runStartedAt;
 	long runStartXp;
+
+	/** Every field as it stands; the caller copies the collections it must not share. */
+	@Override
+	protected PlayerClogData clone()
+	{
+		try
+		{
+			return (PlayerClogData) super.clone();
+		}
+		catch (CloneNotSupportedException e)
+		{
+			throw new AssertionError(e);
+		}
+	}
 }
