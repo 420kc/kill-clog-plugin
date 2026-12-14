@@ -34,7 +34,7 @@ public class LogChoiceCasesTest
 			ClogResult shown = ClogResult.pick(temple, rp, kc);
 
 			assertEquals(name + ": grid", row[4], shown == null ? "none" : shown.getPlayerName());
-			List<ClogResult.ClogItem> recent = LookupQueries.getRecentItems(shown, 4);
+			List<ClogResult.ClogItem> recent = LookupQueries.getRecentItems(shown, 4, id -> id);
 			String recentFrom = recent.isEmpty() ? "none" : from(shown, recent.get(0));
 			assertEquals(name + ": recent", row[5], recentFrom);
 			boolean kills = shown != null && shown.allObtained().stream().anyMatch(ClogResult.ClogItem::hasKill);

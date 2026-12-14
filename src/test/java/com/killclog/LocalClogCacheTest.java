@@ -306,10 +306,10 @@ public class LocalClogCacheTest
 		assertTrue(StoreLogin.activate(restarted, "Tester", HASH));
 		restarted.cacheOwnLog(clog("Tester", cats, obtainedItems("hats", 2978, 2991)));
 		ClogResult result = restarted.ownLogForSync("Tester");
-		assertEquals(date, LookupQueries.getRecentItems(result, 5).get(0).getDate());
-		assertEquals(2991, LookupQueries.getRecentItems(result, 5).get(0).getId());
+		assertEquals(date, LookupQueries.getRecentItems(result, 5, id -> id).get(0).getDate());
+		assertEquals(2991, LookupQueries.getRecentItems(result, 5, id -> id).get(0).getId());
 		restarted.cacheOwnLog(clog("Tester", cats, obtainedItems("hats", 2978, 2991)));
-		assertEquals(date, LookupQueries.getRecentItems(restarted.ownLogForSync("Tester"), 5).get(0).getDate());
+		assertEquals(date, LookupQueries.getRecentItems(restarted.ownLogForSync("Tester"), 5, id -> id).get(0).getDate());
 		Map<String, List<ClogResult.ClogItem>> wrongOwner = obtainedItems("hats", 2991);
 		PendingClogUnlock.reconcile(saved.pendingUnlocks, wrongOwner, "other-owner");
 		assertNull(wrongOwner.get("hats").get(0).getDate());

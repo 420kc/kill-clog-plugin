@@ -46,11 +46,6 @@ final class LookupQueries
 			.max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse(null);
 	}
 
-	static List<ClogResult.ClogItem> getRecentItems(ClogResult result, int limit)
-	{
-		return getRecentItems(result, limit, IntUnaryOperator.identity());
-	}
-
 	/** The newest dated items, a slot once whichever form of it the log holds ({@code slot} folds forms as the grid does). */
 	static List<ClogResult.ClogItem> getRecentItems(ClogResult result, int limit, IntUnaryOperator slot)
 	{

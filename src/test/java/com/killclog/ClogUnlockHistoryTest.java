@@ -28,8 +28,8 @@ public class ClogUnlockHistoryTest
 		assertEquals(date, obtained.get("hats").get(0).getDate());
 		assertEquals(date, obtained.get("second_category").get(0).getDate());
 		ClogResult result = new ClogResult("Tester", obtained, Map.of(), Map.of(), null, null);
-		assertEquals(1, LookupQueries.getRecentItems(result, 5).size());
-		assertEquals(2991, LookupQueries.getRecentItems(result, 5).get(0).getId());
+		assertEquals(1, LookupQueries.getRecentItems(result, 5, id -> id).size());
+		assertEquals(2991, LookupQueries.getRecentItems(result, 5, id -> id).get(0).getId());
 	}
 
 	@Test
