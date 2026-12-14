@@ -17,7 +17,6 @@ class CaTooltip extends TitleTooltip
 {
 	// A task row: its padding above and below, the + and the sword's widths, and where its text starts.
 	private static final int ROW_PAD = 3;
-	private static final String DESCRIPTION = "Description: ";
 	private static final int PLUS = 8;
 	private static final int SWORD_LEFT = 15;
 	private static final int SWORD = 23;
@@ -131,15 +130,14 @@ class CaTooltip extends TitleTooltip
 
 	/**
 	 * A task as a row of the game's list: its tier's sword, its name, green once done and grey until then, and its
-	 * type and points under it, on a shade that alternates with the next row's. A press opens its description under
-	 * them, as the game's + does, and closes it again.
+	 * points and type under it in the label's orange, "(+3) Mechanical", on a shade that alternates with the next
+	 * row's. A press opens its description under them in white, the row's one value, as the game's + does, and closes
+	 * it again. The game writes "Type:", "points" and "Description:" on every row; Kill Clog leaves the repeats out.
 	 */
 	private CardBody.Part taskRow(CaTasks.Task task, boolean lighter)
 	{
-		String type = "Type: ";
-		int points = task.tier.ordinal() + 1;
-		String value = (task.type.isEmpty() ? "" : task.type + " ") + "(+" + points + (points == 1 ? " point)" : " points)");
-		String description = DESCRIPTION + task.description;
+		String kind = "(+" + (task.tier.ordinal() + 1) + ") " + task.type;
+		String description = task.description;
 		boolean open = opened.get(task.index);
 		BufferedImage sword = CardSprites.caSwords[task.tier.ordinal()];
 		ToIntFunction<CardBody.Ctx> height = c -> ROW_PAD * 2 + LINE_HEIGHT * (2
@@ -168,22 +166,15 @@ class CaTooltip extends TitleTooltip
 			g.setColor(varps == null ? MUTED_GRAY : CaTasks.done(varps, task.index) ? CLOG_GREEN : MUTED_GRAY);
 			g.drawString(task.name, x, line);
 			line += LINE_HEIGHT;
-			drawLabelValue(g, c.fm, x, line, type, value, valueColor);
+			g.setColor(NativeTooltip.labelColor);
+			g.drawString(kind, x, line);
 			if (open)
 			{
+				g.setColor(NativeTooltip.valueColor);
 				for (String text : GameTile.wrap(description, c.fm, textWidth()))
 				{
 					line += LINE_HEIGHT;
-					// The first line starts with its label, which takes the label's color.
-					if (text.startsWith(DESCRIPTION))
-					{
-						drawLabelValue(g, c.fm, x, line, DESCRIPTION, text.substring(DESCRIPTION.length()), valueColor);
-					}
-					else
-					{
-						g.setColor(NativeTooltip.valueColor);
-						g.drawString(text, x, line);
-					}
+					g.drawString(text, x, line);
 				}
 			}
 		});
