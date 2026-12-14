@@ -44,7 +44,7 @@ final class TooltipDataBuilder
 			? ClogHelper.countObtained(allItems, obtainedIds) : obtainedIds.size();
 
 		List<Integer> itemList = allItems != null ? allItems : new ArrayList<>(obtainedIds);
-		return itemData(displayName, obtainedCount, totalItems, itemList, obtainedIds, obtainedCounts, clogResult)
+		return itemData(displayName, obtainedCount, totalItems, itemList, obtainedCounts, clogResult)
 			.kills(kills(itemList, clogResult, displayName))
 			.rank(rank)
 			.kc(kc)
@@ -52,18 +52,23 @@ final class TooltipDataBuilder
 			.build();
 	}
 
-	/** What every item card carries: its name, its items with what the player holds of them, and their names. */
+	/**
+	 * What every item card carries: its name, its items with what the player holds of each (the items held are the
+	 * ones counted), and their names.
+	 */
 	private TooltipData.TooltipDataBuilder itemData(String name, int obtainedCount, int totalItems, List<Integer> items,
-		Set<Integer> obtainedIds, Map<Integer, Integer> obtainedCounts, ClogResult clogResult)
+		Map<Integer, Integer> obtainedCounts, ClogResult clogResult)
 	{
+		Map<Integer, String> names = new LinkedHashMap<>();
+		ClogIndex.putItemNames(names, items, clogResult, clogIndex);
 		return TooltipData.builder()
 			.name(name)
 			.obtainedCount(obtainedCount)
 			.totalItems(totalItems)
 			.allItemIds(items)
-			.obtainedIds(obtainedIds)
+			.obtainedIds(new HashSet<>(obtainedCounts.keySet()))
 			.obtainedCounts(obtainedCounts)
-			.itemNames(itemNamesFor(items, clogResult));
+			.itemNames(names);
 	}
 
 	/**
@@ -260,19 +265,17 @@ final class TooltipDataBuilder
 		Map<Integer, Integer> held = obtainedCounts(clogResult.allObtained());
 
 		List<Integer> allItemsList = canonicalItemIds(itemIds);
-		Set<Integer> obtainedIds = new HashSet<>();
 		Map<Integer, Integer> obtainedCounts = new LinkedHashMap<>();
 		for (int itemId : allItemsList)
 		{
 			Integer count = held.get(itemId);
 			if (count != null)
 			{
-				obtainedIds.add(itemId);
 				obtainedCounts.put(itemId, count);
 			}
 		}
 
-		return itemData(name, obtainedIds.size(), allItemsList.size(), allItemsList, obtainedIds, obtainedCounts,
+		return itemData(name, obtainedCounts.size(), allItemsList.size(), allItemsList, obtainedCounts,
 			clogResult).rankTracked(false).build();
 	}
 
@@ -290,15 +293,7 @@ final class TooltipDataBuilder
 	{
 		List<Integer> canonicalItems = canonicalItemIds(itemIds);
 		// The catalog's items with no player holding any: the count unknown, nothing obtained.
-		return itemData(displayName, -1, canonicalItems.size(), canonicalItems, new HashSet<>(), new LinkedHashMap<>(),
-			catalog).rank(rank).rankTracked(rankTracked).kcLabel(kcLabel).kc(kc).build();
-	}
-
-	private Map<Integer, String> itemNamesFor(List<Integer> itemIds, ClogResult clogResult)
-	{
-		Map<Integer, String> names = new LinkedHashMap<>();
-		ClogIndex.putItemNames(names, itemIds, clogResult, clogIndex);
-		return names;
+		return itemData(displayName, -1, canonicalItems.size(), canonicalItems, new LinkedHashMap<>(), catalog).rank(rank).rankTracked(rankTracked).kcLabel(kcLabel).kc(kc).build();
 	}
 
 	private List<Integer> canonicalItemIds(@Nullable List<Integer> itemIds)
