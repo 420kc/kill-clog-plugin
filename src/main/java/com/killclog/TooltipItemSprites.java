@@ -32,14 +32,9 @@ final class TooltipItemSprites
 		{
 			int itemId = itemIds.get(i);
 			loaded.itemNames[i] = TooltipItemLink.itemName(itemNames, itemId);
-			BufferedImage img = itemManager.getImage(itemId, Math.max(1, countForItem.applyAsInt(itemId)), false);
-			final int idx = i;
-			whenLoaded(img, repaintTarget, () ->
-			{
-				loaded.sprites[idx] = img;
-				repaintTarget.repaint();
-			});
-			loaded.sprites[i] = img;
+			// A picture still loading is drawn into where it already sits, so its card only repaints once it has.
+			loaded.sprites[i] = itemManager.getImage(itemId, Math.max(1, countForItem.applyAsInt(itemId)), false);
+			whenLoaded(loaded.sprites[i], repaintTarget, repaintTarget::repaint);
 		}
 		return loaded;
 	}
