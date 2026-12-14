@@ -32,18 +32,8 @@ final class KillClogChatNotifier
 
 	private boolean show(ChatNotice notice)
 	{
-		switch (notice)
-		{
-			case NEW_DROP:
-			case SYNC_RESULT:
-			case WARNING:
-				return config.autosyncChatMessages();
-			case SYNC_HELP:
-				// Always on: the guidance lines are the only path out of an
-				// unsynced state, and a muted user cannot know they muted them.
-				return true;
-			default:
-				return true;
-		}
+		// Setup help is always on: the guidance lines are the only path out of an
+		// unsynced state, and a muted user cannot know they muted them.
+		return notice == ChatNotice.SYNC_HELP || config.autosyncChatMessages();
 	}
 }
