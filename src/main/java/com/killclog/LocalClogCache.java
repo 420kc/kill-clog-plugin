@@ -800,16 +800,7 @@ public class LocalClogCache
 			data.categories.put(categoryKey, new ArrayList<>(allItems));
 			List<ClogResult.ClogItem> obtained = new ArrayList<>(
 				data.obtained.getOrDefault(categoryKey, Collections.emptyList()));
-			boolean alreadyObtained = false;
-			for (ClogResult.ClogItem item : obtained)
-			{
-				if (item.getId() == itemId)
-				{
-					alreadyObtained = true;
-					break;
-				}
-			}
-			if (!alreadyObtained)
+			if (!holds(obtained, itemId))
 			{
 				// Dated at the moment it happens: undated items are invisible
 				// to the recents shelf. Format matches the provider date strings
@@ -979,22 +970,12 @@ public class LocalClogCache
 		{
 			return false;
 		}
-		for (String categoryKey : categoryKeys)
-		{
-			List<ClogResult.ClogItem> obtained = data.obtained.get(categoryKey);
-			if (obtained == null)
-			{
-				continue;
-			}
-			for (ClogResult.ClogItem item : obtained)
-			{
-				if (item.getId() == itemId)
-				{
-					return true;
-				}
-			}
-		}
-		return false;
+		return categoryKeys.stream().anyMatch(key -> holds(data.obtained.getOrDefault(key, List.of()), itemId));
+	}
+
+	private static boolean holds(List<ClogResult.ClogItem> items, int itemId)
+	{
+		return items.stream().anyMatch(item -> item.getId() == itemId);
 	}
 
 	/**
