@@ -17,12 +17,12 @@ public class SummaryTooltipTest
 	{
 		// Seven columns paid for by a long name: one pet starts at the left of them, not centered in a column of its own.
 		int seven = 7 * CardBody.GRID_CELL - CardBody.GRID_GAP;
-		assertEquals(7, CardBody.gridColumns(CardBody.MIN_COLS, 1, seven));
-		assertEquals(7, CardBody.gridColumns(CardBody.MIN_COLS, 5, seven));
-		assertEquals(7, CardBody.gridColumns(CardBody.MIN_COLS, 20, seven));
+		assertEquals(7, CardBody.gridColumns(1, seven));
+		assertEquals(7, CardBody.gridColumns(5, seven));
+		assertEquals(7, CardBody.gridColumns(20, seven));
 		// A title that pays for no more than the grid's own four columns leaves them as they are.
-		assertEquals(4, CardBody.gridColumns(CardBody.MIN_COLS, 1, 4 * CardBody.GRID_CELL - CardBody.GRID_GAP));
-		assertEquals(4, CardBody.gridColumns(CardBody.MIN_COLS, 1, 0));
+		assertEquals(4, CardBody.gridColumns(1, 4 * CardBody.GRID_CELL - CardBody.GRID_GAP));
+		assertEquals(4, CardBody.gridColumns(1, 0));
 	}
 
 	@Test

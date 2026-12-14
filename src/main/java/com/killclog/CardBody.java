@@ -614,17 +614,17 @@ final class CardBody
 	static final int GRID_WINDOW = WINDOW / GRID_CELL * GRID_CELL - GRID_GAP;
 
 	/**
-	 * Full-size item sprites from the left of at least {@code minCols} columns, or as many more as the card's
+	 * Full-size item sprites from the left of at least {@link #MIN_COLS} columns, or as many more as the card's
 	 * width already holds: unobtained ones dimmed, quantities in the corner, each hover-naming and wiki-linking.
 	 */
-	static Part grid(int minCols, @Nullable TooltipItemSprites sprites, @Nullable Map<Integer, String> names,
+	static Part grid(@Nullable TooltipItemSprites sprites, @Nullable Map<Integer, String> names,
 		List<Integer> ids, Set<Integer> obtained, Map<Integer, Integer> counts)
 	{
 		int count = ids.size();
-		return part(c -> span(gridColumns(minCols, count, c.available)),
-			c -> span(rows(count, gridColumns(minCols, count, c.available))), (c, y) ->
+		return part(c -> span(gridColumns(count, c.available)),
+			c -> span(rows(count, gridColumns(count, c.available))), (c, y) ->
 			{
-				int cols = gridColumns(minCols, count, c.available);
+				int cols = gridColumns(count, c.available);
 				c.hits.addAll(TooltipItemSprites.paintGrid(c.g, sprites, names, 0, ids, obtained, counts,
 					c.inset() + (c.w - 2 * c.inset() - span(cols)) / 2, y, cols, GRID_SPRITE, GRID_CELL, null));
 			});
@@ -642,19 +642,19 @@ final class CardBody
 		return (count + cols - 1) / cols;
 	}
 
-	/** A grid's own columns: the minimum asked for, no fewer than four even for a shorter list. */
-	static int gridColumns(int minCols, int count)
+	/** A grid's own columns: {@link #MIN_COLS}, and no fewer than four even for a shorter list. */
+	static int gridColumns(int count)
 	{
-		return Math.min(Math.max(minCols, 1), Math.max(4, Math.max(count, 1)));
+		return Math.min(MIN_COLS, Math.max(4, count));
 	}
 
 	/**
 	 * The grid's own columns, or every column a long title already pays for, so a short list starts at the left
 	 * there too, as a log page's single item does.
 	 */
-	static int gridColumns(int minCols, int count, int available)
+	static int gridColumns(int count, int available)
 	{
-		int cols = gridColumns(minCols, count);
+		int cols = gridColumns(count);
 		int fit = (available + GRID_GAP) / GRID_CELL;
 		return available > 0 && fit > cols ? fit : cols;
 	}

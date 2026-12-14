@@ -104,14 +104,14 @@ public class ImgTooltip extends TitleTooltip
 			return body.add(notice());
 		}
 		return body.add(CardBody.headerHoverBand()).add(CardBody.scroll(scroll,
-			CardBody.grid(CardBody.MIN_COLS, itemSprites, null, allItemIds, obtainedIds, obtainedCounts)));
+			CardBody.grid(itemSprites, null, allItemIds, obtainedIds, obtainedCounts)));
 	}
 
 	/** No clog data: the notice centered where the grid would be. */
 	private CardBody.Part notice()
 	{
 		int count = Math.max(totalItems, 1);
-		int cols = CardBody.gridColumns(CardBody.MIN_COLS, count);
+		int cols = CardBody.gridColumns(count);
 		int height = CardBody.span(CardBody.rows(count, cols));
 		return CardBody.part(c -> Math.max(CardBody.span(cols), c.fm.stringWidth(notice)),
 			c -> height, (c, y) ->

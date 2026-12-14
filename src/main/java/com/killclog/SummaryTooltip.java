@@ -191,7 +191,7 @@ public class SummaryTooltip extends TitleTooltip
 				completionColor(count, totalPetCount)));
 			if (hasPets())
 			{
-				pets.add(CardBody.grid(CardBody.MIN_COLS, petSprites, petNames, petList, new HashSet<>(petList), petCounts));
+				pets.add(CardBody.grid(petSprites, petNames, petList, new HashSet<>(petList), petCounts));
 			}
 			card.add(hasBodyAbovePets() ? CardBody.hoverBand() : CardBody.headerHoverBand())
 				.add(CardBody.scroll(scroll, pets.asPart()));
