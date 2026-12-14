@@ -12,7 +12,7 @@ import javax.annotation.Nullable;
 
 /**
  * Combat Achievements, opened from the Combat Profile's tile where it was: every boss in the game's own Bosses order,
- * then every other monster with tasks, as the game's tiles two across, each its tasks done and bar; a boss opens its
+ * then every other monster with tasks, as the game's tiles three across, each its tasks done and bar; a boss opens its
  * tasks, as rows of the game's own task list.
  */
 class CaTooltip extends TitleTooltip
@@ -40,7 +40,7 @@ class CaTooltip extends TitleTooltip
 
 	CaTooltip()
 	{
-		super(CardBody.WINDOW, GameTile.PAGE_HEIGHT + GameTile.GAP);
+		super(CardBody.WINDOW, GameTile.HEIGHT + GameTile.GAP);
 	}
 
 	/** Every monster's tasks, and which are done (the game's completion varps; null, none known). */
@@ -110,7 +110,7 @@ class CaTooltip extends TitleTooltip
 				tiles.add(new GameTile.Tile(m.name, null, varps != null ? done(m) : -1, m.tasks.size())
 					.opens(onOpenMonster, i));
 			}
-			return new CardBody().add(CardBody.scroll(scroll, GameTile.pages(tiles)));
+			return new CardBody().add(CardBody.scroll(scroll, GameTile.named(tiles)));
 		}
 		CardBody tasks = new CardBody();
 		for (int i = 0; i < monster.tasks.size(); i++)

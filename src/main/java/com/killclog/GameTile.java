@@ -32,6 +32,8 @@ final class GameTile
 	private static final int PAGE_NAME_TOP = 3;
 	private static final int NAME_LINE = 13;
 	private static final int NAME_PAD = 4;
+	// How much of the frame's corner a small tile keeps whole.
+	private static final int CORNER = 7;
 	// The game's tile frame at each size a tile comes in, its corners and brackets as drawn and its edges stretched
 	// between them, clear where the fill goes: the fill is painted under it (NativeTooltip.tileFill), a hovered tile's a
 	// shade lighter. Each is baked from the one edge killclog.com stretches too (GameTileFramesTest).
@@ -79,6 +81,8 @@ final class GameTile
 		Consumer<MouseEvent> opens;
 		// The sprite drawn faint, as an item not yet held is.
 		boolean faint;
+		// A name that wraps over the sprite's place, laid out by named().
+		private boolean wraps;
 		// What the sprite is, named in the card's hover band while the tile is under the pointer: a name only, never a
 		// wiki link, since a press on a tile opens its card.
 		@Nullable
@@ -155,10 +159,20 @@ final class GameTile
 			: grid(tiles, COLS, WIDTH, HEIGHT);
 	}
 
-	/** A tab's pages, two across, as the game's Combat Achievements tiles its bosses. */
+	/** A tab's pages, two across. */
 	static CardBody.Part pages(List<Tile> tiles)
 	{
 		return grid(tiles, 2, PAGE_WIDTH, PAGE_HEIGHT);
+	}
+
+	/**
+	 * Tiles three across with no sprite, as the game's Combat Achievements tiles its bosses: the name wraps over the
+	 * sprite's place, centred above the count.
+	 */
+	static CardBody.Part named(List<Tile> tiles)
+	{
+		tiles.forEach(tile -> tile.wraps = true);
+		return grid(tiles, COLS, WIDTH, HEIGHT);
 	}
 
 	private static CardBody.Part grid(List<Tile> tiles, int cols, int w, int h)
@@ -183,12 +197,51 @@ final class GameTile
 		});
 	}
 
+	/**
+	 * A small tile of any size around one icon, as a card's header carries one: the tile's fill, a shade lighter under
+	 * the mouse, in the big tile's frame, its corners kept and its sides drawn out to fit.
+	 */
+	static void small(Graphics2D g, Rectangle box, Image icon, boolean hovered)
+	{
+		g.setColor(NativeTooltip.tileFill(hovered));
+		g.fillRect(box.x, box.y, box.width, box.height);
+		frame(g, box);
+		g.drawImage(icon, box.x + (box.width - icon.getWidth(null)) / 2, box.y + (box.height - icon.getHeight(null)) / 2,
+			null);
+	}
+
+	/** The big tile's frame around a box of another size: its corners whole, its sides drawn out between them. */
+	private static void frame(Graphics2D g, Rectangle box)
+	{
+		int fw = FRAME.getWidth();
+		int fh = FRAME.getHeight();
+		int k = CORNER;
+		int[][] cols = {{0, k, box.x, k}, {k, fw - k, box.x + k, box.width - 2 * k}, {fw - k, fw, box.x + box.width - k, k}};
+		int[][] rows = {{0, k, box.y, k}, {k, fh - k, box.y + k, box.height - 2 * k}, {fh - k, fh, box.y + box.height - k, k}};
+		for (int[] col : cols)
+		{
+			for (int[] row : rows)
+			{
+				g.drawImage(FRAME, col[2], row[2], col[2] + col[3], row[2] + row[3], col[0], row[0], col[1], row[1], null);
+			}
+		}
+	}
+
 	private static void paint(CardBody.Ctx c, Rectangle box, Tile tile, boolean hovered)
 	{
 		Graphics2D g = c.g;
 		g.setColor(NativeTooltip.tileFill(hovered));
 		g.fillRect(box.x, box.y, box.width, box.height);
-		g.drawImage(box.height == PAGE_HEIGHT ? PAGE_FRAME : box.width == WIDTH ? FRAME : WIDE_FRAME, box.x, box.y, null);
+		BufferedImage frame = box.height == HEIGHT ? box.width == WIDTH ? FRAME : WIDE_FRAME
+			: box.width == PAGE_WIDTH ? PAGE_FRAME : null;
+		if (frame != null)
+		{
+			g.drawImage(frame, box.x, box.y, null);
+		}
+		else
+		{
+			frame(g, box);
+		}
 		boolean known = tile.obtained >= 0;
 		boolean complete = known && tile.obtained >= tile.total;
 		Color color = known && tile.wear != null ? tile.wear : TitleTooltip.progressColor(tile.obtained, tile.total);
@@ -204,10 +257,13 @@ final class GameTile
 		// lines where it must; a sprite's tile keeps its short name on one line.
 		g.setFont(FONT);
 		FontMetrics nfm = g.getFontMetrics();
-		String[] lines = !page || nfm.stringWidth(tile.name) <= box.width - 2 * NAME_PAD ? new String[]{tile.name}
+		boolean named = tile.wraps && !bare;
+		String[] lines = named ? wrap(tile.name, nfm, box.width - 2 * NAME_PAD)
+			: !page || nfm.stringWidth(tile.name) <= box.width - 2 * NAME_PAD ? new String[]{tile.name}
 			: split(tile.name, nfm);
 		g.setColor(complete || known && tile.wear != null ? color : NativeTooltip.labelColor);
-		int nameY = box.y + (bare ? BARE_NAME_TOP : page ? PAGE_NAME_TOP : NAME_TOP) + nfm.getAscent()
+		int nameY = box.y + (named ? (COUNT_TOP - lines.length * NAME_LINE) / 2
+			: bare ? BARE_NAME_TOP : page ? PAGE_NAME_TOP : NAME_TOP) + nfm.getAscent()
 			+ (page && lines.length == 1 ? NAME_LINE / 2 : 0);
 		for (String line : lines)
 		{
@@ -263,6 +319,25 @@ final class GameTile
 	}
 
 	/** A name broken at the space that leaves its longer half shortest. */
+	/** A name broken at its spaces into as few lines as fit the width. */
+	private static String[] wrap(String name, FontMetrics fm, int width)
+	{
+		List<String> lines = new java.util.ArrayList<>();
+		String line = "";
+		for (String word : name.split(" "))
+		{
+			String next = line.isEmpty() ? word : line + " " + word;
+			if (!line.isEmpty() && fm.stringWidth(next) > width)
+			{
+				lines.add(line);
+				next = word;
+			}
+			line = next;
+		}
+		lines.add(line);
+		return lines.toArray(new String[0]);
+	}
+
 	private static String[] split(String name, FontMetrics fm)
 	{
 		String[] best = {name};
