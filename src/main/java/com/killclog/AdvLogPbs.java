@@ -280,7 +280,7 @@ final class AdvLogPbs
 	{
 		Double prev = configManager.getRSProfileConfiguration(
 			CONFIG_GROUP, KEY_PREFIX + key, double.class);
-		if (prev != null && (prev == seconds || seconds == Math.rint(seconds) && PbRecord.sameRecord(prev, seconds)))
+		if (prev != null && PbRecord.restates(prev, seconds))
 		{
 			return false;
 		}

@@ -135,7 +135,7 @@ final class KillLog
 		Double kept = configManager.getRSProfileConfiguration(AdvLogPbs.CONFIG_GROUP, KEY_PREFIX + key, double.class);
 		// With precise timing off the game states the same record without its tenths: the kept time and its kill
 		// count stay. A whole second kept and a tenths time stated is the same record told more exactly: kept anew.
-		if (!fresh && kept != null && (kept == pb || pb == Math.rint(pb) && PbRecord.sameRecord(kept, pb)))
+		if (!fresh && kept != null && PbRecord.restates(kept, pb))
 		{
 			return;
 		}

@@ -118,10 +118,19 @@ final class PbRecord
 		return pb;
 	}
 
+	/**
+	 * Whether a stated time restates the kept record: the same, or the kept tenths time shown as a whole second (precise
+	 * timing off). A tenths time stated for a whole second kept tells the record more exactly, so it doesn't.
+	 */
+	static boolean restates(double kept, double stated)
+	{
+		return kept == stated || sameTimeInTenths(kept, stated);
+	}
+
 	/** Whether two times are one record: the same, or one of them the other shown without its tenths. */
 	static boolean sameRecord(double a, double b)
 	{
-		return a == b || sameTimeInTenths(a, b) || sameTimeInTenths(b, a);
+		return restates(a, b) || restates(b, a);
 	}
 
 	/**
