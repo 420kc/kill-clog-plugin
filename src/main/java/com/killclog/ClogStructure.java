@@ -1,8 +1,8 @@
 package com.killclog;
 
+import com.google.common.hash.Hashing;
 import com.google.gson.*;
 import java.nio.charset.StandardCharsets;
-import java.security.*;
 import java.util.*;
 import javax.annotation.Nullable;
 
@@ -62,19 +62,6 @@ final class ClogStructure
 	static String hash(Gson gson, JsonObject structure)
 	{
 		String json = gson.newBuilder().disableHtmlEscaping().create().toJson(structure.get("tabs"));
-		try
-		{
-			byte[] digest = MessageDigest.getInstance("SHA-256").digest(json.getBytes(StandardCharsets.UTF_8));
-			StringBuilder hex = new StringBuilder();
-			for (int i = 0; i < 8; i++)
-			{
-				hex.append(String.format("%02x", digest[i]));
-			}
-			return hex.toString();
-		}
-		catch (NoSuchAlgorithmException e)
-		{
-			throw new IllegalStateException(e);
-		}
+		return Hashing.sha256().hashString(json, StandardCharsets.UTF_8).toString().substring(0, 16);
 	}
 }
