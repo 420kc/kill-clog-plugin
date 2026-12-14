@@ -90,6 +90,30 @@ public class RuneProfileServiceTest
 	}
 
 	@Test
+	public void aCachedGroupmateHealsAgainstTheirGroupsCounts() throws Exception
+	{
+		// A group of four's rows, every task it counts done: Grandmaster against its own counts, Master against the whole.
+		Map<CombatAchievementTier, Integer> whole = new EnumMap<>(CombatAchievementTier.class);
+		Map<CombatAchievementTier, Integer> four = new EnumMap<>(CombatAchievementTier.class);
+		StringBuilder rows = new StringBuilder();
+		for (CombatAchievementTier tier : CombatAchievementTier.values())
+		{
+			whole.put(tier, tier.totalTasks);
+			four.put(tier, tier.totalTasks - (tier == CombatAchievementTier.MASTER ? 9 : 0));
+			rows.append(rows.length() == 0 ? "" : ",").append("{\"name\":\"").append(tier.name().toLowerCase())
+				.append("\",\"completed\":").append(four.get(tier)).append(",\"total\":").append(four.get(tier)).append('}');
+		}
+		CaCatalog catalog = new CaCatalog();
+		TestViews.set(catalog, "totals", Map.of(0, whole, 4, four));
+		TestViews.inject(service, catalog);
+		CombatAchievementResult mate = service.parseCombatAchievements("{\"data\":[" + rows + "]}");
+		assertEquals(CombatAchievementTier.GRANDMASTER, mate.getTier());
+		summaryCache().put("mate", new RuneProfileService.RuneProfileSummary(AccountType.GROUP_IRONMAN, mate, null, null));
+		longCache("summaryFetchTimes").put("mate", System.currentTimeMillis());
+		assertEquals(CombatAchievementTier.GRANDMASTER, service.getCached("mate").getTier());
+	}
+
+	@Test
 	public void testCachedSummaryHealsAgainstLiveCatalog() throws Exception
 	{
 		// The release-day cache hole: a Grandmaster verdict computed before

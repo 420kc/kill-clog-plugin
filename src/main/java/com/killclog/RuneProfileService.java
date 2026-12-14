@@ -75,8 +75,7 @@ public class RuneProfileService
 		String key = RsnInputPolicy.key(playerName);
 		RuneProfileSummary cached = summaries.values.get(key);
 		CombatAchievementResult tiers = cached != null ? rebased(cached.combatAchievements) : null;
-		// No group size from RuneProfile: none of the player's tasks spared.
-		return tiers != null ? tiers.withTasks(tasks.values.get(key), 0) : null;
+		return tiers != null ? tiers.withTasks(tasks.values.get(key), tiers.getGroupSize()) : null;
 	}
 
 	/**
@@ -91,7 +90,7 @@ public class RuneProfileService
 		{
 			return result;
 		}
-		return result.rebasedOn(catalog.totals());
+		return result.rebasedOn(catalog.totals(result.getGroupSize()));
 	}
 
 	/** RuneProfile's account type from its last answer for this name, or null without one. */
@@ -180,7 +179,7 @@ public class RuneProfileService
 			return list.handle((done, failure) ->
 			{
 				CombatAchievementResult now = own(playerName);
-				return now != null ? now : failure == null ? tiers.withTasks(done, 0) : tiers;
+				return now != null ? now : failure == null ? tiers.withTasks(done, tiers.getGroupSize()) : tiers;
 			});
 		});
 	}
@@ -296,7 +295,7 @@ public class RuneProfileService
 			JsonArray data = Json.array(root, "data");
 			data = data != null ? data : Json.array(root, "combatAchievements");
 			CaCatalog catalog = caCatalog;
-			return data != null ? CombatAchievementResult.fromRows(data, catalog != null ? catalog.totals() : null) : null;
+			return data != null ? CombatAchievementResult.fromRows(data, catalog) : null;
 		}
 		catch (Exception e)
 		{

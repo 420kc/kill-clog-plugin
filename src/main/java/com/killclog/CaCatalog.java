@@ -42,14 +42,16 @@ final class CaCatalog
 		{
 			return false;
 		}
-		if (CaTasks.groupSize(client) > 0)
+		int group = CaTasks.groupSize(client);
+		if (group > 0)
 		{
-			// Lowered thresholds can't say the whole game's: until the lists are read, the last reading stands.
-			derived = tasks.counts(0);
-			if (derived.size() != CombatAchievementTier.values().length)
+			Map<CombatAchievementTier, Integer> whole = tasks.counts(0);
+			if (whole.size() != CombatAchievementTier.values().length)
 			{
+				// Lowered thresholds can't say the whole game's: until the lists are read, the last reading stands.
 				return false;
 			}
+			derived = whole;
 		}
 		Map<Integer, Map<CombatAchievementTier, Integer>> bySize = new HashMap<>();
 		bySize.put(0, Collections.unmodifiableMap(derived));
@@ -74,6 +76,23 @@ final class CaCatalog
 	{
 		Map<Integer, Map<CombatAchievementTier, Integer>> read = totals;
 		return read == null ? null : read.getOrDefault(groupSize, read.get(0));
+	}
+
+	/**
+	 * The Group Ironman group a source's per-tier counts are, 2 to 5, or 0 for the whole game's or any others: a Group
+	 * Ironman's rows carry their group's own counts, the one way a source says the group.
+	 */
+	int groupOf(Map<CombatAchievementTier, Integer> sourceTotals)
+	{
+		Map<Integer, Map<CombatAchievementTier, Integer>> read = totals;
+		for (int size = 2; read != null && size <= 5; size++)
+		{
+			if (sourceTotals.equals(read.get(size)))
+			{
+				return size;
+			}
+		}
+		return 0;
 	}
 
 	void clear()

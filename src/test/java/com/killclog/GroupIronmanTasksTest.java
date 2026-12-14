@@ -1,6 +1,11 @@
 package com.killclog;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import java.awt.Dimension;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -9,11 +14,14 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import net.runelite.api.Client;
+import net.runelite.api.EnumComposition;
+import net.runelite.api.StructComposition;
 import net.runelite.api.gameval.VarbitID;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 import static org.junit.Assert.*;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -59,6 +67,33 @@ public class GroupIronmanTasksTest
 		assertEquals("Unranked Group", 2, CaTasks.groupSize(client(6, 2)));
 		assertEquals("an Ironman who left a group", 0, CaTasks.groupSize(client(IRONMAN, 4)));
 		assertEquals(0, CaTasks.groupSize(client(0, 4)));
+		assertEquals("an Ultimate Ironman", 0, CaTasks.groupSize(client(2, 4)));
+		assertEquals("a Hardcore Ironman", 0, CaTasks.groupSize(client(3, 4)));
+		assertEquals("no kind the game has", 0, CaTasks.groupSize(client(7, 4)));
+	}
+
+	@Test
+	public void eachTaskReadsTheLargestGroupItSpares()
+	{
+		Client client = mock(Client.class);
+		EnumComposition none = mock(EnumComposition.class);
+		when(none.getKeys()).thenReturn(new int[0]);
+		when(client.getEnum(anyInt())).thenReturn(none);
+		EnumComposition master = mock(EnumComposition.class);
+		when(master.getKeys()).thenReturn(new int[]{0});
+		when(master.getIntValue(0)).thenReturn(100);
+		when(client.getEnum(3985)).thenReturn(master);
+		StructComposition struct = mock(StructComposition.class);
+		when(struct.getIntValue(1306)).thenReturn(7);
+		when(struct.getIntValue(1312)).thenReturn(55);
+		when(struct.getIntValue(1425)).thenReturn(4);
+		when(client.getStructComposition(100)).thenReturn(struct);
+		CaTasks tasks = new CaTasks();
+		assertTrue(tasks.ensureParsed(client));
+		CaTasks.Task read = tasks.monsters().get(0).tasks.get(0);
+		assertEquals(CombatAchievementTier.MASTER, read.tier);
+		assertTrue(CaTasks.exempt(read, 4));
+		assertFalse(CaTasks.exempt(read, 5));
 	}
 
 	@Test
@@ -83,6 +118,63 @@ public class GroupIronmanTasksTest
 		assertEquals("a group of four is spared the Master task", counts(1, 1, 1, 1, 1, 2), catalog.totals(4));
 		assertEquals("a group of three, the Grandmaster one too", counts(1, 1, 1, 1, 1, 1), catalog.totals(3));
 		assertEquals("no group, the whole", catalog.totals(), catalog.totals(0));
+		assertEquals("no group the game has, the whole", catalog.totals(), catalog.totals(7));
+	}
+
+	@Test
+	public void aGroupmateIsRatedAgainstTheirGroupsCountsAsTheirRowsSay()
+	{
+		CaCatalog catalog = catalog();
+		// A group of four with every task it counts done reads Grandmaster, as their own game reads it.
+		CombatAchievementResult mate = CombatAchievementResult.fromRows(rows(counts(1, 1, 1, 1, 1, 2)), catalog);
+		assertEquals(4, mate.getGroupSize());
+		assertEquals(CombatAchievementTier.GRANDMASTER, mate.getTier());
+		assertEquals(1, TestViews.total(mate, CombatAchievementTier.MASTER));
+		// The whole game's counts are no group's, and nor are counts no group has.
+		CombatAchievementResult main = CombatAchievementResult.fromRows(rows(counts(1, 1, 1, 1, 2, 2)), catalog);
+		assertEquals(0, main.getGroupSize());
+		assertEquals(2, TestViews.total(main, CombatAchievementTier.MASTER));
+		assertEquals(0, CombatAchievementResult.fromRows(rows(counts(1, 1, 1, 1, 9, 2)), catalog).getGroupSize());
+		assertEquals(0, CombatAchievementResult.fromRows(rows(counts(1, 1, 1, 1, 1, 2)), null).getGroupSize());
+
+		// Their sync and RuneProfile's say so, and the tasks their group is spared are known.
+		CaTasks.Task fourScale = task(9, CombatAchievementTier.MASTER, 4);
+		KillclogService sync = new KillclogService(null, new Gson(), null);
+		TestViews.set(sync, "caCatalog", catalog);
+		JsonObject view = new JsonObject();
+		view.add("combat_achievements", rows(counts(1, 1, 1, 1, 1, 2)));
+		JsonArray varps = new JsonArray();
+		for (int i = 0; i < CaTasks.DONE_VARPS.length; i++)
+		{
+			varps.add(0);
+		}
+		view.add("combat_achievement_tasks", varps);
+		view.add("clog", new Gson().fromJson("{\"total_obtained\":1,\"items_by_category\":{\"zulrah\":"
+			+ "[{\"item_id\":12921,\"quantity\":1}]}}", JsonObject.class));
+		CombatAchievementResult synced = sync.parseProofView("Mate", view.toString(), "Mate").getSyncedCa();
+		assertEquals(CombatAchievementTier.GRANDMASTER, synced.getTier());
+		assertTrue(synced.spared(fourScale));
+		RuneProfileService runeProfile = new RuneProfileService(null, new Gson(), null);
+		TestViews.set(runeProfile, "caCatalog", catalog);
+		JsonObject answer = new JsonObject();
+		answer.add("data", rows(counts(1, 1, 1, 1, 1, 2)));
+		CombatAchievementResult fetched = runeProfile.parseCombatAchievements(answer.toString());
+		assertEquals(CombatAchievementTier.GRANDMASTER, fetched.getTier());
+		assertTrue(fetched.withTasks(new int[CaTasks.DONE_VARPS.length], fetched.getGroupSize()).spared(fourScale));
+	}
+
+	@Test
+	public void yourGroupIsReadFromTheGameWithYourTasks() throws Exception
+	{
+		LocalCaCache cache = new LocalCaCache(new Gson(), new InlineScheduledExecutorService());
+		TestViews.set(cache, "caCatalog", catalog());
+		cache.open(TestFolders.folder(temporaryFolder.newFolder()));
+		Session session = new Session(1, "Tester", HASH);
+		cache.serve(session);
+		new LocalCaReader().capture(client(GROUP_IRONMAN, 4), session, cache);
+		CombatAchievementResult own = cache.getCached("Tester");
+		assertEquals(4, own.getGroupSize());
+		assertEquals(1, TestViews.total(own, CombatAchievementTier.MASTER));
 	}
 
 	@Test
@@ -109,7 +201,7 @@ public class GroupIronmanTasksTest
 			assertFalse(own.spared(task(9, CombatAchievementTier.MASTER, 3)));
 		}
 
-		// A file from before the group was kept reads as no group.
+		// A reading with no group counts the whole game's.
 		cache.cacheResult("Tester", HASH, Map.of(CombatAchievementTier.MASTER, 1), new int[CaTasks.DONE_VARPS.length], 0);
 		assertEquals(2, TestViews.total(cache.getCached("Tester"), CombatAchievementTier.MASTER));
 	}
@@ -133,6 +225,75 @@ public class GroupIronmanTasksTest
 		assertEquals("the task done though spared counts no more than the game's list does", "1/1", completed(card));
 		card.setTasks(monsters, solo);
 		assertEquals("2/3", completed(card));
+		card.showMonster(nightmare);
+		assertEquals("the boss's own card counts the same way", "2/3", completed(card));
+		card.setTasks(monsters, four);
+		card.showMonster(nightmare);
+		assertEquals("1/1", completed(card));
+	}
+
+	@Test
+	public void aTaskYoureSparedAndHaventDoneIsGreyedAndOneDoneIsNot()
+	{
+		CaTasks.Task spared = task(1, CombatAchievementTier.MASTER, 4);
+		int[] none = new int[CaTasks.DONE_VARPS.length];
+		int[] done = none.clone();
+		done[0] = 1 << 1;
+		// The row's + and type line are drawn in the label colour, at full strength only where the row isn't greyed.
+		int solo = labelPixels(spared, none, 0);
+		assertTrue("greyed: none of its row at full strength", labelPixels(spared, none, 4) < solo - 20);
+		assertEquals("done though spared: drawn as any task done", labelPixels(spared, done, 0),
+			labelPixels(spared, done, 4));
+	}
+
+	private static int labelPixels(CaTasks.Task task, int[] varps, int groupSize)
+	{
+		CaTasks.Monster monster = new CaTasks.Monster("The Nightmare", true, Collections.singletonList(task));
+		CaTooltip card = new CaTooltip();
+		card.setTasks(Collections.singletonList(monster),
+			CombatAchievementResult.of(counts(1, 1, 1, 1, 1, 1), null).withTasks(varps, groupSize));
+		card.showMonster(monster);
+		Dimension size = card.getPreferredSize();
+		card.setSize(size);
+		BufferedImage image = new BufferedImage(size.width, size.height, BufferedImage.TYPE_INT_ARGB);
+		Graphics2D g = image.createGraphics();
+		card.paint(g);
+		g.dispose();
+		int label = NativeTooltip.labelColor.getRGB();
+		int found = 0;
+		// Below the card's title and completion, where only the task's row is.
+		for (int y = size.height / 2; y < size.height; y++)
+		{
+			for (int x = 0; x < size.width; x++)
+			{
+				found += image.getRGB(x, y) == label ? 1 : 0;
+			}
+		}
+		return found;
+	}
+
+	/** The whole game's counts and a group of four's and three's, as {@link #tasks()} gives them. */
+	private static CaCatalog catalog()
+	{
+		CaCatalog catalog = new CaCatalog();
+		TestViews.set(catalog, "totals", Map.of(0, counts(1, 1, 1, 1, 2, 2), 4, counts(1, 1, 1, 1, 1, 2),
+			3, counts(1, 1, 1, 1, 1, 1)));
+		return catalog;
+	}
+
+	/** Every tier's tasks done out of these counts, as a sync or RuneProfile sends them. */
+	private static JsonArray rows(Map<CombatAchievementTier, Integer> totals)
+	{
+		JsonArray rows = new JsonArray();
+		totals.forEach((tier, n) ->
+		{
+			JsonObject row = new JsonObject();
+			row.addProperty("name", tier.name().toLowerCase());
+			row.addProperty("completed", n);
+			row.addProperty("total", n);
+			rows.add(row);
+		});
+		return rows;
 	}
 
 	private static String completed(CaTooltip card)

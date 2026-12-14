@@ -132,8 +132,9 @@ final class CaTasks
 	}
 
 	/**
-	 * The logged-in player's Group Ironman group size, or 0 outside one: the game spares tasks only while the account
-	 * is a Group Ironman of any kind (its script 5262), so a size left over from an old group counts for nothing.
+	 * The logged-in player's Group Ironman group size, or 0 outside one: the game lowers its tier counts only for a
+	 * Group Ironman of any kind (its script 5242, by way of 5262), so a size left over from an old group counts for
+	 * nothing here, though its lists (5243) read the size alone.
 	 */
 	static int groupSize(Client client)
 	{

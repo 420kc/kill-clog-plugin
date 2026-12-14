@@ -107,46 +107,50 @@ final class CombatAchievementResult
 	static CombatAchievementResult of(Map<CombatAchievementTier, Integer> completed,
 									Map<CombatAchievementTier, Integer> liveTotals)
 	{
-		return build(completed, liveTotals, false);
+		return build(completed, liveTotals, false, 0);
 	}
 
 	/** Your own game's counts for the logged-in player, which no other source replaces (LocalCaCache). */
 	static CombatAchievementResult fromGame(Map<CombatAchievementTier, Integer> completed,
 		Map<CombatAchievementTier, Integer> liveTotals)
 	{
-		return build(completed, liveTotals, true);
+		return build(completed, liveTotals, true, 0);
 	}
 
 	private static CombatAchievementResult build(Map<CombatAchievementTier, Integer> completed,
-		Map<CombatAchievementTier, Integer> liveTotals, boolean fromGame)
+		Map<CombatAchievementTier, Integer> liveTotals, boolean fromGame, int groupSize)
 	{
 		Map<CombatAchievementTier, Integer> c = new EnumMap<>(CombatAchievementTier.class);
 		if (completed != null)
 		{
 			c.putAll(completed);
 		}
-		return new CombatAchievementResult(c, liveTotals, fromGame, null, 0);
+		return new CombatAchievementResult(c, liveTotals, fromGame, null, groupSize);
 	}
 
 	/**
 	 * Tier rows as RuneProfile sends them and killclog.com serves a player's sync: each a tier's name, its
-	 * completed tasks and the game's count, whose shape is checked but which the catalog's counts stand in for. Null
-	 * when no row names a tier; a count of the wrong shape throws, so a garbled answer never reads as none done.
+	 * completed tasks and the game's count. The catalog's counts stand in for those, a Group Ironman group's own where
+	 * the rows' are a group's, so they are rated as their game rates them. Null when no row names a tier; a count of the
+	 * wrong shape throws, so a garbled answer never reads as none done.
 	 */
 	@Nullable
-	static CombatAchievementResult fromRows(JsonArray rows, @Nullable Map<CombatAchievementTier, Integer> liveTotals)
+	static CombatAchievementResult fromRows(JsonArray rows, @Nullable CaCatalog catalog)
 	{
 		Map<CombatAchievementTier, Integer> completed = new EnumMap<>(CombatAchievementTier.class);
+		Map<CombatAchievementTier, Integer> totals = new EnumMap<>(CombatAchievementTier.class);
 		for (JsonObject row : Json.objects(rows))
 		{
 			CombatAchievementTier tier = row.has("name") ? CombatAchievementTier.fromName(row.get("name").getAsString()) : null;
 			if (tier != null)
 			{
 				completed.put(tier, Json.strictInt(row, "completed"));
-				Json.strictInt(row, "total");
+				totals.put(tier, Json.strictInt(row, "total"));
 			}
 		}
-		return completed.isEmpty() ? null : of(completed, liveTotals);
+		int group = catalog != null ? catalog.groupOf(totals) : 0;
+		return completed.isEmpty() ? null
+			: build(completed, catalog != null ? catalog.totals(group) : null, false, group);
 	}
 
 	/** The rows your sync sends: every tier's tasks done and the game's count for it. */
