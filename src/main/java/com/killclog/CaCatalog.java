@@ -12,8 +12,9 @@ import net.runelite.api.Client;
  * or a site's older answer can.
  *
  * A Group Ironman group of two to five is sent thresholds without the tasks it is spared ({@link CaTasks#exempt}), so a
- * Group Ironman's catalog is counted from the game's task lists instead, as the game counts its own: the catalog is
- * the whole game's, for every player looked up, and each group size's own is the whole less what that size is spared.
+ * Group Ironman's catalog is counted from the game's task lists instead, as the game counts its own: the whole game's,
+ * and each group size's own, the whole less what that size is spared. A player looked up is rated against their
+ * group's when their rows' counts are one ({@link #groupOf}), else the whole game's.
  *
  * Read on the client thread and published whole through a volatile field, so a reader on another thread (RuneProfile's
  * parsing) sees one complete reading or none.
@@ -26,8 +27,8 @@ final class CaCatalog
 
 	/**
 	 * Read the six threshold varbits and work out each tier's task count, or for a Group Ironman count the task lists.
-	 * An unusable reading (the zeros before login, a half-updated set, a Group Ironman's before the lists are read)
-	 * keeps the last one.
+	 * An unusable reading (the zeros before login, a half-updated set) keeps the last one; a Group Ironman's before the
+	 * lists are read stands as their own group's counts only, beside whatever else was read before.
 	 */
 	boolean capture(Client client, CaTasks tasks)
 	{
