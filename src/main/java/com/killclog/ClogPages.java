@@ -247,8 +247,7 @@ final class ClogPages
 
 	private List<Integer> items(String key)
 	{
-		List<Integer> items = clogIndex.categoryItems().get(key);
-		return items != null ? items : Collections.emptyList();
+		return clogIndex.categoryItems().getOrDefault(key, Collections.emptyList());
 	}
 
 	/** The new card where the summary was: under the same cell, from the same source. */
