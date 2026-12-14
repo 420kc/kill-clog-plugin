@@ -327,11 +327,6 @@ public class ClogResult
 		return itemNames.containsKey(id);
 	}
 
-	public void markItemResolved(int id)
-	{
-		itemNames.putIfAbsent(id, "Item " + id);
-	}
-
 	public void markItemResolved(int id, String name)
 	{
 		if (name == null || name.isBlank() || "null".equalsIgnoreCase(name))

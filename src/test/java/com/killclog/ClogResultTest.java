@@ -32,7 +32,7 @@ public class ClogResultTest
 			new ClogResult.ClogItem(6, 1, null),
 			new ClogResult.ClogItem(7, 1, null)));
 		ClogResult rp = result("RuneProfileName", 7, 10, rpItems, null, null);
-		rp.markItemResolved(7);
+		rp.markItemResolved(7, "Item 7");
 
 		ClogResult picked = ClogResult.pickFullerProvider(temple, rp);
 
