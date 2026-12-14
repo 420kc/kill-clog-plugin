@@ -1099,7 +1099,7 @@ public class PvmSummaryTooltipTest
 	{
 		PvmSummaryTooltip tip = card();
 		tip.setBossesLog(new int[]{16, 72});
-		tip.setCaTasks(new int[]{384, 655}, press -> { });
+		tip.setCaTasks(new int[]{384, 655}, press -> press.consume());
 		BufferedImage image = render(painted(tip));
 		int row = TestViews.tiles(image).get(0).y;
 		List<Point> pvm = new ArrayList<>();
