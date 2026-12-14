@@ -38,6 +38,6 @@ public class PbNamesCatalogTest
 			catalog.put(row[0], row[1]);
 		}
 		assertEquals(golden, catalog);
-		golden.forEach((section, store) -> assertEquals(store, AdvLogPbs.canonicalSection(section)));
+		golden.forEach((section, store) -> assertEquals(store, PersonalBests.encounter(section)));
 	}
 }

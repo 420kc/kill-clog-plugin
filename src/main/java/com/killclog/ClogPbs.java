@@ -129,11 +129,11 @@ final class ClogPbs
 			}
 			else if (timed && text.startsWith("Personal Best Corrupted:"))
 			{
-				read(1, cycle, ticks -> record(AdvLogPbs.canonicalSection("The Corrupted Gauntlet"), ticks, before));
+				read(1, cycle, ticks -> record(PersonalBests.encounter("The Corrupted Gauntlet"), ticks, before));
 			}
 			else if (timed && text.startsWith("Personal Best:"))
 			{
-				read(0, cycle, ticks -> record(AdvLogPbs.canonicalSection(page), ticks, before));
+				read(0, cycle, ticks -> record(PersonalBests.encounter(page), ticks, before));
 			}
 		}
 	}
@@ -183,7 +183,7 @@ final class ClogPbs
 		{
 			return false;
 		}
-		String key = AdvLogPbs.canonicalSection(before);
+		String key = PersonalBests.encounter(before);
 		for (String prefix : new String[]{KEY_PREFIX, KillLog.KEY_PREFIX, AdvLogPbs.KEY_PREFIX})
 		{
 			Double held = configManager.getRSProfileConfiguration(AdvLogPbs.CONFIG_GROUP, prefix + key, double.class);

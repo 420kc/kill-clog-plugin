@@ -162,28 +162,28 @@ public class AdvLogPbsTest
 	public void canonicalSectionMapsScrollTitles()
 	{
 		// True renames land on vanilla's own store names.
-		assertEquals("tztok-jad", AdvLogPbs.canonicalSection("TzHaar Fight Cave"));
-		assertEquals("tzkal-zuk", AdvLogPbs.canonicalSection("Inferno"));
-		assertEquals("sol heredit", AdvLogPbs.canonicalSection("Fortis Colosseum"));
-		assertEquals("lunar chest", AdvLogPbs.canonicalSection("Lunar Chests"));
-		assertEquals("doom of mokhaiotl", AdvLogPbs.canonicalSection("Doom"));
+		assertEquals("tztok-jad", PersonalBests.encounter("TzHaar Fight Cave"));
+		assertEquals("tzkal-zuk", PersonalBests.encounter("Inferno"));
+		assertEquals("sol heredit", PersonalBests.encounter("Fortis Colosseum"));
+		assertEquals("lunar chest", PersonalBests.encounter("Lunar Chests"));
+		assertEquals("doom of mokhaiotl", PersonalBests.encounter("Doom"));
 		// The scroll's dash separators and the chat colon shape both collapse.
 		assertEquals("chambers of xeric challenge mode",
-			AdvLogPbs.canonicalSection("Chambers of Xeric - Challenge mode"));
+			PersonalBests.encounter("Chambers of Xeric - Challenge mode"));
 		assertEquals("chambers of xeric challenge mode",
-			AdvLogPbs.canonicalSection("Chambers of Xeric: Challenge Mode"));
+			PersonalBests.encounter("Chambers of Xeric: Challenge Mode"));
 		assertEquals("tombs of amascut entry mode",
-			AdvLogPbs.canonicalSection("Tombs of Amascut - Entry"));
+			PersonalBests.encounter("Tombs of Amascut - Entry"));
 		assertEquals("tombs of amascut expert mode",
-			AdvLogPbs.canonicalSection("Tombs of Amascut - Expert"));
+			PersonalBests.encounter("Tombs of Amascut - Expert"));
 		assertEquals("theatre of blood hard mode",
-			AdvLogPbs.canonicalSection("Theatre of Blood - Hard Mode"));
+			PersonalBests.encounter("Theatre of Blood - Hard Mode"));
 		// Leading articles drop the way vanilla's store names do.
-		assertEquals("whisperer", AdvLogPbs.canonicalSection("The Whisperer"));
-		assertEquals("nightmare", AdvLogPbs.canonicalSection("The Nightmare"));
-		assertEquals("corrupted gauntlet", AdvLogPbs.canonicalSection("The Corrupted Gauntlet"));
+		assertEquals("whisperer", PersonalBests.encounter("The Whisperer"));
+		assertEquals("nightmare", PersonalBests.encounter("The Nightmare"));
+		assertEquals("corrupted gauntlet", PersonalBests.encounter("The Corrupted Gauntlet"));
 		// Unknown titles otherwise pass through untouched.
-		assertEquals("vardorvis", AdvLogPbs.canonicalSection("Vardorvis"));
+		assertEquals("vardorvis", PersonalBests.encounter("Vardorvis"));
 	}
 
 	@Test

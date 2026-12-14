@@ -177,7 +177,7 @@ final class AdvLogPbs
 		Map<String, Double> out = new LinkedHashMap<>();
 		for (int i = 0; i < text.length; ++i)
 		{
-			String boss = canonicalSection(text[i]);
+			String boss = PersonalBests.encounter(text[i]);
 			for (i = i + 1; i < text.length; ++i)
 			{
 				String line = text[i];
@@ -214,12 +214,6 @@ final class AdvLogPbs
 			}
 		}
 		return out;
-	}
-
-	/** A scroll section title as the reader names its boss ({@link PersonalBests#encounter}). */
-	/* package */ static String canonicalSection(String title)
-	{
-		return PersonalBests.encounter(title);
 	}
 
 	/** Chat Commands' time parser: mm:ss(.f) and h:mm:ss(.f). */
