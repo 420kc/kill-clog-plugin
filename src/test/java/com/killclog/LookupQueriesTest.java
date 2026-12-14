@@ -236,4 +236,23 @@ public class LookupQueriesTest
 		assertEquals(PanelData.bossCount(), LookupQueries.bossTotal(without));
 		assertEquals(PanelData.bossCount(), LookupQueries.bossTotal(null));
 	}
+
+	@Test
+	public void theMostKilledBossIsTheFirstOfATie()
+	{
+		java.util.Map<String, Integer> kcs = new java.util.LinkedHashMap<>();
+		kcs.put("Zulrah", 0);
+		kcs.put("Vorkath", 50);
+		kcs.put("Cerberus", 50);
+		kcs.put("Kraken", 12);
+		HiscoreResult result = TestViews.hiscore(AccountType.REGULAR, kcs, new HashMap<>(), new HashMap<>(),
+			new HashMap<>(), new HashMap<>(), 0, 0, 0, -1);
+		assertEquals("Vorkath", LookupQueries.getMostKilledBoss(result));
+		kcs.put("Cerberus", 51);
+		assertEquals("Cerberus", LookupQueries.getMostKilledBoss(TestViews.hiscore(AccountType.REGULAR, kcs,
+			new HashMap<>(), new HashMap<>(), new HashMap<>(), new HashMap<>(), 0, 0, 0, -1)));
+		kcs.replaceAll((boss, kc) -> 0);
+		assertNull(LookupQueries.getMostKilledBoss(TestViews.hiscore(AccountType.REGULAR, kcs, new HashMap<>(),
+			new HashMap<>(), new HashMap<>(), new HashMap<>(), 0, 0, 0, -1)));
+	}
 }

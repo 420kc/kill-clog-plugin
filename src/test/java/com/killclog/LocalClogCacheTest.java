@@ -1748,4 +1748,23 @@ public class LocalClogCacheTest
 			}
 		}
 	}
+
+	@Test
+	public void aSavedCopyOwnsEachOfItsCollections() throws Exception
+	{
+		PlayerClogData src = new PlayerClogData();
+		src.obtained = new java.util.HashMap<>();
+		src.categories = new java.util.HashMap<>();
+		src.pageCounts = new java.util.HashMap<>();
+		src.pageCountsUnsent = new java.util.HashSet<>();
+		src.pendingUnlocks = new java.util.ArrayList<>();
+		java.lang.reflect.Method copy = LocalClogCache.class.getDeclaredMethod("shallowCopy", PlayerClogData.class);
+		copy.setAccessible(true);
+		PlayerClogData made = (PlayerClogData) copy.invoke(null, src);
+		assertNotSame(src.obtained, made.obtained);
+		assertNotSame(src.categories, made.categories);
+		assertNotSame(src.pageCounts, made.pageCounts);
+		assertNotSame(src.pageCountsUnsent, made.pageCountsUnsent);
+		assertNotSame(src.pendingUnlocks, made.pendingUnlocks);
+	}
 }

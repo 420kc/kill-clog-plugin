@@ -404,4 +404,18 @@ public class ClogHelperTest
 		// Gilded has no fixed start: it floats with the log.
 		assertArrayEquals(new int[]{100, 300, 500, 700, 900, 1000, 1100, 1200}, ClogHelper.CLOG_TIER_THRESHOLDS);
 	}
+
+	@Test
+	public void aRareHeldTwiceShowsItsFirstRecordOnce()
+	{
+		Map<String, List<ClogResult.ClogItem>> obtained = new java.util.LinkedHashMap<>();
+		obtained.put("chambers_of_xeric", Collections.singletonList(new ClogResult.ClogItem(20997, 2, "2026-01-02")));
+		obtained.put("misc", Collections.singletonList(new ClogResult.ClogItem(20997, 5, "2026-03-04")));
+		ClogResult clog = new ClogResult("Tester", obtained, Collections.emptyMap(), Collections.emptyMap(), null, null);
+
+		List<ClogResult.ClogItem> shelf = ClogHelper.rareItems(clog);
+		assertEquals(1, shelf.size());
+		assertEquals(2, shelf.get(0).getCount());
+		assertTrue(ClogHelper.rareItems(null).isEmpty());
+	}
 }
