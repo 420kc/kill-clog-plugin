@@ -1,6 +1,7 @@
 package com.killclog;
 
 import java.util.*;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 
 /**
@@ -38,20 +39,11 @@ final class PageCounts
 		}
 	}
 
-	static final List<Line> LINES = lines();
+	static final List<Line> LINES = CatalogTsv.rows(PageCounts.class, "page-counts.tsv", 4).stream()
+		.map(Line::new).collect(Collectors.toUnmodifiableList());
 
 	private PageCounts()
 	{
-	}
-
-	private static List<Line> lines()
-	{
-		List<Line> lines = new ArrayList<>();
-		for (String[] row : CatalogTsv.rows(PageCounts.class, "page-counts.tsv", 4))
-		{
-			lines.add(new Line(row));
-		}
-		return Collections.unmodifiableList(lines);
 	}
 
 	/** A page's own count line, the one its card leads with (not one on its own line under the lead), or null. */
