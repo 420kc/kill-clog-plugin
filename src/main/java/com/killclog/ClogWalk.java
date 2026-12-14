@@ -136,17 +136,13 @@ final class ClogWalk
 			return;
 		}
 		String name = RsnInputPolicy.localName(client);
-		if (name == null || walk.isActive())
+		if (name == null || walk.isActive() || name.equals(openingPlayer))
 		{
 			return;
 		}
 
 		// WidgetLoaded precedes interface initialization. Request the full walk
 		// on the next tick, once the interface is available.
-		if (name.equals(openingPlayer))
-		{
-			return;
-		}
 		openingPlayer = name;
 		openingTick = client.getTickCount();
 	}
@@ -169,7 +165,7 @@ final class ClogWalk
 			sendSearchHelp(chatNotifier);
 			return;
 		}
-		beginWalk(client, clogIndex, localClogCache, chatNotifier);
+		onCollectionLogSearch(client, clogIndex, localClogCache, chatNotifier);
 		if (!walk.isActive())
 		{
 			return;
@@ -215,12 +211,6 @@ final class ClogWalk
 	 * for and one the player began are checked for completeness alike.
 	 */
 	void onCollectionLogSearch(Client client, ClogIndex clogIndex,
-		LocalClogCache localClogCache, KillClogChatNotifier chatNotifier)
-	{
-		beginWalk(client, clogIndex, localClogCache, chatNotifier);
-	}
-
-	private void beginWalk(Client client, ClogIndex clogIndex,
 		LocalClogCache localClogCache, KillClogChatNotifier chatNotifier)
 	{
 		if (isHostLog(client))
