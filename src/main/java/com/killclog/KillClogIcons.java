@@ -2,6 +2,7 @@ package com.killclog;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
+import java.util.function.*;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.util.ImageUtil;
 
@@ -88,7 +89,7 @@ final class KillClogIcons
 	}
 
 	/** Each pixel that shows, recolored from its ARGB; clear pixels stay clear. */
-	static BufferedImage recolor(BufferedImage image, java.util.function.IntUnaryOperator argb)
+	static BufferedImage recolor(BufferedImage image, IntUnaryOperator argb)
 	{
 		BufferedImage out = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_ARGB);
 		for (int y = 0; y < image.getHeight(); y++)
@@ -118,50 +119,42 @@ final class KillClogIcons
 		}
 	}
 
-	/** Paints a 15x15 split-color magnifying glass. */
+	/** Paints a 15x15 split-color magnifying glass: the left half blue with its handle down-left, the right half red. */
 	static BufferedImage makeCompareIcon(Color left, Color right, float brightness)
 	{
-		BufferedImage img = new BufferedImage(15, 15, BufferedImage.TYPE_INT_ARGB);
-		Graphics2D g = lens(img);
-		// Lens circle: center (7,5), radius 4
-		int cx = 7, cy = 5, r = 4;
-		// Left half: blue.
-		g.setClip(0, 0, cx, 15);
-		g.setColor(brighten(left, brightness));
-		g.drawOval(cx - r, cy - r, r * 2, r * 2);
-		// Blue handle.
-		g.drawLine(cx - 3, cy + 3, cx - 6, cy + 6);
-		// Right half: red.
-		g.setClip(cx, 0, 15, 15);
-		g.setColor(brighten(right, brightness));
-		g.drawOval(cx - r, cy - r, r * 2, r * 2);
-		// Red handle.
-		g.drawLine(cx + 3, cy + 3, cx + 6, cy + 6);
-		g.setClip(null);
-		g.dispose();
-		return img;
+		return lens(g ->
+		{
+			g.setClip(0, 0, 7, 15);
+			glass(g, brighten(left, brightness), -1);
+			g.setClip(7, 0, 15, 15);
+			glass(g, brighten(right, brightness), 1);
+		});
 	}
 
 	/** Paints a 15x15 single-color magnifying glass for compact icon buttons. */
 	static BufferedImage makeSearchIcon(Color color, float brightness)
 	{
+		return lens(g -> glass(g, brighten(color, brightness), 1));
+	}
+
+	/** A magnifying glass's 15x15 canvas, antialiased, with its 1.5 px stroke, painted by {@code paint}. */
+	private static BufferedImage lens(Consumer<Graphics2D> paint)
+	{
 		BufferedImage img = new BufferedImage(15, 15, BufferedImage.TYPE_INT_ARGB);
-		Graphics2D g = lens(img);
-		g.setColor(brighten(color, brightness));
-		int cx = 7, cy = 5, r = 4;
-		g.drawOval(cx - r, cy - r, r * 2, r * 2);
-		g.drawLine(cx + 3, cy + 3, cx + 6, cy + 6);
+		Graphics2D g = img.createGraphics();
+		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		g.setStroke(new BasicStroke(1.5f));
+		paint.accept(g);
 		g.dispose();
 		return img;
 	}
 
-	/** A magnifying glass's canvas: antialiased, with its 1.5 px stroke. */
-	private static Graphics2D lens(BufferedImage img)
+	/** The lens, center (7,5) and radius 4, and its handle toward {@code side}: -1 down-left, 1 down-right. */
+	private static void glass(Graphics2D g, Color color, int side)
 	{
-		Graphics2D g = img.createGraphics();
-		g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
-		g.setStroke(new java.awt.BasicStroke(1.5f));
-		return g;
+		g.setColor(color);
+		g.drawOval(3, 1, 8, 8);
+		g.drawLine(7 + 3 * side, 8, 7 + 6 * side, 11);
 	}
 
 	private static Color brighten(Color c, float factor)
