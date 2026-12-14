@@ -28,12 +28,12 @@ public class CombatAchievementTest
 	public void testRewardMapping()
 	{
 		// Ghommal's hilt 1 to 3, then the Tztok, Vampyric and Tzkal slayer helmets.
-		assertEquals(25926, CombatAchievementTier.EASY.reward());
-		assertEquals(25928, CombatAchievementTier.MEDIUM.reward());
-		assertEquals(25930, CombatAchievementTier.HARD.reward());
-		assertEquals(25898, CombatAchievementTier.ELITE.reward());
-		assertEquals(25904, CombatAchievementTier.MASTER.reward());
-		assertEquals(25910, CombatAchievementTier.GRANDMASTER.reward());
+		assertEquals(25926, CombatAchievementTier.EASY.reward);
+		assertEquals(25928, CombatAchievementTier.MEDIUM.reward);
+		assertEquals(25930, CombatAchievementTier.HARD.reward);
+		assertEquals(25898, CombatAchievementTier.ELITE.reward);
+		assertEquals(25904, CombatAchievementTier.MASTER.reward);
+		assertEquals(25910, CombatAchievementTier.GRANDMASTER.reward);
 	}
 
 	@Test
@@ -102,8 +102,8 @@ public class CombatAchievementTest
 		Map<CombatAchievementTier, Integer> total = new EnumMap<>(CombatAchievementTier.class);
 		for (CombatAchievementTier tier : CombatAchievementTier.values())
 		{
-			completed.put(tier, tier.totalTasks() - 1);
-			total.put(tier, tier.totalTasks() - 1);
+			completed.put(tier, tier.totalTasks - 1);
+			total.put(tier, tier.totalTasks - 1);
 		}
 		CombatAchievementResult r = CombatAchievementResult.of(completed, null);
 		assertEquals(CombatAchievementTier.MASTER, r.getTier());
@@ -117,8 +117,8 @@ public class CombatAchievementTest
 		Map<CombatAchievementTier, Integer> total = new EnumMap<>(CombatAchievementTier.class);
 		for (CombatAchievementTier tier : CombatAchievementTier.values())
 		{
-			total.put(tier, tier.totalTasks());
-			completed.put(tier, tier.totalTasks());
+			total.put(tier, tier.totalTasks);
+			completed.put(tier, tier.totalTasks);
 		}
 		CombatAchievementResult r = CombatAchievementResult.of(completed, null);
 		assertEquals(CombatAchievementTier.GRANDMASTER, r.getTier());
@@ -132,8 +132,8 @@ public class CombatAchievementTest
 		Map<CombatAchievementTier, Integer> total = new EnumMap<>(CombatAchievementTier.class);
 		for (CombatAchievementTier tier : CombatAchievementTier.values())
 		{
-			completed.put(tier, tier.totalTasks());
-			total.put(tier, tier.totalTasks());
+			completed.put(tier, tier.totalTasks);
+			total.put(tier, tier.totalTasks);
 		}
 		CombatAchievementResult r = CombatAchievementResult.of(completed, null);
 		assertEquals(2697, r.getTotalPoints());
@@ -151,8 +151,8 @@ public class CombatAchievementTest
 		Map<CombatAchievementTier, Integer> total = new EnumMap<>(CombatAchievementTier.class);
 		for (CombatAchievementTier tier : CombatAchievementTier.values())
 		{
-			completed.put(tier, tier.totalTasks());
-			total.put(tier, tier.totalTasks());
+			completed.put(tier, tier.totalTasks);
+			total.put(tier, tier.totalTasks);
 		}
 		Map<CombatAchievementTier, Integer> live = liveCatalogWithNewBatch();
 
@@ -176,7 +176,7 @@ public class CombatAchievementTest
 		for (CombatAchievementTier tier : CombatAchievementTier.values())
 		{
 			completed.put(tier, live.get(tier));
-			total.put(tier, tier.totalTasks());
+			total.put(tier, tier.totalTasks);
 		}
 
 		CombatAchievementResult r = CombatAchievementResult.of(completed, live);
@@ -193,7 +193,7 @@ public class CombatAchievementTest
 		Map<CombatAchievementTier, Integer> full = new EnumMap<>(CombatAchievementTier.class);
 		for (CombatAchievementTier tier : CombatAchievementTier.values())
 		{
-			full.put(tier, tier.totalTasks());
+			full.put(tier, tier.totalTasks);
 		}
 		CombatAchievementResult stale = CombatAchievementResult.of(full, null);
 		assertEquals(CombatAchievementTier.GRANDMASTER, stale.getTier());
@@ -222,7 +222,7 @@ public class CombatAchievementTest
 		assertNotNull(totals);
 		for (CombatAchievementTier tier : CombatAchievementTier.values())
 		{
-			assertEquals(tier.totalTasks(), (int) totals.get(tier));
+			assertEquals(tier.totalTasks, (int) totals.get(tier));
 		}
 	}
 
@@ -289,7 +289,7 @@ public class CombatAchievementTest
 		total.put(CombatAchievementTier.HARD, 142);
 		CombatAchievementResult r = CombatAchievementResult.of(completed, null);
 		assertEquals(50, TestViews.completed(r, CombatAchievementTier.HARD));
-		assertEquals("a site's own total is never kept", CombatAchievementTier.HARD.totalTasks(),
+		assertEquals("a site's own total is never kept", CombatAchievementTier.HARD.totalTasks,
 			TestViews.total(r, CombatAchievementTier.HARD));
 		assertEquals(0, TestViews.completed(r, CombatAchievementTier.MASTER));
 	}

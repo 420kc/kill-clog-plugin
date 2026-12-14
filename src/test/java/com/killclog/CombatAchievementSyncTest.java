@@ -50,7 +50,7 @@ public class CombatAchievementSyncTest
 		JsonObject master = rows.get(4).getAsJsonObject();
 		assertEquals("master", master.get("name").getAsString());
 		assertEquals(20, master.get("completed").getAsInt());
-		assertEquals(CombatAchievementTier.MASTER.totalTasks(), master.get("total").getAsInt());
+		assertEquals(CombatAchievementTier.MASTER.totalTasks, master.get("total").getAsInt());
 		assertEquals("the rows read back as the tier they were", CombatAchievementTier.ELITE,
 			CombatAchievementResult.fromRows(rows, null).getTier());
 	}
@@ -206,7 +206,7 @@ public class CombatAchievementSyncTest
 		for (CombatAchievementTier tier : CombatAchievementTier.values())
 		{
 			// A release gave Master one more task than the plugin's count.
-			threshold += (tier == CombatAchievementTier.MASTER ? 174 : tier.totalTasks()) * tier.pointsPerTask();
+			threshold += (tier == CombatAchievementTier.MASTER ? 174 : tier.totalTasks) * tier.pointsPerTask;
 			org.mockito.Mockito.when(client.getVarbitValue(tier.thresholdVarbit)).thenReturn(threshold);
 		}
 		assertTrue(catalog.capture(client));

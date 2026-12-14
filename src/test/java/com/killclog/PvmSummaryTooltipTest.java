@@ -87,8 +87,8 @@ public class PvmSummaryTooltipTest
 	{
 		CombatAchievementResult easy = easy();
 		// Easy's points, toward Medium's threshold: every Easy and Medium task's points.
-		assertEquals(CombatAchievementTier.EASY.totalTasks(), easy.getTotalPoints());
-		assertEquals(CombatAchievementTier.EASY.totalTasks() + 2 * CombatAchievementTier.MEDIUM.totalTasks(),
+		assertEquals(CombatAchievementTier.EASY.totalTasks, easy.getTotalPoints());
+		assertEquals(CombatAchievementTier.EASY.totalTasks + 2 * CombatAchievementTier.MEDIUM.totalTasks,
 			easy.nextTierPoints());
 		// Every task done: the bar's end is the points held, so it fills.
 		CombatAchievementResult grandmaster = CombatAchievementResult.of(caTotals(), null);
@@ -185,7 +185,7 @@ public class PvmSummaryTooltipTest
 		Map<CombatAchievementTier, Integer> totals = new java.util.EnumMap<>(CombatAchievementTier.class);
 		for (CombatAchievementTier tier : CombatAchievementTier.values())
 		{
-			totals.put(tier, tier.totalTasks());
+			totals.put(tier, tier.totalTasks);
 		}
 		return totals;
 	}
@@ -194,7 +194,7 @@ public class PvmSummaryTooltipTest
 	private static CombatAchievementResult easy()
 	{
 		Map<CombatAchievementTier, Integer> easyDone = new java.util.EnumMap<>(CombatAchievementTier.class);
-		easyDone.put(CombatAchievementTier.EASY, CombatAchievementTier.EASY.totalTasks());
+		easyDone.put(CombatAchievementTier.EASY, CombatAchievementTier.EASY.totalTasks);
 		return CombatAchievementResult.of(easyDone, null);
 	}
 

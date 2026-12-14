@@ -167,8 +167,8 @@ public class PvmSummaryTooltip extends TitleTooltip
 		caRows = caResult != null;
 		if (caRows && caResult.getTier() != null)
 		{
-			addGear(caResult.getTier().reward(), tierDisplayName(caResult) + " Combat Achievements", itemManager);
-			caSprite = itemSprite(caResult.getTier().reward(), itemManager);
+			addGear(caResult.getTier().reward, tierDisplayName(caResult) + " Combat Achievements", itemManager);
+			caSprite = itemSprite(caResult.getTier().reward, itemManager);
 		}
 	}
 

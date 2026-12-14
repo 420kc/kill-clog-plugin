@@ -132,7 +132,7 @@ public class SummaryCardsTest
 		when(comparison.isComparisonMode()).thenReturn(true);
 		when(comparison.showsPair()).thenReturn(true);
 		java.util.Map<CombatAchievementTier, Integer> done = new java.util.EnumMap<>(CombatAchievementTier.class);
-		done.put(CombatAchievementTier.EASY, CombatAchievementTier.EASY.totalTasks());
+		done.put(CombatAchievementTier.EASY, CombatAchievementTier.EASY.totalTasks);
 		when(comparison.getCompareCaResult()).thenReturn(CombatAchievementResult.of(done, null));
 		java.util.List<JToolTip> sides = new java.util.ArrayList<>();
 		when(comparison.wrapSideBySide(any(), any(), any())).thenAnswer(call ->
@@ -160,9 +160,9 @@ public class SummaryCardsTest
 		when(cells.getPvpActivityIcons()).thenReturn(new java.awt.image.BufferedImage[5]);
 		LookupSession session = mock(LookupSession.class);
 		java.util.Map<CombatAchievementTier, Integer> easyDone = new java.util.EnumMap<>(CombatAchievementTier.class);
-		easyDone.put(CombatAchievementTier.EASY, CombatAchievementTier.EASY.totalTasks());
+		easyDone.put(CombatAchievementTier.EASY, CombatAchievementTier.EASY.totalTasks);
 		java.util.Map<CombatAchievementTier, Integer> mediumDone = new java.util.EnumMap<>(easyDone);
-		mediumDone.put(CombatAchievementTier.MEDIUM, CombatAchievementTier.MEDIUM.totalTasks());
+		mediumDone.put(CombatAchievementTier.MEDIUM, CombatAchievementTier.MEDIUM.totalTasks);
 		CombatAchievementResult easy = CombatAchievementResult.of(easyDone, null);
 		CombatAchievementResult medium = CombatAchievementResult.of(mediumDone, null);
 		ClogResult clog = new ClogResult("Tester", java.util.Collections.emptyMap(), java.util.Collections.emptyMap(),

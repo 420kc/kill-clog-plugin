@@ -68,11 +68,11 @@ final class CaCatalog
 				return null;
 			}
 			int step = threshold - prev;
-			if (step % tier.pointsPerTask() != 0)
+			if (step % tier.pointsPerTask != 0)
 			{
 				return null;
 			}
-			derived.put(tier, step / tier.pointsPerTask());
+			derived.put(tier, step / tier.pointsPerTask);
 			prev = threshold;
 		}
 		return derived;

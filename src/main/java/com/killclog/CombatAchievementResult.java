@@ -42,11 +42,11 @@ final class CombatAchievementResult
 		for (CombatAchievementTier loopTier : CombatAchievementTier.values())
 		{
 			Integer live = liveCatalog ? liveTotals.get(loopTier) : null;
-			totals.put(loopTier, live != null ? live : loopTier.totalTasks());
+			totals.put(loopTier, live != null ? live : loopTier.totalTasks);
 		}
 		this.currentTotals = totals;
 
-		this.totalPoints = completed.entrySet().stream().mapToInt(e -> e.getValue() * e.getKey().pointsPerTask()).sum();
+		this.totalPoints = completed.entrySet().stream().mapToInt(e -> e.getValue() * e.getKey().pointsPerTask).sum();
 		this.tier = isAllComplete()
 			? CombatAchievementTier.GRANDMASTER
 			: CombatAchievementTier.highestForPoints(totalPoints, currentTotals);
@@ -61,7 +61,7 @@ final class CombatAchievementResult
 		int threshold = 0;
 		for (CombatAchievementTier loopTier : CombatAchievementTier.values())
 		{
-			threshold += currentTotals.getOrDefault(loopTier, loopTier.totalTasks()) * loopTier.pointsPerTask();
+			threshold += currentTotals.getOrDefault(loopTier, loopTier.totalTasks) * loopTier.pointsPerTask;
 			if (threshold > totalPoints)
 			{
 				return threshold;
@@ -74,7 +74,7 @@ final class CombatAchievementResult
 	boolean isAllComplete()
 	{
 		return Arrays.stream(CombatAchievementTier.values())
-			.allMatch(t -> completed.getOrDefault(t, 0) >= currentTotals.getOrDefault(t, t.totalTasks()));
+			.allMatch(t -> completed.getOrDefault(t, 0) >= currentTotals.getOrDefault(t, t.totalTasks));
 	}
 
 	/**

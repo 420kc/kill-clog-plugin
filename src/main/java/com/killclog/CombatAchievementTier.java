@@ -24,13 +24,15 @@ enum CombatAchievementTier
 	MASTER(5, 173, VarbitID.CA_THRESHOLD_MASTER, VarbitID.CA_TOTAL_TASKS_COMPLETED_MASTER, 25904),
 	GRANDMASTER(6, 122, VarbitID.CA_THRESHOLD_GRANDMASTER, VarbitID.CA_TOTAL_TASKS_COMPLETED_GRANDMASTER, 25910);
 
-	private final int pointsPerTask;
-	private final int totalTasks;
+	final int pointsPerTask;
+	// The fallback task count.
+	final int totalTasks;
 	// The tier's points threshold, as the game broadcasts it (CaCatalog), and the tasks the logged-in player has
 	// completed in it (LocalCaReader).
 	final int thresholdVarbit;
 	final int completedVarbit;
-	private final int reward;
+	/** The item the Combat Profile shows for this tier, under its title with the player's other gear. */
+	final int reward;
 
 	/** A varbit that moves a tier's threshold or your completed count: either means Combat Achievements read again. */
 	static boolean isCaVarbit(int id)
@@ -43,22 +45,6 @@ enum CombatAchievementTier
 			}
 		}
 		return false;
-	}
-
-	int pointsPerTask()
-	{
-		return pointsPerTask;
-	}
-
-	int totalTasks()
-	{
-		return totalTasks;
-	}
-
-	/** The item the Combat Profile shows for this tier, under its title with the player's other gear. */
-	int reward()
-	{
-		return reward;
 	}
 
 	/** Match a RuneProfile tier row name; null for none, a null name included. */

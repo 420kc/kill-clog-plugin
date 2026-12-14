@@ -99,7 +99,7 @@ public class RuneProfileServiceTest
 		Map<CombatAchievementTier, Integer> full = new EnumMap<>(CombatAchievementTier.class);
 		for (CombatAchievementTier tier : CombatAchievementTier.values())
 		{
-			full.put(tier, tier.totalTasks());
+			full.put(tier, tier.totalTasks);
 		}
 		CombatAchievementResult stale = CombatAchievementResult.of(full, null);
 		assertEquals(CombatAchievementTier.GRANDMASTER, stale.getTier());
