@@ -108,15 +108,14 @@ public class SkillTooltip extends TitleTooltip
 		for (int i = 0; i < sections.size(); i++)
 		{
 			SkillClogSection section = sections.get(i);
-			SkillClogSection.PlayerItems items = section.primary();
 			int total = section.itemIds().size();
 			log.add(CardBody.gap(i > 0 ? CardBody.SECTION_SPACE : 0));
 			if (section.hasHeading())
 			{
 				log.add(CardBody.section(section.heading()));
 			}
-			log.add(CardBody.line("Obtained: ", progressCountText(items.obtainedCount(), total),
-				progressColor(items.obtainedCount(), total)));
+			log.add(CardBody.line("Obtained: ", progressCountText(section.obtainedCount(), total),
+				progressColor(section.obtainedCount(), total)));
 			if (countCategory != null && section.isCategory(countCategory))
 			{
 				log.add(CardBody.line(countLabel, count >= 0 ? grouped(count) : MISSING));
@@ -137,7 +136,7 @@ public class SkillTooltip extends TitleTooltip
 			int[] slots = section.slots(cols.applyAsInt(c));
 			return CardBody.span(slots[slots.length - 1] / cols.applyAsInt(c) + 1);
 		}, (c, y) -> c.hits.addAll(TooltipItemSprites.paintGrid(c.g, sprites, section.itemNames(), index, ids,
-			section.primary().obtainedIds(), section.primary().obtainedCounts(), c.inset(), y, cols.applyAsInt(c),
+			section.obtainedIds(), section.obtainedCounts(), c.inset(), y, cols.applyAsInt(c),
 			CardBody.GRID_SPRITE, CardBody.GRID_CELL, section.slots(cols.applyAsInt(c)))));
 	}
 

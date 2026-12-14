@@ -21,18 +21,20 @@ final class SkillClogSection
 	// The items that start a row of their own: each set after the first in a catalog row (a ';' before it).
 	private final Set<Integer> rowStarts;
 	private final Map<Integer, String> itemNames;
-	private final PlayerItems primary;
+	// What the looked-up player holds of these items, each at its highest count; null with no log.
+	@Nullable
+	private final Map<Integer, Integer> held;
 
 	private SkillClogSection(@Nullable String heading, @Nullable String category,
 		List<Integer> itemIds, Set<Integer> rowStarts,
-		Map<Integer, String> itemNames, PlayerItems primary)
+		Map<Integer, String> itemNames, @Nullable Map<Integer, Integer> held)
 	{
 		this.heading = heading;
 		this.category = category;
 		this.itemIds = Collections.unmodifiableList(itemIds);
 		this.rowStarts = rowStarts;
 		this.itemNames = Collections.unmodifiableMap(itemNames);
-		this.primary = primary;
+		this.held = held;
 	}
 
 	static List<SkillClogSection> forSkill(Skill skill,
@@ -103,7 +105,7 @@ final class SkillClogSection
 		ClogIndex.putItemNames(itemNames, itemIds, primary, clogIndex);
 		// A set's first id is never an alias or a repeat in its section (SkillClogCatalogTest), so it stands as read.
 		return new SkillClogSection(spec.heading, spec.category, itemIds, spec.rowStarts, itemNames,
-			PlayerItems.from(primary, spec, distinctIds, clogIndex));
+			held(primary, spec, distinctIds, clogIndex));
 	}
 
 	private static void addCategoryItems(Set<Integer> destination,
@@ -138,9 +140,8 @@ final class SkillClogSection
 		for (SkillClogSection section : sections)
 		{
 			allItems.addAll(section.itemIds);
-			PlayerItems playerItems = section.primary;
-			synced |= playerItems.synced;
-			obtained.addAll(playerItems.obtainedIds);
+			synced |= section.held != null;
+			obtained.addAll(section.obtainedIds());
 		}
 		return new Progress(synced ? obtained.size() : -1, allItems.size());
 	}
@@ -189,9 +190,42 @@ final class SkillClogSection
 		return itemNames;
 	}
 
-	PlayerItems primary()
+	Set<Integer> obtainedIds()
 	{
-		return primary;
+		return held != null ? held.keySet() : Collections.emptySet();
+	}
+
+	Map<Integer, Integer> obtainedCounts()
+	{
+		return held != null ? held : Collections.emptyMap();
+	}
+
+	/** How many of the items the player holds, or -1 with no log. */
+	int obtainedCount()
+	{
+		return held != null ? held.size() : -1;
+	}
+
+	/** What the player holds of a section's items: its page's, or for a list of items, anywhere in the log. */
+	@Nullable
+	private static Map<Integer, Integer> held(@Nullable ClogResult result, Spec spec, Set<Integer> ids,
+		@Nullable ClogIndex clogIndex)
+	{
+		if (result == null)
+		{
+			return null;
+		}
+		Map<Integer, Integer> held = new HashMap<>();
+		for (ClogResult.ClogItem item : spec.category != null
+			? result.getObtainedItems().getOrDefault(spec.category, Collections.emptyList()) : result.allObtained())
+		{
+			int itemId = canonicalItemId(item.getId(), clogIndex);
+			if (ids.contains(itemId))
+			{
+				held.merge(itemId, item.getCount(), Integer::max);
+			}
+		}
+		return Collections.unmodifiableMap(held);
 	}
 
 	private static Map<Skill, List<Spec>> buildSpecs()
@@ -242,80 +276,6 @@ final class SkillClogSection
 			entry.setValue(Collections.unmodifiableList(entry.getValue()));
 		}
 		return Collections.unmodifiableMap(specs);
-	}
-
-	static final class PlayerItems
-	{
-		private final boolean synced;
-		private final Set<Integer> obtainedIds;
-		private final Map<Integer, Integer> obtainedCounts;
-
-		private PlayerItems(boolean synced, Set<Integer> obtainedIds,
-			Map<Integer, Integer> obtainedCounts)
-		{
-			this.synced = synced;
-			this.obtainedIds = Collections.unmodifiableSet(obtainedIds);
-			this.obtainedCounts = Collections.unmodifiableMap(obtainedCounts);
-		}
-
-		private static PlayerItems from(@Nullable ClogResult result,
-			Spec spec, Set<Integer> catalogIds, @Nullable ClogIndex clogIndex)
-		{
-			Set<Integer> obtainedIds = new HashSet<>();
-			Map<Integer, Integer> obtainedCounts = new LinkedHashMap<>();
-			if (result != null)
-			{
-				if (spec.category != null)
-				{
-					addObtained(result.getObtainedItems().get(spec.category),
-						catalogIds, obtainedIds, obtainedCounts, clogIndex);
-				}
-				else
-				{
-					for (List<ClogResult.ClogItem> categoryItems
-						: result.getObtainedItems().values())
-					{
-						addObtained(categoryItems, catalogIds,
-							obtainedIds, obtainedCounts, clogIndex);
-					}
-				}
-			}
-			return new PlayerItems(result != null, obtainedIds, obtainedCounts);
-		}
-
-		private static void addObtained(@Nullable List<ClogResult.ClogItem> items,
-			Set<Integer> catalogIds, Set<Integer> obtainedIds,
-			Map<Integer, Integer> obtainedCounts, @Nullable ClogIndex clogIndex)
-		{
-			if (items == null)
-			{
-				return;
-			}
-			for (ClogResult.ClogItem item : items)
-			{
-				int itemId = canonicalItemId(item.getId(), clogIndex);
-				if (catalogIds.contains(itemId))
-				{
-					obtainedIds.add(itemId);
-					obtainedCounts.merge(itemId, item.getCount(), Integer::max);
-				}
-			}
-		}
-
-		Set<Integer> obtainedIds()
-		{
-			return obtainedIds;
-		}
-
-		Map<Integer, Integer> obtainedCounts()
-		{
-			return obtainedCounts;
-		}
-
-		int obtainedCount()
-		{
-			return synced ? obtainedIds.size() : -1;
-		}
 	}
 
 	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)

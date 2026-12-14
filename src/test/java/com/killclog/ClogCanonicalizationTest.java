@@ -65,8 +65,8 @@ public class ClogCanonicalizationTest
 			.findFirst()
 			.orElseThrow(AssertionError::new);
 		assertEquals(7, tithe.itemIds().size());
-		assertEquals(7, tithe.primary().obtainedCount());
-		assertTrue(tithe.primary().obtainedIds().containsAll(
+		assertEquals(7, tithe.obtainedCount());
+		assertTrue(tithe.obtainedIds().containsAll(
 			Arrays.asList(13646, 13642, 13640, 13644)));
 
 		TooltipDataBuilder builder = new TooltipDataBuilder(null, index);

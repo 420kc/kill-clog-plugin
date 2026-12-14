@@ -107,8 +107,8 @@ public class SkillCellGridTest
 		assertEquals("--/2", TestViews.subtitle(smithing));
 		assertEquals(1, TestViews.sections(smithing).size());
 		SkillClogSection section = TestViews.sections(smithing).get(0);
-		assertEquals("--/2", TitleTooltip.progressCountText(section.primary().obtainedCount(), section.itemIds().size()));
-		assertTrue(section.primary().obtainedIds().isEmpty());
+		assertEquals("--/2", TitleTooltip.progressCountText(section.obtainedCount(), section.itemIds().size()));
+		assertTrue(section.obtainedIds().isEmpty());
 	}
 
 	@Test
@@ -125,7 +125,7 @@ public class SkillCellGridTest
 		SkillTooltip card = (SkillTooltip) cells.labels().get(Skill.SMITHING).createToolTip();
 		assertEquals("--/2", TestViews.subtitle(card));
 		assertEquals(1, TestViews.sections(card).size());
-		assertTrue(TestViews.sections(card).get(0).primary().obtainedIds().isEmpty());
+		assertTrue(TestViews.sections(card).get(0).obtainedIds().isEmpty());
 
 		ClogResult synced = emptyClog();
 		cells.render(stranger, hiscores(Map.of(Skill.SMITHING, 80)), false, null, synced, catalog);

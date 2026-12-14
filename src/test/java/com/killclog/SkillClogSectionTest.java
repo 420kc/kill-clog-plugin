@@ -67,8 +67,8 @@ public class SkillClogSectionTest
 		assertEquals(90, section.itemIds().size());
 		assertEquals(Integer.valueOf(1), section.itemIds().get(0));
 		assertEquals(Integer.valueOf(90), section.itemIds().get(89));
-		assertEquals(2, section.primary().obtainedCount());
-		assertEquals(Integer.valueOf(7), section.primary().obtainedCounts().get(42));
+		assertEquals(2, section.obtainedCount());
+		assertEquals(Integer.valueOf(7), section.obtainedCounts().get(42));
 		assertEquals("The answer", section.itemNames().get(42));
 		assertEquals(91, currentSlayerCatalog.size());
 		assertEquals(totalsBefore[0], ClogHelper.sumClogTotals(clog)[0]);
@@ -87,8 +87,8 @@ public class SkillClogSectionTest
 		assertEquals("Superiors", sections.get(0).heading());
 		assertEquals(Arrays.asList(20724, 21270, 20736, 20730), sections.get(0).itemIds());
 		assertEquals(Arrays.asList(1, 2), sections.get(1).itemIds());
-		assertEquals(1, sections.get(0).primary().obtainedCount());
-		assertEquals(0, sections.get(1).primary().obtainedCount());
+		assertEquals(1, sections.get(0).obtainedCount());
+		assertEquals(0, sections.get(1).obtainedCount());
 		assertEquals(1, SkillClogSection.combinedProgress(sections).obtained());
 		assertEquals(6, SkillClogSection.combinedProgress(sections).total());
 	}
@@ -111,10 +111,10 @@ public class SkillClogSectionTest
 
 		assertEquals(section.itemIds(), redSection.itemIds());
 		assertEquals(Arrays.asList(3, 1, 2, 4), section.itemIds());
-		assertEquals(2, section.primary().obtainedCount());
-		assertEquals(1, redSection.primary().obtainedCount());
-		assertTrue(section.primary().obtainedIds().contains(4));
-		assertFalse(redSection.primary().obtainedIds().contains(4));
+		assertEquals(2, section.obtainedCount());
+		assertEquals(1, redSection.obtainedCount());
+		assertTrue(section.obtainedIds().contains(4));
+		assertFalse(redSection.obtainedIds().contains(4));
 	}
 
 	@Test
@@ -146,8 +146,8 @@ public class SkillClogSectionTest
 			for (SkillClogSection section : sections)
 			{
 				assertEquals(skill.getName(), "--/" + section.itemIds().size(),
-					TitleTooltip.progressCountText(section.primary().obtainedCount(), section.itemIds().size()));
-				assertTrue(skill.getName(), section.primary().obtainedIds().isEmpty());
+					TitleTooltip.progressCountText(section.obtainedCount(), section.itemIds().size()));
+				assertTrue(skill.getName(), section.obtainedIds().isEmpty());
 			}
 		}
 	}
@@ -221,8 +221,8 @@ public class SkillClogSectionTest
 
 		assertEquals("Pets", pets.heading());
 		assertEquals(Arrays.asList(13321, 23760), pets.itemIds());
-		assertEquals(1, pets.primary().obtainedCount());
-		assertEquals(Integer.valueOf(7), pets.primary().obtainedCounts().get(13321));
+		assertEquals(1, pets.obtainedCount());
+		assertEquals(Integer.valueOf(7), pets.obtainedCounts().get(13321));
 		assertEquals("Rock golem", pets.itemNames().get(13321));
 	}
 
@@ -246,8 +246,8 @@ public class SkillClogSectionTest
 			Skill.HITPOINTS, player, null, null);
 
 		assertEquals(2, sections.size());
-		assertEquals(3, sections.get(0).primary().obtainedCount());
-		assertEquals(9, sections.get(1).primary().obtainedCount());
+		assertEquals(3, sections.get(0).obtainedCount());
+		assertEquals(9, sections.get(1).obtainedCount());
 		SkillClogSection.Progress progress = SkillClogSection.combinedProgress(
 			sections);
 		assertEquals(12, progress.obtained());
@@ -284,8 +284,8 @@ public class SkillClogSectionTest
 		assertEquals(14, prayer.itemIds().size());
 		assertTrue(prayer.itemIds().contains(25630));
 		assertFalse(prayer.itemIds().contains(12854));
-		assertEquals(14, prayer.primary().obtainedCount());
-		assertEquals(Integer.valueOf(7), prayer.primary().obtainedCounts().get(25630));
+		assertEquals(14, prayer.obtainedCount());
+		assertEquals(Integer.valueOf(7), prayer.obtainedCounts().get(25630));
 		assertEquals("Flamtaer bag", prayer.itemNames().get(25630));
 		List<SkillClogSection> firemaking = SkillClogSection.forSkill(
 			Skill.FIREMAKING, player, null, catalog);
@@ -381,7 +381,7 @@ public class SkillClogSectionTest
 			int pet = runecraft ? 26901 : 20693;
 			List<SkillClogSection> sections = SkillClogSection.forSkill(skill, player, player, catalog);
 			assertEquals("Pets", sections.get(0).heading());
-			assertEquals(count, sections.get(0).primary().obtainedCount());
+			assertEquals(count, sections.get(0).obtainedCount());
 			assertEquals(count, sections.get(0).itemIds().size());
 			assertTrue(sections.get(sections.size() - 1).itemIds().contains(pet));
 			SkillClogSection.Progress progress = SkillClogSection.combinedProgress(sections);
@@ -409,12 +409,12 @@ public class SkillClogSectionTest
 			List<SkillClogSection> red = SkillClogSection.forSkill(skills[i], catalog, owner, catalog);
 			assertEquals(petTotals[i], blue.get(0).itemIds().size());
 			assertTrue(blue.get(0).itemIds().contains(pets[i]));
-			assertEquals(Integer.valueOf(3), blue.get(0).primary().obtainedCounts().get(pets[i]));
+			assertEquals(Integer.valueOf(3), blue.get(0).obtainedCounts().get(pets[i]));
 			final String category = categories[i];
 			SkillClogSection activity = blue.stream().filter(section -> section.isCategory(category))
 				.findFirst().orElseThrow(AssertionError::new);
 			assertTrue(activity.itemIds().contains(pets[i]));
-			assertEquals(Integer.valueOf(3), activity.primary().obtainedCounts().get(pets[i]));
+			assertEquals(Integer.valueOf(3), activity.obtainedCounts().get(pets[i]));
 			assertEquals(1, SkillClogSection.combinedProgress(blue).obtained());
 			assertEquals(0, SkillClogSection.combinedProgress(red).obtained());
 			assertEquals(SkillClogSection.combinedProgress(blue).total(),
@@ -608,7 +608,7 @@ public class SkillClogSectionTest
 			.findFirst()
 			.orElseThrow(AssertionError::new);
 		assertEquals(heading, expected, section.itemIds().size());
-		assertEquals(heading, expected, section.primary().obtainedCount());
+		assertEquals(heading, expected, section.obtainedCount());
 		return section;
 	}
 
