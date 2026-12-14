@@ -72,11 +72,6 @@ final class SummaryCards
 			AccountBadgeResolver.label(display),
 			character != null ? null : LookupQueries.getPrestige(hiscore)
 		);
-		if (clog != null)
-		{
-			tip.setSources(CardSources.of(clog, clogService.onTemple(shownName), runeProfileService.hasProfile(shownName),
-				lookupSession.onKillclog(shownName), SummaryTooltip.SOURCE_PREFIX));
-		}
 		if (clans != null)
 		{
 			tip.setClan(clans.name(shownName, clog), clans.icon(shownName, clog));
@@ -84,6 +79,8 @@ final class SummaryCards
 		tip.setLinks(links.get());
 		if (clog != null)
 		{
+			tip.setSources(CardSources.of(clog, clogService.onTemple(shownName), runeProfileService.hasProfile(shownName),
+				lookupSession.onKillclog(shownName), SummaryTooltip.SOURCE_PREFIX));
 			List<Integer> allPets = clog.getCategoryItems().get("all_pets");
 			tip.setPets(allPets, LookupQueries.getObtainedPetCounts(clog), itemManager, clog::getItemName);
 		}
@@ -101,9 +98,7 @@ final class SummaryCards
 	JToolTip buildClogPair(JComponent owner)
 	{
 		ClogResult redClog = comparison.getCompareClogResult();
-		return comparison.wrapSideBySide(owner,
-			clogCard(owner, lookupSession.getHiscoreResult(), lookupSession.getClogResult(), blueName.get(),
-				lookupSession.getClogLastChanged()),
+		return comparison.wrapSideBySide(owner, buildClog(owner, blueName.get()),
 			clogCard(owner, comparison.getCompareHiscoreResult(), redClog, comparison.getCompareRsn(),
 				redClog != null ? redClog.getLastChanged() : null));
 	}
