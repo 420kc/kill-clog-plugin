@@ -268,14 +268,14 @@ public class PvmSummaryTooltip extends TitleTooltip
 			.add(CardBody.line("EHB: ", ehbText(ehb)));
 		if (caRows)
 		{
-			// The tier, then its points over the next tier's, the bar under them filling toward it (a Grandmaster's full and
-			// green).
+			// The tier, then its points over the next tier's, the bar under them filling from the tier reached toward the
+			// next as the game's does (a Grandmaster's full and green).
 			int points = caResult != null ? caResult.getTotalPoints() : -1;
 			int next = caResult != null ? caResult.nextTierPoints() : 0;
 			Color color = points >= 0 ? completionColor(points, next) : MUTED_GRAY;
 			body.add(CardBody.line("Combat Achievements: ", caResult != null ? tierDisplayName(caResult) : MISSING))
 				.add(CardBody.line("Points: ", points >= 0 ? progressCountText(points, next) : MISSING, color))
-				.add(CardBody.bar(points >= 0 ? (double) points / next : 0, color));
+				.add(CardBody.bar(points >= 0 ? caResult.tierProgress() : 0, color));
 		}
 		// The PvM tiles: the most killed boss, its kills over its log, its name in the band, opening its card; and Bosses,
 		// the Collection Log's Bosses tab as that card's own tile reads it, opening the tab.

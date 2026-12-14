@@ -52,22 +52,40 @@ final class CombatAchievementResult
 			: CombatAchievementTier.highestForPoints(totalPoints, currentTotals);
 	}
 
-	/**
-	 * The points the next tier asks for, which the CA tile's bar fills toward: each tier's threshold is every task's
-	 * points in it and below, Grandmaster's every point, so a player with every task done stands at the end.
-	 */
+	/** The points the next tier asks for, which the Points line counts toward. */
 	int nextTierPoints()
 	{
+		return tierSpan()[1];
+	}
+
+	/**
+	 * How far the points stand from the tier reached to the next, 0 to 1, as the game's bar fills (Elite's 1,100 to
+	 * Master's 1,965: 1,415 points is 36%). Every task done stands at the end.
+	 */
+	double tierProgress()
+	{
+		int[] span = tierSpan();
+		return Math.min(1, (double) (totalPoints - span[0]) / (span[1] - span[0]));
+	}
+
+	/**
+	 * The thresholds either side of the points: each tier's is every task's points in it and below, Grandmaster's every
+	 * point, so a player with every task done stands in Grandmaster's span, at its end.
+	 */
+	private int[] tierSpan()
+	{
+		int start = 0;
 		int threshold = 0;
 		for (CombatAchievementTier loopTier : CombatAchievementTier.values())
 		{
+			start = threshold;
 			threshold += currentTotals.getOrDefault(loopTier, loopTier.totalTasks) * loopTier.pointsPerTask;
 			if (threshold > totalPoints)
 			{
-				return threshold;
+				break;
 			}
 		}
-		return threshold;
+		return new int[]{start, threshold};
 	}
 
 	/** True when every task in every tier is completed against the current catalog. */

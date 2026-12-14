@@ -94,15 +94,27 @@ public class PvmSummaryTooltipTest
 		CombatAchievementResult grandmaster = CombatAchievementResult.of(caTotals(), null);
 		assertEquals(grandmaster.getTotalPoints(), grandmaster.nextTierPoints());
 
+		// Every Easy, Medium, Hard and Elite task and 63 Master: 1,415 points, Elite's 1,100 to Master's 1,965.
+		Map<CombatAchievementTier, Integer> done = new java.util.EnumMap<>(CombatAchievementTier.class);
+		for (CombatAchievementTier tier : new CombatAchievementTier[]{CombatAchievementTier.EASY, CombatAchievementTier.MEDIUM,
+			CombatAchievementTier.HARD, CombatAchievementTier.ELITE})
+		{
+			done.put(tier, tier.totalTasks);
+		}
+		done.put(CombatAchievementTier.MASTER, 63);
+		CombatAchievementResult elite = CombatAchievementResult.of(done, null);
+		assertEquals(1415, elite.getTotalPoints());
+		assertEquals(1965, elite.nextTierPoints());
+
 		// Most Killed and Bosses, two across and wider, with a tier or without: no tile stands for the tier.
 		BufferedImage none = render(painted(fill(pvmCard(null))));
-		BufferedImage tiered = render(painted(fill(pvmCard(easy))));
+		BufferedImage tiered = render(painted(fill(pvmCard(elite))));
 		for (BufferedImage card : new BufferedImage[]{none, tiered})
 		{
 			assertTrue(rowHas(card, TestViews.tiles(card).get(0).y, GameTile.PAGE_WIDTH, 2));
 		}
-		// A Grandmaster's bar is green and spans the track, the card less its scroll rail; Easy's is the game's yellow,
-		// filled to its share of the way to Medium.
+		// A Grandmaster's bar is green and spans the track, the card less its scroll rail. Elite's is the game's yellow,
+		// filled within the tier as the game's is (Dylan 12/13): 36% of the way from Elite to Master, not 72% of Master.
 		BufferedImage gm = render(painted(fill(pvmCard(grandmaster))));
 		int track = gm.getWidth() - CardBody.RAIL_GAP - CardBody.RAIL_WIDTH - 2 * NativeTooltip.getInset();
 		int[] full = TestViews.longestRun(gm, TitleTooltip.CLOG_GREEN);
@@ -111,7 +123,7 @@ public class PvmSummaryTooltipTest
 		assertEquals(track, full[2]);
 		assertEquals(CardBody.BAR_HEIGHT, full[3]);
 		assertEquals(NativeTooltip.getInset(), partial[0]);
-		assertEquals(track * (double) easy.getTotalPoints() / easy.nextTierPoints(), partial[2], 1);
+		assertEquals(track * (1415 - 1100) / (double) (1965 - 1100), partial[2], 1);
 		assertEquals(CardBody.BAR_HEIGHT, partial[3]);
 		// Bosses Killed's count is yellow text; no run of it is a bar's height.
 		assertTrue("no Combat Achievements, no bar", TestViews.longestRun(none, TitleTooltip.CLOG_YELLOW)[3] < CardBody.BAR_HEIGHT);
