@@ -59,21 +59,8 @@ final class PanelInfoBar
 		infoRow.setAlignmentX(Component.LEFT_ALIGNMENT);
 		infoRow.setPreferredSize(new Dimension(0, 18));
 
-		configureBarLabel(playerName, JLabel.LEFT);
-		playerName.setBorder(new EmptyBorder(0, 4, 0, 0));
-		playerName.setMinimumSize(new Dimension(0, 0));
-
-		configureBarLabel(clogInfoLabel, JLabel.RIGHT);
-		clogInfoLabel.setBorder(new EmptyBorder(0, 0, 0, 4));
-		clogInfoLabel.setMinimumSize(new Dimension(0, 0));
-
-		installInfoClicks(playerName, infoRow, tooltipController);
-		installInfoClicks(clogInfoLabel, infoRow, tooltipController);
-		for (JLabel barLabel : new JLabel[]{playerName, clogInfoLabel})
-		{
-			HoverLabel.installHover(barLabel,
-				() -> barLabel.getToolTipText() != null || comparisonMode.getAsBoolean());
-		}
+		barLabel(playerName, JLabel.LEFT, new EmptyBorder(0, 4, 0, 0), infoRow, tooltipController, comparisonMode);
+		barLabel(clogInfoLabel, JLabel.RIGHT, new EmptyBorder(0, 0, 0, 4), infoRow, tooltipController, comparisonMode);
 
 		infoRow.add(playerName);
 		infoRow.add(buildViewToggle(toggleBossView));
@@ -81,7 +68,9 @@ final class PanelInfoBar
 		return infoRow;
 	}
 
-	private static void configureBarLabel(JLabel label, int alignment)
+	/** One of the bar's two labels, on its side: its text, its popup pinned by a press, and its hover. */
+	private static void barLabel(JLabel label, int alignment, EmptyBorder inset, JPanel infoRow,
+		TooltipController tooltipController, BooleanSupplier comparisonMode)
 	{
 		label.setFont(FontManager.getRunescapeSmallFont());
 		label.setHorizontalAlignment(alignment);
@@ -89,11 +78,8 @@ final class PanelInfoBar
 		label.setVerticalTextPosition(JLabel.CENTER);
 		label.setIconTextGap(3);
 		ClogHelper.antialias(label);
-	}
-
-	private static void installInfoClicks(JLabel label, JPanel infoRow,
-		TooltipController tooltipController)
-	{
+		label.setBorder(inset);
+		label.setMinimumSize(new Dimension(0, 0));
 		tooltipController.trackTooltipComponent(label);
 		label.addMouseListener(new MouseAdapter()
 		{
@@ -106,6 +92,7 @@ final class PanelInfoBar
 				}
 			}
 		});
+		HoverLabel.installHover(label, () -> label.getToolTipText() != null || comparisonMode.getAsBoolean());
 	}
 
 	/**
