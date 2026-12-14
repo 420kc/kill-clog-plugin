@@ -5,8 +5,7 @@ import java.util.*;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import javax.swing.*;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 /**
  * Combat Achievements' cards and the way between them: every boss's from the Combat Profile, a boss's own from its

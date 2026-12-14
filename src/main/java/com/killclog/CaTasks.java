@@ -3,9 +3,7 @@ package com.killclog;
 import java.util.*;
 import javax.annotation.Nullable;
 import lombok.AllArgsConstructor;
-import net.runelite.api.Client;
-import net.runelite.api.EnumComposition;
-import net.runelite.api.StructComposition;
+import net.runelite.api.*;
 import net.runelite.api.gameval.VarPlayerID;
 
 /**
