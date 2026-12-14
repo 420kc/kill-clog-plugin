@@ -3,6 +3,7 @@ package com.killclog;
 import java.util.Set;
 import java.util.function.*;
 import javax.annotation.Nullable;
+import lombok.*;
 import net.runelite.api.WorldType;
 
 /**
@@ -11,6 +12,7 @@ import net.runelite.api.WorldType;
  * sent to the server wait for it, so a hop or login never carries another game's values into this one.
  * When the world's game or the running League changes, the panel and chat are told which to read.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class WorldSession
 {
 	static final int SETTLED_TICKS = 10;
@@ -21,9 +23,11 @@ final class WorldSession
 		void show(@Nullable String league, @Nullable LocalClogCache leagueLog, @Nullable String activeLeague);
 	}
 
+	// Main, the announced League, or null: logged in on a world whose game is known.
 	private final Supplier<String> mode;
 	private final Supplier<String> activeLeague;
 	private final Supplier<LocalClogCache> main;
+	// Opens a League's own store; opened wires each one as it opens.
 	private final Function<String, LocalClogCache> leagueStores;
 	private final Consumer<LocalClogCache> opened;
 	// Ticks on this world with an unchanged account type.
@@ -33,20 +37,6 @@ final class WorldSession
 	private String leagueCacheId;
 	// The world's game and running League last handed over.
 	private String shown = "";
-
-	/**
-	 * @param mode         main, the announced League, or null: logged in on a world whose game is known
-	 * @param leagueStores opens a League's own store; {@code opened} wires each one as it opens
-	 */
-	WorldSession(Supplier<String> mode, Supplier<String> activeLeague, Supplier<LocalClogCache> main,
-		Function<String, LocalClogCache> leagueStores, Consumer<LocalClogCache> opened)
-	{
-		this.mode = mode;
-		this.activeLeague = activeLeague;
-		this.main = main;
-		this.leagueStores = leagueStores;
-		this.opened = opened;
-	}
 
 	@Nullable
 	String mode()
