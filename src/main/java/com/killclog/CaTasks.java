@@ -11,7 +11,8 @@ import net.runelite.api.gameval.VarbitID;
  * Every Combat Achievement task as the running game lists it, read once from its own enums on the client thread: each
  * tier's list, Easy to Grandmaster, holds a struct per task, with its index (which bit of the completion varps it is),
  * name, description, type and monster. The tasks come grouped by monster, the bosses in the game's own Bosses order
- * and every other monster after them, so a new task, tier or boss shows the day the game adds it.
+ * and every other monster after them, so a new task, tier or boss shows the day the game adds it (a task past the 672
+ * bits of the varps RuneLite names reads as not done until it names more).
  */
 final class CaTasks
 {
@@ -99,11 +100,10 @@ final class CaTasks
 					true, tasks != null ? tasks : Collections.emptyList()));
 			}
 			EnumComposition names = client.getEnum(ENUM_MONSTER_NAMES);
-			// A monster the names enum lacks reads as its default, None, as the game's own Monster line does (the Giant
-			// Cave's three giants); one it names with nothing reads as Other, their tasks together (undead thralls).
+			// Each under the game's name for it: one the names enum lacks reads as its default, None, as the game's own
+			// Monster line does (the Giant Cave's three giants), their tasks together.
 			Map<String, List<Task>> others = new LinkedHashMap<>();
-			new TreeMap<>(byMonster).forEach((key, tasks) -> others.computeIfAbsent(
-				Optional.ofNullable(names.getStringValue(key)).filter(n -> !n.isEmpty()).orElse("Other"),
+			new TreeMap<>(byMonster).forEach((key, tasks) -> others.computeIfAbsent(names.getStringValue(key),
 				k -> new ArrayList<>()).addAll(tasks));
 			others.forEach((name, tasks) -> next.add(new Monster(name, false, tasks)));
 			monsters = Collections.unmodifiableList(next);
