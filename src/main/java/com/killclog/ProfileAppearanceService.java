@@ -157,32 +157,40 @@ final class ProfileAppearanceService
 	{
 		if (!inFlight.compareAndSet(false, true)) return completed(Outcome.BUSY);
 		CompletableFuture<PublishResult> result = new CompletableFuture<>();
+		onClientThread(() -> request.apply(attempt).whenComplete((value, error) ->
+		{
+			// Retain the slot across cancellation until the whole chain settles.
+			inFlight.set(false);
+			result.complete(error == null ? value : failed());
+		}), e ->
+		{
+			inFlight.set(false);
+			result.complete(failed());
+		});
+		return result;
+	}
+
+	/** Runs a step on the client thread; one that throws, or can't be scheduled, goes to {@code thrown} instead. */
+	private void onClientThread(Runnable step, Consumer<RuntimeException> thrown)
+	{
 		try
 		{
 			clientThread.invokeLater(() ->
 			{
 				try
 				{
-					request.apply(attempt).whenComplete((value, error) ->
-					{
-						// Retain the slot across cancellation until the whole chain settles.
-						inFlight.set(false);
-						result.complete(error == null ? value : failed());
-					});
+					step.run();
 				}
 				catch (RuntimeException e)
 				{
-					inFlight.set(false);
-					result.complete(failed());
+					thrown.accept(e);
 				}
 			});
 		}
 		catch (RuntimeException e)
 		{
-			inFlight.set(false);
-			result.complete(failed());
+			thrown.accept(e);
 		}
-		return result;
 	}
 
 	private CompletableFuture<PublishResult> captureAndPublish(PublishAttempt attempt)
@@ -255,34 +263,20 @@ final class ProfileAppearanceService
 			BiFunction<HttpUtil.HttpResult, JsonObject, CompletableFuture<PublishResult>> handle)
 		{
 			CompletableFuture<HttpUtil.HttpResult> result = new CompletableFuture<>();
-			try
+			onClientThread(() ->
 			{
-				clientThread.invokeLater(() ->
-				{
-					try
-					{
-						boolean sent = authorized.sendIf(() ->
-							HttpUtil.httpPostJson(httpClient, endpoint(rsn, suffix), body, Long.toString(accountHash))
-								.whenComplete((response, error) ->
-								{
-									if (error != null) result.completeExceptionally(error);
-									else result.complete(response);
-								}));
-						if (!sent)
+				boolean sent = authorized.sendIf(() ->
+					HttpUtil.httpPostJson(httpClient, endpoint(rsn, suffix), body, Long.toString(accountHash))
+						.whenComplete((response, error) ->
 						{
-							result.complete(new HttpUtil.HttpResult(-2, null));
-						}
-					}
-					catch (RuntimeException e)
-					{
-						result.completeExceptionally(e);
-					}
-				});
-			}
-			catch (RuntimeException e)
-			{
-				result.completeExceptionally(e);
-			}
+							if (error != null) result.completeExceptionally(error);
+							else result.complete(response);
+						}));
+				if (!sent)
+				{
+					result.complete(new HttpUtil.HttpResult(-2, null));
+				}
+			}, result::completeExceptionally);
 			return result.thenCompose(response ->
 			{
 				// A reply that is not JSON is no reply, and no success check passes on one.
