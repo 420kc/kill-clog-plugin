@@ -38,4 +38,14 @@ public class GameTileWrapTest
 		int kept = lines[0].length() - 3;
 		assertTrue(FM.stringWidth(word.substring(0, kept + 1) + "...") > ROOM);
 	}
+
+	@Test
+	public void aNameTooTallForItsTileShortensItsModeToInitials()
+	{
+		// Four lines would run into the count: the mode reads as the raid tile's CM.
+		assertArrayEquals(new String[]{"Chambers of", "Xeric: CM"},
+			GameTile.wrap("Chambers of Xeric: Challenge Mode", FM, ROOM));
+		// Three lines fit, so a mode that does keeps its words.
+		assertArrayEquals(new String[]{"Theatre of", "Blood: Hard", "Mode"}, GameTile.wrap("Theatre of Blood: Hard Mode", FM, ROOM));
+	}
 }

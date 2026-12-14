@@ -322,9 +322,27 @@ final class GameTile
 
 	/**
 	 * Text broken at its spaces into as few lines as fit the width. A word too long for it keeps what comes before its
-	 * first hyphen (TzHaar-Ket-Rak's Challenges reads TzHaar Challenges), else is cut short with "...".
+	 * first hyphen (TzHaar-Ket-Rak's Challenges reads TzHaar Challenges), else is cut short with "...". A name with more
+	 * lines than fit over the count shortens its mode after the colon to its initials, as the raid tile's "CM" (Chambers
+	 * of Xeric: Challenge Mode reads Chambers of Xeric: CM).
 	 */
 	static String[] wrap(String name, FontMetrics fm, int width)
+	{
+		String[] lines = lines(name, fm, width);
+		int colon = name.indexOf(": ");
+		if (lines.length * NAME_LINE <= COUNT_TOP || colon < 0)
+		{
+			return lines;
+		}
+		StringBuilder mode = new StringBuilder(name.substring(0, colon + 2));
+		for (String word : name.substring(colon + 2).split(" "))
+		{
+			mode.append(word.charAt(0));
+		}
+		return lines(mode.toString(), fm, width);
+	}
+
+	private static String[] lines(String name, FontMetrics fm, int width)
 	{
 		List<String> lines = new java.util.ArrayList<>();
 		String line = "";
