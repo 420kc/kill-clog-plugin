@@ -48,8 +48,11 @@ final class CaCatalog
 			Map<CombatAchievementTier, Integer> whole = tasks.counts(0);
 			if (whole.size() != CombatAchievementTier.values().length)
 			{
-				// Lowered thresholds can't say the whole game's: until the lists are read, the last reading stands.
-				return false;
+				// Until the lists are read, lowered thresholds are the group's own and say nothing of the whole game's.
+				Map<Integer, Map<CombatAchievementTier, Integer>> own = new HashMap<>(totals != null ? totals : Map.of());
+				own.put(group, Collections.unmodifiableMap(derived));
+				totals = Collections.unmodifiableMap(own);
+				return true;
 			}
 			derived = whole;
 		}

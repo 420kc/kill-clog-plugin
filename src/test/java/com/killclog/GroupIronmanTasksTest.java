@@ -110,8 +110,9 @@ public class GroupIronmanTasksTest
 			when(client.getVarbitValue(tier.thresholdVarbit)).thenReturn(threshold);
 		}
 		CaCatalog catalog = new CaCatalog();
-		assertFalse("before the lists are read the lowered thresholds say nothing", catalog.capture(client, new CaTasks()));
-		assertNull(catalog.totals());
+		assertTrue(catalog.capture(client, new CaTasks()));
+		assertNull("before the lists are read the lowered thresholds say nothing of the whole game", catalog.totals());
+		assertEquals("but are the group's own", counts(1, 1, 1, 1, 1, 2), catalog.totals(4));
 
 		assertTrue(catalog.capture(client, tasks));
 		assertEquals("the whole game's, for everyone looked up", counts(1, 1, 1, 1, 2, 2), catalog.totals());
