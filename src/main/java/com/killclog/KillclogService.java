@@ -339,7 +339,6 @@ public class KillclogService
 		{
 			return clogs.fail(key);
 		}
-		breaker.success();
 		clogs.ok(key, result);
 		// A player's PBs live exactly as long as the clog result they came with.
 		pbCache.keySet().retainAll(clogs.values.keySet());

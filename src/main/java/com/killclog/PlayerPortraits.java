@@ -200,7 +200,6 @@ class PlayerPortraits
 		Portrait held = lane.values.get(key);
 		if (code == 304 && held != null)
 		{
-			lane.breaker.success();
 			lane.ok(key, held);
 		}
 		else
@@ -211,7 +210,6 @@ class PlayerPortraits
 				lane.fail(key);
 				return;
 			}
-			lane.breaker.success();
 			lane.ok(key, new Portrait(image, etag));
 		}
 		if (latest)

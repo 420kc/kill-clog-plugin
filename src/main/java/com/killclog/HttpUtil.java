@@ -166,9 +166,10 @@ final class HttpUtil
 			return missing(key);
 		}
 
-		/** Results land on many threads; storing and trimming as one step keeps the cap. */
+		/** Results land on many threads; storing and trimming as one step keeps the cap. A success closes the breaker. */
 		synchronized T ok(String key, T value)
 		{
+			breaker.success();
 			values.put(key, value);
 			failed.remove(key);
 			fetched.put(key, System.currentTimeMillis());
