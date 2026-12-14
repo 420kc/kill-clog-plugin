@@ -540,12 +540,8 @@ public class ClogService
 		// An import or catch-up stamp is no date (ClogDates.checkStamps): those items read as undated, for a lookup's Recent and for
 		// your own log's fill alike.
 		Set<String> stamps = ClogDates.checkStamps(result);
-		for (Map.Entry<String, List<ClogResult.ClogItem>> entry : result.entrySet())
-		{
-			List<ClogResult.ClogItem> dated = new ArrayList<>(entry.getValue());
-			dated.replaceAll(item -> ClogDates.isCheckStamp(item.getDate(), stamps) ? item.withDate(null) : item);
-			entry.setValue(dated);
-		}
+		result.values().forEach(items ->
+			items.replaceAll(item -> ClogDates.isCheckStamp(item.getDate(), stamps) ? item.withDate(null) : item));
 		return new PlayerClogData(Json.stringField(data, "player_name_with_capitalization"), result, lastChanged,
 			AccountType.fromTempleGameMode(Json.stringField(data, "game_mode")), data, stamps);
 	}
