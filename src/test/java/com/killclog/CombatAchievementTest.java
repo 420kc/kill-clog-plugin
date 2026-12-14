@@ -89,7 +89,7 @@ public class CombatAchievementTest
 			total.put(tier, 100);
 			completed.put(tier, 99); // one short in every tier
 		}
-		CombatAchievementResult r = CombatAchievementResult.of(completed, total);
+		CombatAchievementResult r = CombatAchievementResult.of(completed, null);
 		assertTrue(r.getTotalPoints() > 1965);
 		assertEquals(CombatAchievementTier.MASTER, r.getTier());
 		assertFalse(r.isAllComplete());
@@ -105,7 +105,7 @@ public class CombatAchievementTest
 			completed.put(tier, tier.totalTasks() - 1);
 			total.put(tier, tier.totalTasks() - 1);
 		}
-		CombatAchievementResult r = CombatAchievementResult.of(completed, total);
+		CombatAchievementResult r = CombatAchievementResult.of(completed, null);
 		assertEquals(CombatAchievementTier.MASTER, r.getTier());
 		assertFalse(r.isAllComplete());
 	}
@@ -120,7 +120,7 @@ public class CombatAchievementTest
 			total.put(tier, tier.totalTasks());
 			completed.put(tier, tier.totalTasks());
 		}
-		CombatAchievementResult r = CombatAchievementResult.of(completed, total);
+		CombatAchievementResult r = CombatAchievementResult.of(completed, null);
 		assertEquals(CombatAchievementTier.GRANDMASTER, r.getTier());
 		assertTrue(r.isAllComplete());
 	}
@@ -135,7 +135,7 @@ public class CombatAchievementTest
 			completed.put(tier, tier.totalTasks());
 			total.put(tier, tier.totalTasks());
 		}
-		CombatAchievementResult r = CombatAchievementResult.of(completed, total);
+		CombatAchievementResult r = CombatAchievementResult.of(completed, null);
 		assertEquals(2697, r.getTotalPoints());
 		assertEquals(CombatAchievementTier.GRANDMASTER, r.getTier());
 	}
@@ -156,7 +156,7 @@ public class CombatAchievementTest
 		}
 		Map<CombatAchievementTier, Integer> live = liveCatalogWithNewBatch();
 
-		CombatAchievementResult r = CombatAchievementResult.of(completed, total, live);
+		CombatAchievementResult r = CombatAchievementResult.of(completed, live);
 		assertEquals(2697, r.getTotalPoints());
 		assertFalse(r.isAllComplete());
 		assertEquals(CombatAchievementTier.MASTER, r.getTier());
@@ -179,7 +179,7 @@ public class CombatAchievementTest
 			total.put(tier, tier.totalTasks());
 		}
 
-		CombatAchievementResult r = CombatAchievementResult.of(completed, total, live);
+		CombatAchievementResult r = CombatAchievementResult.of(completed, live);
 		assertTrue(r.isAllComplete());
 		assertEquals(CombatAchievementTier.GRANDMASTER, r.getTier());
 	}
@@ -195,7 +195,7 @@ public class CombatAchievementTest
 		{
 			full.put(tier, tier.totalTasks());
 		}
-		CombatAchievementResult stale = CombatAchievementResult.of(full, full);
+		CombatAchievementResult stale = CombatAchievementResult.of(full, null);
 		assertEquals(CombatAchievementTier.GRANDMASTER, stale.getTier());
 
 		Map<CombatAchievementTier, Integer> live = liveCatalogWithNewBatch();
@@ -287,9 +287,10 @@ public class CombatAchievementTest
 		Map<CombatAchievementTier, Integer> total = new EnumMap<>(CombatAchievementTier.class);
 		completed.put(CombatAchievementTier.HARD, 50);
 		total.put(CombatAchievementTier.HARD, 142);
-		CombatAchievementResult r = CombatAchievementResult.of(completed, total);
+		CombatAchievementResult r = CombatAchievementResult.of(completed, null);
 		assertEquals(50, TestViews.completed(r, CombatAchievementTier.HARD));
-		assertEquals(142, TestViews.total(r, CombatAchievementTier.HARD));
+		assertEquals("a site's own total is never kept", CombatAchievementTier.HARD.totalTasks(),
+			TestViews.total(r, CombatAchievementTier.HARD));
 		assertEquals(0, TestViews.completed(r, CombatAchievementTier.MASTER));
 	}
 }

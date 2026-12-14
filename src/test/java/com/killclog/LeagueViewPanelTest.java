@@ -444,7 +444,7 @@ public class LeagueViewPanelTest
 	{
 		// A login looks you up at once; the game's tiers are read only once the world has settled, some ticks on.
 		CombatAchievementResult game = CombatAchievementResult.fromGame(
-			java.util.Map.of(CombatAchievementTier.EASY, 5), java.util.Map.of(CombatAchievementTier.EASY, 33), null);
+			java.util.Map.of(CombatAchievementTier.EASY, 5), null);
 		when(runeProfile.lookup("My Name")).thenReturn(CompletableFuture.completedFuture(null));
 		SwingUtilities.invokeAndWait(() ->
 		{

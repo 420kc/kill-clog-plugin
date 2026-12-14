@@ -78,7 +78,7 @@ public class CombatAchievementSyncTest
 	public void aLookupReadsTheTiersTheirSyncSentAndAGarbledReadingNeverCostsTheLog()
 	{
 		String json = "{\"rsn\":\"Tester\",\"clog\":{\"items_by_category\":{}},\"combat_achievements\":"
-			+ CombatAchievementResult.fromGame(elite(), null, null).toRows() + "}";
+			+ CombatAchievementResult.fromGame(elite(), null).toRows() + "}";
 		assertEquals(CombatAchievementTier.ELITE,
 			new KillclogService(null, new Gson(), null).parseProofView("Tester", json, "tester").getSyncedCa().getTier());
 
@@ -178,7 +178,7 @@ public class CombatAchievementSyncTest
 	{
 		CombatAchievementResult elite = CombatAchievementResult.of(elite(), null);
 		CombatAchievementResult easy = CombatAchievementResult.of(Map.of(CombatAchievementTier.EASY, 41), null);
-		CombatAchievementResult yours = CombatAchievementResult.fromGame(Map.of(CombatAchievementTier.EASY, 41), null, null);
+		CombatAchievementResult yours = CombatAchievementResult.fromGame(Map.of(CombatAchievementTier.EASY, 41), null);
 		assertSame("yours from your own game, even beside a fuller sync", yours, CombatAchievementResult.shown(yours, elite));
 		CombatAchievementResult local = captured(LOGIN).getCached("Tester");
 		assertSame("which is what this client reads for you", local, CombatAchievementResult.shown(local, elite));
@@ -187,7 +187,7 @@ public class CombatAchievementSyncTest
 		CombatAchievementResult runeProfile = CombatAchievementResult.fromRows(new Gson().fromJson(
 			"[{\"name\":\"Easy\",\"completed\":41,\"total\":41}]", JsonArray.class), null);
 		CombatAchievementResult fullerRuneProfile = CombatAchievementResult.fromRows(
-			CombatAchievementResult.fromGame(elite(), null, null).toRows(), null);
+			CombatAchievementResult.fromGame(elite(), null).toRows(), null);
 		assertSame("their sync when it's fuller", elite, CombatAchievementResult.shown(runeProfile, elite));
 		assertSame("a tie goes to their sync", easy, CombatAchievementResult.shown(runeProfile, easy));
 		assertSame("RuneProfile's when it's fuller: a sync they stopped never stands over it", fullerRuneProfile,

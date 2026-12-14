@@ -78,9 +78,7 @@ public class RuneProfileServiceTest
 	public void testSummary404CooldownKeepsCachedSuccess() throws Exception
 	{
 		CombatAchievementResult ca = CombatAchievementResult.of(
-			Collections.singletonMap(CombatAchievementTier.EASY, 41),
-			Collections.singletonMap(CombatAchievementTier.EASY, 41)
-		);
+			Collections.singletonMap(CombatAchievementTier.EASY, 41), null);
 		RuneProfileService.RuneProfileSummary cached =
 			new RuneProfileService.RuneProfileSummary(AccountType.GROUP_IRONMAN, ca, null, null);
 
@@ -103,7 +101,7 @@ public class RuneProfileServiceTest
 		{
 			full.put(tier, tier.totalTasks());
 		}
-		CombatAchievementResult stale = CombatAchievementResult.of(full, full);
+		CombatAchievementResult stale = CombatAchievementResult.of(full, null);
 		assertEquals(CombatAchievementTier.GRANDMASTER, stale.getTier());
 
 		summaryCache().put("cbc",

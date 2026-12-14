@@ -330,12 +330,10 @@ final class TestViews
 		return TestViews.<Map<CombatAchievementTier, Integer>>field(result, "completed").getOrDefault(tier, 0);
 	}
 
-	/** The tier's task count: the live catalog's once the result rides one, else what the provider said. */
+	/** The tier's task count: the live catalog's once the result rides one, else the fallback count. */
 	static int total(CombatAchievementResult result, CombatAchievementTier tier)
 	{
-		boolean live = field(result, "liveCatalog");
-		return TestViews.<Map<CombatAchievementTier, Integer>>field(result, live ? "currentTotals" : "providerTotal")
-			.getOrDefault(tier, 0);
+		return TestViews.<Map<CombatAchievementTier, Integer>>field(result, "currentTotals").getOrDefault(tier, 0);
 	}
 
 	private static KillClogChatCommand.ClogTarget clueTarget(String query)

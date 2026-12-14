@@ -28,7 +28,7 @@ public class CaTierCasesTest
 		for (String[] row : rows)
 		{
 			// The counts column is the game's, as CaCatalog reads them while logged in.
-			CombatAchievementTier tier = CombatAchievementResult.of(counts(row[1]), null, counts(row[2])).getTier();
+			CombatAchievementTier tier = CombatAchievementResult.of(counts(row[1]), counts(row[2])).getTier();
 			assertEquals(row[0], row[3], tier == null ? "none" : tier.name().toLowerCase(Locale.ROOT));
 		}
 	}

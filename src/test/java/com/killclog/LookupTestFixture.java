@@ -134,6 +134,6 @@ final class LookupTestFixture
 
 	static CombatAchievementResult ca(int points)
 	{
-		return CombatAchievementResult.of(Map.of(CombatAchievementTier.EASY, points), Map.of());
+		return CombatAchievementResult.of(Map.of(CombatAchievementTier.EASY, points), null);
 	}
 }

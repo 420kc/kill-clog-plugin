@@ -16,7 +16,6 @@ import lombok.*;
 final class CombatAchievementResult
 {
 	private final Map<CombatAchievementTier, Integer> completed;
-	private final Map<CombatAchievementTier, Integer> providerTotal;
 	private final Map<CombatAchievementTier, Integer> currentTotals;
 	private final boolean liveCatalog;
 	// Read from this client's game for the logged-in player (LocalCaCache), which no other source replaces.
@@ -32,19 +31,16 @@ final class CombatAchievementResult
 	private final int[] taskVarps;
 
 	private CombatAchievementResult(Map<CombatAchievementTier, Integer> completed,
-									Map<CombatAchievementTier, Integer> providerTotal,
 									Map<CombatAchievementTier, Integer> liveTotals, boolean fromGame)
 	{
-		this(completed, providerTotal, liveTotals, fromGame, null);
+		this(completed, liveTotals, fromGame, null);
 	}
 
 	private CombatAchievementResult(Map<CombatAchievementTier, Integer> completed,
-									Map<CombatAchievementTier, Integer> providerTotal,
 									Map<CombatAchievementTier, Integer> liveTotals, boolean fromGame, @Nullable int[] taskVarps)
 	{
 		this.taskVarps = taskVarps;
 		this.completed = completed;
-		this.providerTotal = providerTotal;
 		this.liveCatalog = liveTotals != null && !liveTotals.isEmpty();
 		this.fromGame = fromGame;
 
@@ -100,67 +96,54 @@ final class CombatAchievementResult
 		return true;
 	}
 
-	/** Build from per-tier completed/total counts; null maps are treated as empty. */
-	static CombatAchievementResult of(Map<CombatAchievementTier, Integer> completed,
-									Map<CombatAchievementTier, Integer> total)
-	{
-		return of(completed, total, null);
-	}
-
 	/**
-	 * Built with the game's own task counts. When given, they decide the tiers and are the totals shown, because a
-	 * site's answer and the fallback counts can trail a Combat Achievement release.
+	 * Built from the tasks done in each tier (null reads as none) and the game's own task counts. When given, those
+	 * decide the tiers and are the totals shown, because a site's answer and the fallback counts can trail a Combat
+	 * Achievement release; a site's own totals are never kept.
 	 */
 	static CombatAchievementResult of(Map<CombatAchievementTier, Integer> completed,
-									Map<CombatAchievementTier, Integer> total,
 									Map<CombatAchievementTier, Integer> liveTotals)
 	{
-		return build(completed, total, liveTotals, false);
+		return build(completed, liveTotals, false);
 	}
 
 	/** Your own game's counts for the logged-in player, which no other source replaces (LocalCaCache). */
 	static CombatAchievementResult fromGame(Map<CombatAchievementTier, Integer> completed,
-		Map<CombatAchievementTier, Integer> total, Map<CombatAchievementTier, Integer> liveTotals)
+		Map<CombatAchievementTier, Integer> liveTotals)
 	{
-		return build(completed, total, liveTotals, true);
+		return build(completed, liveTotals, true);
 	}
 
 	private static CombatAchievementResult build(Map<CombatAchievementTier, Integer> completed,
-		Map<CombatAchievementTier, Integer> total, Map<CombatAchievementTier, Integer> liveTotals, boolean fromGame)
+		Map<CombatAchievementTier, Integer> liveTotals, boolean fromGame)
 	{
 		Map<CombatAchievementTier, Integer> c = new EnumMap<>(CombatAchievementTier.class);
-		Map<CombatAchievementTier, Integer> t = new EnumMap<>(CombatAchievementTier.class);
 		if (completed != null)
 		{
 			c.putAll(completed);
 		}
-		if (total != null)
-		{
-			t.putAll(total);
-		}
-		return new CombatAchievementResult(c, t, liveTotals, fromGame);
+		return new CombatAchievementResult(c, liveTotals, fromGame);
 	}
 
 	/**
 	 * Tier rows as RuneProfile sends them and killclog.com serves a player's sync: each a tier's name, its
-	 * completed tasks and the game's count. Null when no row names a tier; a count of the wrong shape throws, so a
-	 * garbled answer never reads as none done.
+	 * completed tasks and the game's count, whose shape is checked but which the catalog's counts stand in for. Null
+	 * when no row names a tier; a count of the wrong shape throws, so a garbled answer never reads as none done.
 	 */
 	@Nullable
 	static CombatAchievementResult fromRows(JsonArray rows, @Nullable Map<CombatAchievementTier, Integer> liveTotals)
 	{
 		Map<CombatAchievementTier, Integer> completed = new EnumMap<>(CombatAchievementTier.class);
-		Map<CombatAchievementTier, Integer> total = new EnumMap<>(CombatAchievementTier.class);
 		for (JsonObject row : Json.objects(rows))
 		{
 			CombatAchievementTier tier = row.has("name") ? CombatAchievementTier.fromName(row.get("name").getAsString()) : null;
 			if (tier != null)
 			{
 				completed.put(tier, Json.strictInt(row, "completed"));
-				total.put(tier, Json.strictInt(row, "total"));
+				Json.strictInt(row, "total");
 			}
 		}
-		return completed.isEmpty() ? null : of(completed, total, liveTotals);
+		return completed.isEmpty() ? null : of(completed, liveTotals);
 	}
 
 	/** The rows your sync sends: every tier's tasks done and the game's count for it. */
@@ -207,13 +190,13 @@ final class CombatAchievementResult
 		{
 			return this;
 		}
-		return new CombatAchievementResult(completed, providerTotal, liveTotals, fromGame, taskVarps);
+		return new CombatAchievementResult(completed, liveTotals, fromGame, taskVarps);
 	}
 
 	/** This result with each task's completion, as the game's varps hold them. */
 	CombatAchievementResult withTasks(@Nullable int[] varps)
 	{
-		return varps == null ? this : new CombatAchievementResult(completed, providerTotal, liveCatalog ? currentTotals : null, fromGame,
+		return varps == null ? this : new CombatAchievementResult(completed, liveCatalog ? currentTotals : null, fromGame,
 			varps.clone());
 	}
 }

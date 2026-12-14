@@ -91,7 +91,7 @@ public class PvmSummaryTooltipTest
 		assertEquals(CombatAchievementTier.EASY.totalTasks() + 2 * CombatAchievementTier.MEDIUM.totalTasks(),
 			easy.nextTierPoints());
 		// Every task done: the bar's end is the points held, so it fills.
-		CombatAchievementResult grandmaster = CombatAchievementResult.of(caTotals(), caTotals());
+		CombatAchievementResult grandmaster = CombatAchievementResult.of(caTotals(), null);
 		assertEquals(grandmaster.getTotalPoints(), grandmaster.nextTierPoints());
 
 		// Most Killed and Bosses, two across and wider, with a tier or without: no tile stands for the tier.
@@ -159,18 +159,18 @@ public class PvmSummaryTooltipTest
 			zero.put(tier, 0);
 		}
 		int bare = firstTileY(fill(pvmCard(null)));
-		PvmSummaryTooltip unknown = fill(pvmCard(CombatAchievementResult.of(zero, caTotals())));
+		PvmSummaryTooltip unknown = fill(pvmCard(CombatAchievementResult.of(zero, null)));
 		assertEquals("no lines", bare, firstTileY(unknown));
 		assertTrue("no bar", TestViews.longestRun(render(painted(unknown)), TitleTooltip.CLOG_YELLOW)[3] < CardBody.BAR_HEIGHT);
 		// Beside a side with a reading, it keeps "--" lines, as a side with none does, so the pair still lines up.
 		PvmSummaryTooltip blue = fill(pvmCard(easy()));
-		PvmSummaryTooltip red = fill(pvmCard(CombatAchievementResult.of(zero, caTotals())));
+		PvmSummaryTooltip red = fill(pvmCard(CombatAchievementResult.of(zero, null)));
 		PvmSummaryTooltip.lineUp(blue, red);
 		assertEquals(firstTileY(blue), firstTileY(red));
 
 		Map<CombatAchievementTier, Integer> some = new java.util.EnumMap<>(zero);
 		some.put(CombatAchievementTier.EASY, 20);
-		PvmSummaryTooltip below = fill(pvmCard(CombatAchievementResult.of(some, caTotals())));
+		PvmSummaryTooltip below = fill(pvmCard(CombatAchievementResult.of(some, null)));
 		assertTrue("the lines show", firstTileY(below) > bare);
 		assertTrue("its bar toward Easy", TestViews.longestRun(render(painted(below)), TitleTooltip.CLOG_YELLOW)[2] > 0);
 	}
@@ -195,7 +195,7 @@ public class PvmSummaryTooltipTest
 	{
 		Map<CombatAchievementTier, Integer> easyDone = new java.util.EnumMap<>(CombatAchievementTier.class);
 		easyDone.put(CombatAchievementTier.EASY, CombatAchievementTier.EASY.totalTasks());
-		return CombatAchievementResult.of(easyDone, caTotals());
+		return CombatAchievementResult.of(easyDone, null);
 	}
 
 	/** Whether a row holds n tiles of this width side by side, a gap apart. */

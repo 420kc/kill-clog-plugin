@@ -236,14 +236,9 @@ public class LocalCaCache
 		{
 			return null;
 		}
-		Map<CombatAchievementTier, Integer> totals = new EnumMap<>(CombatAchievementTier.class);
-		for (CombatAchievementTier tier : CombatAchievementTier.values())
-		{
-			totals.put(tier, tier.totalTasks());
-		}
 		Map<CombatAchievementTier, Integer> live = caCatalog != null ? caCatalog.totals() : null;
-		return (served != null && served.equals(capturedIn) ? CombatAchievementResult.fromGame(completed, totals, live)
-			: CombatAchievementResult.of(completed, totals, live)).withTasks(data.tasks);
+		return (served != null && served.equals(capturedIn) ? CombatAchievementResult.fromGame(completed, live)
+			: CombatAchievementResult.of(completed, live)).withTasks(data.tasks);
 	}
 
 	/** The tiers this login read from the game, for its sync; null before it has read them, so none from before go. */
