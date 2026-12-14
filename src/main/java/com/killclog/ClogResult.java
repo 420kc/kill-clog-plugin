@@ -527,23 +527,8 @@ public class ClogResult
 	/** The newest dated item's moment as UTC ISO text, comparable across providers' formats, or null when none. */
 	private static String newestDate(ClogResult log)
 	{
-		if (log == null)
-		{
-			return null;
-		}
-		String newest = null;
-		for (List<ClogItem> items : log.obtainedItems.values())
-		{
-			for (ClogItem item : items)
-			{
-				String iso = ClogDates.iso(item.getDate());
-				if (iso != null && (newest == null || iso.compareTo(newest) > 0))
-				{
-					newest = iso;
-				}
-			}
-		}
-		return newest;
+		return log == null ? null : log.allObtained().stream().map(item -> ClogDates.iso(item.getDate()))
+			.filter(Objects::nonNull).max(Comparator.naturalOrder()).orElse(null);
 	}
 
 	/** The log whose dated items fill Recent: {@link #datedHistory}, or this log's own. */
