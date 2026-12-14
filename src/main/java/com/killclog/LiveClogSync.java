@@ -63,12 +63,7 @@ final class LiveClogSync
 	void credit(String npc, Collection<String> items, int tick)
 	{
 		// By its encounter's one name: a plain "Smoke devil" never takes the Thermonuclear smoke devil's kill.
-		Kill kill = kills.get(name(npc));
-		Kill latest = last;
-		if (kill == null && latest != null && tick - latest.tick <= WITH_THE_KILL)
-		{
-			kill = latest;
-		}
+		Kill kill = orWithTheKill(kills.get(name(npc)), tick);
 		for (String item : items)
 		{
 			credits.put(ClogUnlockParser.normalizeItemName(item), kill != null ? kill : NO_KILL);
@@ -184,12 +179,16 @@ final class LiveClogSync
 				}
 			}
 		}
-		Kill latest = last;
-		if (cause == null && latest != null && tick - latest.tick <= WITH_THE_KILL)
-		{
-			cause = latest;
-		}
+		cause = orWithTheKill(cause, tick);
 		return cause != null ? cause.context : null;
+	}
+
+	/** The kill found, else the latest kill when its count message landed with this loot (WITH_THE_KILL); or null. */
+	@Nullable
+	private Kill orWithTheKill(@Nullable Kill found, int tick)
+	{
+		Kill latest = last;
+		return found == null && latest != null && tick - latest.tick <= WITH_THE_KILL ? latest : found;
 	}
 
 	/**
