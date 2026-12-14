@@ -81,6 +81,8 @@ final class GameTile
 		Consumer<MouseEvent> opens;
 		// The sprite drawn faint, as an item not yet held is.
 		boolean faint;
+		// How far under the slot's middle a small sprite sits.
+		int lower;
 		// A name that wraps over the sprite's place, laid out by named().
 		private boolean wraps;
 		// What the sprite is, named in the card's hover band while the tile is under the pointer: a name only, never a
@@ -110,6 +112,12 @@ final class GameTile
 		// Its own count line in white, the bar still the log's: Most Killed's kills over that boss's log.
 		@Nullable
 		String countText;
+
+		Tile lower(int px)
+		{
+			lower = px;
+			return this;
+		}
 
 		Tile wear(@Nullable Color wear)
 		{
@@ -269,7 +277,8 @@ final class GameTile
 			// A small icon (a boss's) sits in the middle of the item sprites' slot, a bare tile's sprite at its middle.
 			int height = tile.sprite.getHeight(null);
 			g.drawImage(tile.sprite, center - tile.sprite.getWidth(null) / 2,
-				box.y + (bare ? BARE_MIDDLE - height / 2 : SPRITE_TOP + Math.max(0, SPRITE_SLOT - height) / 2), null);
+				box.y + tile.lower + (bare ? BARE_MIDDLE - height / 2 : SPRITE_TOP + Math.max(0, SPRITE_SLOT - height) / 2),
+				null);
 			g.setComposite(solid);
 		}
 		g.setColor(scored ? TitleTooltip.ink(count) : color);

@@ -286,10 +286,11 @@ public class PvmSummaryTooltip extends TitleTooltip
 		GameTile.Tile bosses = new GameTile.Tile("Bosses", bossesSprite, bossesLog).opens(onOpenBosses);
 		pvm.add(bossesLog != null ? bosses : bosses.count(MISSING));
 		// Tasks, every Combat Achievement task, opening them by boss, once a source says which are done: the game's
-		// Combat Achievements book, as on a boss's card, the same for every player whatever their tier.
+		// Combat Achievements book, as on a boss's card, the same for every player whatever their tier, level with the
+		// Most Killed tile's boss icon.
 		if (caTasks != null)
 		{
-			pvm.add(new GameTile.Tile("Tasks", CardSprites.caBook, caTasks).opens(onOpenCa));
+			pvm.add(new GameTile.Tile("Tasks", CardSprites.caBook, caTasks).lower(2).opens(onOpenCa));
 		}
 		body.add(CardBody.gap(SECTION_GAP)).add(GameTile.grid(pvm));
 		// Raids lead the sections under the band, each tile opening its raid's own popup once the client knows the raid.
