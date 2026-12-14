@@ -73,7 +73,7 @@ final class TooltipItemSprites
 		{
 			return true;
 		}
-		for (java.awt.Component child : card.getComponents())
+		for (Component child : card.getComponents())
 		{
 			if (child instanceof JComponent && loading((JComponent) child))
 			{

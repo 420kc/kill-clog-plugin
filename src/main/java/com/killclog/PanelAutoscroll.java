@@ -148,7 +148,7 @@ final class PanelAutoscroll implements AWTEventListener
 
 	private void hideMarker()
 	{
-		java.awt.Container layers = marker.getParent();
+		Container layers = marker.getParent();
 		if (layers != null)
 		{
 			layers.remove(marker);
