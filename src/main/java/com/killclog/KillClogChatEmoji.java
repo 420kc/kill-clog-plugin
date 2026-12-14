@@ -25,10 +25,18 @@ class KillClogChatEmoji
 
 	private static final int INLINE_ICON_H = 14;
 	private static final int KILLCLOG_ICON_H = 12;
-	private static final String[] TRIGGERS = {
-		KILLCLOG_TRIGGER, CLOG_TRIGGER, GREEN_TRIGGER,
-		RUNE_TRIGGER, DRAGON_TRIGGER, GILDED_TRIGGER
-	};
+	// Each trigger and the item it shows (:killclog: draws the plugin's own icon instead): the Collection Log book, the
+	// green log as the Book of Balance, already green in the game, and the tiers' trophies.
+	private static final Map<String, Integer> TRIGGER_ITEMS = new LinkedHashMap<>();
+	static
+	{
+		TRIGGER_ITEMS.put(KILLCLOG_TRIGGER, PanelData.COLLECTION_LOG_ITEM_ID);
+		TRIGGER_ITEMS.put(CLOG_TRIGGER, PanelData.COLLECTION_LOG_ITEM_ID);
+		TRIGGER_ITEMS.put(GREEN_TRIGGER, net.runelite.api.gameval.ItemID.GUTHIXBOOK_COMPLETE);
+		TRIGGER_ITEMS.put(RUNE_TRIGGER, tierItemId("rune"));
+		TRIGGER_ITEMS.put(DRAGON_TRIGGER, tierItemId("dragon"));
+		TRIGGER_ITEMS.put(GILDED_TRIGGER, tierItemId("gilded"));
+	}
 
 	@Inject private Client client;
 	@Inject private ItemManager itemManager;
@@ -53,7 +61,7 @@ class KillClogChatEmoji
 		}
 
 		Map<String, Integer> icons = new LinkedHashMap<>();
-		for (String trigger : TRIGGERS)
+		for (String trigger : TRIGGER_ITEMS.keySet())
 		{
 			if (message.contains(trigger))
 			{
@@ -86,7 +94,7 @@ class KillClogChatEmoji
 
 	private static boolean containsTrigger(String message)
 	{
-		for (String trigger : TRIGGERS)
+		for (String trigger : TRIGGER_ITEMS.keySet())
 		{
 			if (message.contains(trigger))
 			{
@@ -108,7 +116,7 @@ class KillClogChatEmoji
 		if (iconId == null)
 		{
 			BufferedImage plugin = KILLCLOG_TRIGGER.equals(trigger) ? KillClogIcons.pluginIcon() : null;
-			int itemId = itemId(trigger);
+			int itemId = TRIGGER_ITEMS.get(trigger);
 			if (plugin == null && itemId <= 0)
 			{
 				return -1;
@@ -130,27 +138,6 @@ class KillClogChatEmoji
 		return chatIconManager.chatIconIndex(iconId);
 	}
 
-	private static int itemId(String trigger)
-	{
-		switch (trigger)
-		{
-			case KILLCLOG_TRIGGER:
-			case CLOG_TRIGGER:
-				return PanelData.COLLECTION_LOG_ITEM_ID;
-			case GREEN_TRIGGER:
-				// The green log: the Book of Balance, already green in the game.
-				return net.runelite.api.gameval.ItemID.GUTHIXBOOK_COMPLETE;
-			case RUNE_TRIGGER:
-				return tierItemId("rune");
-			case DRAGON_TRIGGER:
-				return tierItemId("dragon");
-			case GILDED_TRIGGER:
-				return tierItemId("gilded");
-			default:
-				return -1;
-		}
-	}
-
 	private void show(int iconId, BufferedImage image)
 	{
 		chatIconManager.updateChatIcon(iconId, image);
@@ -159,15 +146,8 @@ class KillClogChatEmoji
 
 	private static int tierItemId(String tier)
 	{
-		for (int i = 0; i < ClogHelper.CLOG_TIERS.length
-			&& i < ClogHelper.CLOG_TIER_ITEM_IDS.length; i++)
-		{
-			if (tier.equals(ClogHelper.CLOG_TIERS[i]))
-			{
-				return ClogHelper.CLOG_TIER_ITEM_IDS[i];
-			}
-		}
-		return -1;
+		int index = Arrays.asList(ClogHelper.CLOG_TIERS).indexOf(tier);
+		return index >= 0 ? ClogHelper.CLOG_TIER_ITEM_IDS[index] : -1;
 	}
 
 	static BufferedImage resizeInlineIcon(BufferedImage image)
