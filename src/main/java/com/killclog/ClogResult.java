@@ -289,7 +289,7 @@ public class ClogResult
 
 	ClogResult withLocalSource(boolean local)
 	{
-		ClogResult copy = withSources(fromTemple, fromRuneProfile, fromKillclog);
+		ClogResult copy = new ClogResult(this, providerAccountType);
 		copy.fromLocal = local;
 		return copy;
 	}
