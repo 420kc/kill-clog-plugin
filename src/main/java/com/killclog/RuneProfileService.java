@@ -212,9 +212,7 @@ public class RuneProfileService
 				return tasks.fail(key);
 			}
 			// Not there, or none done (RuneProfile reads every task as not done for an account it holds none for).
-			tasks.values.remove(key);
-			tasks.fetched.remove(key);
-			return tasks.missing(key);
+			return tasks.gone(key);
 		}));
 	}
 
@@ -273,9 +271,7 @@ public class RuneProfileService
 			if (resp.code == 404)
 			{
 				// No profile now: what it held goes, so no card shows a clan or account from one that's gone.
-				summaries.values.remove(key);
-				summaries.fetched.remove(key);
-				return summaries.missing(key);
+				return summaries.gone(key);
 			}
 			RuneProfileSummary result = resp.code == 200 && resp.body != null ? parseAccountSummary(resp.body) : null;
 			if (result == null)
@@ -399,11 +395,7 @@ public class RuneProfileService
 				// RuneProfile can return a complete all-zero catalog instead of 404
 				// when no player snapshot exists. This is a healthy negative result,
 				// and it must replace any stale success rather than revive it.
-				clogs.values.remove(key);
-				clogs.fetched.remove(key);
-				clogs.failed.remove(key);
-				clogs.missing(key);
-				return null;
+				return clogs.gone(key);
 			}
 			return clogs.ok(key, parsed);
 		});

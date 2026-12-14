@@ -158,6 +158,14 @@ final class HttpUtil
 			return values.get(key);
 		}
 
+		/** Not on this provider any more: what the lane held goes too, so nothing shows from an answer that's gone. */
+		T gone(String key)
+		{
+			values.remove(key);
+			fetched.remove(key);
+			return missing(key);
+		}
+
 		/** Results land on many threads; storing and trimming as one step keeps the cap. */
 		synchronized T ok(String key, T value)
 		{
