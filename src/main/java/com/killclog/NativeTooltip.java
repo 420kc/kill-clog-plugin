@@ -115,16 +115,16 @@ public abstract class NativeTooltip extends JToolTip
 	 * child tooltip inside a side-by-side composite; hiding only itself would
 	 * leave the composite on screen with an empty half.
 	 */
-	public static void hideTooltipTree(java.awt.Component component)
+	public static void hideTooltipTree(Component component)
 	{
 		tooltipRoot(component).setVisible(false);
 	}
 
 	/** The outermost tooltip holding this component (pinned cards nest side by side). */
-	static java.awt.Component tooltipRoot(java.awt.Component component)
+	static Component tooltipRoot(Component component)
 	{
-		java.awt.Component root = component;
-		for (java.awt.Component parent = component; parent != null; parent = parent.getParent())
+		Component root = component;
+		for (Component parent = component; parent != null; parent = parent.getParent())
 		{
 			if (parent instanceof JToolTip)
 			{
