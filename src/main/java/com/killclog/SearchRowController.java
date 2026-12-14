@@ -255,11 +255,10 @@ final class SearchRowController
 
 	void refreshIcon()
 	{
-		boolean active = compareIconHover || compareEntryMode || comparisonMode.getAsBoolean();
 		boolean comparing = compareEntryMode || comparisonMode.getAsBoolean();
 		compareLabel.setIcon(comparing
 			? (compareIconHover ? searchIconBright : searchIconDim)
-			: (active ? compareIconBright : compareIconDim));
+			: (compareIconHover ? compareIconBright : compareIconDim));
 		compareLabel.setBackground(searchRowHover
 			? ColorScheme.DARK_GRAY_HOVER_COLOR
 			: ColorScheme.DARKER_GRAY_COLOR);
@@ -278,10 +277,6 @@ final class SearchRowController
 
 	private void enterEntry()
 	{
-		if (!comparisonEnabled)
-		{
-			return;
-		}
 		compareEntryMode = true;
 		refreshIcon();
 
@@ -301,7 +296,7 @@ final class SearchRowController
 	private void exitEntry()
 	{
 		compareEntryMode = false;
-		if (comparisonMode.getAsBoolean() || compareLookupInFlight.getAsBoolean())
+		if (busy())
 		{
 			comparisonExit.run();
 			return;
