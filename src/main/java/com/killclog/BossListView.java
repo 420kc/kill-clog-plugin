@@ -8,6 +8,7 @@ import java.awt.event.*;
 import java.beans.PropertyChangeListener;
 import java.util.*;
 import java.util.function.BooleanSupplier;
+import java.util.function.Function;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.*;
@@ -91,7 +92,7 @@ public class BossListView
 		root.add(divider);
 		for (HiscoreSkill boss : PanelData.BOSSES)
 		{
-			root.add(buildRow(boss, tooltipController, cells));
+			root.add(buildRow(boss));
 			installMirror(boss, cells);
 		}
 	}
@@ -180,41 +181,60 @@ public class BossListView
 		}
 	}
 
-	private JPanel buildRow(HiscoreSkill boss, TooltipController tooltipController,
-		Cells cells)
+	private JPanel buildRow(HiscoreSkill boss)
+	{
+		// The boss's card, as the grid's cell opens it. The icon arrives through the mirror when the grid's loads, and the
+		// count's color is mirrored from the grid, so the completion highlighter shows as it does on the cell.
+		Row row = row(owner -> cells.buildCellTooltipFor(owner, boss), boss.getName());
+		row.kc.setText("--");
+		rows.put(boss, row);
+		return row.panel;
+	}
+
+	/** A page's row, after the bosses: its first item, its name, and its count, opening the page's own popup. */
+	private Row buildPageRow(String key)
+	{
+		Row row = row(owner -> pages.page(owner, key), pages.name(key));
+		int item = pages.firstItem(key);
+		if (item > 0)
+		{
+			cells.setItemIcon(row.icon, item);
+		}
+		row.panel.setVisible(false);
+		root.add(row.panel);
+		return row;
+	}
+
+	/**
+	 * A row of three labels that each open the row's card, so in hover mode the whole row opens it: its icon, its name
+	 * and its count. The outline takes the count's color; a press on the bare row opens the card where the name is.
+	 */
+	private Row row(Function<JLabel, JToolTip> card, String name)
 	{
 		Row row = new Row();
-
-		// All three labels carry the boss's card, so in hover mode the whole row opens it, the icon and the kill count
-		// included. The icon itself arrives through the mirror when the grid's loads.
-		row.icon = bossTooltipLabel(boss, cells);
+		row.icon = rowLabel(card);
 		row.icon.setPreferredSize(new Dimension(24, ROW_HEIGHT));
 		row.icon.setHorizontalAlignment(JLabel.CENTER);
-
-		row.name = bossTooltipLabel(boss, cells);
-		row.name.setText(boss.getName());
-		row.name.setFont(FontManager.getRunescapeSmallFont());
-		row.name.setForeground(ColorScheme.LIGHT_GRAY_COLOR);
-		ClogHelper.antialias(row.name);
-
-		row.kc = bossTooltipLabel(boss, cells);
-		row.kc.setText("--");
-		row.kc.setFont(FontManager.getRunescapeSmallFont());
-		row.kc.setForeground(ColorScheme.LIGHT_GRAY_COLOR);
+		row.name = rowLabel(card);
+		row.name.setText(name);
+		row.kc = rowLabel(card);
 		row.kc.setHorizontalAlignment(JLabel.RIGHT);
 		row.kc.setPreferredSize(new Dimension(KC_WIDTH, ROW_HEIGHT));
 		row.kc.setBorder(new EmptyBorder(0, 0, 0, 4));
-		ClogHelper.antialias(row.kc);
+		row.panel = rowPanel(row.icon, row.name, ROW_HEIGHT);
+		row.panel.add(row.kc, BorderLayout.EAST);
+		tooltipController.addCellHoverEffect(row.panel, row.kc, row.name, row.icon, row.kc);
+		return row;
+	}
 
-		JPanel panel = rowPanel(row.icon, row.name, ROW_HEIGHT);
-		panel.add(row.kc, BorderLayout.EAST);
-		// The outline takes the kill count's color (mirrored from the grid, so the completion highlighter shows as it
-		// does on the cell); a press on the bare row opens the card where the name is.
-		tooltipController.addCellHoverEffect(panel, row.kc, row.name, row.icon, row.kc);
-
-		row.panel = panel;
-		rows.put(boss, row);
-		return panel;
+	private static JLabel rowLabel(Function<JLabel, JToolTip> card)
+	{
+		JLabel label = Cells.opening(card);
+		label.setToolTipText(" ");
+		label.setFont(FontManager.getRunescapeSmallFont());
+		label.setForeground(ColorScheme.LIGHT_GRAY_COLOR);
+		ClogHelper.antialias(label);
+		return label;
 	}
 
 	/** The list's own search: a row above the first boss, typed into like the panel's search bar. */
@@ -361,36 +381,6 @@ public class BossListView
 		root.repaint();
 	}
 
-	/** A page's row, after the bosses: its first item, its name, and its count, opening the page's own popup. */
-	private Row buildPageRow(String key)
-	{
-		Row row = new Row();
-		row.icon = pageTooltipLabel(key);
-		row.icon.setPreferredSize(new Dimension(24, ROW_HEIGHT));
-		row.icon.setHorizontalAlignment(JLabel.CENTER);
-		int item = pages.firstItem(key);
-		if (item > 0)
-		{
-			cells.setItemIcon(row.icon, item);
-		}
-		row.name = pageTooltipLabel(key);
-		row.name.setText(pages.name(key));
-		row.name.setFont(FontManager.getRunescapeSmallFont());
-		ClogHelper.antialias(row.name);
-		row.kc = pageTooltipLabel(key);
-		row.kc.setFont(FontManager.getRunescapeSmallFont());
-		row.kc.setHorizontalAlignment(JLabel.RIGHT);
-		row.kc.setPreferredSize(new Dimension(KC_WIDTH, ROW_HEIGHT));
-		row.kc.setBorder(new EmptyBorder(0, 0, 0, 4));
-		ClogHelper.antialias(row.kc);
-		row.panel = rowPanel(row.icon, row.name, ROW_HEIGHT);
-		row.panel.add(row.kc, BorderLayout.EAST);
-		row.panel.setVisible(false);
-		tooltipController.addCellHoverEffect(row.panel, row.kc, row.name, row.icon, row.kc);
-		root.add(row.panel);
-		return row;
-	}
-
 	/**
 	 * A page's obtained/total in the boss rows' colors: the player's progression colors under the highlighter,
 	 * else the count color, and grey without a log.
@@ -405,26 +395,10 @@ public class BossListView
 		row.name.setForeground(color);
 	}
 
-	/** A page row's label, opening the page's popup. */
-	private JLabel pageTooltipLabel(String key)
-	{
-		JLabel label = Cells.opening(owner -> pages.page(owner, key));
-		label.setToolTipText(" ");
-		return label;
-	}
-
 	private static boolean matches(HiscoreSkill boss, String query, Set<String> named)
 	{
 		return boss != null && (named.contains(boss.getName())
 			|| KillClogChatCommand.normalize(boss.getName()).contains(query));
-	}
-
-	/** A row label whose card is its boss's, as the grid's cell opens it. */
-	private static JLabel bossTooltipLabel(HiscoreSkill boss, Cells cells)
-	{
-		JLabel label = Cells.opening(owner -> cells.buildCellTooltipFor(owner, boss));
-		label.setToolTipText(" ");
-		return label;
 	}
 
 }
