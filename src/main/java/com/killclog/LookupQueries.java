@@ -41,9 +41,9 @@ final class LookupQueries
 
 	static String getMostKilledBoss(HiscoreResult result)
 	{
-		// The first boss with the most kills, none without one.
+		// The first boss with the most kills, none without one: a later boss takes it only with more.
 		return result == null ? null : result.getBossKills().entrySet().stream().filter(entry -> entry.getValue() > 0)
-			.max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse(null);
+			.reduce((most, next) -> next.getValue() > most.getValue() ? next : most).map(Map.Entry::getKey).orElse(null);
 	}
 
 	/** The newest dated items, a slot once whichever form of it the log holds ({@code slot} folds forms as the grid does). */
