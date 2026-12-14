@@ -32,8 +32,9 @@ final class GameTile
 	private static final int PAGE_NAME_TOP = 3;
 	private static final int NAME_LINE = 13;
 	private static final int NAME_PAD = 4;
-	// How much of the frame's corner a small tile keeps whole.
-	private static final int CORNER = 7;
+	// How much of the frame's corner a small tile keeps whole: its 3 px border, the diagonals left to the big tiles, where
+	// a small tile's would crowd its icon.
+	private static final int CORNER = 3;
 	// The game's tile frame at each size a tile comes in, its corners and brackets as drawn and its edges stretched
 	// between them, clear where the fill goes: the fill is painted under it (NativeTooltip.tileFill), a hovered tile's a
 	// shade lighter. Each is baked from the one edge killclog.com stretches too (GameTileFramesTest).
@@ -207,7 +208,7 @@ final class GameTile
 
 	/**
 	 * A small tile of any size around one icon, as a card's header carries one: the tile's fill, a shade lighter under
-	 * the mouse, in the big tile's frame, its corners kept and its sides drawn out to fit.
+	 * the mouse, in the big tile's frame's border, its sides drawn out to fit.
 	 */
 	static void small(Graphics2D g, Rectangle box, Image icon, boolean hovered)
 	{
