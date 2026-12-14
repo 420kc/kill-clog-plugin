@@ -625,28 +625,47 @@ public class ClogService
 		return new ClogResult(playerName, obtained, ClogResult.copyPages(cats), new HashMap<>(itemNames()), null, null);
 	}
 
+	/**
+	 * TempleOSRS's page list, which every lookup shares, fetched once at a time: a list that parses is kept, and a
+	 * failure (no answer, a parse that throws or an empty list) keeps nothing, so the next ask fetches again. Rechecked
+	 * inside the flight so a fetch that just landed is never repeated.
+	 */
 	private CompletableFuture<Map<String, List<Integer>>> fetchCategories()
 	{
-		return fetchOnce(() -> cachedCategories, categoriesFlight, TEMPLE_CATEGORIES_URL, json ->
+		Map<String, List<Integer>> held = cachedCategories;
+		return held != null ? CompletableFuture.completedFuture(held) : HttpUtil.singleFlightLookup(categoriesFlight, "",
+			() -> cachedCategories != null ? CompletableFuture.completedFuture(cachedCategories)
+				: httpGet(TEMPLE_CATEGORIES_URL).thenApply(json ->
 		{
-			JsonObject root = gson.fromJson(json, JsonObject.class);
-			Type type = new TypeToken<Map<String, List<Integer>>>()
+			try
 			{
-			}.getType();
-			Map<String, List<Integer>> categories = new HashMap<>();
-			for (Map.Entry<String, JsonElement> entry : root.entrySet())
-			{
-				if (entry.getValue().isJsonObject())
+				Type type = new TypeToken<Map<String, List<Integer>>>()
 				{
-					Map<String, List<Integer>> sectionMap = gson.fromJson(entry.getValue(), type);
-					if (sectionMap != null)
+				}.getType();
+				Map<String, List<Integer>> categories = new HashMap<>();
+				for (Map.Entry<String, JsonElement> entry : gson.fromJson(json, JsonObject.class).entrySet())
+				{
+					if (entry.getValue().isJsonObject())
 					{
-						categories.putAll(sectionMap);
+						Map<String, List<Integer>> sectionMap = gson.fromJson(entry.getValue(), type);
+						if (sectionMap != null)
+						{
+							categories.putAll(sectionMap);
+						}
 					}
 				}
+				if (!categories.isEmpty())
+				{
+					cachedCategories = categories;
+				}
+				return categories.isEmpty() ? null : categories;
 			}
-			return categories.isEmpty() ? null : categories;
-		}, categories -> cachedCategories = categories);
+			catch (Exception e)
+			{
+				log.debug("Failed to parse {}: {}", TEMPLE_CATEGORIES_URL, e.getMessage());
+				return null;
+			}
+		}));
 	}
 
 	/** The game cache's names for every log item, now; empty before the catalog is parsed. */
@@ -654,38 +673,6 @@ public class ClogService
 	{
 		ClogIndex index = clogIndex;
 		return index != null ? index.itemNames() : Collections.emptyMap();
-	}
-
-	/**
-	 * A file every lookup shares, fetched once at a time: what parse makes of it is kept, and a failure (no answer,
-	 * or a parse that throws or gives null) leaves nothing kept, so the next ask fetches again. Rechecked inside the
-	 * flight so a fetch that just landed is never repeated.
-	 */
-	private <T> CompletableFuture<T> fetchOnce(Supplier<T> held, Map<String, CompletableFuture<T>> flight, String url,
-		Function<String, T> parse, Consumer<T> keep)
-	{
-		T now = held.get();
-		return now != null ? CompletableFuture.completedFuture(now) : HttpUtil.singleFlightLookup(flight, "", () ->
-		{
-			T landed = held.get();
-			return landed != null ? CompletableFuture.completedFuture(landed) : httpGet(url).thenApply(json ->
-			{
-				try
-				{
-					T value = json != null ? parse.apply(json) : null;
-					if (value != null)
-					{
-						keep.accept(value);
-					}
-					return value;
-				}
-				catch (Exception e)
-				{
-					log.debug("Failed to parse {}: {}", url, e.getMessage());
-					return null;
-				}
-			});
-		});
 	}
 
 	/**
