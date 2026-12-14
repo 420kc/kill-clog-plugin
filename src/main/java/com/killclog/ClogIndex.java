@@ -28,32 +28,54 @@ final class ClogIndex
 	private static final ClogItemCanonicalizer FALLBACK_CANONICALIZER =
 		new ClogItemCanonicalizer(Collections.emptyMap(), FALLBACK_ITEM_REMAPS);
 
-	/** One parse product; replaced whole, never mutated. */
+	/** One reading, filled as it is read and published whole: never changed once published. */
 	private static final class Snapshot
 	{
-		final Map<String, List<Integer>> categoryItems;
-		final Map<String, List<String>> tabCategoryKeys;
-		final Map<Integer, List<String>> itemCategoryKeys;
-		final Map<String, List<Integer>> itemNameIds;
-		final Map<Integer, String> itemNames;
-		final Map<String, String> categoryNames;
-		final ClogItemCanonicalizer canonicalizer;
+		final Map<String, List<Integer>> categoryItems = new LinkedHashMap<>();
+		final Map<String, List<String>> tabCategoryKeys = new LinkedHashMap<>();
+		final Map<Integer, List<String>> itemCategoryKeys = new HashMap<>();
+		final Map<String, List<Integer>> itemNameIds = new HashMap<>();
+		final Map<Integer, String> itemNames = new HashMap<>();
+		final Map<String, String> categoryNames = new HashMap<>();
+		ClogItemCanonicalizer canonicalizer;
 
-		Snapshot(Map<String, List<Integer>> categoryItems,
-			Map<String, List<String>> tabCategoryKeys,
-			Map<Integer, List<String>> itemCategoryKeys,
-			Map<String, List<Integer>> itemNameIds,
-			Map<Integer, String> itemNames,
-			Map<String, String> categoryNames,
-			ClogItemCanonicalizer canonicalizer)
+		/** Its pages are all read: each item's pages, in the order read, and the canonicalizer. */
+		Snapshot done(Map<Integer, Integer> remaps)
 		{
-			this.categoryItems = categoryItems;
-			this.categoryNames = categoryNames;
-			this.tabCategoryKeys = tabCategoryKeys;
-			this.itemCategoryKeys = itemCategoryKeys;
-			this.itemNameIds = itemNameIds;
-			this.itemNames = itemNames;
-			this.canonicalizer = canonicalizer;
+			categoryItems.forEach((page, ids) -> ids.forEach(id ->
+				itemCategoryKeys.computeIfAbsent(id, k -> new ArrayList<>()).add(page)));
+			canonicalizer = new ClogItemCanonicalizer(categoryItems, remaps);
+			return this;
+		}
+
+		void page(ItemManager itemManager, String key, int[] rawIds, Map<Integer, Integer> remaps)
+		{
+			LinkedHashSet<Integer> ids = new LinkedHashSet<>();
+			for (int raw : rawIds)
+			{
+				int id = canonicalItemId(raw, remaps);
+				ids.add(id);
+				indexItemName(itemManager, raw, id);
+			}
+			categoryItems.put(key, new ArrayList<>(ids));
+		}
+
+		private void indexItemName(ItemManager itemManager, int sourceItemId, int canonicalItemId)
+		{
+			String itemName = itemManager.getItemComposition(sourceItemId).getName();
+			String itemKey = ClogUnlockParser.normalizeItemName(itemName);
+			if (!itemKey.isEmpty() && !"null".equals(itemKey))
+			{
+				String canonicalName = itemManager.getItemComposition(canonicalItemId).getName();
+				itemNames.putIfAbsent(canonicalItemId,
+					canonicalName != null && !"null".equalsIgnoreCase(canonicalName)
+						? canonicalName : itemName);
+				List<Integer> ids = itemNameIds.computeIfAbsent(itemKey, k -> new ArrayList<>());
+				if (!ids.contains(canonicalItemId))
+				{
+					ids.add(canonicalItemId);
+				}
+			}
 		}
 	}
 
@@ -70,13 +92,8 @@ final class ClogIndex
 
 		try
 		{
-			Map<String, List<Integer>> nextCategoryItems = new HashMap<>();
-			Map<String, List<String>> nextTabCategoryKeys = new LinkedHashMap<>();
-			Map<Integer, List<String>> nextItemCategoryKeys = new HashMap<>();
-			Map<String, List<Integer>> nextItemNameIds = new HashMap<>();
-			Map<Integer, String> nextItemNames = new HashMap<>();
-			Map<String, String> nextCategoryNames = new HashMap<>();
-			Map<Integer, Integer> nextCanonicalItemIds = readCanonicalItemIds(client);
+			Snapshot parsed = new Snapshot();
+			Map<Integer, Integer> remaps = readCanonicalItemIds(client);
 
 			EnumComposition tabs = client.getEnum(ENUM_CLOG_TABS);
 			int tabPosition = 0;
@@ -103,51 +120,25 @@ final class ClogIndex
 					}
 
 					String categoryKey = ClogService.bossToCategory(name);
-					nextCategoryNames.put(categoryKey, name);
+					parsed.categoryNames.put(categoryKey, name);
 					if (tabName != null)
 					{
-						nextTabCategoryKeys.computeIfAbsent(tabName, k -> new ArrayList<>())
-							.add(categoryKey);
+						parsed.tabCategoryKeys.computeIfAbsent(tabName, k -> new ArrayList<>()).add(categoryKey);
 					}
-					EnumComposition itemsEnum = client.getEnum(itemsEnumId);
-					LinkedHashSet<Integer> itemIds = new LinkedHashSet<>();
-					for (int itemKey : itemsEnum.getKeys())
-					{
-						int rawItemId = itemsEnum.getIntValue(itemKey);
-						int itemId = canonicalItemId(rawItemId, nextCanonicalItemIds);
-						itemIds.add(itemId);
-						List<String> itemCategories = nextItemCategoryKeys.computeIfAbsent(
-							itemId, k -> new ArrayList<>());
-						if (!itemCategories.contains(categoryKey))
-						{
-							itemCategories.add(categoryKey);
-						}
-						indexItemName(nextItemNameIds, nextItemNames, itemManager,
-							rawItemId, itemId);
-					}
-					nextCategoryItems.put(categoryKey, new ArrayList<>(itemIds));
+					parsed.page(itemManager, categoryKey, client.getEnum(itemsEnumId).getIntVals(), remaps);
 				}
 			}
 
-			injectSynthetic(nextCategoryItems, nextItemCategoryKeys, nextItemNameIds, nextItemNames,
-				itemManager, "mimic", new int[]{PanelData.THIRD_AGE_RING_ITEM_ID});
-			injectSynthetic(nextCategoryItems, nextItemCategoryKeys, nextItemNameIds, nextItemNames,
-				itemManager, PanelData.CLOG_THIRD_AGE, PanelData.THIRD_AGE_ITEMS);
-			injectSynthetic(nextCategoryItems, nextItemCategoryKeys, nextItemNameIds, nextItemNames,
-				itemManager, PanelData.CLOG_GILDED, PanelData.GILDED_ITEMS);
-
-			ClogItemCanonicalizer canonicalizer = new ClogItemCanonicalizer(
-				nextCategoryItems, nextCanonicalItemIds);
-			Snapshot parsed = new Snapshot(nextCategoryItems, nextTabCategoryKeys,
-				nextItemCategoryKeys,
-				nextItemNameIds, nextItemNames, nextCategoryNames, canonicalizer);
-			snapshot = parsed;
+			parsed.page(itemManager, "mimic", new int[]{PanelData.THIRD_AGE_RING_ITEM_ID}, Map.of());
+			parsed.page(itemManager, PanelData.CLOG_THIRD_AGE, PanelData.THIRD_AGE_ITEMS, Map.of());
+			parsed.page(itemManager, PanelData.CLOG_GILDED, PanelData.GILDED_ITEMS, Map.of());
+			snapshot = parsed.done(remaps);
 			warned = false;
 			log.debug("Parsed clog enums: {} tabs, {} categories, {} items, {} names, "
 				+ "{} remaps, {} variants",
 				parsed.tabCategoryKeys.size(), parsed.categoryItems.size(),
 				parsed.itemCategoryKeys.size(), parsed.itemNameIds.size(),
-				canonicalizer.declaredAliasCount(), canonicalizer.catalogVariantCount());
+				parsed.canonicalizer.declaredAliasCount(), parsed.canonicalizer.catalogVariantCount());
 			return true;
 		}
 		catch (Exception e)
@@ -343,24 +334,12 @@ final class ClogIndex
 	{
 		Map<Integer, Integer> remaps = new HashMap<>(FALLBACK_ITEM_REMAPS);
 		remaps.putAll(canonicalItemIds);
-		snapshot = new Snapshot(new HashMap<>(categoryItems), new LinkedHashMap<>(tabCategoryKeys),
-			itemCategoryKeys(categoryItems), new HashMap<>(), new HashMap<>(itemNames),
-			new HashMap<>(categoryNames), new ClogItemCanonicalizer(categoryItems, remaps));
-	}
-
-	private static Map<Integer, List<String>> itemCategoryKeys(
-		Map<String, List<Integer>> categoryItems)
-	{
-		Map<Integer, List<String>> itemCategories = new HashMap<>();
-		for (Map.Entry<String, List<Integer>> category : categoryItems.entrySet())
-		{
-			for (int itemId : category.getValue())
-			{
-				itemCategories.computeIfAbsent(itemId, ignored -> new ArrayList<>())
-					.add(category.getKey());
-			}
-		}
-		return itemCategories;
+		Snapshot s = new Snapshot();
+		s.categoryItems.putAll(categoryItems);
+		s.tabCategoryKeys.putAll(tabCategoryKeys);
+		s.itemNames.putAll(itemNames);
+		s.categoryNames.putAll(categoryNames);
+		snapshot = s.done(remaps);
 	}
 
 	/** A coherent catalog copy plus the identity of the parse it came from. */
@@ -383,41 +362,6 @@ final class ClogIndex
 	{
 		Snapshot s = snapshot;
 		return s != null ? s.categoryItems.size() : 0;
-	}
-
-	private void injectSynthetic(Map<String, List<Integer>> categoryItems,
-		Map<Integer, List<String>> itemCategoryKeys, Map<String, List<Integer>> itemNameIds,
-		Map<Integer, String> itemNames,
-		ItemManager itemManager, String key, int[] itemIds)
-	{
-		List<Integer> ids = new ArrayList<>(itemIds.length);
-		for (int id : itemIds)
-		{
-			ids.add(id);
-			itemCategoryKeys.computeIfAbsent(id, k -> new ArrayList<>()).add(key);
-			indexItemName(itemNameIds, itemNames, itemManager, id, id);
-		}
-		categoryItems.put(key, ids);
-	}
-
-	private void indexItemName(Map<String, List<Integer>> itemNameIds,
-		Map<Integer, String> itemNames, ItemManager itemManager, int sourceItemId,
-		int canonicalItemId)
-	{
-		String itemName = itemManager.getItemComposition(sourceItemId).getName();
-		String itemKey = ClogUnlockParser.normalizeItemName(itemName);
-		if (!itemKey.isEmpty() && !"null".equals(itemKey))
-		{
-			String canonicalName = itemManager.getItemComposition(canonicalItemId).getName();
-			itemNames.putIfAbsent(canonicalItemId,
-				canonicalName != null && !"null".equalsIgnoreCase(canonicalName)
-					? canonicalName : itemName);
-			List<Integer> ids = itemNameIds.computeIfAbsent(itemKey, k -> new ArrayList<>());
-			if (!ids.contains(canonicalItemId))
-			{
-				ids.add(canonicalItemId);
-			}
-		}
 	}
 
 	private static Map<Integer, Integer> readCanonicalItemIds(Client client)
