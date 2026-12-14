@@ -12,11 +12,7 @@ import net.runelite.client.util.ImageUtil;
  */
 final class KillClogIcons
 {
-	private static final String ICON_RESOURCE = "/com/killclog/icon.png";
-	private static final String RUNEPROFILE_SOURCE_RESOURCE =
-		"/com/killclog/runeprofile-source.png";
-	private static final String TEMPLE_SOURCE_RESOURCE =
-		"/com/killclog/temple-source.png";
+	static final String ICON_RESOURCE = "icon.png";
 
 	private KillClogIcons()
 	{
@@ -39,19 +35,10 @@ final class KillClogIcons
 		return icon != null ? ImageUtil.resizeImage(icon, width, height) : null;
 	}
 
-	static BufferedImage killClogSourceIcon(int size)
+	/** A site's icon, bundled beside the plugin's own, on a square canvas this size. */
+	static BufferedImage sourceIcon(String resource, int size)
 	{
-		return fitToSquare(pluginIcon(), size);
-	}
-
-	static BufferedImage runeProfileSourceIcon(int size)
-	{
-		return fitToSquare(loadImageResource(RUNEPROFILE_SOURCE_RESOURCE), size);
-	}
-
-	static BufferedImage templeSourceIcon(int size)
-	{
-		return fitToSquare(loadImageResource(TEMPLE_SOURCE_RESOURCE), size);
+		return fitToSquare(loadImageResource(resource), size);
 	}
 
 	private static BufferedImage fitToSquare(BufferedImage image, int size)

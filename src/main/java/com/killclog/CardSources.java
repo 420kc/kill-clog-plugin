@@ -56,16 +56,16 @@ final class CardSources
 		List<Source> sources = new ArrayList<>(3);
 		if (killclog || local)
 		{
-			sources.add(new Source(local ? LOCAL : prefix + KILLCLOG, KillClogIcons.killClogSourceIcon(ICON),
+			sources.add(new Source(local ? LOCAL : prefix + KILLCLOG, KillClogIcons.sourceIcon(KillClogIcons.ICON_RESOURCE, ICON),
 				local ? null : link(player, TooltipItemLink::killclogUrl)));
 		}
 		if (temple)
 		{
-			sources.add(new Source(prefix + TEMPLE, KillClogIcons.templeSourceIcon(ICON), link(player, TooltipItemLink::templeUrl)));
+			sources.add(new Source(prefix + TEMPLE, KillClogIcons.sourceIcon("temple-source.png", ICON), link(player, TooltipItemLink::templeUrl)));
 		}
 		if (runeProfile)
 		{
-			sources.add(new Source(prefix + RUNEPROFILE, KillClogIcons.runeProfileSourceIcon(ICON),
+			sources.add(new Source(prefix + RUNEPROFILE, KillClogIcons.sourceIcon("runeprofile-source.png", ICON),
 				link(player, TooltipItemLink::runeProfileUrl)));
 		}
 		return sources;

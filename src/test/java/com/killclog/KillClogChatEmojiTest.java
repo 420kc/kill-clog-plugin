@@ -162,9 +162,9 @@ public class KillClogChatEmojiTest
 	@Test
 	public void testProviderSourceIconsLoadOnTheSharedCanvas()
 	{
-		BufferedImage killClog = KillClogIcons.killClogSourceIcon(13);
-		BufferedImage temple = KillClogIcons.templeSourceIcon(13);
-		BufferedImage runeProfile = KillClogIcons.runeProfileSourceIcon(13);
+		BufferedImage killClog = KillClogIcons.sourceIcon(KillClogIcons.ICON_RESOURCE, 13);
+		BufferedImage temple = KillClogIcons.sourceIcon("temple-source.png", 13);
+		BufferedImage runeProfile = KillClogIcons.sourceIcon("runeprofile-source.png", 13);
 
 		for (BufferedImage icon : new BufferedImage[]{killClog, temple, runeProfile})
 		{
