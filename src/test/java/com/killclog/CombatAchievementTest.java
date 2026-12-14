@@ -83,10 +83,8 @@ public class CombatAchievementTest
 	public void testGrandmasterRequiresFullCompletion()
 	{
 		Map<CombatAchievementTier, Integer> completed = new EnumMap<>(CombatAchievementTier.class);
-		Map<CombatAchievementTier, Integer> total = new EnumMap<>(CombatAchievementTier.class);
 		for (CombatAchievementTier tier : CombatAchievementTier.values())
 		{
-			total.put(tier, 100);
 			completed.put(tier, 99); // one short in every tier
 		}
 		CombatAchievementResult r = CombatAchievementResult.of(completed, null);
@@ -99,11 +97,9 @@ public class CombatAchievementTest
 	public void testGrandmasterRequiresCanonicalTotals()
 	{
 		Map<CombatAchievementTier, Integer> completed = new EnumMap<>(CombatAchievementTier.class);
-		Map<CombatAchievementTier, Integer> total = new EnumMap<>(CombatAchievementTier.class);
 		for (CombatAchievementTier tier : CombatAchievementTier.values())
 		{
 			completed.put(tier, tier.totalTasks - 1);
-			total.put(tier, tier.totalTasks - 1);
 		}
 		CombatAchievementResult r = CombatAchievementResult.of(completed, null);
 		assertEquals(CombatAchievementTier.MASTER, r.getTier());
@@ -114,10 +110,8 @@ public class CombatAchievementTest
 	public void testGrandmasterWithFullCompletion()
 	{
 		Map<CombatAchievementTier, Integer> completed = new EnumMap<>(CombatAchievementTier.class);
-		Map<CombatAchievementTier, Integer> total = new EnumMap<>(CombatAchievementTier.class);
 		for (CombatAchievementTier tier : CombatAchievementTier.values())
 		{
-			total.put(tier, tier.totalTasks);
 			completed.put(tier, tier.totalTasks);
 		}
 		CombatAchievementResult r = CombatAchievementResult.of(completed, null);
@@ -129,11 +123,9 @@ public class CombatAchievementTest
 	public void testGrandmasterWithCanonicalTotals()
 	{
 		Map<CombatAchievementTier, Integer> completed = new EnumMap<>(CombatAchievementTier.class);
-		Map<CombatAchievementTier, Integer> total = new EnumMap<>(CombatAchievementTier.class);
 		for (CombatAchievementTier tier : CombatAchievementTier.values())
 		{
 			completed.put(tier, tier.totalTasks);
-			total.put(tier, tier.totalTasks);
 		}
 		CombatAchievementResult r = CombatAchievementResult.of(completed, null);
 		assertEquals(2697, r.getTotalPoints());
@@ -148,11 +140,9 @@ public class CombatAchievementTest
 		// catalog, exactly as it does in the client, before the player
 		// re-syncs. Completed counts never revoke; only denominators move.
 		Map<CombatAchievementTier, Integer> completed = new EnumMap<>(CombatAchievementTier.class);
-		Map<CombatAchievementTier, Integer> total = new EnumMap<>(CombatAchievementTier.class);
 		for (CombatAchievementTier tier : CombatAchievementTier.values())
 		{
 			completed.put(tier, tier.totalTasks);
-			total.put(tier, tier.totalTasks);
 		}
 		Map<CombatAchievementTier, Integer> live = liveCatalogWithNewBatch();
 
@@ -172,11 +162,9 @@ public class CombatAchievementTest
 		// live catalog even while the provider still reports old totals.
 		Map<CombatAchievementTier, Integer> live = liveCatalogWithNewBatch();
 		Map<CombatAchievementTier, Integer> completed = new EnumMap<>(CombatAchievementTier.class);
-		Map<CombatAchievementTier, Integer> total = new EnumMap<>(CombatAchievementTier.class);
 		for (CombatAchievementTier tier : CombatAchievementTier.values())
 		{
 			completed.put(tier, live.get(tier));
-			total.put(tier, tier.totalTasks);
 		}
 
 		CombatAchievementResult r = CombatAchievementResult.of(completed, live);
@@ -284,12 +272,10 @@ public class CombatAchievementTest
 	public void testResultCountAccessors()
 	{
 		Map<CombatAchievementTier, Integer> completed = new EnumMap<>(CombatAchievementTier.class);
-		Map<CombatAchievementTier, Integer> total = new EnumMap<>(CombatAchievementTier.class);
 		completed.put(CombatAchievementTier.HARD, 50);
-		total.put(CombatAchievementTier.HARD, 142);
 		CombatAchievementResult r = CombatAchievementResult.of(completed, null);
 		assertEquals(50, TestViews.completed(r, CombatAchievementTier.HARD));
-		assertEquals("a site's own total is never kept", CombatAchievementTier.HARD.totalTasks,
+		assertEquals("the total is the catalog's", CombatAchievementTier.HARD.totalTasks,
 			TestViews.total(r, CombatAchievementTier.HARD));
 		assertEquals(0, TestViews.completed(r, CombatAchievementTier.MASTER));
 	}
