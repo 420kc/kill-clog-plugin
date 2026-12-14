@@ -57,14 +57,6 @@ final class TooltipItemLink
 		return WIKI_ITEM_LOOKUP + itemId;
 	}
 
-	static void openWiki(int itemId)
-	{
-		if (itemId > 0)
-		{
-			LinkBrowser.browse(wikiUrl(itemId));
-		}
-	}
-
 	static String wikiPageUrl(String pageName)
 	{
 		return WIKI_PAGE + encodePageName(pageName);

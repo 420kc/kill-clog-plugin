@@ -117,15 +117,15 @@ final class TooltipItemHover
 				}
 				updateHoveredItem(e.getX(), e.getY());
 				HitBox pressed = findHitBox(e.getX(), e.getY());
-				if (e.getButton() == MouseEvent.BUTTON1 && pressed != null && pressed.url != null && links.opens(e))
+				// The pressed box's own page, else the hovered item's wiki page.
+				String url = pressed != null ? pressed.url : null;
+				if (url == null && hoveredItemId() > 0)
 				{
-					LinkBrowser.browse(pressed.url);
-					closeTooltip();
-					e.consume();
+					url = TooltipItemLink.wikiUrl(hoveredItemId());
 				}
-				else if (links.opens(e) && e.getButton() == MouseEvent.BUTTON1 && hoveredItemId() > 0)
+				if (url != null && e.getButton() == MouseEvent.BUTTON1 && links.opens(e))
 				{
-					TooltipItemLink.openWiki(hoveredItemId());
+					LinkBrowser.browse(url);
 					closeTooltip();
 					e.consume();
 				}
