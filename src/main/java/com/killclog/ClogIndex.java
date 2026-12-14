@@ -202,12 +202,6 @@ final class ClogIndex
 		return Collections.unmodifiableMap(snapshot.itemNames);
 	}
 
-	String itemName(ClogResult result, int itemId)
-	{
-		String direct = result.getItemName(itemId);
-		return direct != null ? direct : snapshot.itemNames.get(itemId);
-	}
-
 	Set<String> categoryKeys()
 	{
 		return snapshot.categoryItems.keySet();
@@ -403,7 +397,8 @@ final class ClogIndex
 	@Nullable
 	static String itemNameOrAlias(@Nullable ClogIndex index, ClogResult result, int itemId)
 	{
-		String name = index != null ? index.itemName(result, itemId) : result.getItemName(itemId);
+		String name = result.getItemName(itemId);
+		name = name != null || index == null ? name : index.itemNames().get(itemId);
 		if (name != null)
 		{
 			return name;
