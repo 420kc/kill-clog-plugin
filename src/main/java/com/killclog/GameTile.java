@@ -43,9 +43,9 @@ final class GameTile
 	// The name and the count both in the game's regular font.
 	private static final Font FONT = FontManager.getRunescapeFont();
 	// The overview hangs its name, item and count from a row 2 px above its frame. Drawn in the game's font from these
-	// tops, measured from the frame's top, the count's slash lands on the overview's own row, from 50; the name sits a
-	// pixel under the overview's, a capital from 4, clear of the frame's top edge.
-	private static final int NAME_TOP = 2;
+	// tops, measured from the frame's top, the count's slash lands on the overview's own row, from 50; the name sits 2
+	// px under the overview's, a capital from 5, clear of the frame's top edge.
+	private static final int NAME_TOP = 3;
 	// A tile with no count or bar under its sprite (a raid before any lookup) spaces evenly, as much room above its name
 	// as between the name and the sprite: the name this far down and the sprite's middle at BARE_MIDDLE, as
 	// killclog.com spaces it.

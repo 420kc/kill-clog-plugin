@@ -762,9 +762,9 @@ public class PvmSummaryTooltipTest
 
 		BufferedImage looked = render(painted(card()));
 		Point scored = raidTiles(looked).get(0);
-		// 4 below the frame's top, a pixel under where the game's Collection Log overview starts a tile's name, clear of
-		// the frame's top edge.
-		assertEquals("a looked-up tile's name keeps its place", 4,
+		// 5 below the frame's top, 2 px under where the game's Collection Log overview starts a tile's name, clear of the
+		// frame's top edge.
+		assertEquals("a looked-up tile's name keeps its place", 5,
 			firstRow(looked, scored, rgb -> rgb == NativeTooltip.labelColor.getRGB()) - scored.y);
 	}
 
