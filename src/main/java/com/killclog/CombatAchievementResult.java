@@ -31,12 +31,6 @@ final class CombatAchievementResult
 	private final int[] taskVarps;
 
 	private CombatAchievementResult(Map<CombatAchievementTier, Integer> completed,
-									Map<CombatAchievementTier, Integer> liveTotals, boolean fromGame)
-	{
-		this(completed, liveTotals, fromGame, null);
-	}
-
-	private CombatAchievementResult(Map<CombatAchievementTier, Integer> completed,
 									Map<CombatAchievementTier, Integer> liveTotals, boolean fromGame, @Nullable int[] taskVarps)
 	{
 		this.taskVarps = taskVarps;
@@ -122,7 +116,7 @@ final class CombatAchievementResult
 		{
 			c.putAll(completed);
 		}
-		return new CombatAchievementResult(c, liveTotals, fromGame);
+		return new CombatAchievementResult(c, liveTotals, fromGame, null);
 	}
 
 	/**
