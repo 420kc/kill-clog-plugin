@@ -176,7 +176,7 @@ public abstract class NativeTooltip extends JToolTip
 	{
 		// A flat border keeps the frame's three pixels, so nothing inside the card moves: a dark outer line, then
 		// the color.
-		if (!CardSprites.spritesLoaded || flatBorder != null)
+		if (!CardSprites.spritesLoaded() || flatBorder != null)
 		{
 			g2.setColor(BORDER_OUTER);
 			g2.drawRect(0, 0, w - 1, h - 1);

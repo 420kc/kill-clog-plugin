@@ -33,7 +33,6 @@ final class CardSprites
 	// Native 9-slice iron border sprites.
 	static volatile BufferedImage cornerTL, cornerTR, cornerBL, cornerBR;
 	static volatile BufferedImage edgeTop, edgeBottom, edgeLeft, edgeRight;
-	static volatile boolean spritesLoaded;
 	// The game's small sword of each Combat Achievements tier, Easy to Grandmaster, as its task list draws them.
 	static final BufferedImage[] caSwords = new BufferedImage[6];
 	// The game's Combat Achievements book, as its Character Summary draws it beside the tasks completed.
@@ -106,29 +105,18 @@ final class CardSprites
 		{
 			cornerTL = img;
 			cornerBL = optionalOverride(client, SPRITE_CORNER_BL, flip(img, true));
-			checkSprites();
 		});
-		loadSprite(client, spriteManager, SPRITE_CORNER_TR, img ->
-		{
-			cornerTR = img;
-			checkSprites();
-		});
-		loadSprite(client, spriteManager, SPRITE_CORNER_BR, img ->
-		{
-			cornerBR = img;
-			checkSprites();
-		});
+		loadSprite(client, spriteManager, SPRITE_CORNER_TR, img -> cornerTR = img);
+		loadSprite(client, spriteManager, SPRITE_CORNER_BR, img -> cornerBR = img);
 		loadSprite(client, spriteManager, SPRITE_EDGE_HORIZ, img ->
 		{
 			edgeTop = trimTransparentPadding(img);
-			edgeBottom = optionalTrimmedOverride(client, SPRITE_EDGE_BOTTOM, flip(edgeTop, true));
-			checkSprites();
+			edgeBottom = trimTransparentPadding(optionalOverride(client, SPRITE_EDGE_BOTTOM, flip(edgeTop, true)));
 		});
 		loadSprite(client, spriteManager, SPRITE_EDGE_VERT, img ->
 		{
 			edgeRight = trimTransparentPadding(img);
-			edgeLeft = optionalTrimmedOverride(client, SPRITE_EDGE_LEFT, flip(edgeRight, false));
-			checkSprites();
+			edgeLeft = trimTransparentPadding(optionalOverride(client, SPRITE_EDGE_LEFT, flip(edgeRight, false)));
 		});
 	}
 
@@ -146,10 +134,6 @@ final class CardSprites
 
 	private static BufferedImage getOverrideSprite(Client client, int spriteId)
 	{
-		if (client == null)
-		{
-			return null;
-		}
 		SpritePixels spritePixels = client.getSpriteOverrides().get(spriteId);
 		return spritePixels != null ? spritePixels.toBufferedImage() : null;
 	}
@@ -217,17 +201,11 @@ final class CardSprites
 		return override != null ? override : fallback;
 	}
 
-	private static BufferedImage optionalTrimmedOverride(Client client, int spriteId, BufferedImage fallback)
+	/** Whether every corner and edge of the iron border is in. */
+	static boolean spritesLoaded()
 	{
-		return trimTransparentPadding(optionalOverride(client, spriteId, fallback));
-	}
-
-	private static void checkSprites()
-	{
-		spritesLoaded = cornerTL != null && cornerTR != null
-			&& cornerBL != null && cornerBR != null
-			&& edgeTop != null && edgeBottom != null
-			&& edgeLeft != null && edgeRight != null;
+		return cornerTL != null && cornerTR != null && cornerBL != null && cornerBR != null
+			&& edgeTop != null && edgeBottom != null && edgeLeft != null && edgeRight != null;
 	}
 
 	private static BufferedImage trimTransparentPadding(BufferedImage src)
