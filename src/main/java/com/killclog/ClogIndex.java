@@ -1,6 +1,7 @@
 package com.killclog;
 
 import java.util.*;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import javax.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
@@ -417,20 +418,10 @@ final class ClogIndex
 	/** The other ids whose names stand in for a counted item's own when it has none, in order (item-aliases.tsv). */
 	static List<Integer> nameAliases(int canonicalItemId)
 	{
-		List<String[]> rows = new ArrayList<>();
-		for (String[] row : CatalogTsv.rows(ClogIndex.class, "item-aliases.tsv", 3))
-		{
-			if (!row[2].isEmpty() && Integer.parseInt(row[1]) == canonicalItemId)
-			{
-				rows.add(row);
-			}
-		}
-		rows.sort(Comparator.comparingInt(row -> Integer.parseInt(row[2])));
-		List<Integer> aliases = new ArrayList<>();
-		for (String[] row : rows)
-		{
-			aliases.add(Integer.parseInt(row[0]));
-		}
-		return aliases;
+		return CatalogTsv.rows(ClogIndex.class, "item-aliases.tsv", 3).stream()
+			.filter(row -> !row[2].isEmpty() && Integer.parseInt(row[1]) == canonicalItemId)
+			.sorted(Comparator.comparingInt(row -> Integer.parseInt(row[2])))
+			.map(row -> Integer.parseInt(row[0]))
+			.collect(Collectors.toList());
 	}
 }
