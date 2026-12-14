@@ -16,13 +16,7 @@ final class LookupQueries
 
 	static int sumBossKills(HiscoreResult result)
 	{
-		if (result == null) return 0;
-		int total = 0;
-		for (int kc : result.getBossKills().values())
-		{
-			if (kc > 0) total += kc;
-		}
-		return total;
+		return result == null ? 0 : result.getBossKills().values().stream().filter(kc -> kc > 0).mapToInt(kc -> kc).sum();
 	}
 
 	/** A player's EHB: TempleOSRS's rates over their kills, as their account type's rates. -1 without hiscores. */
@@ -42,28 +36,14 @@ final class LookupQueries
 	static int countBossesWithKc(@Nullable HiscoreResult result)
 	{
 		if (result == null || result.getBossKills().isEmpty()) return -1;
-		int count = 0;
-		for (int kc : result.getBossKills().values())
-		{
-			if (kc > 0) count++;
-		}
-		return count;
+		return (int) result.getBossKills().values().stream().filter(kc -> kc > 0).count();
 	}
 
 	static String getMostKilledBoss(HiscoreResult result)
 	{
-		if (result == null) return null;
-		String best = null;
-		int bestKc = 0;
-		for (Map.Entry<String, Integer> entry : result.getBossKills().entrySet())
-		{
-			if (entry.getValue() > bestKc)
-			{
-				bestKc = entry.getValue();
-				best = entry.getKey();
-			}
-		}
-		return best;
+		// The first boss with the most kills, none without one.
+		return result == null ? null : result.getBossKills().entrySet().stream().filter(entry -> entry.getValue() > 0)
+			.max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse(null);
 	}
 
 	static List<ClogResult.ClogItem> getRecentItems(ClogResult result, int limit)
@@ -186,14 +166,7 @@ final class LookupQueries
 	 */
 	private static boolean isTitan(HiscoreResult result)
 	{
-		for (Skill skill : Skill.values())
-		{
-			if (result.getSkillXp(skill.getName().toLowerCase()) != MAX_SKILL_XP)
-			{
-				return false;
-			}
-		}
-		return true;
+		return Arrays.stream(Skill.values()).allMatch(skill -> result.getSkillXp(skill.getName().toLowerCase()) == MAX_SKILL_XP);
 	}
 
 	/** Each obtained pet's count by item id, a duplicate's as the log holds it. */
