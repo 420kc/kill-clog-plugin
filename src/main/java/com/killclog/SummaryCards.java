@@ -193,7 +193,8 @@ final class SummaryCards
 		// The Combat Achievements tier's reward leads the gear row, the capes after it.
 		CombatAchievementResult shownCa = CombatAchievementResult.shown(ca, clog != null ? clog.getSyncedCa() : null);
 		tip.setCombatAchievements(shownCa, itemManager);
-		caTile(owner, tip, shownCa != null && shownCa.getTaskVarps() != null ? shownCa : null);
+		// The tasks a boss card's book reads: a sync from before the list, tied with RuneProfile, takes RuneProfile's.
+		caTile(owner, tip, CaCards.withTasks(ca, clog));
 		// Dizana's max cape takes the plain max cape's place, as the infernal max cape does; beside an infernal max
 		// cape, both show.
 		int quiver = LookupQueries.quiverItemId(hiscore, clog);

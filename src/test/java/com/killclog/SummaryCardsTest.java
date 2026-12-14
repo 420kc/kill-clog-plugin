@@ -184,6 +184,36 @@ public class SummaryCardsTest
 	}
 
 	@Test
+	public void theTasksTileReadsTheTasksABossCardsBookDoes()
+	{
+		// A sync from before it sent tasks, tied on points with RuneProfile: the boss cards' books read RuneProfile's
+		// list, and so does the Combat Profile's Tasks tile.
+		CaTasks catalog = new CaTasks();
+		TestViews.set(catalog, "monsters", java.util.Collections.singletonList(new CaTasks.Monster("Vorkath", true,
+			java.util.Collections.singletonList(new CaTasks.Task(0, CombatAchievementTier.EASY, "Kill Count", "Task", "Do it.",
+				0)))));
+		CaCards caCards = new CaCards(tooltips);
+		caCards.setTasks(catalog);
+		java.util.Map<CombatAchievementTier, Integer> easy = new java.util.EnumMap<>(CombatAchievementTier.class);
+		easy.put(CombatAchievementTier.EASY, 1);
+		LookupSession session = mock(LookupSession.class);
+		when(session.getCaResult()).thenReturn(CombatAchievementResult.of(easy, null)
+			.withTasks(new int[CaTasks.DONE_VARPS.length], 0));
+		ClogResult clog = new ClogResult("Tester", java.util.Collections.emptyMap(), java.util.Collections.emptyMap(),
+			java.util.Collections.emptyMap(), null, null);
+		clog.setSyncedCa(CombatAchievementResult.of(easy, null));
+		when(session.getClogResult()).thenReturn(clog);
+		Cells cells = mock(Cells.class);
+		when(cells.getBossLabels()).thenReturn(java.util.Collections.emptyMap());
+		when(cells.getPvpActivityIcons()).thenReturn(new java.awt.image.BufferedImage[5]);
+		SummaryCards built = cards(session, cells, mock(ClogPages.class));
+		built.setCaCards(caCards);
+		JLabel owner = new JLabel();
+		new JPanel().add(owner);
+		org.junit.Assert.assertArrayEquals(new int[]{0, 1}, TestViews.field(built.buildPvm(owner), "caTasks"));
+	}
+
+	@Test
 	public void eachRaidTileGetsItsOwnMegarareCount()
 	{
 		// The tiles read the counts in raids.tsv's order: here two Scythes on ToB's page and an Obligator on TFA's.
