@@ -259,7 +259,7 @@ final class GameTile
 		g.setFont(FONT);
 		FontMetrics nfm = g.getFontMetrics();
 		boolean named = tile.wraps && !bare;
-		String[] lines = named ? wrap(tile.name, nfm, box.width - 2 * NAME_PAD)
+		String[] lines = named ? nameLines(tile.name, nfm, box.width - 2 * NAME_PAD)
 			: !page || nfm.stringWidth(tile.name) <= box.width - 2 * NAME_PAD ? new String[]{tile.name}
 			: split(tile.name, nfm);
 		g.setColor(complete || known && tile.wear != null ? color : NativeTooltip.labelColor);
@@ -321,14 +321,12 @@ final class GameTile
 	}
 
 	/**
-	 * Text broken at its spaces into as few lines as fit the width. A word too long for it keeps what comes before its
-	 * first hyphen (TzHaar-Ket-Rak's Challenges reads TzHaar Challenges), else is cut short with "...". A name with more
-	 * lines than fit over the count shortens its mode after the colon to its initials, as the raid tile's "CM" (Chambers
-	 * of Xeric: Challenge Mode reads Chambers of Xeric: CM).
+	 * A tile's name as {@link #wrap} breaks it; one with more lines than fit over the count shortens its mode after the
+	 * colon to its initials, as the raid tile's "CM" (Chambers of Xeric: Challenge Mode reads Chambers of Xeric: CM).
 	 */
-	static String[] wrap(String name, FontMetrics fm, int width)
+	static String[] nameLines(String name, FontMetrics fm, int width)
 	{
-		String[] lines = lines(name, fm, width);
+		String[] lines = wrap(name, fm, width);
 		int colon = name.indexOf(": ");
 		if (lines.length * NAME_LINE <= COUNT_TOP || colon < 0)
 		{
@@ -337,12 +335,16 @@ final class GameTile
 		StringBuilder mode = new StringBuilder(name.substring(0, colon + 2));
 		for (String word : name.substring(colon + 2).split(" "))
 		{
-			mode.append(word.charAt(0));
+			mode.append(word.isEmpty() ? "" : word.substring(0, 1));
 		}
-		return lines(mode.toString(), fm, width);
+		return wrap(mode.toString(), fm, width);
 	}
 
-	private static String[] lines(String name, FontMetrics fm, int width)
+	/**
+	 * Text broken at its spaces into as few lines as fit the width. A word too long for it keeps what comes before its
+	 * first hyphen (TzHaar-Ket-Rak's Challenges reads TzHaar Challenges), else is cut short with "...".
+	 */
+	static String[] wrap(String name, FontMetrics fm, int width)
 	{
 		List<String> lines = new java.util.ArrayList<>();
 		String line = "";

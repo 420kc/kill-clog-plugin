@@ -5,6 +5,7 @@ import java.awt.image.BufferedImage;
 import net.runelite.client.ui.FontManager;
 import org.junit.Test;
 import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 public class GameTileWrapTest
@@ -44,8 +45,21 @@ public class GameTileWrapTest
 	{
 		// Four lines would run into the count: the mode reads as the raid tile's CM.
 		assertArrayEquals(new String[]{"Chambers of", "Xeric: CM"},
-			GameTile.wrap("Chambers of Xeric: Challenge Mode", FM, ROOM));
+			GameTile.nameLines("Chambers of Xeric: Challenge Mode", FM, ROOM));
 		// Three lines fit, so a mode that does keeps its words.
-		assertArrayEquals(new String[]{"Theatre of", "Blood: Hard", "Mode"}, GameTile.wrap("Theatre of Blood: Hard Mode", FM, ROOM));
+		assertArrayEquals(new String[]{"Theatre of", "Blood: Hard", "Mode"},
+			GameTile.nameLines("Theatre of Blood: Hard Mode", FM, ROOM));
+		// Two spaces after the colon draw, as one.
+		assertArrayEquals(new String[]{"Chambers of", "Xeric: CM"},
+			GameTile.nameLines("Chambers of Xeric:  Challenge Mode", FM, ROOM));
+	}
+
+	@Test
+	public void aTasksDescriptionKeepsEveryWordWhateverItsLines()
+	{
+		// Only a tile's name gives its mode up: a task's description, colon and all, wraps whole however long it runs.
+		String olm = "Kill the Great Olm in a solo raid without taking damage from any of the following: Teleport portals,"
+			+ " Fire Walls, Healing pools, Crystal Bombs, Crystal Burst or Prayer Orbs.";
+		assertEquals(olm, String.join(" ", GameTile.wrap(olm, FM, ROOM)));
 	}
 }
