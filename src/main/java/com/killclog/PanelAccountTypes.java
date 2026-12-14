@@ -24,24 +24,15 @@ final class PanelAccountTypes
 	AccountDisplay currentDisplay(@Nullable AccountType fallback, @Nullable HiscoreResult hiscore,
 		@Nullable ClogResult clog, @Nullable String player)
 	{
-		return display(fallback,
-			hiscore != null ? hiscore.getHiscoreTable() : HiscoreTable.STANDARD,
-			clog, player);
+		AccountType type = AccountType.displayType(fallback, clog != null ? clog.getProviderAccountType() : null);
+		type = AccountType.displayType(type, runeProfileGroupAccountType(player));
+		return AccountDisplay.of(type, hiscore != null ? hiscore.getHiscoreTable() : HiscoreTable.STANDARD);
 	}
 
 	AccountDisplay displayIdentity(@Nullable HiscoreResult hiscore, @Nullable ClogResult clog,
 		@Nullable String player)
 	{
 		return currentDisplay(LookupQueries.accountType(hiscore, clog), hiscore, clog, player);
-	}
-
-	private AccountDisplay display(@Nullable AccountType accountType, @Nullable HiscoreTable hiscoreTable,
-		@Nullable ClogResult clog, @Nullable String player)
-	{
-		AccountType type = AccountType.displayType(accountType,
-			clog != null ? clog.getProviderAccountType() : null);
-		type = AccountType.displayType(type, runeProfileGroupAccountType(player));
-		return AccountDisplay.of(type, hiscoreTable);
 	}
 
 	@Nullable
