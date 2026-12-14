@@ -404,10 +404,7 @@ class SyncService
 				{
 					entry.kill = item;
 				}
-				if (!entry.categories.contains(category))
-				{
-					entry.categories.add(category);
-				}
+				entry.categories.add(category);
 			}
 		}
 
@@ -416,7 +413,7 @@ class SyncService
 		{
 			JsonObject obj = new JsonObject();
 			obj.addProperty("item_id", entry.id);
-			obj.addProperty("quantity", Math.max(entry.quantity, 1));
+			obj.addProperty("quantity", entry.quantity);
 			if (entry.obtainedAt != null) obj.addProperty("obtained_at", entry.obtainedAt);
 			// The kill it dropped on, where this PC saw the drop: anyone who looks you up sees it on the card's hover.
 			if (entry.kill != null)
@@ -425,7 +422,7 @@ class SyncService
 				obj.addProperty("obtained_from", entry.kill.getObtainedFrom());
 			}
 			JsonArray cats = new JsonArray();
-			for (String category : new TreeSet<>(entry.categories))
+			for (String category : entry.categories)
 			{
 				cats.add(category);
 			}
@@ -471,7 +468,8 @@ class SyncService
 		int quantity;
 		String obtainedAt;
 		ClogResult.ClogItem kill;
-		final List<String> categories = new ArrayList<>();
+		// Each page once, in order, as the body sends them.
+		final Set<String> categories = new TreeSet<>();
 
 		ItemEntry(int id, int quantity)
 		{
