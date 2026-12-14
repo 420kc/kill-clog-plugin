@@ -50,10 +50,10 @@ final class CircuitBreaker
 		}
 	}
 
-	/** Closes a tripped or escalated breaker; otherwise recent failures keep counting. */
+	/** Closes a tripped breaker (an escalated one has tripped); otherwise recent failures keep counting. */
 	synchronized void success()
 	{
-		if (trippedAt > 0 || cooldownMs > COOLDOWN_MS)
+		if (trippedAt > 0)
 		{
 			reset();
 		}
