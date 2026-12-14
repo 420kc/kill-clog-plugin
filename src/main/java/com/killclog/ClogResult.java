@@ -472,8 +472,14 @@ public class ClogResult
 	/** Every item id the log holds, an item on several pages once. */
 	Set<Integer> ids()
 	{
+		return ids(obtainedItems);
+	}
+
+	/** Every item id a log's pages hold, an item on several pages once. */
+	static Set<Integer> ids(Map<String, List<ClogItem>> pages)
+	{
 		Set<Integer> ids = new HashSet<>();
-		allObtained().forEach(item -> ids.add(item.getId()));
+		pages.values().forEach(items -> items.forEach(item -> ids.add(item.getId())));
 		return ids;
 	}
 

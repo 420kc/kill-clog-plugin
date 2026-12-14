@@ -26,11 +26,7 @@ final class PendingClogUnlock
 		// Preserve null too, so an unchanged capture stays unchanged after upgrade.
 		if (pending == null || obtained == null || ownerHash == null) return pending;
 		List<PendingClogUnlock> remaining = new ArrayList<>();
-		Set<Integer> ids = new HashSet<>();
-		for (List<ClogResult.ClogItem> items : obtained.values())
-		{
-			for (ClogResult.ClogItem item : items) ids.add(item.getId());
-		}
+		Set<Integer> ids = ClogResult.ids(obtained);
 		Map<Integer, String> resolved = new HashMap<>();
 		for (PendingClogUnlock event : pending)
 		{
