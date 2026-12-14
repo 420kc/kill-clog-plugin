@@ -216,26 +216,6 @@ public class HiscoreService
 		return endpoint + ":" + encodedPlayer.toLowerCase(Locale.ROOT);
 	}
 
-	private String rememberRanks(String endpoint, String encodedPlayer, String body)
-	{
-		if (body != null)
-		{
-			try
-			{
-				HiscoreResult result = parseHiscoreBody(body, AccountType.REGULAR);
-				if (result != null && result.getTotalLevel() > 0)
-				{
-					rankTables.put(rankKey(endpoint, encodedPlayer), result);
-				}
-			}
-			catch (RuntimeException ignored)
-			{
-				// An unusable response must not poison either the lookup or rank cache.
-			}
-		}
-		return body;
-	}
-
 	// Jagex republishes a player's hiscore row when they log out or hop
 	// worlds, so a hop makes any cached self-row instantly outdated. The
 	// plugin marks the local player on those transitions and the next
@@ -775,6 +755,13 @@ public class HiscoreService
 	{
 		final FetchStatus status;
 		final String body;
+		/** The body read as a board, for a found one only. */
+		final HiscoreResult row;
+
+		TableResponse(FetchStatus status)
+		{
+			this(status, null, null);
+		}
 
 		boolean retryable()
 		{
@@ -810,13 +797,18 @@ public class HiscoreService
 			{
 				absentTables.invalidate(key);
 			}
-			return rememberRanks(hiscoreKey, encodedPlayer, result.body);
+			// A found board's row, read once as it was checked, is kept for the rank views.
+			if (result.row != null && result.row.getTotalLevel() > 0)
+			{
+				rankTables.put(key, result.row);
+			}
+			return result.body;
 		});
 	}
 
 	private CompletableFuture<TableResponse> fetchTable(String hiscoreKey, String encodedPlayer)
 	{
-		if (breaker.isOpen()) return CompletableFuture.completedFuture(new TableResponse(FetchStatus.SKIPPED, null));
+		if (breaker.isOpen()) return CompletableFuture.completedFuture(new TableResponse(FetchStatus.SKIPPED));
 		return HttpUtil.httpGet(httpClient, BASE_URL + hiscoreKey + JSON_SUFFIX + encodedPlayer)
 			.thenApply(response ->
 			{
@@ -830,7 +822,7 @@ public class HiscoreService
 
 	private TableResponse classify(HttpUtil.HttpResult response)
 	{
-		if (response.code == 404) return new TableResponse(FetchStatus.NOT_FOUND, null);
+		if (response.code == 404) return new TableResponse(FetchStatus.NOT_FOUND);
 		if (response.code == 200)
 		{
 			try
@@ -839,18 +831,17 @@ public class HiscoreService
 				if (overallRow(body) != null)
 				{
 					// Parse before accepting: a body that only looks like the hiscores is not a schema.
-					parseHiscoreBody(body, AccountType.REGULAR);
-					return new TableResponse(FetchStatus.FOUND, body);
+					return new TableResponse(FetchStatus.FOUND, body, parseHiscoreBody(body, AccountType.REGULAR));
 				}
 			}
 			catch (RuntimeException ignored)
 			{
 				// Malformed and schema-invalid bodies are retried once, then the board is unavailable.
 			}
-			return new TableResponse(FetchStatus.MALFORMED, null);
+			return new TableResponse(FetchStatus.MALFORMED);
 		}
 		boolean transientFailure = response.code == -1 || response.code == 408
 			|| response.code == 429 || response.code >= 500;
-		return new TableResponse(transientFailure ? FetchStatus.TRANSIENT : FetchStatus.REJECTED, null);
+		return new TableResponse(transientFailure ? FetchStatus.TRANSIENT : FetchStatus.REJECTED);
 	}
 }
