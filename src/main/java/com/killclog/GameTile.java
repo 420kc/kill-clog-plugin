@@ -319,13 +319,23 @@ final class GameTile
 		return box.x + (box.width - fm.stringWidth(text)) / 2;
 	}
 
-	/** Text broken at its spaces into as few lines as fit the width, a word too long for it on a line of its own. */
+	/**
+	 * Text broken at its spaces into as few lines as fit the width. A word too long for it keeps what comes before its
+	 * first hyphen (TzHaar-Ket-Rak's Challenges reads TzHaar Challenges), else is cut short with "...".
+	 */
 	static String[] wrap(String name, FontMetrics fm, int width)
 	{
 		List<String> lines = new java.util.ArrayList<>();
 		String line = "";
-		for (String word : name.split(" "))
+		for (String whole : name.split(" "))
 		{
+			String kept = fm.stringWidth(whole) > width && whole.indexOf('-') > 0
+				? whole.substring(0, whole.indexOf('-')) : whole;
+			String word = kept;
+			for (int end = kept.length() - 1; fm.stringWidth(word) > width && end > 0; end--)
+			{
+				word = kept.substring(0, end) + "...";
+			}
 			String next = line.isEmpty() ? word : line + " " + word;
 			if (!line.isEmpty() && fm.stringWidth(next) > width)
 			{

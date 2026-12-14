@@ -1,0 +1,41 @@
+package com.killclog;
+
+import java.awt.FontMetrics;
+import java.awt.image.BufferedImage;
+import net.runelite.client.ui.FontManager;
+import org.junit.Test;
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertTrue;
+
+public class GameTileWrapTest
+{
+	private static final FontMetrics FM = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB).createGraphics()
+		.getFontMetrics(FontManager.getRunescapeFont());
+	// A Combat Achievements boss tile's room for its name: the tile less its padding either side.
+	private static final int ROOM = 90 - 2 * 4;
+
+	@Test
+	public void aNameWrapsAtItsSpaces()
+	{
+		assertArrayEquals(new String[]{"Phosani's", "Nightmare"}, GameTile.wrap("Phosani's Nightmare", FM, ROOM));
+		assertArrayEquals(new String[]{"TzTok-Jad"}, GameTile.wrap("TzTok-Jad", FM, ROOM));
+	}
+
+	@Test
+	public void aWordTooWideKeepsWhatComesBeforeItsFirstHyphen()
+	{
+		assertTrue(FM.stringWidth("TzHaar-Ket-Rak's") > ROOM);
+		assertArrayEquals(new String[]{"TzHaar", "Challenges"}, GameTile.wrap("TzHaar-Ket-Rak's Challenges", FM, ROOM));
+	}
+
+	@Test
+	public void aWordTooWideWithNoHyphenIsCutShort()
+	{
+		String word = "Supercalifragilisticexpialidocious";
+		String[] lines = GameTile.wrap(word, FM, ROOM);
+		assertTrue(lines[0], lines.length == 1 && lines[0].endsWith("...") && FM.stringWidth(lines[0]) <= ROOM);
+		// As much of the word as fits: one letter more would not.
+		int kept = lines[0].length() - 3;
+		assertTrue(FM.stringWidth(word.substring(0, kept + 1) + "...") > ROOM);
+	}
+}
