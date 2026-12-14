@@ -98,29 +98,22 @@ public class NameAutocompleter implements KeyListener
 			return;
 		}
 
-		if (autofill != null && autofillPattern.matcher(inputText).matches())
+		if (autofill != null && autofillPattern.matcher(inputText).matches() && isExpectedNext(input, charToInsert))
 		{
-			if (isExpectedNext(input, charToInsert))
+			try
 			{
-				try
-				{
-					int insertIndex = input.getSelectionStart();
-					int selectionEnd = input.getSelectionEnd();
-					Document doc = input.getDocument();
-					doc.remove(insertIndex, 1);
-					doc.insertString(insertIndex, charToInsert, null);
-					input.select(insertIndex + 1, selectionEnd);
-				}
-				catch (BadLocationException ex)
-				{
-					log.warn("Could not insert character.", ex);
-				}
-				e.consume();
+				int insertIndex = input.getSelectionStart();
+				int selectionEnd = input.getSelectionEnd();
+				Document doc = input.getDocument();
+				doc.remove(insertIndex, 1);
+				doc.insertString(insertIndex, charToInsert, null);
+				input.select(insertIndex + 1, selectionEnd);
 			}
-			else
+			catch (BadLocationException ex)
 			{
-				startAutofill(e);
+				log.warn("Could not insert character.", ex);
 			}
+			e.consume();
 		}
 		else
 		{
@@ -173,16 +166,8 @@ public class NameAutocompleter implements KeyListener
 	{
 		Pattern pattern = Pattern.compile("(?i)^" + nameStart.replaceAll("[ _-]", "[ _" + NBSP + "-]") + ".+?");
 
-		String historyMatch = searchHistory.stream()
-			.filter(n -> pattern.matcher(n).matches())
-			.findFirst()
-			.orElse(null);
-		if (historyMatch != null)
-		{
-			return historyMatch;
-		}
-
-		return clientNameSnapshot.stream()
+		// This session's searches first, then the client's names.
+		return java.util.stream.Stream.concat(searchHistory.stream(), clientNameSnapshot.stream())
 			.filter(n -> pattern.matcher(n).matches())
 			.findFirst()
 			.orElse(null);
@@ -219,8 +204,7 @@ public class NameAutocompleter implements KeyListener
 	void setClientNameSnapshot(List<String> names)
 	{
 		// A friend in your clan and in view is one name to offer.
-		List<String> copy = names == null ? Collections.emptyList() : new ArrayList<>(new LinkedHashSet<>(names));
-		clientNameSnapshot = Collections.unmodifiableList(copy);
+		clientNameSnapshot = List.copyOf(new LinkedHashSet<>(names));
 	}
 
 	/** The names in a friends list or a friends chat, either of which may not be loaded yet. */
