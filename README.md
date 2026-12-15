@@ -43,6 +43,8 @@ Shift-click anything that opens a card, or right-click it and choose **Copy**, a
 
 The Player Summary's top bar links to the player's Kill Clog, TempleOSRS and RuneProfile pages. The Combat Profile shows their prestige cape and Dizana's quiver, which becomes Dizana's max cape in the max cape's place once they're maxed.
 
+The Combat Profile's Tasks tile opens every boss's Combat Achievement tasks, and a boss card's book opens that boss's: each task's tier and type, green once done, with its description while you hover it.
+
 Some counts appear only on the game's own Collection Log pages, like Revenant kills, Hunter Guild rumours and the raids' Entry completions. Open a page and its card shows the count from then on, here and on killclog.com, updated when you next open the page after it changes.
 
 ## Grid and List views
@@ -119,7 +121,7 @@ Optional and off by default. Your synced log and character show on [killclog.com
 - **Card Settings:** card activation, cell hover feedback, card links (on a click, only on a shift-click, or off), the KC (or Glory), PB and rank lines, and colors for labels, values, dividers, backgrounds, borders and scroll bars
 - **Right-Click Menu:** the Kill Clog lookup option, its label, and which right-click menus show it (players, friends, ignore, clan and guest clan lists, chat channels, public chat, private messages, Group Ironman)
 - **Skills:** location, Skill Clogs on or off, virtual levels, the skill cards' progress bar shown or not, color mode (Skill Clog progress, Level Progression, or one skill color), and the level color
-- **Progress Highlighter:** on or off, the summary bar's text color, and the progress colors (completed, 1 away, in progress, empty) for Collection Logs and for levels in Level Progression
+- **Progress Highlighter:** on or off, the summary bar's text color, the progress colors (completed, 1 away, in progress, empty) for Collection Logs and for levels in Level Progression, and **Bosses By Tasks**, which colors boss counts by Combat Achievement tasks done
 
 ## Support
 
