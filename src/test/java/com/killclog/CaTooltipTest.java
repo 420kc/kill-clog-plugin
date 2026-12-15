@@ -1,6 +1,8 @@
 package com.killclog;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -157,6 +159,13 @@ public class CaTooltipTest
 			net.runelite.client.util.ColorUtil.colorLerp(NativeTooltip.tileFill(true), Color.WHITE, 0.05).getRGB(),
 			image.getRGB(second.x + 1, second.y + 1));
 		assertEquals("the first as it was", NativeTooltip.tileFill(false).getRGB(), image.getRGB(first.x + 1, first.y + 1));
+		// The paint that found the pointer's task asks for one more, which shows its description in the box.
+		java.awt.Font small = net.runelite.client.ui.FontManager.getRunescapeSmallFont();
+		assertNull("the box's prompt until then", TestViews.textAt(image, "Use melee only.", small, NativeTooltip.valueColor));
+		image = TestViews.paint(card);
+		assertNotNull("the read task's description", TestViews.textAt(image, "Use melee only.", small,
+			NativeTooltip.valueColor));
+		assertNull("and no other's", TestViews.textAt(image, "Kill Vorkath.", small, NativeTooltip.valueColor));
 	}
 
 	/** Paints the card, recording each string with its color; returns how many bar parts it framed. */
