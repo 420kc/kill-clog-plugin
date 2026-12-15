@@ -1095,6 +1095,38 @@ public class PvmSummaryTooltipTest
 	}
 
 	@Test
+	public void aComparisonKeepsTheTasksTileOnTheSideWhoseTasksArentKnownSoTheTilesLineUp()
+	{
+		PvmSummaryTooltip known = card();
+		known.setCaTasks(new int[]{384, 655}, press -> press.consume());
+		PvmSummaryTooltip unknown = card();
+		PvmSummaryTooltip.lineUp(known, unknown);
+		List<Point> blue = pvmRow(render(painted(known)));
+		List<Point> red = pvmRow(render(painted(unknown)));
+		assertEquals("each side's PvM tiles where the other's are", blue, red);
+		// The one unknown reads a muted "--".
+		BufferedImage image = render(unknown);
+		Point tasks = red.get(red.size() - 1);
+		assertNotNull(TestViews.textAt(image.getSubimage(tasks.x, tasks.y, GameTile.WIDTH, GameTile.HEIGHT), "--",
+			FontManager.getRunescapeSmallFont(), TitleTooltip.MUTED_GRAY));
+	}
+
+	/** The tiles on the card's first row of tiles, the PvM tiles. */
+	private static List<Point> pvmRow(BufferedImage image)
+	{
+		int row = TestViews.tiles(image).get(0).y;
+		List<Point> tiles = new ArrayList<>();
+		for (Point tile : TestViews.tiles(image))
+		{
+			if (tile.y == row)
+			{
+				tiles.add(tile);
+			}
+		}
+		return tiles;
+	}
+
+	@Test
 	public void theBossesAndTasksTilesNameWhatAPressOpensInGreen()
 	{
 		PvmSummaryTooltip tip = card();

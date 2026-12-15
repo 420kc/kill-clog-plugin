@@ -79,6 +79,8 @@ public class PvmSummaryTooltip extends TitleTooltip
 	// The gear row and the Combat Achievements lines, kept on a comparison's side that has none (lineUp).
 	private boolean gearRow;
 	private boolean caRows;
+	// The Tasks tile, kept as "--" on a comparison's side whose tasks aren't known when the other's are (lineUp).
+	private boolean tasksTile;
 	// The Bosses tile's sprite, the Collection Log's Bosses tab's, and what a press on it opens.
 	private Image bossesSprite;
 	@Setter
@@ -177,17 +179,19 @@ public class PvmSummaryTooltip extends TitleTooltip
 	}
 
 	/**
-	 * A comparison's two cards line up: each keeps the gear row and the Combat Achievements lines when either has them,
-	 * the side without an empty row and "--".
+	 * A comparison's two cards line up: each keeps the gear row, the Combat Achievements lines and the Tasks tile when
+	 * either has them, the side without an empty row and "--".
 	 */
 	static void lineUp(PvmSummaryTooltip blue, PvmSummaryTooltip red)
 	{
 		boolean gear = !blue.gear.isEmpty() || !red.gear.isEmpty();
 		boolean ca = blue.caRows || red.caRows;
+		boolean tasks = blue.caTasks != null || red.caTasks != null;
 		for (PvmSummaryTooltip side : new PvmSummaryTooltip[]{blue, red})
 		{
 			side.gearRow = gear;
 			side.caRows = ca;
+			side.tasksTile = tasks;
 		}
 	}
 
@@ -287,11 +291,11 @@ public class PvmSummaryTooltip extends TitleTooltip
 		pvm.add(bossesLog != null ? bosses.named("View Collection Log: Bosses") : bosses.count(MISSING));
 		// Tasks, every Combat Achievement task, opening them by boss, once a source says which are done: the game's
 		// Combat Achievements book, as on a boss's card, the same for every player whatever their tier, level with the
-		// Most Killed tile's boss icon.
-		if (caTasks != null)
+		// Most Killed tile's boss icon. Unknown beside a player whose are known, a muted "--", as Bosses without a log.
+		if (caTasks != null || tasksTile)
 		{
-			pvm.add(new GameTile.Tile("Tasks", CardSprites.caBook, caTasks).lower(2).opens(onOpenCa)
-				.named("View Combat Achievement Tasks"));
+			GameTile.Tile tasks = new GameTile.Tile("Tasks", CardSprites.caBook, caTasks).lower(2);
+			pvm.add(caTasks != null ? tasks.opens(onOpenCa).named("View Combat Achievement Tasks") : tasks.count(MISSING));
 		}
 		body.add(CardBody.gap(SECTION_GAP)).add(GameTile.grid(pvm));
 		// Raids lead the sections under the band, each tile opening its raid's own popup once the client knows the raid.
