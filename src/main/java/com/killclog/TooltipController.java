@@ -23,7 +23,8 @@ class TooltipController
 	// A grey-text cell's outline lifts the cell's own background toward white: RuneLite's grey 30 becomes 90.
 	private static final double OUTLINE_TINT = 60 / 225.0;
 	// Tint lifts a hovered cell's own background this far toward white: RuneLite's grey 30 becomes 41, a green 39 becomes 50.
-	private static final double HOVER_TINT = 0.05;
+	// A task card's row under the pointer takes the same (CaTooltip).
+	static final double HOVER_TINT = 0.05;
 
 	private final KillClogConfig config;
 

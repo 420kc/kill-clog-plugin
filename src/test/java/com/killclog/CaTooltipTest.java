@@ -135,7 +135,7 @@ public class CaTooltipTest
 		TestViews.set(card.tiles, "pointer", new java.awt.Point(second.x + 40, second.y + 4));
 		BufferedImage image = TestViews.paint(card);
 		assertEquals("the second row, lighter, read",
-			net.runelite.client.util.ColorUtil.colorLerp(NativeTooltip.tileFill(true), Color.WHITE, 0.15).getRGB(),
+			net.runelite.client.util.ColorUtil.colorLerp(NativeTooltip.tileFill(true), Color.WHITE, 0.05).getRGB(),
 			image.getRGB(second.x + 1, second.y + 1));
 		assertEquals("the first as it was", NativeTooltip.tileFill(false).getRGB(), image.getRGB(first.x + 1, first.y + 1));
 	}

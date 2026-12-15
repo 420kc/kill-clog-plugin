@@ -28,8 +28,6 @@ class CaTooltip extends TitleTooltip
 	private static final int TEXT_WIDTH = GameTile.ROW - 2 * ROW_PAD;
 	// How strongly a task the player's group is spared still shows.
 	private static final float SPARED_ALPHA = 0.45f;
-	// The row whose description the box shows: its shade this far toward white, on any theme.
-	private static final double READING = 0.15;
 
 	private List<CaTasks.Monster> monsters = Collections.emptyList();
 	// Whose tasks: which are done, and which their group is spared; null, none known.
@@ -209,7 +207,8 @@ class CaTooltip extends TitleTooltip
 			{
 				seen = task;
 			}
-			g.setColor(reading ? ColorUtil.colorLerp(NativeTooltip.tileFill(lighter), java.awt.Color.WHITE, READING)
+			g.setColor(reading ? ColorUtil.colorLerp(NativeTooltip.tileFill(lighter), java.awt.Color.WHITE,
+				TooltipController.HOVER_TINT)
 				: NativeTooltip.tileFill(lighter));
 			g.fillRect(box.x, box.y, box.width, box.height);
 			Composite before = g.getComposite();
