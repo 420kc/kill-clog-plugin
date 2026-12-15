@@ -45,6 +45,8 @@ The Player Summary's top bar links to the player's Kill Clog, TempleOSRS and Run
 
 The Combat Profile's Tasks tile opens every boss's Combat Achievement tasks, and a boss card's book opens that boss's: each task's tier and type, green once done, with its description while you hover it.
 
+![The Combat Profile's Tasks tile opening every boss's tasks, its Vorkath tile opening Vorkath's with a task's description showing, and Vorkath's card's book opening the same list](screenshots/combat-achievement-tasks.png)
+
 Some counts appear only on the game's own Collection Log pages, like Revenant kills, Hunter Guild rumours and the raids' Entry completions. Open a page and its card shows the count from then on, here and on killclog.com, updated when you next open the page after it changes.
 
 ## Grid and List views
