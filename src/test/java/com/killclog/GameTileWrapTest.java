@@ -62,4 +62,27 @@ public class GameTileWrapTest
 			+ " Fire Walls, Healing pools, Crystal Bombs, Crystal Burst or Prayer Orbs.";
 		assertEquals(olm, String.join(" ", GameTile.wrap(olm, FM, ROOM)));
 	}
+
+	@Test
+	public void aSmallTileKeepsOnlyTheFramesBorderItsCornersOpen()
+	{
+		// The book's 24 px box: the frame's 3 px border whole, the big tile's diagonal corners left out, so inside the
+		// border every pixel is the tile's fill.
+		BufferedImage image = new BufferedImage(24, 24, BufferedImage.TYPE_INT_ARGB);
+		java.awt.Graphics2D g = image.createGraphics();
+		GameTile.small(g, new java.awt.Rectangle(0, 0, 24, 24), new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB), false);
+		g.dispose();
+		int fill = NativeTooltip.tileFill(false).getRGB();
+		for (int y = 3; y < 21; y++)
+		{
+			for (int x = 3; x < 21; x++)
+			{
+				boolean bracket = (x == 3 || x == 20 || y == 3 || y == 20) && (x < 5 || x > 18) && (y < 5 || y > 18);
+				if (!bracket)
+				{
+					assertEquals("(" + x + ", " + y + ")", fill, image.getRGB(x, y));
+				}
+			}
+		}
+	}
 }

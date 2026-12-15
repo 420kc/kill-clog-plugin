@@ -79,6 +79,40 @@ public class CaTooltipTest
 			new CaTasks.Monster("Vorkath", true, Collections.singletonList(task))));
 		cards.setTasks(catalog);
 		assertEquals(1, cards.of("Vorkath").size());
+		assertEquals("no name names no boss", 0, cards.of("").size());
+	}
+
+	@Test
+	public void aRaidModeTileShortensItsModeButAnOpenTaskKeepsEveryWord()
+	{
+		String description = "Kill the Great Olm in a solo raid: without taking any damage from its acid pools, falling "
+			+ "crystals, lightning or teleport portals, and with no other player joining the raid at any point.";
+		CaTasks.Monster mode = new CaTasks.Monster("Chambers of Xeric: Challenge Mode", true, Collections.singletonList(
+			new CaTasks.Task(0, CombatAchievementTier.GRANDMASTER, "Perfection", "Perfect Olm (Solo)", description, 0)));
+		CombatAchievementResult player = CombatAchievementResult.of(new java.util.EnumMap<>(CombatAchievementTier.class),
+			null).withTasks(new int[CaTasks.DONE_VARPS.length], 0);
+		CaTooltip card = new CaTooltip();
+		card.setTasks(Collections.singletonList(mode), player);
+		List<String> drawn = new ArrayList<>();
+		paint(card, drawn);
+		assertTrue("the tile names its mode by initials: " + drawn, drawn.toString().contains("CM ")
+			&& !drawn.toString().contains("Challenge"));
+
+		card.showMonster(mode);
+		TestViews.<java.util.BitSet>field(card, "opened").set(0);
+		drawn.clear();
+		paint(card, drawn);
+		StringBuilder text = new StringBuilder();
+		String white = " " + NativeTooltip.valueColor.getRGB();
+		for (String line : drawn)
+		{
+			if (line.endsWith(white))
+			{
+				text.append(line, 0, line.length() - white.length()).append(' ');
+			}
+		}
+		assertTrue("every word of the task, over " + drawn.size() + " strings: " + drawn,
+			text.toString().contains(description));
 	}
 
 	/** Paints the card, recording each string with its color; returns how many bar parts it framed. */
