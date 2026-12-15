@@ -83,6 +83,26 @@ public class CaTooltipTest
 	}
 
 	@Test
+	public void eachWildernessBossTakesItsPartnersTasksUnderEitherSpelling()
+	{
+		// A boss card asks by RuneLite's name, a panel cell by the hiscores'; both reach the same tasks.
+		CaCards cards = new CaCards(null);
+		CaTasks catalog = new CaTasks();
+		CaTasks.Task task = new CaTasks.Task(0, CombatAchievementTier.HARD, "Kill Count", "Task", "Do it.", 0);
+		List<CaTasks.Monster> partners = new ArrayList<>();
+		for (String partner : Arrays.asList("Callisto", "Vet'ion", "Venenatis"))
+		{
+			partners.add(new CaTasks.Monster(partner, true, Collections.singletonList(task)));
+		}
+		TestViews.set(catalog, "monsters", partners);
+		cards.setTasks(catalog);
+		assertEquals("Callisto", cards.of("Artio").get(0).name);
+		assertEquals("Vet'ion", cards.of("Calvar'ion").get(0).name);
+		assertEquals("Vet'ion", cards.of("Cal'varion").get(0).name);
+		assertEquals("Venenatis", cards.of("Spindel").get(0).name);
+	}
+
+	@Test
 	public void aRaidModeTileShortensItsModeButAHoveredTaskKeepsEveryWord()
 	{
 		String description = "Kill the Great Olm in a solo raid: without taking any damage from its acid pools, falling "

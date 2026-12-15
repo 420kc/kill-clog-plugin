@@ -37,9 +37,13 @@ class CaCards
 		return tasks != null ? tasks.monsters() : Collections.emptyList();
 	}
 
-	/** A Collection Log boss's Combat Achievements bosses with tasks: its own name's and its modes'. */
-	List<CaTasks.Monster> of(String hiscoreName)
+	/**
+	 * A Collection Log boss's Combat Achievements bosses with tasks: its own name's and its modes'. Either spelling
+	 * Kill Clog meets reads the same (RuneLite's "Calvar'ion", the hiscores' "Cal'varion").
+	 */
+	List<CaTasks.Monster> of(String bossName)
 	{
+		String hiscoreName = PanelData.hiscoreName(bossName);
 		String name = plain(RENAMED.getOrDefault(hiscoreName, hiscoreName));
 		List<CaTasks.Monster> found = new ArrayList<>();
 		for (CaTasks.Monster m : all())
