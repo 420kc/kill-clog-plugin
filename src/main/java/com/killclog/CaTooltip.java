@@ -2,6 +2,7 @@ package com.killclog;
 
 import java.awt.AlphaComposite;
 import java.awt.Composite;
+import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.event.MouseEvent;
@@ -13,14 +14,13 @@ import javax.annotation.Nullable;
 /**
  * Combat Achievements, opened from the Combat Profile's tile where it was: every boss in the game's own Bosses order,
  * as the game's tiles three across, each its tasks done and bar, and every task counted; a boss opens its tasks, as rows
- * of the game's own task list.
+ * of the game's own task list, and the task under the mouse its description, in a box over them.
  */
 class CaTooltip extends TitleTooltip
 {
-	// A task row: its padding above and below, the + and the sword's widths, and where its text starts.
+	// A task row: its padding above and below, the sword's place and width, and where its text starts.
 	private static final int ROW_PAD = 3;
-	private static final int PLUS = 8;
-	private static final int SWORD_LEFT = 15;
+	private static final int SWORD_LEFT = 3;
 	private static final int SWORD = 23;
 	private static final int TEXT_LEFT = SWORD_LEFT + SWORD + 4;
 	// How strongly a task the player's group is spared still shows.
@@ -35,10 +35,11 @@ class CaTooltip extends TitleTooltip
 	private CaTasks.Monster monster;
 	@Nullable
 	private BiConsumer<MouseEvent, Integer> onOpenMonster;
-	// The tasks whose descriptions show, by index.
-	private final BitSet opened = new BitSet();
+	// The task under the mouse, whose description shows; and the one this paint found there.
 	@Nullable
-	private Consumer<MouseEvent> onResize;
+	private CaTasks.Task hovered;
+	@Nullable
+	private CaTasks.Task seen;
 
 	CaTooltip()
 	{
@@ -132,20 +133,58 @@ class CaTooltip extends TitleTooltip
 		{
 			rows.add(taskRow(monster.tasks.get(i), i % 2 == 1));
 		}
-		return new CardBody().add(CardBody.scroll(scroll, rows.asPart()));
+		return new CardBody().add(description()).add(CardBody.scroll(scroll, rows.asPart()));
 	}
 
-	/** Called with the press that opened or closed a task, once the card has grown or shrunk to show it. */
-	void setOnResize(@Nullable Consumer<MouseEvent> onResize)
+	/**
+	 * The description of the task under the mouse in white, in a box as tall as the monster's longest so the card never
+	 * moves, a tile's gap over the list so a scroll keeps it in view; until then, how to read one.
+	 */
+	private CardBody.Part description()
 	{
-		this.onResize = onResize;
+		ToIntFunction<CardBody.Ctx> height = c ->
+		{
+			int lines = 1;
+			for (CaTasks.Task task : monster.tasks)
+			{
+				lines = Math.max(lines, GameTile.wrap(task.description, c.fm, textWidth(c)).length);
+			}
+			return ROW_PAD * 2 + LINE_HEIGHT * lines + GameTile.GAP;
+		};
+		return CardBody.part(c -> GameTile.ROW, height, (c, y) ->
+		{
+			Graphics2D g = c.g;
+			g.setColor(NativeTooltip.tileFill(false));
+			g.fillRect(c.inset(), y, c.w - 2 * c.inset(), height.applyAsInt(c) - GameTile.GAP);
+			g.setColor(hovered != null ? NativeTooltip.valueColor : NativeTooltip.labelColor);
+			int line = y + ROW_PAD + c.fm.getAscent();
+			for (String text : hovered != null ? GameTile.wrap(hovered.description, c.fm, textWidth(c))
+				: new String[]{"Hover a task to read its description"})
+			{
+				g.drawString(text, c.inset() + ROW_PAD, line);
+				line += LINE_HEIGHT;
+			}
+		});
+	}
+
+	/** Paints the card; once the mouse has moved to another task, or off them, again with its description. */
+	@Override
+	public void paint(Graphics g)
+	{
+		seen = null;
+		super.paint(g);
+		if (seen != hovered)
+		{
+			hovered = seen;
+			repaint();
+		}
 	}
 
 	/**
 	 * A task as a row of the game's list: its tier's sword, its name, green once done and grey until then, and its
 	 * points and type under it in the label's orange, "(+3) Mechanical", on a shade that alternates with the next
-	 * row's. A press opens its description under them in white, the row's one value, as the game's + does, and closes
-	 * it again. The game writes "Type:", "points" and "Description:" on every row; Kill Clog leaves the repeats out.
+	 * row's; its description shows over the list while the mouse is on it. The game writes "Type:", "points" and
+	 * "Description:" on every row; Kill Clog leaves the repeats out.
 	 * A task the player's Group Ironman group is spared and hasn't done is greyed out, its type line saying so: the
 	 * game leaves it off the list.
 	 */
@@ -154,16 +193,16 @@ class CaTooltip extends TitleTooltip
 		boolean spared = player != null && player.spared(task) && !player.done(task);
 		String kind = "(+" + (task.tier.ordinal() + 1) + ") "
 			+ (spared ? "Not needed in a group of " + player.getGroupSize() : task.type);
-		String description = task.description;
-		boolean open = opened.get(task.index);
 		BufferedImage sword = CardSprites.caSwords[task.tier.ordinal()];
-		ToIntFunction<CardBody.Ctx> height = c -> ROW_PAD * 2 + LINE_HEIGHT * (2
-			+ (open ? GameTile.wrap(description, c.fm, textWidth()).length : 0));
-		return CardBody.part(c -> GameTile.ROW, height, (c, y) ->
+		int height = ROW_PAD * 2 + LINE_HEIGHT * 2;
+		return CardBody.part(c -> GameTile.ROW, c -> height, (c, y) ->
 		{
 			Graphics2D g = c.g;
-			Rectangle box = new Rectangle(c.inset(), y, c.w - 2 * c.inset(), height.applyAsInt(c));
-			boolean lit = c.card.tiles.opens(c, box, press -> toggle(press, task.index));
+			Rectangle box = new Rectangle(c.inset(), y, c.w - 2 * c.inset(), height);
+			if (c.card.tiles.opens(c, box, MouseEvent::consume))
+			{
+				seen = task;
+			}
 			g.setColor(NativeTooltip.tileFill(lighter));
 			g.fillRect(box.x, box.y, box.width, box.height);
 			Composite before = g.getComposite();
@@ -171,14 +210,7 @@ class CaTooltip extends TitleTooltip
 			{
 				g.setComposite(AlphaComposite.SrcOver.derive(SPARED_ALPHA));
 			}
-			// The + the game draws to open a task, a - while open; lit under the mouse.
 			int middle = y + ROW_PAD + LINE_HEIGHT;
-			g.setColor(lit ? NativeTooltip.valueColor : NativeTooltip.labelColor);
-			g.fillRect(box.x + 3, middle - 1, PLUS, 2);
-			if (!open)
-			{
-				g.fillRect(box.x + 3 + PLUS / 2 - 1, middle - PLUS / 2, 2, PLUS);
-			}
 			if (sword != null)
 			{
 				g.drawImage(sword, box.x + SWORD_LEFT + (SWORD - sword.getWidth()) / 2, middle - sword.getHeight() / 2, null);
@@ -190,31 +222,12 @@ class CaTooltip extends TitleTooltip
 			line += LINE_HEIGHT;
 			g.setColor(NativeTooltip.labelColor);
 			g.drawString(kind, x, line);
-			if (open)
-			{
-				g.setColor(NativeTooltip.valueColor);
-				for (String text : GameTile.wrap(description, c.fm, textWidth()))
-				{
-					line += LINE_HEIGHT;
-					g.drawString(text, x, line);
-				}
-			}
 			g.setComposite(before);
 		});
 	}
 
-	private static int textWidth()
+	private static int textWidth(CardBody.Ctx c)
 	{
-		return GameTile.ROW - TEXT_LEFT - ROW_PAD;
-	}
-
-	private void toggle(MouseEvent press, int index)
-	{
-		opened.flip(index);
-		if (onResize != null)
-		{
-			onResize.accept(press);
-		}
-		repaint();
+		return c.w - 2 * c.inset() - 2 * ROW_PAD;
 	}
 }

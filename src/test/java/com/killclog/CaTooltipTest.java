@@ -83,12 +83,13 @@ public class CaTooltipTest
 	}
 
 	@Test
-	public void aRaidModeTileShortensItsModeButAnOpenTaskKeepsEveryWord()
+	public void aRaidModeTileShortensItsModeButAHoveredTaskKeepsEveryWord()
 	{
 		String description = "Kill the Great Olm in a solo raid: without taking any damage from its acid pools, falling "
 			+ "crystals, lightning or teleport portals, and with no other player joining the raid at any point.";
-		CaTasks.Monster mode = new CaTasks.Monster("Chambers of Xeric: Challenge Mode", true, Collections.singletonList(
-			new CaTasks.Task(0, CombatAchievementTier.GRANDMASTER, "Perfection", "Perfect Olm (Solo)", description, 0)));
+		CaTasks.Monster mode = new CaTasks.Monster("Chambers of Xeric: Challenge Mode", true, Arrays.asList(
+			new CaTasks.Task(0, CombatAchievementTier.GRANDMASTER, "Perfection", "Perfect Olm (Solo)", description, 0),
+			new CaTasks.Task(1, CombatAchievementTier.ELITE, "Kill Count", "Olm Slayer", "Kill the Great Olm.", 0)));
 		CombatAchievementResult player = CombatAchievementResult.of(new java.util.EnumMap<>(CombatAchievementTier.class),
 			null).withTasks(new int[CaTasks.DONE_VARPS.length], 0);
 		CaTooltip card = new CaTooltip();
@@ -99,7 +100,10 @@ public class CaTooltipTest
 			&& !drawn.toString().contains("Challenge"));
 
 		card.showMonster(mode);
-		TestViews.<java.util.BitSet>field(card, "opened").set(0);
+		java.awt.Dimension resting = card.getPreferredSize();
+		TestViews.set(card, "hovered", mode.tasks.get(1));
+		assertEquals("a short task's hover keeps the longest's room", resting, card.getPreferredSize());
+		TestViews.set(card, "hovered", mode.tasks.get(0));
 		drawn.clear();
 		paint(card, drawn);
 		StringBuilder text = new StringBuilder();

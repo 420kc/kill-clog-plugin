@@ -116,8 +116,6 @@ class CaCards
 		card.setComponent(owner);
 		card.setTasks(Collections.singletonList(monster), player);
 		card.showMonster(monster);
-		// A task opened or closed lays the card down again at its new height, where it was.
-		card.setOnResize(toggle -> pin(owner, toggle, card));
 		pin(owner, press, TitleTooltip.withBack(card, backLabel, back));
 	}
 
