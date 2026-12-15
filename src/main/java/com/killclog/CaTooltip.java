@@ -21,6 +21,8 @@ class CaTooltip extends TitleTooltip
 	private static final int SWORD_LEFT = 3;
 	private static final int SWORD = 23;
 	private static final int TEXT_LEFT = SWORD_LEFT + SWORD + 4;
+	// A task row's height: two lines and the padding round them.
+	private static final int TASK_ROW = ROW_PAD * 2 + NativeTooltip.LINE_HEIGHT * 2;
 	// The description box's text: a row's width, the box as wide as the rows.
 	private static final int TEXT_WIDTH = GameTile.ROW - 2 * ROW_PAD;
 	// How strongly a task the player's group is spared still shows.
@@ -40,9 +42,10 @@ class CaTooltip extends TitleTooltip
 	@Nullable
 	private CaTasks.Task seen;
 
-	CaTooltip()
+	/** A card of monsters' tiles, the wheel moving it a row of tiles a notch; or of one monster's tasks, a task a notch. */
+	CaTooltip(boolean tasks)
 	{
-		super(CardBody.WINDOW, GameTile.HEIGHT + GameTile.GAP);
+		super(CardBody.WINDOW, tasks ? TASK_ROW : GameTile.HEIGHT + GameTile.GAP);
 	}
 
 	/** Every monster's tasks, and whose: which are done and which the player's group is spared. */
@@ -162,11 +165,10 @@ class CaTooltip extends TitleTooltip
 		String kind = "(+" + (task.tier.ordinal() + 1) + ") "
 			+ (spared ? "Not needed in a group of " + player.getGroupSize() : task.type);
 		BufferedImage sword = CardSprites.caSwords[task.tier.ordinal()];
-		int height = ROW_PAD * 2 + LINE_HEIGHT * 2;
-		return CardBody.part(c -> GameTile.ROW, c -> height, (c, y) ->
+		return CardBody.part(c -> GameTile.ROW, c -> TASK_ROW, (c, y) ->
 		{
 			Graphics2D g = c.g;
-			Rectangle box = new Rectangle(c.inset(), y, c.w - 2 * c.inset(), height);
+			Rectangle box = new Rectangle(c.inset(), y, c.w - 2 * c.inset(), TASK_ROW);
 			boolean reading = c.card.tiles.opens(c, box, MouseEvent::consume);
 			if (reading)
 			{

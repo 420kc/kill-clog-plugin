@@ -35,7 +35,7 @@ public class CaTooltipTest
 		CombatAchievementResult player = CombatAchievementResult.of(none, null)
 			.withTasks(new int[CaTasks.DONE_VARPS.length], 0);
 
-		CaTooltip card = new CaTooltip();
+		CaTooltip card = new CaTooltip(false);
 		card.setTasks(Collections.singletonList(archive), player);
 		List<String> drawn = new ArrayList<>();
 		int bars = paint(card, drawn);
@@ -60,7 +60,7 @@ public class CaTooltipTest
 			new CaTasks.Task(0, CombatAchievementTier.EASY, "Kill Count", "Task", "Do it.", 0)));
 		CaTasks.Monster glough = new CaTasks.Monster("Glough", false, Collections.singletonList(
 			new CaTasks.Task(1, CombatAchievementTier.EASY, "Kill Count", "Task", "Do it.", 0)));
-		CaTooltip card = new CaTooltip();
+		CaTooltip card = new CaTooltip(false);
 		card.setTasks(Arrays.asList(vorkath, glough), CombatAchievementResult.of(
 			new java.util.EnumMap<>(CombatAchievementTier.class), null).withTasks(new int[CaTasks.DONE_VARPS.length], 0));
 		List<String> drawn = new ArrayList<>();
@@ -112,7 +112,7 @@ public class CaTooltipTest
 			new CaTasks.Task(1, CombatAchievementTier.ELITE, "Kill Count", "Olm Slayer", "Kill the Great Olm.", 0)));
 		CombatAchievementResult player = CombatAchievementResult.of(new java.util.EnumMap<>(CombatAchievementTier.class),
 			null).withTasks(new int[CaTasks.DONE_VARPS.length], 0);
-		CaTooltip card = new CaTooltip();
+		CaTooltip card = new CaTooltip(false);
 		card.setTasks(Collections.singletonList(mode), player);
 		List<String> drawn = new ArrayList<>();
 		paint(card, drawn);
@@ -145,7 +145,7 @@ public class CaTooltipTest
 		CaTasks.Monster vorkath = new CaTasks.Monster("Vorkath", true, Arrays.asList(
 			new CaTasks.Task(0, CombatAchievementTier.EASY, "Kill Count", "Vorkath Adept", "Kill Vorkath.", 0),
 			new CaTasks.Task(1, CombatAchievementTier.HARD, "Restriction", "Stick 'em", "Use melee only.", 0)));
-		CaTooltip card = new CaTooltip();
+		CaTooltip card = new CaTooltip(true);
 		card.setTasks(Collections.singletonList(vorkath), CombatAchievementResult.of(
 			new java.util.EnumMap<>(CombatAchievementTier.class), null).withTasks(new int[CaTasks.DONE_VARPS.length], 0));
 		card.showMonster(vorkath);
@@ -166,6 +166,37 @@ public class CaTooltipTest
 		assertNotNull("the read task's description", TestViews.textAt(image, "Use melee only.", small,
 			NativeTooltip.valueColor));
 		assertNull("and no other's", TestViews.textAt(image, "Kill Vorkath.", small, NativeTooltip.valueColor));
+	}
+
+	@Test
+	public void aBossWithElevenTasksScrollsInTheWindowAsOneWithTwentyAndANotchMovesOneTask()
+	{
+		CombatAchievementResult player = CombatAchievementResult.of(new java.util.EnumMap<>(CombatAchievementTier.class),
+			null).withTasks(new int[CaTasks.DONE_VARPS.length], 0);
+		int[] heights = new int[2];
+		CaTooltip eleven = null;
+		for (int n : new int[]{11, 20})
+		{
+			List<CaTasks.Task> tasks = new ArrayList<>();
+			for (int i = 0; i < n; i++)
+			{
+				tasks.add(new CaTasks.Task(i, CombatAchievementTier.HARD, "Kill Count", "Task " + i, "Do it.", 0));
+			}
+			CaTasks.Monster boss = new CaTasks.Monster("Vorkath", true, tasks);
+			CaTooltip card = new CaTooltip(true);
+			card.setTasks(Collections.singletonList(boss), player);
+			card.showMonster(boss);
+			TestViews.paint(card);
+			heights[n == 11 ? 0 : 1] = card.getPreferredSize().height;
+			eleven = n == 11 ? card : eleven;
+		}
+		assertEquals("every scrolled card the window's height", heights[1], heights[0]);
+		for (java.awt.event.MouseWheelListener listener : eleven.getMouseWheelListeners())
+		{
+			listener.mouseWheelMoved(new java.awt.event.MouseWheelEvent(eleven, java.awt.event.MouseEvent.MOUSE_WHEEL, 0, 0,
+				5, 200, 0, false, java.awt.event.MouseWheelEvent.WHEEL_UNIT_SCROLL, 3, 1));
+		}
+		assertEquals("a notch, one task's row", 34, (int) TestViews.field(eleven.scroll, "offset"));
 	}
 
 	/** Paints the card, recording each string with its color; returns how many bar parts it framed. */

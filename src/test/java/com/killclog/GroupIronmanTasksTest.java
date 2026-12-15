@@ -260,7 +260,7 @@ public class GroupIronmanTasksTest
 		assertArrayEquals("the task left undone is one the group is spared", new int[]{1, 1}, CaCards.counts(monsters, four));
 		assertArrayEquals(new int[]{2, 3}, CaCards.counts(monsters, solo));
 
-		CaTooltip card = new CaTooltip();
+		CaTooltip card = new CaTooltip(true);
 		card.setTasks(monsters, four);
 		assertEquals("the task done though spared counts no more than the game's list does", "1/1", completed(card));
 		card.setTasks(monsters, solo);
@@ -280,7 +280,7 @@ public class GroupIronmanTasksTest
 			task(2, CombatAchievementTier.GRANDMASTER, 4)));
 		CombatAchievementResult four = CombatAchievementResult.of(counts(1, 1, 1, 1, 1, 1), null)
 			.withTasks(new int[CaTasks.DONE_VARPS.length], 4);
-		CaTooltip card = new CaTooltip();
+		CaTooltip card = new CaTooltip(true);
 		card.setTasks(Collections.singletonList(nightmare), four);
 		List<String> tiles = drawn(card);
 		assertTrue("the tile counts the one task a group of four needs: " + tiles, tiles.contains("0/1"));
@@ -330,7 +330,7 @@ public class GroupIronmanTasksTest
 	private static int labelPixels(CaTasks.Task task, int[] varps, int groupSize)
 	{
 		CaTasks.Monster monster = new CaTasks.Monster("The Nightmare", true, Collections.singletonList(task));
-		CaTooltip card = new CaTooltip();
+		CaTooltip card = new CaTooltip(true);
 		card.setTasks(Collections.singletonList(monster),
 			CombatAchievementResult.of(counts(1, 1, 1, 1, 1, 1), null).withTasks(varps, groupSize));
 		card.showMonster(monster);

@@ -97,7 +97,7 @@ class CaCards
 			tooltipController.openInPlace(owner, press, tasks(owner, monsters.get(0), player), backLabel);
 			return;
 		}
-		CaTooltip card = new CaTooltip();
+		CaTooltip card = new CaTooltip(false);
 		card.setComponent(owner);
 		card.setTasks(monsters, player);
 		card.setOnOpenMonster((tile, i) -> tooltipController.pinTooltipFromPress(owner, (JPanel) owner.getParent(), tile,
@@ -108,7 +108,7 @@ class CaCards
 
 	private static CaTooltip tasks(JLabel owner, CaTasks.Monster monster, CombatAchievementResult player)
 	{
-		CaTooltip card = new CaTooltip();
+		CaTooltip card = new CaTooltip(true);
 		card.setComponent(owner);
 		card.setTasks(Collections.singletonList(monster), player);
 		card.showMonster(monster);
