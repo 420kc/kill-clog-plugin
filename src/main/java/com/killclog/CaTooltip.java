@@ -1,13 +1,10 @@
 package com.killclog;
 
-import java.awt.AlphaComposite;
-import java.awt.Composite;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.Rectangle;
+import java.awt.*;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.util.*;
+import java.util.List;
 import java.util.function.*;
 import javax.annotation.Nullable;
 import net.runelite.client.util.ColorUtil;
@@ -30,8 +27,7 @@ class CaTooltip extends TitleTooltip
 	private static final float SPARED_ALPHA = 0.45f;
 
 	private List<CaTasks.Monster> monsters = Collections.emptyList();
-	// Whose tasks: which are done, and which their group is spared; null, none known.
-	@Nullable
+	// Whose tasks: which are done, and which their group is spared.
 	private CombatAchievementResult player;
 	// The one monster this card lists the tasks of; null, the card of every monster.
 	@Nullable
@@ -49,37 +45,22 @@ class CaTooltip extends TitleTooltip
 		super(CardBody.WINDOW, GameTile.HEIGHT + GameTile.GAP);
 	}
 
-	/** Every monster's tasks, and which are done and which the player's group is spared (null, none known). */
-	void setTasks(List<CaTasks.Monster> monsters, @Nullable CombatAchievementResult player)
+	/** Every monster's tasks, and whose: which are done and which the player's group is spared. */
+	void setTasks(List<CaTasks.Monster> monsters, CombatAchievementResult player)
 	{
 		this.monsters = monsters;
 		this.player = player;
-		int done = 0;
-		int total = 0;
-		for (CaTasks.Monster m : monsters)
-		{
-			total += tasks(m).size();
-			done += player != null ? done(m) : 0;
-		}
 		setTitle("Combat Achievements");
-		completed(player != null ? done : -1, total);
+		completed(monsters);
 	}
 
-	/** Tasks done and every task this card counts: {done, total}, done -1 while unknown. */
-	int[] counts()
+	// The game's own word for a task done, where a log's card says Obtained: these monsters' tasks that count.
+	private void completed(List<CaTasks.Monster> counted)
 	{
-		return counts.clone();
-	}
-
-	private int[] counts = {-1, 0};
-
-	// The game's own word for a task done, where a log's card says Obtained.
-	private void completed(int done, int total)
-	{
-		counts = new int[]{done, total};
+		int[] counts = CaCards.counts(counted, player);
 		// A boss with no tasks has nothing to be done: its 0/0 in the plain value white, never as some done.
-		setSubtitle("Completed: ", progressCountText(done, total),
-			total > 0 || done < 0 ? progressColor(done, total) : NativeTooltip.valueColor);
+		setSubtitle("Completed: ", progressCountText(counts[0], counts[1]),
+			counts[1] > 0 ? progressColor(counts[0], counts[1]) : NativeTooltip.valueColor);
 	}
 
 	/** This card lists one monster's tasks instead. */
@@ -87,29 +68,13 @@ class CaTooltip extends TitleTooltip
 	{
 		this.monster = monster;
 		setTitle(monster.name);
-		completed(player != null ? done(monster) : -1, tasks(monster).size());
+		completed(Collections.singletonList(monster));
 	}
 
 	/** Called with the monster's place in the list when the player presses its tile. */
 	void setOnOpenMonster(@Nullable BiConsumer<MouseEvent, Integer> onOpenMonster)
 	{
 		this.onOpenMonster = onOpenMonster;
-	}
-
-	private int done(CaTasks.Monster m)
-	{
-		int done = 0;
-		for (CaTasks.Task task : tasks(m))
-		{
-			done += player.done(task) ? 1 : 0;
-		}
-		return done;
-	}
-
-	// A monster's tasks that count: every one while nobody's are known.
-	private List<CaTasks.Task> tasks(CaTasks.Monster m)
-	{
-		return player != null ? player.counted(m) : m.tasks;
 	}
 
 	@Override
@@ -126,7 +91,7 @@ class CaTooltip extends TitleTooltip
 				{
 					continue;
 				}
-				tiles.add(new GameTile.Tile(m.name, null, player != null ? done(m) : -1, tasks(m).size())
+				tiles.add(new GameTile.Tile(m.name, null, CaCards.counts(Collections.singletonList(m), player))
 					.opens(onOpenMonster, i));
 			}
 			return new CardBody().add(CardBody.scroll(scroll, GameTile.named(tiles)));
@@ -193,7 +158,7 @@ class CaTooltip extends TitleTooltip
 	 */
 	private CardBody.Part taskRow(CaTasks.Task task, boolean lighter)
 	{
-		boolean spared = player != null && player.spared(task) && !player.done(task);
+		boolean spared = player.spared(task) && !player.done(task);
 		String kind = "(+" + (task.tier.ordinal() + 1) + ") "
 			+ (spared ? "Not needed in a group of " + player.getGroupSize() : task.type);
 		BufferedImage sword = CardSprites.caSwords[task.tier.ordinal()];
@@ -207,8 +172,7 @@ class CaTooltip extends TitleTooltip
 			{
 				seen = task;
 			}
-			g.setColor(reading ? ColorUtil.colorLerp(NativeTooltip.tileFill(lighter), java.awt.Color.WHITE,
-				TooltipController.HOVER_TINT)
+			g.setColor(reading ? ColorUtil.colorLerp(NativeTooltip.tileFill(lighter), Color.WHITE, TooltipController.HOVER_TINT)
 				: NativeTooltip.tileFill(lighter));
 			g.fillRect(box.x, box.y, box.width, box.height);
 			Composite before = g.getComposite();
@@ -223,7 +187,7 @@ class CaTooltip extends TitleTooltip
 			}
 			int x = box.x + TEXT_LEFT;
 			int line = y + ROW_PAD + c.fm.getAscent();
-			g.setColor(player != null && player.done(task) ? CLOG_GREEN : MUTED_GRAY);
+			g.setColor(player.done(task) ? CLOG_GREEN : MUTED_GRAY);
 			g.drawString(task.name, x, line);
 			line += LINE_HEIGHT;
 			g.setColor(NativeTooltip.labelColor);

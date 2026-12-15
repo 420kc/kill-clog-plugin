@@ -55,7 +55,7 @@ public class ClogSummaryWiringTest
 			new KillClogConfig()
 			{
 			}, mock(ConfigManager.class), sprites,
-			items, mock(ClientThread.class), new SkillIconManager(), mock(PlayerPortraits.class), index));
+			items, mock(ClientThread.class), new SkillIconManager(), mock(PlayerPortraits.class), index, new CaTasks()));
 	}
 
 	@After

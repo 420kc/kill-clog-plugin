@@ -80,7 +80,7 @@ public class LeagueViewPanelTest
 		SwingUtilities.invokeAndWait(() ->
 		{
 			panel = new KillClogPanel(hiscores, clogs, runeProfile, killclog, config, mock(ConfigManager.class), sprites,
-				mock(ItemManager.class), mock(ClientThread.class), new SkillIconManager(), mock(PlayerPortraits.class), index);
+				mock(ItemManager.class), mock(ClientThread.class), new SkillIconManager(), mock(PlayerPortraits.class), index, new CaTasks());
 			session = field(panel, "lookupSession", LookupSession.class);
 		});
 	}

@@ -30,7 +30,9 @@ final class CombatAchievementResult
 	@Nullable
 	@Getter(AccessLevel.PACKAGE)
 	private final int[] taskVarps;
-	// The player's Group Ironman group, 2 to 5, which spares it some tasks; 0 when none or not known.
+	// The player's Group Ironman group, 2 to 5, which spares it some tasks and a spared task's note names; 0 when none
+	// or not known.
+	@Getter(AccessLevel.PACKAGE)
 	private final int groupSize;
 	// The source's own per-tier counts, which say the group once the catalog is read; null for your own game's.
 	@Nullable
@@ -89,7 +91,7 @@ final class CombatAchievementResult
 		for (CombatAchievementTier loopTier : CombatAchievementTier.values())
 		{
 			start = threshold;
-			threshold += currentTotals.getOrDefault(loopTier, loopTier.totalTasks) * loopTier.pointsPerTask;
+			threshold += currentTotals.get(loopTier) * loopTier.pointsPerTask;
 			if (threshold > totalPoints)
 			{
 				break;
@@ -102,7 +104,7 @@ final class CombatAchievementResult
 	boolean isAllComplete()
 	{
 		return Arrays.stream(CombatAchievementTier.values())
-			.allMatch(t -> completed.getOrDefault(t, 0) >= currentTotals.getOrDefault(t, t.totalTasks));
+			.allMatch(t -> completed.getOrDefault(t, 0) >= currentTotals.get(t));
 	}
 
 	/**
@@ -113,25 +115,25 @@ final class CombatAchievementResult
 	static CombatAchievementResult of(Map<CombatAchievementTier, Integer> completed,
 									Map<CombatAchievementTier, Integer> liveTotals)
 	{
-		return build(completed, liveTotals, false, 0);
+		return build(completed, liveTotals, false);
 	}
 
 	/** Your own game's counts for the logged-in player, which no other source replaces (LocalCaCache). */
 	static CombatAchievementResult fromGame(Map<CombatAchievementTier, Integer> completed,
 		Map<CombatAchievementTier, Integer> liveTotals)
 	{
-		return build(completed, liveTotals, true, 0);
+		return build(completed, liveTotals, true);
 	}
 
 	private static CombatAchievementResult build(Map<CombatAchievementTier, Integer> completed,
-		Map<CombatAchievementTier, Integer> liveTotals, boolean fromGame, int groupSize)
+		Map<CombatAchievementTier, Integer> liveTotals, boolean fromGame)
 	{
 		Map<CombatAchievementTier, Integer> c = new EnumMap<>(CombatAchievementTier.class);
 		if (completed != null)
 		{
 			c.putAll(completed);
 		}
-		return new CombatAchievementResult(c, liveTotals, fromGame, null, groupSize, null);
+		return new CombatAchievementResult(c, liveTotals, fromGame, null, 0, null);
 	}
 
 	/**
@@ -231,9 +233,4 @@ final class CombatAchievementResult
 		return monster.tasks.stream().filter(task -> !spared(task)).collect(Collectors.toList());
 	}
 
-	/** The group a spared task is spared for, as its note names it. */
-	int getGroupSize()
-	{
-		return groupSize;
-	}
 }

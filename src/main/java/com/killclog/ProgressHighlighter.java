@@ -3,7 +3,7 @@ package com.killclog;
 import java.util.*;
 import javax.annotation.Nullable;
 import javax.swing.JLabel;
-import lombok.Setter;
+
 import net.runelite.client.hiscore.HiscoreSkill;
 import net.runelite.client.ui.ColorScheme;
 
@@ -18,21 +18,20 @@ final class ProgressHighlighter
 	private final Map<HiscoreSkill, JLabel> activityLabels;
 	private final Map<HiscoreSkill, JLabel> clueTierLabels;
 	private final KillClogConfig config;
-	// Combat Achievements' tasks by boss, once the game's are read.
-	@Setter
-	@Nullable
-	private CaCards caCards;
+	// Combat Achievements' tasks by boss, none until the game's are read.
+	private final CaCards caCards;
 
 	ProgressHighlighter(
 		Map<HiscoreSkill, JLabel> bossLabels,
 		Map<HiscoreSkill, JLabel> activityLabels,
 		Map<HiscoreSkill, JLabel> clueTierLabels,
-		KillClogConfig config)
+		KillClogConfig config, CaCards caCards)
 	{
 		this.bossLabels = bossLabels;
 		this.activityLabels = activityLabels;
 		this.clueTierLabels = clueTierLabels;
 		this.config = config;
+		this.caCards = caCards;
 	}
 
 	/**
@@ -85,7 +84,7 @@ final class ProgressHighlighter
 	/** Whether the game's task list is read, so a boss's tasks are known. */
 	boolean knowsTasks()
 	{
-		return caCards != null && !caCards.all().isEmpty();
+		return !caCards.all().isEmpty();
 	}
 
 	/** Recolor "--" cells to emptyClogColor when highlighter is active; without the log, only the bosses'. */
@@ -109,7 +108,7 @@ final class ProgressHighlighter
 	/** A boss's tasks done over those that count, by the log's colors: a boss with none to do has done them all. */
 	private void colorByTasks(JLabel label, String hiscoreName, CombatAchievementResult player)
 	{
-		int[] counts = caCards != null ? CaCards.counts(caCards.of(hiscoreName), player) : new int[2];
+		int[] counts = CaCards.counts(caCards.of(hiscoreName), player);
 		label.setForeground(ClogHelper.clogColor(counts[0], counts[1], config));
 	}
 

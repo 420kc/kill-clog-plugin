@@ -53,7 +53,7 @@ public class PanelActivityTrayTest
 		}).when(sprites).getSpriteAsync(anyInt(), anyInt(), ArgumentMatchers.<Consumer<BufferedImage>>any());
 		SwingUtilities.invokeAndWait(() -> panel = new KillClogPanel(mock(HiscoreService.class), catalog,
 			mock(RuneProfileService.class), mock(KillclogService.class), config, configManager, sprites,
-			mock(ItemManager.class), mock(ClientThread.class), new SkillIconManager(), mock(PlayerPortraits.class), index));
+			mock(ItemManager.class), mock(ClientThread.class), new SkillIconManager(), mock(PlayerPortraits.class), index, new CaTasks()));
 	}
 
 	@After

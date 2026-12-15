@@ -167,7 +167,7 @@ public class KillClogPanel extends PluginPanel
 		KillClogConfig config, ConfigManager configManager,
 		SpriteManager spriteManager,
 		ItemManager itemManager, ClientThread clientThread,
-		SkillIconManager skillIconManager, PlayerPortraits portraits, ClogIndex clogIndex)
+		SkillIconManager skillIconManager, PlayerPortraits portraits, ClogIndex clogIndex, CaTasks caTasks)
 	{
 		super(true); // wrap in JScrollPane
 		this.clogService = clogService;
@@ -197,12 +197,13 @@ public class KillClogPanel extends PluginPanel
 			() -> SkillCellGrid.virtualTotalLevelEnabled(configManager));
 		this.skillCellGrid = new SkillCellGrid(skillIconManager, tooltipController, comparison,
 			config, itemManager, clogIndex);
+		CaCards caCards = new CaCards(tooltipController, caTasks);
 		this.cells = new Cells(spriteManager, itemManager, tooltipController, comparison, tooltipDataBuilder, lookupSession, unsyncedCatalog, killclogService, league -> selfPbs.apply(league), config,
-			rankSelector, () -> localRsn, clogIndex);
+			rankSelector, () -> localRsn, clogIndex, caCards);
 		this.clogPages = new ClogPages(tooltipController, cells, comparison, lookupSession, tooltipDataBuilder, config, clogIndex);
 		this.summaryCards = new SummaryCards(lookupSession, comparison, cells, tooltipController, itemManager,
 			config::cardLinks, clogPages, clogService, runeProfileService, portraits, iconCache, unsyncedCatalog,
-			() -> localRsn, this::comparisonBlueName, clogIndex);
+			() -> localRsn, this::comparisonBlueName, clogIndex, caCards);
 		this.itemNameResolver = new TooltipItemNameResolver(clientThread, itemManager,
 			this::onTooltipItemNamesResolved);
 		this.unsyncedCatalog.setResolver(itemNameResolver::resolve);
@@ -313,7 +314,7 @@ public class KillClogPanel extends PluginPanel
 		}
 
 		highlighter = new ProgressHighlighter(
-			cells.getBossLabels(), cells.getActivityLabels(), cells.getClueTierLabels(), config);
+			cells.getBossLabels(), cells.getActivityLabels(), cells.getClueTierLabels(), config, caCards);
 		refreshSkillDisplay();
 
 		// Cold start: warm the catalog so every cell previews the log's shape
@@ -1078,15 +1079,6 @@ public class KillClogPanel extends PluginPanel
 			}
 		}
 		searchTextField.addKeyListener(autocompleter);
-	}
-
-	void setCaTasks(CaTasks caTasks)
-	{
-		CaCards cards = new CaCards(tooltipController);
-		cards.setTasks(caTasks);
-		summaryCards.setCaCards(cards);
-		cells.setCaCards(cards);
-		highlighter.setCaCards(cards);
 	}
 
 	public void onConfigChanged(String key)

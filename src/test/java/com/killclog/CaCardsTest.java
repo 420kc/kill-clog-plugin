@@ -103,8 +103,7 @@ public class CaCardsTest
 		java.lang.reflect.Field field = CaTasks.class.getDeclaredField("monsters");
 		field.setAccessible(true);
 		field.set(tasks, monsters);
-		CaCards cards = new CaCards(mock(TooltipController.class));
-		cards.setTasks(tasks);
+		CaCards cards = new CaCards(mock(TooltipController.class), tasks);
 		return cards;
 	}
 

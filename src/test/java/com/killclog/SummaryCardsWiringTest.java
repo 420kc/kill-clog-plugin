@@ -74,7 +74,7 @@ public class SummaryCardsWiringTest
 			panel = new KillClogPanel(mock(HiscoreService.class), clogs, runeProfile, killclog,
 				new KillClogConfig()
 				{
-				}, configManager, sprites, items, clientThread, new SkillIconManager(), portraits, index);
+				}, configManager, sprites, items, clientThread, new SkillIconManager(), portraits, index, new CaTasks());
 			// The capes' sprites, as the client thread leaves them once loaded.
 			PanelIconCache icons = TestViews.field(panel, "iconCache");
 			TestViews.set(icons, "maxCapeTip", new BufferedImage(36, 32, BufferedImage.TYPE_INT_ARGB));

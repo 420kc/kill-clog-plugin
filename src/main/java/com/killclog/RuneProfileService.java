@@ -175,13 +175,13 @@ public class RuneProfileService
 			}
 			catch (RuntimeException e)
 			{
-				list = new CompletableFuture<>();
-				list.completeExceptionally(e);
+				list = CompletableFuture.failedFuture(e);
 			}
 			return list.handle((done, failure) ->
 			{
 				CombatAchievementResult now = own(playerName);
-				return now != null ? now : failure == null ? tiers.withTasks(done, tiers.getGroupSize()) : tiers;
+				// A failed request brings no list, and no list leaves the tiers as they are.
+				return now != null ? now : tiers.withTasks(done, tiers.getGroupSize());
 			});
 		});
 	}

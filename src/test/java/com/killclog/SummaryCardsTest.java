@@ -29,9 +29,15 @@ public class SummaryCardsTest
 
 	private SummaryCards cards(LookupSession session, Cells cells, ClogPages pages)
 	{
+		return cards(session, cells, pages, new CaTasks());
+	}
+
+	private SummaryCards cards(LookupSession session, Cells cells, ClogPages pages, CaTasks tasks)
+	{
 		return new SummaryCards(session, comparison, cells, tooltips, mock(ItemManager.class),
 			() -> CardLinks.ON, pages, mock(ClogService.class), mock(RuneProfileService.class), mock(PlayerPortraits.class),
-			mock(PanelIconCache.class), mock(UnsyncedClogCatalog.class), () -> null, () -> "--", new ClogIndex());
+			mock(PanelIconCache.class), mock(UnsyncedClogCatalog.class), () -> null, () -> "--", new ClogIndex(),
+			new CaCards(tooltips, tasks));
 	}
 
 	@Test
@@ -56,7 +62,8 @@ public class SummaryCardsTest
 			SummaryCards built = new SummaryCards(mock(LookupSession.class), comparison, mock(Cells.class), tooltips,
 				mock(ItemManager.class), () -> links, mock(ClogPages.class), mock(ClogService.class),
 				mock(RuneProfileService.class), mock(PlayerPortraits.class), mock(PanelIconCache.class),
-				mock(UnsyncedClogCatalog.class), () -> null, () -> "--", new ClogIndex());
+				mock(UnsyncedClogCatalog.class), () -> null, () -> "--", new ClogIndex(),
+				new CaCards(tooltips, new CaTasks()));
 			SkillsTooltip tip = (SkillsTooltip) built.buildSkills(owner);
 			assertSame(links, TestViews.field(tip, "links"));
 			CardBody.ClickRows hours = tip.tiles;
@@ -192,8 +199,6 @@ public class SummaryCardsTest
 		TestViews.set(catalog, "monsters", java.util.Collections.singletonList(new CaTasks.Monster("Vorkath", true,
 			java.util.Collections.singletonList(new CaTasks.Task(0, CombatAchievementTier.EASY, "Kill Count", "Task", "Do it.",
 				0)))));
-		CaCards caCards = new CaCards(tooltips);
-		caCards.setTasks(catalog);
 		java.util.Map<CombatAchievementTier, Integer> easy = new java.util.EnumMap<>(CombatAchievementTier.class);
 		easy.put(CombatAchievementTier.EASY, 1);
 		LookupSession session = mock(LookupSession.class);
@@ -206,8 +211,7 @@ public class SummaryCardsTest
 		Cells cells = mock(Cells.class);
 		when(cells.getBossLabels()).thenReturn(java.util.Collections.emptyMap());
 		when(cells.getPvpActivityIcons()).thenReturn(new java.awt.image.BufferedImage[5]);
-		SummaryCards built = cards(session, cells, mock(ClogPages.class));
-		built.setCaCards(caCards);
+		SummaryCards built = cards(session, cells, mock(ClogPages.class), catalog);
 		JLabel owner = new JLabel();
 		new JPanel().add(owner);
 		org.junit.Assert.assertArrayEquals(new int[]{0, 1}, TestViews.field(built.buildPvm(owner), "caTasks"));

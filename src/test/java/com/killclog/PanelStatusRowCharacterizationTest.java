@@ -76,7 +76,7 @@ public class PanelStatusRowCharacterizationTest
 			panel = new KillClogPanel(mock(HiscoreService.class), catalog,
 				mock(RuneProfileService.class), mock(KillclogService.class),
 				config, mock(ConfigManager.class), sprites,
-				mock(ItemManager.class), mock(ClientThread.class), new SkillIconManager(), mock(PlayerPortraits.class), index);
+				mock(ItemManager.class), mock(ClientThread.class), new SkillIconManager(), mock(PlayerPortraits.class), index, new CaTasks());
 			statusRow = field(panel, "statusRow", PanelStatusRow.class);
 			status = field("searchStatus", JLabel.class);
 			sync = label("sync");

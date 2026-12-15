@@ -43,10 +43,8 @@ public class Cells
 	private final Supplier<String> localRsn;
 	// The game's own Collection Log, the one the plugin reads; empty until the client has read it.
 	private final ClogIndex clogIndex;
-	// Combat Achievements' cards, once the game's tasks are read.
-	@Setter
-	@Nullable
-	private CaCards caCards;
+	// Combat Achievements' cards, which know no boss until the game's tasks are read.
+	private final CaCards caCards;
 
 	// Tooltip data caches
 	@Getter
@@ -84,9 +82,10 @@ public class Cells
 		TooltipDataBuilder tooltipDataBuilder, LookupSession lookupSession,
 		UnsyncedClogCatalog unsyncedCatalog, KillclogService killclogService,
 		Function<String, UnaryOperator<String>> selfPbs, KillClogConfig config, RankSelector ranks,
-		Supplier<String> localRsn, ClogIndex clogIndex)
+		Supplier<String> localRsn, ClogIndex clogIndex, CaCards caCards)
 	{
 		this.clogIndex = clogIndex;
+		this.caCards = caCards;
 		this.config = config;
 		this.ranks = ranks;
 		this.localRsn = localRsn;
@@ -384,12 +383,12 @@ public class Cells
 	private void caBook(JLabel owner, ImgTooltip tip, String boss)
 	{
 		CombatAchievementResult player = CaCards.withTasks(lookupSession.getCaResult(), lookupSession.getClogResult());
-		java.util.List<CaTasks.Monster> monsters = caCards != null ? caCards.of(boss) : Collections.emptyList();
+		java.util.List<CaTasks.Monster> monsters = caCards.of(boss);
 		if (player != null && !monsters.isEmpty())
 		{
 			int[] counts = CaCards.counts(monsters, player);
 			tip.setCaBook(counts[0] == counts[1],
-				press -> caCards.open(owner, press, monsters, player, "< " + boss, caCards.backToOwner(owner)));
+				press -> caCards.open(owner, press, monsters, player, "< " + boss));
 		}
 	}
 

@@ -66,18 +66,17 @@ public class CaTooltipTest
 		String text = drawn.toString();
 		assertTrue(text, text.contains("Vorkath "));
 		assertTrue(text, !text.contains("Glough"));
-		org.junit.Assert.assertArrayEquals(new int[]{0, 2}, card.counts());
+		assertTrue("both count: " + text, text.contains("0/2 "));
 	}
 
 	@Test
 	public void aNamelessMonsterThatIsntABossLeavesTheBooksAlone()
 	{
-		CaCards cards = new CaCards(null);
 		CaTasks catalog = new CaTasks();
+		CaCards cards = new CaCards(null, catalog);
 		CaTasks.Task task = new CaTasks.Task(0, CombatAchievementTier.EASY, "Kill Count", "Task", "Do it.", 0);
 		TestViews.set(catalog, "monsters", Arrays.asList(new CaTasks.Monster(null, false, Collections.singletonList(task)),
 			new CaTasks.Monster("Vorkath", true, Collections.singletonList(task))));
-		cards.setTasks(catalog);
 		assertEquals(1, cards.of("Vorkath").size());
 		assertEquals("no name names no boss", 0, cards.of("").size());
 	}
@@ -86,7 +85,6 @@ public class CaTooltipTest
 	public void eachWildernessBossTakesItsPartnersTasksUnderEitherSpelling()
 	{
 		// A boss card asks by RuneLite's name, a panel cell by the hiscores'; both reach the same tasks.
-		CaCards cards = new CaCards(null);
 		CaTasks catalog = new CaTasks();
 		CaTasks.Task task = new CaTasks.Task(0, CombatAchievementTier.HARD, "Kill Count", "Task", "Do it.", 0);
 		List<CaTasks.Monster> partners = new ArrayList<>();
@@ -95,7 +93,7 @@ public class CaTooltipTest
 			partners.add(new CaTasks.Monster(partner, true, Collections.singletonList(task)));
 		}
 		TestViews.set(catalog, "monsters", partners);
-		cards.setTasks(catalog);
+		CaCards cards = new CaCards(null, catalog);
 		assertEquals("Callisto", cards.of("Artio").get(0).name);
 		assertEquals("Vet'ion", cards.of("Calvar'ion").get(0).name);
 		assertEquals("Vet'ion", cards.of("Cal'varion").get(0).name);
@@ -146,7 +144,8 @@ public class CaTooltipTest
 			new CaTasks.Task(0, CombatAchievementTier.EASY, "Kill Count", "Vorkath Adept", "Kill Vorkath.", 0),
 			new CaTasks.Task(1, CombatAchievementTier.HARD, "Restriction", "Stick 'em", "Use melee only.", 0)));
 		CaTooltip card = new CaTooltip();
-		card.setTasks(Collections.singletonList(vorkath), null);
+		card.setTasks(Collections.singletonList(vorkath), CombatAchievementResult.of(
+			new java.util.EnumMap<>(CombatAchievementTier.class), null).withTasks(new int[CaTasks.DONE_VARPS.length], 0));
 		card.showMonster(vorkath);
 		TestViews.paint(card);
 		java.util.Map<Integer, java.awt.Rectangle> boxes = TestViews.field(card.tiles, "boxes");

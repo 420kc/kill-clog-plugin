@@ -116,19 +116,19 @@ public class GroupIronmanTasksTest
 		}
 		CaCatalog catalog = new CaCatalog();
 		assertTrue(catalog.capture(client, new CaTasks()));
-		assertNull("before the lists are read the lowered thresholds say nothing of the whole game", catalog.totals());
+		assertNull("before the lists are read the lowered thresholds say nothing of the whole game", catalog.totals(0));
 		assertEquals("but are the group's own", counts(1, 1, 1, 1, 1, 2), catalog.totals(4));
 
 		assertTrue(catalog.capture(client, tasks));
-		assertEquals("the whole game's, for everyone looked up", counts(1, 1, 1, 1, 2, 2), catalog.totals());
+		assertEquals("the whole game's, for everyone looked up", counts(1, 1, 1, 1, 2, 2), catalog.totals(0));
 		assertEquals("a group of four is spared the Master task", counts(1, 1, 1, 1, 1, 2), catalog.totals(4));
 		assertEquals("a group of three, the Grandmaster one too", counts(1, 1, 1, 1, 1, 1), catalog.totals(3));
-		assertEquals("no group, the whole", catalog.totals(), catalog.totals(0));
-		assertEquals("no group the game has, the whole", catalog.totals(), catalog.totals(7));
+		assertEquals("no group, the whole", catalog.totals(0), catalog.totals(0));
+		assertEquals("no group the game has, the whole", catalog.totals(0), catalog.totals(7));
 
 		// A later reading before the lists are read again keeps what they gave, its own group's counts on top.
 		assertTrue(catalog.capture(client, new CaTasks()));
-		assertEquals(counts(1, 1, 1, 1, 2, 2), catalog.totals());
+		assertEquals(counts(1, 1, 1, 1, 2, 2), catalog.totals(0));
 		assertEquals(counts(1, 1, 1, 1, 1, 1), catalog.totals(3));
 	}
 
@@ -142,7 +142,7 @@ public class GroupIronmanTasksTest
 		{
 			assertEquals(size, catalog.groupOf(catalog.totals(size)));
 		}
-		assertEquals("the whole game's are no group's", 0, catalog.groupOf(catalog.totals()));
+		assertEquals("the whole game's are no group's", 0, catalog.groupOf(catalog.totals(0)));
 		assertEquals("nor anything before the catalog is read", 0, new CaCatalog().groupOf(counts(2, 9, 9, 9, 9, 9)));
 	}
 
@@ -379,7 +379,7 @@ public class GroupIronmanTasksTest
 
 	private static String completed(CaTooltip card)
 	{
-		return card.counts()[0] + "/" + card.counts()[1];
+		return TestViews.field(TestViews.field(card, "subtitle"), "value");
 	}
 
 	/** One task in each tier, a second Master one a group of up to four is spared and a Grandmaster one up to three. */

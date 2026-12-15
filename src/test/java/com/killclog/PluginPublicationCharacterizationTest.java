@@ -3569,6 +3569,7 @@ public class PluginPublicationCharacterizationTest
 			case "client": return client;
 			case "clogIndex": return new ClogIndex();
 			case "caCatalog": return new CaCatalog();
+			case "caTasks": return new CaTasks();
 			case "config": return config;
 			case "panelProvider": return (Provider<KillClogPanel>) () -> panel;
 			case "clientThread": return clientThread;

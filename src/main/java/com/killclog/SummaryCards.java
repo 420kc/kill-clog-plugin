@@ -34,14 +34,13 @@ final class SummaryCards
 	private final Supplier<String> blueName;
 	// The game's own log, which counts a log on its own items once read.
 	private final ClogIndex clogIndex;
+	// Combat Achievements' cards, which know no boss until the game's tasks are read.
+	private final CaCards caCards;
 	// The clans, once the client has them.
 	@Setter
 	@Nullable
 	private PlayerClans clans;
-	// Combat Achievements' cards, once the game's tasks are read.
-	@Setter
-	@Nullable
-	private CaCards caCards;
+
 
 	/**
 	 * The Player Summary, or both players' side by side while comparing, the blue side under its comparison name; held
@@ -262,15 +261,13 @@ final class SummaryCards
 	/** The Tasks tile, once the game's tasks are read and a source says which are done; it opens them by boss. */
 	private void caTile(JLabel owner, PvmSummaryTooltip tip, @Nullable CombatAchievementResult player)
 	{
-		List<CaTasks.Monster> monsters = caCards != null ? caCards.all() : Collections.emptyList();
+		List<CaTasks.Monster> monsters = caCards.all();
 		if (player == null || monsters.isEmpty())
 		{
 			return;
 		}
-		CaTooltip all = new CaTooltip();
-		all.setTasks(monsters, player);
-		tip.setCaTasks(all.counts(),
-			press -> caCards.open(owner, press, monsters, player, "< Combat Profile", caCards.backToOwner(owner)));
+		tip.setCaTasks(CaCards.counts(monsters, player),
+			press -> caCards.open(owner, press, monsters, player, "< Combat Profile"));
 	}
 
 	JToolTip buildSkills(JLabel owner)

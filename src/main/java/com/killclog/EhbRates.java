@@ -77,15 +77,9 @@ final class EhbRates
 		{
 			for (String line : CatalogTsv.lines(EhbRates.class, RESOURCE))
 			{
-				// Boss names hold no commas; the last four fields are rates.
+				// Boss names hold no commas: the name, then its four rates.
 				String[] fields = line.split(",");
-				int first = fields.length - 4;
-				double[] columns = new double[4];
-				for (int i = 0; i < 4; i++)
-				{
-					columns[i] = Double.parseDouble(fields[first + i]);
-				}
-				rates.put(String.join(",", Arrays.copyOf(fields, first)), columns);
+				rates.put(fields[0], Arrays.stream(fields, 1, 5).mapToDouble(Double::parseDouble).toArray());
 			}
 		}
 		catch (RuntimeException e)

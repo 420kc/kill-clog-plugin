@@ -26,8 +26,9 @@ public class ProgressHighlighterTest
 	private final JLabel zulrah = label(HiscoreSkill.ZULRAH);
 	private final JLabel scorpia = label(HiscoreSkill.SCORPIA);
 	private final JLabel artio = label(HiscoreSkill.ARTIO);
+	private final CaTasks catalog = new CaTasks();
 	private final ProgressHighlighter highlighter = new ProgressHighlighter(bosses, new HashMap<>(), new HashMap<>(),
-		config);
+		config, new CaCards(null, catalog));
 
 	{
 		when(config.completedClogColor()).thenReturn(Color.GREEN);
@@ -35,14 +36,10 @@ public class ProgressHighlighterTest
 		when(config.inProgressClogColor()).thenReturn(Color.ORANGE);
 		when(config.emptyClogColor()).thenReturn(Color.RED);
 		// Vorkath's three tasks, Zulrah's one; Scorpia has none.
-		CaTasks catalog = new CaTasks();
 		TestViews.set(catalog, "monsters", Arrays.asList(
 			new CaTasks.Monster("Vorkath", true, Arrays.asList(task(0), task(1), task(2))),
 			new CaTasks.Monster("Zulrah", true, Collections.singletonList(task(3))),
 			new CaTasks.Monster("Callisto", true, Arrays.asList(task(4), task(5)))));
-		CaCards cards = new CaCards(null);
-		cards.setTasks(catalog);
-		highlighter.setCaCards(cards);
 	}
 
 	private JLabel label(HiscoreSkill skill)
@@ -125,8 +122,8 @@ public class ProgressHighlighterTest
 	public void untilTheGamesTaskListIsReadNoBossesAreKnownByTasks()
 	{
 		// Before the first login nothing is read, and a boss of no tasks would read all done.
-		ProgressHighlighter early = new ProgressHighlighter(bosses, new HashMap<>(), new HashMap<>(), config);
-		early.setCaCards(new CaCards(null));
+		ProgressHighlighter early = new ProgressHighlighter(bosses, new HashMap<>(), new HashMap<>(), config,
+			new CaCards(null, new CaTasks()));
 		assertFalse(early.knowsTasks());
 		assertTrue(highlighter.knowsTasks());
 	}
@@ -138,7 +135,8 @@ public class ProgressHighlighterTest
 		Map<HiscoreSkill, JLabel> clues = new HashMap<>();
 		JLabel elite = new JLabel();
 		clues.put(HiscoreSkill.CLUE_SCROLL_ELITE, elite);
-		ProgressHighlighter cells = new ProgressHighlighter(bosses, new HashMap<>(), clues, config);
+		ProgressHighlighter cells = new ProgressHighlighter(bosses, new HashMap<>(), clues, config,
+			new CaCards(null, catalog));
 		for (JLabel label : Arrays.asList(vorkath, elite))
 		{
 			label.setForeground(net.runelite.client.ui.ColorScheme.LIGHT_GRAY_COLOR);

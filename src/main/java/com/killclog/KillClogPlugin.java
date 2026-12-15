@@ -177,7 +177,8 @@ public class KillClogPlugin extends Plugin
 	private final ClogWalk clogWalk = new ClogWalk();
 	private final LocalCaReader localCaReader = new LocalCaReader();
 	// Every Combat Achievement task as the game lists it, read at login.
-	private final CaTasks caTasks = new CaTasks();
+	@Inject
+	private CaTasks caTasks;
 	@Inject
 	private CaCatalog caCatalog;
 	private final ClogLookupMenu lookupMenu = new ClogLookupMenu();
@@ -225,7 +226,6 @@ public class KillClogPlugin extends Plugin
 			running = true;
 		}
 		panel.setNameAutocompleter(nameAutocompleter);
-		panel.setCaTasks(caTasks);
 		playerClans = new PlayerClans(client, chatIconManager, runeProfileService, world::mainSettled, config::shareClan);
 		panel.setClans(playerClans);
 		syncService.setClans(playerClans);

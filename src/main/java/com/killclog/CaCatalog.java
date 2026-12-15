@@ -69,13 +69,10 @@ final class CaCatalog
 		return true;
 	}
 
-	/** The whole game's per-tier task totals, or null before a valid capture. */
-	Map<CombatAchievementTier, Integer> totals()
-	{
-		return totals(0);
-	}
-
-	/** A Group Ironman group's per-tier task totals, its size 2 to 5; any other size, the whole game's. */
+	/**
+	 * A Group Ironman group's per-tier task totals, its size 2 to 5; any other size (0, none), the whole game's. Null
+	 * before a valid capture.
+	 */
 	Map<CombatAchievementTier, Integer> totals(int groupSize)
 	{
 		Map<Integer, Map<CombatAchievementTier, Integer>> read = totals;

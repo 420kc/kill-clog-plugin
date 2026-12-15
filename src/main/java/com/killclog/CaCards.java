@@ -15,26 +15,16 @@ import lombok.*;
 @RequiredArgsConstructor
 class CaCards
 {
-	private static final Map<String, String> RENAMED = new HashMap<>();
-
-	static
-	{
-		for (String[] row : CatalogTsv.rows(CaCards.class, "ca-bosses.tsv", 2))
-		{
-			RENAMED.put(row[0], row[1]);
-		}
-	}
+	private static final Map<String, String> RENAMED = CatalogTsv.map(CaCards.class, "ca-bosses.tsv");
 
 	private final TooltipController tooltipController;
-	// The game's tasks once read.
-	@Setter
-	@Nullable
-	private CaTasks tasks;
+	// The game's tasks, none until read.
+	private final CaTasks tasks;
 
 	/** Every monster with tasks, in the game's order; none before the game's are read. */
 	List<CaTasks.Monster> all()
 	{
-		return tasks != null ? tasks.monsters() : Collections.emptyList();
+		return tasks.monsters();
 	}
 
 	/**
@@ -96,10 +86,14 @@ class CaCards
 		return counts;
 	}
 
-	/** Opens these monsters' card where the owner's was, its way back named {@code backLabel}. */
+	/**
+	 * Opens these monsters' card where the owner's was, its way back, named {@code backLabel}, to the card the owner
+	 * opens itself.
+	 */
 	void open(JLabel owner, MouseEvent press, List<CaTasks.Monster> monsters, CombatAchievementResult player,
-		String backLabel, Consumer<MouseEvent> back)
+		String backLabel)
 	{
+		Consumer<MouseEvent> back = again -> pin(owner, again, owner.createToolTip());
 		if (monsters.size() == 1)
 		{
 			openTasks(owner, press, monsters.get(0), player, backLabel, back);
@@ -109,7 +103,7 @@ class CaCards
 		card.setComponent(owner);
 		card.setTasks(monsters, player);
 		card.setOnOpenMonster((tile, i) -> openTasks(owner, tile, monsters.get(i), player, "< Combat Achievements",
-			again -> open(owner, again, monsters, player, backLabel, back)));
+			again -> open(owner, again, monsters, player, backLabel)));
 		pin(owner, press, TitleTooltip.withBack(card, backLabel, back));
 	}
 
@@ -121,12 +115,6 @@ class CaCards
 		card.setTasks(Collections.singletonList(monster), player);
 		card.showMonster(monster);
 		pin(owner, press, TitleTooltip.withBack(card, backLabel, back));
-	}
-
-	/** The way back to the card the owner opens itself. */
-	Consumer<MouseEvent> backToOwner(JLabel owner)
-	{
-		return back -> pin(owner, back, owner.createToolTip());
 	}
 
 	private void pin(JLabel owner, MouseEvent press, JToolTip card)

@@ -32,13 +32,13 @@ final class GameTile
 	private static final int PAGE_NAME_TOP = 3;
 	private static final int NAME_LINE = 13;
 	private static final int NAME_PAD = 4;
-	// How much of the frame's corner a small tile keeps whole: its 3 px border, the diagonals left to the big tiles, where
-	// a small tile's would crowd its icon.
-	private static final int CORNER = 3;
 	// The game's tile frame at each size a tile comes in, its corners and brackets as drawn and its edges stretched
 	// between them, clear where the fill goes: the fill is painted under it (NativeTooltip.tileFill), a hovered tile's a
 	// shade lighter. Each is baked from the one edge killclog.com stretches too (GameTileFramesTest).
 	private static final BufferedImage FRAME = ImageUtil.loadImageResource(GameTile.class, "game-tile-frame.png");
+	// A card header's 24 px tile: the big frame's 3 px border whole, its sides drawn in to fit, the diagonal corners
+	// left to the big tiles, where a small tile's would crowd its icon.
+	private static final BufferedImage SMALL_FRAME = ImageUtil.loadImageResource(GameTile.class, "game-tile-frame-small.png");
 	private static final BufferedImage WIDE_FRAME = ImageUtil.loadImageResource(GameTile.class, "game-tile-frame-wide.png");
 	private static final BufferedImage PAGE_FRAME = ImageUtil.loadImageResource(GameTile.class, "game-tile-frame-page.png");
 	// The name and the count both in the game's regular font.
@@ -207,33 +207,16 @@ final class GameTile
 	}
 
 	/**
-	 * A small tile of any size around one icon, as a card's header carries one: the tile's fill, a shade lighter under
-	 * the mouse, in the big tile's frame's border, its sides drawn out to fit.
+	 * A small tile around one icon, as a card's header carries one: the tile's fill, a shade lighter under the mouse, in
+	 * the small frame, whose size the box is.
 	 */
 	static void small(Graphics2D g, Rectangle box, Image icon, boolean hovered)
 	{
 		g.setColor(NativeTooltip.tileFill(hovered));
 		g.fillRect(box.x, box.y, box.width, box.height);
-		frame(g, box);
+		g.drawImage(SMALL_FRAME, box.x, box.y, null);
 		g.drawImage(icon, box.x + (box.width - icon.getWidth(null)) / 2, box.y + (box.height - icon.getHeight(null)) / 2,
 			null);
-	}
-
-	/** The big tile's frame around a box of another size: its corners whole, its sides drawn out between them. */
-	private static void frame(Graphics2D g, Rectangle box)
-	{
-		int fw = FRAME.getWidth();
-		int fh = FRAME.getHeight();
-		int k = CORNER;
-		int[][] cols = {{0, k, box.x, k}, {k, fw - k, box.x + k, box.width - 2 * k}, {fw - k, fw, box.x + box.width - k, k}};
-		int[][] rows = {{0, k, box.y, k}, {k, fh - k, box.y + k, box.height - 2 * k}, {fh - k, fh, box.y + box.height - k, k}};
-		for (int[] col : cols)
-		{
-			for (int[] row : rows)
-			{
-				g.drawImage(FRAME, col[2], row[2], col[2] + col[3], row[2] + row[3], col[0], row[0], col[1], row[1], null);
-			}
-		}
 	}
 
 	private static void paint(CardBody.Ctx c, Rectangle box, Tile tile, boolean hovered)
@@ -242,13 +225,13 @@ final class GameTile
 		g.setColor(NativeTooltip.tileFill(hovered));
 		g.fillRect(box.x, box.y, box.width, box.height);
 		// A grid's tiles come in the three sizes baked.
-		g.drawImage(box.height == PAGE_HEIGHT ? PAGE_FRAME : box.width == WIDTH ? FRAME : WIDE_FRAME, box.x, box.y, null);
+		boolean page = box.height == PAGE_HEIGHT;
+		g.drawImage(page ? PAGE_FRAME : box.width == WIDTH ? FRAME : WIDE_FRAME, box.x, box.y, null);
 		boolean known = tile.obtained >= 0;
 		// Nothing to hold is nothing done: a boss with no tasks reads plain and draws no bar, as the game's list.
 		boolean complete = known && tile.total > 0 && tile.obtained >= tile.total;
 		Color color = known && tile.wear != null ? tile.wear : TitleTooltip.progressColor(tile.obtained, tile.total);
 		int center = box.x + box.width / 2;
-		boolean page = box.height == PAGE_HEIGHT;
 		Font font = g.getFont();
 		boolean scored = tile.countText != null || !known && tile.score > 0;
 		String count = tile.countText != null ? tile.countText : scored ? TitleTooltip.grouped(tile.score)
@@ -297,7 +280,7 @@ final class GameTile
 		int barY = countTop + BAR_UNDER_COUNT;
 		int width = box.width - 2 * BAR_PAD;
 		// As the overview lights it: one more than its share of the bar less a pixel, each part's border taking one.
-		int lit = tile.total > 0 ? 1 + (width - 1) * Math.min(tile.obtained, tile.total) / tile.total : 0;
+		int lit = 1 + (width - 1) * Math.min(tile.obtained, tile.total) / tile.total;
 		for (int part = 0; part < BAR_PARTS; part++)
 		{
 			int from = x + width * part / BAR_PARTS;

@@ -2,10 +2,10 @@ package com.killclog;
 
 import java.util.*;
 import javax.annotation.Nullable;
+import javax.inject.Singleton;
 import lombok.AllArgsConstructor;
 import net.runelite.api.*;
-import net.runelite.api.gameval.VarPlayerID;
-import net.runelite.api.gameval.VarbitID;
+import net.runelite.api.gameval.*;
 
 /**
  * Every Combat Achievement task as the running game lists it, read once from its own enums on the client thread: each
@@ -14,6 +14,7 @@ import net.runelite.api.gameval.VarbitID;
  * and every other monster after them, so a new task, tier or boss shows the day the game adds it (a task past the 672
  * bits of the varps RuneLite names reads as not done until it names more).
  */
+@Singleton
 final class CaTasks
 {
 	// The tasks done, a bit each: task i is bit i % 32 of the (i / 32)th varp.
