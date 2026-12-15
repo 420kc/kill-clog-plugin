@@ -2,7 +2,6 @@ package com.killclog;
 
 import java.awt.event.MouseEvent;
 import java.util.*;
-import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import javax.swing.*;
 import lombok.*;
@@ -88,37 +87,31 @@ class CaCards
 
 	/**
 	 * Opens these monsters' card where the owner's was, its way back, named {@code backLabel}, to the card the owner
-	 * opens itself.
+	 * opens itself; from its tiles, a monster's tasks, their way back to the tiles.
 	 */
 	void open(JLabel owner, MouseEvent press, List<CaTasks.Monster> monsters, CombatAchievementResult player,
 		String backLabel)
 	{
-		Consumer<MouseEvent> back = again -> pin(owner, again, owner.createToolTip());
 		if (monsters.size() == 1)
 		{
-			openTasks(owner, press, monsters.get(0), player, backLabel, back);
+			tooltipController.openInPlace(owner, press, tasks(owner, monsters.get(0), player), backLabel);
 			return;
 		}
 		CaTooltip card = new CaTooltip();
 		card.setComponent(owner);
 		card.setTasks(monsters, player);
-		card.setOnOpenMonster((tile, i) -> openTasks(owner, tile, monsters.get(i), player, "< Combat Achievements",
-			again -> open(owner, again, monsters, player, backLabel)));
-		pin(owner, press, TitleTooltip.withBack(card, backLabel, back));
+		card.setOnOpenMonster((tile, i) -> tooltipController.pinTooltipFromPress(owner, (JPanel) owner.getParent(), tile,
+			TitleTooltip.withBack(tasks(owner, monsters.get(i), player), "< Combat Achievements",
+				again -> open(owner, again, monsters, player, backLabel))));
+		tooltipController.openInPlace(owner, press, card, backLabel);
 	}
 
-	private void openTasks(JLabel owner, MouseEvent press, CaTasks.Monster monster, CombatAchievementResult player,
-		String backLabel, Consumer<MouseEvent> back)
+	private static CaTooltip tasks(JLabel owner, CaTasks.Monster monster, CombatAchievementResult player)
 	{
 		CaTooltip card = new CaTooltip();
 		card.setComponent(owner);
 		card.setTasks(Collections.singletonList(monster), player);
 		card.showMonster(monster);
-		pin(owner, press, TitleTooltip.withBack(card, backLabel, back));
-	}
-
-	private void pin(JLabel owner, MouseEvent press, JToolTip card)
-	{
-		tooltipController.pinTooltipFromPress(owner, (JPanel) owner.getParent(), press, card);
+		return card;
 	}
 }
