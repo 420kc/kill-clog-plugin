@@ -61,6 +61,8 @@ public class GameTileWrapTest
 		String olm = "Kill the Great Olm in a solo raid without taking damage from any of the following: Teleport portals,"
 			+ " Fire Walls, Healing pools, Crystal Bombs, Crystal Burst or Prayer Orbs.";
 		assertEquals(olm, String.join(" ", GameTile.wrap(olm, FM, ROOM)));
+		// The game's tab before a description, and its space after, draw nothing.
+		assertEquals(olm, String.join(" ", GameTile.wrap("\t" + olm + " ", FM, ROOM)));
 	}
 
 	@Test

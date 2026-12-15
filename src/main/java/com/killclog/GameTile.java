@@ -342,14 +342,15 @@ final class GameTile
 	}
 
 	/**
-	 * Text broken at its spaces into as few lines as fit the width. A word too long for it keeps what comes before its
-	 * first hyphen (TzHaar-Ket-Rak's Challenges reads TzHaar Challenges), else is cut short with "...".
+	 * Text broken at its spaces into as few lines as fit the width, its ends trimmed (the game starts a task's
+	 * description with a tab now and then). A word too long for it keeps what comes before its first hyphen
+	 * (TzHaar-Ket-Rak's Challenges reads TzHaar Challenges), else is cut short with "...".
 	 */
 	static String[] wrap(String name, FontMetrics fm, int width)
 	{
 		List<String> lines = new java.util.ArrayList<>();
 		String line = "";
-		for (String whole : name.split(" "))
+		for (String whole : name.trim().split(" "))
 		{
 			String kept = fm.stringWidth(whole) > width && whole.indexOf('-') > 0
 				? whole.substring(0, whole.indexOf('-')) : whole;
