@@ -36,14 +36,12 @@ final class ProgressHighlighter
 	}
 
 	/**
-	 * Color boss, activity and clue tier cells by clog completion progress; with the setting, a boss's by its Combat
-	 * Achievement tasks done instead, once the player's are known (the clues and activities, which have none, keep the
-	 * log's).
+	 * Color boss, activity and clue tier cells by clog completion progress; given the player's tasks, a boss's by its
+	 * Combat Achievement tasks done instead (the clues and activities, which have none, keep the log's).
 	 */
 	void colorCellsByCompletion(HiscoreResult hiscoreResult, @Nullable ClogResult clogResult,
-		@Nullable CombatAchievementResult ca)
+		@Nullable CombatAchievementResult tasks)
 	{
-		CombatAchievementResult tasks = config.highlightTasks() ? CaCards.withTasks(ca, clogResult) : null;
 		for (Map.Entry<HiscoreSkill, JLabel> entry : bossLabels.entrySet())
 		{
 			String hiscoreName = PanelData.hiscoreName(entry.getKey().getName());
@@ -55,7 +53,7 @@ final class ProgressHighlighter
 			{
 				colorByTasks(entry.getValue(), hiscoreName, tasks);
 			}
-			else if (clogResult != null && !config.highlightTasks())
+			else if (clogResult != null)
 			{
 				colorByCompletion(entry.getValue(), ClogService.bossToCategory(hiscoreName), clogResult);
 			}
@@ -84,10 +82,17 @@ final class ProgressHighlighter
 		}
 	}
 
-	/** Recolor "--" cells to emptyClogColor when highlighter is active. */
-	void colorEmptyCells()
+	/** Whether the game's task list is read, so a boss's tasks are known. */
+	boolean knowsTasks()
 	{
-		for (Map<HiscoreSkill, JLabel> labels : Arrays.asList(bossLabels, activityLabels, clueTierLabels))
+		return caCards != null && !caCards.all().isEmpty();
+	}
+
+	/** Recolor "--" cells to emptyClogColor when highlighter is active; without the log, only the bosses'. */
+	void colorEmptyCells(boolean withLog)
+	{
+		for (Map<HiscoreSkill, JLabel> labels : withLog
+			? Arrays.asList(bossLabels, activityLabels, clueTierLabels) : Collections.singletonList(bossLabels))
 		{
 			for (JLabel label : labels.values())
 			{

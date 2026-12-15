@@ -424,7 +424,8 @@ public interface KillClogConfig extends Config
 	@ConfigItem(
 		keyName = "highlightTasks",
 		name = "Bosses By Tasks",
-		description = "Color boss counts by Combat Achievement tasks done instead of Collection Log progress",
+		description = "Color boss counts by Combat Achievement tasks done instead of Collection Log progress, where the "
+			+ "player's tasks are known",
 		section = completionistSection,
 		position = 1
 	)

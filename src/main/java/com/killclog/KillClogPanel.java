@@ -911,12 +911,14 @@ public class KillClogPanel extends PluginPanel
 		{
 			cells.renderClog(clog);
 		}
-		// Bosses by their tasks need no log: a player's tasks may come without one.
-		CombatAchievementResult ca = lookupSession.getCaResult();
-		if (config.completionistHighlighter() && (clog != null || highlightsTasks() && CaCards.withTasks(ca, null) != null))
+		// Bosses by the player's tasks where they're known, which needs no log; else, and until the game's task list is
+		// read, by the log.
+		CombatAchievementResult tasks = highlightsTasks() && highlighter.knowsTasks()
+			? CaCards.withTasks(lookupSession.getCaResult(), clog) : null;
+		if (config.completionistHighlighter() && (clog != null || tasks != null))
 		{
-			highlighter.colorCellsByCompletion(lookupSession.getHiscoreResult(), clog, ca);
-			highlighter.colorEmptyCells();
+			highlighter.colorCellsByCompletion(lookupSession.getHiscoreResult(), clog, tasks);
+			highlighter.colorEmptyCells(clog != null);
 		}
 
 		if (comparison.isComparisonMode())

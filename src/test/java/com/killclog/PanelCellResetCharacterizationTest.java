@@ -260,7 +260,7 @@ public class PanelCellResetCharacterizationTest
 		cells.renderClog(clog);
 		cells.getTooltipDataMap().put(HiscoreSkill.ZULRAH,
 			new TooltipDataBuilder(null, new ClogIndex()).buildClueRareData("3rd Age", PanelData.CLOG_THIRD_AGE, clog));
-		highlighter.colorEmptyCells();
+		highlighter.colorEmptyCells(true);
 		searchRow.setCompareVisible(true);
 		panel.playerName().setText("Seeded");
 		panel.playerName().setIcon(new ImageIcon(new BufferedImage(8, 8, BufferedImage.TYPE_INT_ARGB)));

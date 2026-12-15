@@ -1,6 +1,8 @@
 package com.killclog;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -27,7 +29,6 @@ public class ProgressHighlighterTest
 		config);
 
 	{
-		when(config.highlightTasks()).thenReturn(true);
 		when(config.completedClogColor()).thenReturn(Color.GREEN);
 		when(config.missing1Color()).thenReturn(Color.CYAN);
 		when(config.inProgressClogColor()).thenReturn(Color.ORANGE);
@@ -96,10 +97,46 @@ public class ProgressHighlighterTest
 		highlighter.colorCellsByCompletion(killed("Vorkath"), null, null);
 		highlighter.colorCellsByCompletion(killed(), null, done(0, 1, 2));
 		assertEquals(PLAIN, vorkath.getForeground());
+	}
 
-		// The log's setting leaves the tasks alone.
-		when(config.highlightTasks()).thenReturn(false);
-		highlighter.colorCellsByCompletion(killed("Vorkath"), null, done(0, 1, 2));
-		assertEquals(PLAIN, vorkath.getForeground());
+	@Test
+	public void whereThePlayersTasksArentKnownABossTakesItsLogsColors()
+	{
+		// A Temple log comes without tasks: its bosses keep the log's colors, never plain.
+		ClogResult log = TestViews.log("Temple", Collections.singletonMap("vorkath", 3),
+			Collections.singletonMap("vorkath", 3));
+		highlighter.colorCellsByCompletion(killed("Vorkath"), log, null);
+		assertEquals("the whole page", Color.GREEN, vorkath.getForeground());
+		highlighter.colorCellsByCompletion(killed("Vorkath"), log, done());
+		assertEquals("the tasks, given them", Color.RED, vorkath.getForeground());
+	}
+
+	@Test
+	public void untilTheGamesTaskListIsReadNoBossesAreKnownByTasks()
+	{
+		// Before the first login nothing is read, and a boss of no tasks would read all done.
+		ProgressHighlighter early = new ProgressHighlighter(bosses, new HashMap<>(), new HashMap<>(), config);
+		early.setCaCards(new CaCards(null));
+		assertFalse(early.knowsTasks());
+		assertTrue(highlighter.knowsTasks());
+	}
+
+	@Test
+	public void withoutTheLogOnlyTheBossesDashesReadEmpty()
+	{
+		// Tasks with no log: a boss of no kills has done none of its tasks, but a clue's count says nothing yet.
+		Map<HiscoreSkill, JLabel> clues = new HashMap<>();
+		JLabel elite = new JLabel();
+		clues.put(HiscoreSkill.CLUE_SCROLL_ELITE, elite);
+		ProgressHighlighter cells = new ProgressHighlighter(bosses, new HashMap<>(), clues, config);
+		for (JLabel label : Arrays.asList(vorkath, elite))
+		{
+			label.setForeground(net.runelite.client.ui.ColorScheme.LIGHT_GRAY_COLOR);
+		}
+		cells.colorEmptyCells(false);
+		assertEquals(Color.RED, vorkath.getForeground());
+		assertEquals(net.runelite.client.ui.ColorScheme.LIGHT_GRAY_COLOR, elite.getForeground());
+		cells.colorEmptyCells(true);
+		assertEquals(Color.RED, elite.getForeground());
 	}
 }
