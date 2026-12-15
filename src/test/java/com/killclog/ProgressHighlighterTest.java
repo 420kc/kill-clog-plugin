@@ -25,6 +25,7 @@ public class ProgressHighlighterTest
 	private final JLabel vorkath = label(HiscoreSkill.VORKATH);
 	private final JLabel zulrah = label(HiscoreSkill.ZULRAH);
 	private final JLabel scorpia = label(HiscoreSkill.SCORPIA);
+	private final JLabel artio = label(HiscoreSkill.ARTIO);
 	private final ProgressHighlighter highlighter = new ProgressHighlighter(bosses, new HashMap<>(), new HashMap<>(),
 		config);
 
@@ -37,7 +38,8 @@ public class ProgressHighlighterTest
 		CaTasks catalog = new CaTasks();
 		TestViews.set(catalog, "monsters", Arrays.asList(
 			new CaTasks.Monster("Vorkath", true, Arrays.asList(task(0), task(1), task(2))),
-			new CaTasks.Monster("Zulrah", true, Collections.singletonList(task(3)))));
+			new CaTasks.Monster("Zulrah", true, Collections.singletonList(task(3))),
+			new CaTasks.Monster("Callisto", true, Arrays.asList(task(4), task(5)))));
 		CaCards cards = new CaCards(null);
 		cards.setTasks(catalog);
 		highlighter.setCaCards(cards);
@@ -89,6 +91,14 @@ public class ProgressHighlighterTest
 		assertEquals("one task away", Color.CYAN, vorkath.getForeground());
 		highlighter.colorCellsByCompletion(killed("Vorkath"), null, done());
 		assertEquals("none done", Color.RED, vorkath.getForeground());
+	}
+
+	@Test
+	public void artioIsColoredByCallistosTasks()
+	{
+		// The game counts a kill of Artio toward Callisto's tasks; Artio has none of its own.
+		highlighter.colorCellsByCompletion(killed("Artio"), null, done(4));
+		assertEquals(Color.CYAN, artio.getForeground());
 	}
 
 	@Test

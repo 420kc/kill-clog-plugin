@@ -1,5 +1,6 @@
-# The Collection Log bosses whose Combat Achievements the game files under another name. Every other boss's are its
-# own name's, or that name's modes (Theatre of Blood: Entry Mode, Chambers of Xeric: Challenge Mode); "The" aside.
+# The Collection Log bosses whose Combat Achievements the game files under another name, the wilderness bosses' smaller
+# forms included: a kill of Artio counts toward Callisto's tasks. Every other boss's are its own name's, or that name's
+# modes (Theatre of Blood: Entry Mode, Chambers of Xeric: Challenge Mode); "The" aside.
 # Columns: RuneLite's hiscore name<TAB>the game's Combat Achievements boss
 Barrows Chests	Barrows
 Lunar Chests	Moons of Peril
@@ -7,3 +8,6 @@ Phosani's Nightmare	Phosanis Nightmare
 Sol Heredit	Fortis Colosseum
 The Gauntlet	Crystalline Hunllef
 The Corrupted Gauntlet	Corrupted Hunllef
+Artio	Callisto
+Cal'varion	Vet'ion
+Spindel	Venenatis
