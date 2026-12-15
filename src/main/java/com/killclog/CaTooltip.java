@@ -23,6 +23,8 @@ class CaTooltip extends TitleTooltip
 	private static final int SWORD_LEFT = 3;
 	private static final int SWORD = 23;
 	private static final int TEXT_LEFT = SWORD_LEFT + SWORD + 4;
+	// The description box's text: a row's width, the box as wide as the rows.
+	private static final int TEXT_WIDTH = GameTile.ROW - 2 * ROW_PAD;
 	// How strongly a task the player's group is spared still shows.
 	private static final float SPARED_ALPHA = 0.45f;
 
@@ -147,7 +149,7 @@ class CaTooltip extends TitleTooltip
 			int lines = 1;
 			for (CaTasks.Task task : monster.tasks)
 			{
-				lines = Math.max(lines, GameTile.wrap(task.description, c.fm, textWidth(c)).length);
+				lines = Math.max(lines, GameTile.wrap(task.description, c.fm, TEXT_WIDTH).length);
 			}
 			return ROW_PAD * 2 + LINE_HEIGHT * lines + GameTile.GAP;
 		};
@@ -155,10 +157,10 @@ class CaTooltip extends TitleTooltip
 		{
 			Graphics2D g = c.g;
 			g.setColor(NativeTooltip.tileFill(false));
-			g.fillRect(c.inset(), y, c.w - 2 * c.inset(), height.applyAsInt(c) - GameTile.GAP);
+			g.fillRect(c.inset(), y, GameTile.ROW, height.applyAsInt(c) - GameTile.GAP);
 			g.setColor(hovered != null ? NativeTooltip.valueColor : NativeTooltip.labelColor);
 			int line = y + ROW_PAD + c.fm.getAscent();
-			for (String text : hovered != null ? GameTile.wrap(hovered.description, c.fm, textWidth(c))
+			for (String text : hovered != null ? GameTile.wrap(hovered.description, c.fm, TEXT_WIDTH)
 				: new String[]{"Hover a task to read its description"})
 			{
 				g.drawString(text, c.inset() + ROW_PAD, line);
@@ -224,10 +226,5 @@ class CaTooltip extends TitleTooltip
 			g.drawString(kind, x, line);
 			g.setComposite(before);
 		});
-	}
-
-	private static int textWidth(CardBody.Ctx c)
-	{
-		return c.w - 2 * c.inset() - 2 * ROW_PAD;
 	}
 }
