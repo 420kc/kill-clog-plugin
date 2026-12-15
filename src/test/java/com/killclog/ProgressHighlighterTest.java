@@ -82,7 +82,7 @@ public class ProgressHighlighterTest
 		highlighter.colorCellsByCompletion(killed("Vorkath", "Zulrah", "Scorpia"), null, done(0, 3));
 		assertEquals("one of three", Color.ORANGE, vorkath.getForeground());
 		assertEquals("its only task", Color.GREEN, zulrah.getForeground());
-		assertEquals("no tasks to do: its plain color", PLAIN, scorpia.getForeground());
+		assertEquals("no tasks to do: all done", Color.GREEN, scorpia.getForeground());
 
 		highlighter.colorCellsByCompletion(killed("Vorkath"), null, done(0, 1));
 		assertEquals("one task away", Color.CYAN, vorkath.getForeground());

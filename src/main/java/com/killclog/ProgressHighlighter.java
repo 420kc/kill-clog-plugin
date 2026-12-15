@@ -101,14 +101,11 @@ final class ProgressHighlighter
 
 	// Private helpers.
 
-	/** A boss's tasks done over those that count, by the log's colors: a boss with none to do keeps its plain color. */
+	/** A boss's tasks done over those that count, by the log's colors: a boss with none to do has done them all. */
 	private void colorByTasks(JLabel label, String hiscoreName, CombatAchievementResult player)
 	{
 		int[] counts = caCards != null ? CaCards.counts(caCards.of(hiscoreName), player) : new int[2];
-		if (counts[1] > 0)
-		{
-			label.setForeground(ClogHelper.clogColor(counts[0], counts[1], config));
-		}
+		label.setForeground(ClogHelper.clogColor(counts[0], counts[1], config));
 	}
 
 	private void colorClueTiers(HiscoreResult hiscoreResult, ClogResult clogResult)
