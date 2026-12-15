@@ -119,6 +119,27 @@ public class CaTooltipTest
 			text.toString().contains(description));
 	}
 
+	@Test
+	public void theTaskUnderThePointerIsTintedAndNoOther()
+	{
+		CaTasks.Monster vorkath = new CaTasks.Monster("Vorkath", true, Arrays.asList(
+			new CaTasks.Task(0, CombatAchievementTier.EASY, "Kill Count", "Vorkath Adept", "Kill Vorkath.", 0),
+			new CaTasks.Task(1, CombatAchievementTier.HARD, "Restriction", "Stick 'em", "Use melee only.", 0)));
+		CaTooltip card = new CaTooltip();
+		card.setTasks(Collections.singletonList(vorkath), null);
+		card.showMonster(vorkath);
+		TestViews.paint(card);
+		java.util.Map<Integer, java.awt.Rectangle> boxes = TestViews.field(card.tiles, "boxes");
+		java.awt.Rectangle first = boxes.get(boxes.size() - 2);
+		java.awt.Rectangle second = boxes.get(boxes.size() - 1);
+		TestViews.set(card.tiles, "pointer", new java.awt.Point(second.x + 40, second.y + 4));
+		BufferedImage image = TestViews.paint(card);
+		assertEquals("the second row, lighter, read",
+			net.runelite.client.util.ColorUtil.colorLerp(NativeTooltip.tileFill(true), Color.WHITE, 0.15).getRGB(),
+			image.getRGB(second.x + 1, second.y + 1));
+		assertEquals("the first as it was", NativeTooltip.tileFill(false).getRGB(), image.getRGB(first.x + 1, first.y + 1));
+	}
+
 	/** Paints the card, recording each string with its color; returns how many bar parts it framed. */
 	private static int paint(CaTooltip card, List<String> drawn)
 	{
