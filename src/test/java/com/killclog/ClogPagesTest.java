@@ -11,6 +11,7 @@ import net.runelite.client.hiscore.HiscoreSkill;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.*;
 
@@ -158,22 +159,34 @@ public class ClogPagesTest
 			0, 0, 1, 1, 1, false, java.awt.event.MouseEvent.BUTTON1);
 		org.mockito.ArgumentCaptor<javax.swing.JToolTip> pinned = org.mockito.ArgumentCaptor.forClass(javax.swing.JToolTip.class);
 
-		pages.openTab(combat, press, "Bosses", "Combat Profile", () -> null);
-		verify(controller).pinTooltipFromPress(any(), any(), any(), pinned.capture());
-		javax.swing.JToolTip tab = pinned.getValue();
-		assertEquals("Combat Profile", corner(tab).getName());
-		java.util.function.BiConsumer<java.awt.event.MouseEvent, Integer> open = TestViews.field(tab, "onOpenPage");
-		open.accept(press, 0);
-		verify(controller, times(2)).pinTooltipFromPress(any(), any(), any(), pinned.capture());
-		javax.swing.JToolTip page = pinned.getValue();
-		assertEquals("Bosses", corner(page).getName());
-		corner(page).getOnPress().accept(press);
-		verify(controller, times(3)).pinTooltipFromPress(any(), any(), any(), pinned.capture());
-		javax.swing.JToolTip again = pinned.getValue();
-		assertEquals("Combat Profile", corner(again).getName());
-		corner(again).getOnPress().accept(press);
-		verify(controller, times(4)).pinTooltipFromPress(any(), any(), any(), pinned.capture());
-		assertTrue(pinned.getValue() instanceof PvmSummaryTooltip);
+		java.awt.image.BufferedImage swords = new java.awt.image.BufferedImage(1, 1, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+		java.awt.image.BufferedImage clogBook = CardSprites.clogBook;
+		CardSprites.clogBook = new java.awt.image.BufferedImage(1, 1, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+		try
+		{
+			pages.openTab(combat, press, "Bosses", "Combat Profile", () -> swords);
+			verify(controller).pinTooltipFromPress(any(), any(), any(), pinned.capture());
+			javax.swing.JToolTip tab = pinned.getValue();
+			assertEquals("Combat Profile", corner(tab).getName());
+			assertSame(swords, corner(tab).getIcon().get());
+			java.util.function.BiConsumer<java.awt.event.MouseEvent, Integer> open = TestViews.field(tab, "onOpenPage");
+			open.accept(press, 0);
+			verify(controller, times(2)).pinTooltipFromPress(any(), any(), any(), pinned.capture());
+			javax.swing.JToolTip page = pinned.getValue();
+			assertEquals("Bosses", corner(page).getName());
+			assertSame("a page turns back to its tab under the Collection Log", CardSprites.clogBook, corner(page).getIcon().get());
+			corner(page).getOnPress().accept(press);
+			verify(controller, times(3)).pinTooltipFromPress(any(), any(), any(), pinned.capture());
+			javax.swing.JToolTip again = pinned.getValue();
+			assertEquals("Combat Profile", corner(again).getName());
+			corner(again).getOnPress().accept(press);
+			verify(controller, times(4)).pinTooltipFromPress(any(), any(), any(), pinned.capture());
+			assertTrue(pinned.getValue() instanceof PvmSummaryTooltip);
+		}
+		finally
+		{
+			CardSprites.clogBook = clogBook;
+		}
 	}
 
 	/** A card's one corner tile, its way back. */

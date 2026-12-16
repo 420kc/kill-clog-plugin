@@ -287,8 +287,11 @@ public class ClogTabTooltipTest
 		int middle = NativeTooltip.getInset() + 9;
 		press(card, right - 12, middle);
 		assertArrayEquals("the first tile is the far right's", new int[]{1, 0}, presses);
-		press(card, right - 24 - 3 - 12, middle);
-		assertArrayEquals("the next sits to its left", new int[]{1, 1}, presses);
+		// The next sits to its left, a 3 px gap between: its own left column answers, the gap doesn't.
+		press(card, right - 24 - 1, middle);
+		assertArrayEquals("the gap", new int[]{1, 0}, presses);
+		press(card, right - 2 * 24 - 3, middle);
+		assertArrayEquals("the next tile's left column", new int[]{1, 1}, presses);
 		press(card, right - 2 * (24 + 3) - 12, middle);
 		press(card, 5, NativeTooltip.getInset() + 2);
 		assertArrayEquals(new int[]{1, 1}, presses);

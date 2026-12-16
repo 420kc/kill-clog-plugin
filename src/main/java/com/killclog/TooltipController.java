@@ -32,6 +32,11 @@ class TooltipController
 	// it.
 	private Popup activePinnedPopup;
 	private JToolTip activePinnedTip;
+	// The last card pinned and where: a press in a pinned card closes it before the card hears the press, so the card
+	// that takes its place reads where it was from here.
+	@Nullable
+	private JToolTip placedTip;
+	private Rectangle placedAt;
 	private JComponent activePinnedComponent;
 	private JPanel activePinnedCell;
 	private boolean pinnedFromHover;
@@ -290,10 +295,7 @@ class TooltipController
 	 */
 	void pinTooltipFromPress(JComponent source, JPanel cell, MouseEvent event, JToolTip tip)
 	{
-		// The card pressed in, measured before it closes: the new one takes its place.
-		JToolTip pressed = wholeCard(event.getComponent());
-		Rectangle from = pressed != null && pressed.isShowing() ? new Rectangle(pressed.getLocationOnScreen(), pressed.getSize())
-			: null;
+		Rectangle from = placed(event.getComponent(), tip instanceof SideBySideTooltip);
 		if (config.tooltipMode() == TooltipMode.HOVER)
 		{
 			dismissHoverPreview(event);
@@ -556,6 +558,25 @@ class TooltipController
 		pinTooltip(source, cell, tip, null);
 	}
 
+	/**
+	 * Where the card a press was in sits on screen, the one a new card takes the place of: the whole pair for a pair, the
+	 * side pressed for a single card (a boss's tasks from its book); null outside any card.
+	 */
+	@Nullable
+	private Rectangle placed(Component in, boolean pair)
+	{
+		JToolTip card = wholeCard(in);
+		Rectangle at = card == null ? null : card == placedTip ? new Rectangle(placedAt)
+			: card.isShowing() ? new Rectangle(card.getLocationOnScreen(), card.getSize()) : null;
+		Component side = in instanceof TitleTooltip ? in : SwingUtilities.getAncestorOfClass(TitleTooltip.class, in);
+		if (at == null || pair || side == null || side == card)
+		{
+			return at;
+		}
+		Point offset = SwingUtilities.convertPoint(side, 0, 0, card);
+		return new Rectangle(at.x + offset.x, at.y + offset.y, side.getWidth(), side.getHeight());
+	}
+
 	/** The whole card a component is in, a comparison's pair rather than its side; null outside any card. */
 	@Nullable
 	static JToolTip wholeCard(@Nullable Component in)
@@ -573,7 +594,8 @@ class TooltipController
 
 	/**
 	 * Pins a card under its cell, or where the card it replaces was, {@code from}: there it keeps that card's top right
-	 * corner, where the ways back sit, so nothing moves under the cursor as a card turns.
+	 * corner, where the ways back sit, so a card turns without moving them from under the cursor unless the screen's
+	 * edge makes it.
 	 */
 	void pinTooltip(JComponent source, JPanel cell, JToolTip tip, @Nullable Rectangle from)
 	{
@@ -615,6 +637,8 @@ class TooltipController
 
 		activePinnedPopup = PopupFactory.getSharedInstance().getPopup(cell, tip, x, y);
 		activePinnedTip = tip;
+		placedTip = tip;
+		placedAt = new Rectangle(x, y, tipSize.width, tipSize.height);
 		activePinnedComponent = source;
 		activePinnedCell = cell;
 		pinnedFromHover = config.tooltipMode() == TooltipMode.HOVER;

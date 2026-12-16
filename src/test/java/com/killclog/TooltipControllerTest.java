@@ -706,7 +706,8 @@ public class TooltipControllerTest
 	public void aCardOpenedInAnothersPlaceKeepsItsTopRightCornerUnderTheWayBackItsOpenerAdds() throws Exception
 	{
 		// The ways back sit at a card's top right, so the card that takes another's place keeps that corner where it was
-		// (12/16: a boss's tasks, wider than its card, put their way back 64 to 115 px right of the book).
+		// (12/16: a boss's tasks, wider than its card, put their way back 64 to 115 px right of the book). A press in a
+		// pinned card closes it before the card hears it, so the place comes from where the card was pinned.
 		List<Point> at = new ArrayList<>();
 		PopupFactory original = PopupFactory.getSharedInstance();
 		PopupFactory.setSharedInstance(new PopupFactory()
@@ -745,7 +746,20 @@ public class TooltipControllerTest
 			}
 		};
 		cell.setSize(225, 24);
-		JLabel owner = showingLabel();
+		JLabel owner = new JLabel()
+		{
+			@Override
+			public boolean isShowing()
+			{
+				return true;
+			}
+
+			@Override
+			public Point getLocationOnScreen()
+			{
+				return new Point(1200, 302);
+			}
+		};
 		BufferedImage icon = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
 		owner.setIcon(new javax.swing.ImageIcon(icon));
 		cell.add(owner);
@@ -755,22 +769,61 @@ public class TooltipControllerTest
 		{
 			SwingUtilities.invokeAndWait(() ->
 			{
-				controller.pinTooltipFromPress(owner, cell, press(cardAt(1650, 324, 198, 216)), sized(306, 432));
-				assertEquals(new Point(1650 + 198 - 306, 324), at.get(at.size() - 1));
-				// Too tall to fit below where the card was: it rises only as far as it must, not above the cell.
-				controller.pinTooltipFromPress(owner, cell, press(cardAt(1650, 800, 198, 216)), sized(306, 432));
-				assertEquals(new Point(1542, 1080 - 432), at.get(at.size() - 1));
-				// A press outside any card opens under the cell, as before.
-				controller.pinTooltipFromPress(owner, cell, press(owner), sized(306, 100));
-				assertEquals(new Point(10, 324), at.get(at.size() - 1));
+				JToolTip boss = sized(198, 216);
+				controller.pinTooltip(owner, cell, boss);
+				assertEquals(new Point(1200, 324), at.get(at.size() - 1));
+				JToolTip tasks = sized(306, 432);
+				turn(controller, owner, cell, boss, tasks);
+				assertEquals(new Point(1200 + 198 - 306, 324), at.get(at.size() - 1));
+				turn(controller, owner, cell, tasks, sized(198, 216));
+				assertEquals("back where it began", new Point(1200, 324), at.get(at.size() - 1));
 
-				// openInPlace gives both sides of a pair the way back, under the owner's icon in the panel, named green.
+				// Too tall to fit below where the card was: it rises only as far as it must, not above the cell.
+				JToolTip low = sized(198, 216);
+				controller.pinTooltip(owner, cell, low);
+				controller.hidePinnedTooltip();
+				controller.pinTooltipFromPress(owner, cell, press(low), sized(306, 1000));
+				assertEquals(new Point(1092, 1080 - 1000), at.get(at.size() - 1));
+
+				// A single card from one side of a pair takes that side's corner; a pair takes the pair's.
 				ClogTabTooltip blue = new ClogTabTooltip();
 				ClogTabTooltip red = new ClogTabTooltip();
-				controller.openInPlace(owner, press(owner), new SideBySideTooltip("Blue", blue, "Red", red), "Clue Summary");
-				for (ClogTabTooltip side : new ClogTabTooltip[]{blue, red})
+				SideBySideTooltip pair = new SideBySideTooltip("Blue", blue, "Red", red);
+				pair.setSize(pair.getPreferredSize());
+				pair.doLayout();
+				controller.pinTooltip(owner, cell, pair);
+				Point pairAt = at.get(at.size() - 1);
+				Point side = SwingUtilities.convertPoint(blue, 0, 0, pair);
+				assertTrue("the blue side is laid out inside the pair", side.x > 0 && blue.getWidth() > 0
+					&& blue.getWidth() < pair.getWidth());
+				turn(controller, owner, cell, blue, sized(306, 432));
+				assertEquals(new Point(pairAt.x + side.x + blue.getWidth() - 306, pairAt.y + side.y), at.get(at.size() - 1));
+				controller.pinTooltip(owner, cell, pair);
+				SideBySideTooltip next = new SideBySideTooltip("Blue", sized(198, 216), "Red", sized(198, 216));
+				turn(controller, owner, cell, red, next);
+				assertEquals(new Point(pairAt.x + pair.getWidth() - next.getPreferredSize().width, pairAt.y),
+					at.get(at.size() - 1));
+
+				// A press outside any card opens under the cell, as before.
+				controller.pinTooltipFromPress(owner, cell, press(owner), sized(306, 100));
+				assertEquals(new Point(1200, 324), at.get(at.size() - 1));
+
+				// The way back an opener adds sits left of the book a card already has, which keeps its place.
+				ImgTooltip raid = new ImgTooltip();
+				TitleTooltip.Corner book = new TitleTooltip.Corner(() -> icon, "Combat Achievements", false, MouseEvent::consume);
+				raid.addCorner(book);
+				controller.openInPlace(owner, press(owner), raid, "Combat Profile");
+				List<TitleTooltip.Corner> raidCorners = TestViews.field(raid, "corners");
+				assertSame(book, raidCorners.get(0));
+				assertEquals("Combat Profile", raidCorners.get(1).getName());
+
+				// openInPlace gives both sides of a pair the way back, under the owner's icon in the panel, named green.
+				ClogTabTooltip left = new ClogTabTooltip();
+				ClogTabTooltip right = new ClogTabTooltip();
+				controller.openInPlace(owner, press(owner), new SideBySideTooltip("Blue", left, "Red", right), "Clue Summary");
+				for (ClogTabTooltip card : new ClogTabTooltip[]{left, right})
 				{
-					List<TitleTooltip.Corner> corners = TestViews.field(side, "corners");
+					List<TitleTooltip.Corner> corners = TestViews.field(card, "corners");
 					assertEquals(1, corners.size());
 					assertEquals("Clue Summary", corners.get(0).getName());
 					assertSame(icon, corners.get(0).getIcon().get());
@@ -786,25 +839,11 @@ public class TooltipControllerTest
 		}
 	}
 
-	/** A card on screen at that spot, as a pinned one is. */
-	private static JToolTip cardAt(int x, int y, int w, int h)
+	/** A press in a pinned card, as the client runs it: the press closes the card, then the card opens the next. */
+	private static void turn(TooltipController controller, JLabel owner, JPanel cell, JComponent pressedIn, JToolTip next)
 	{
-		JToolTip card = new JToolTip()
-		{
-			@Override
-			public boolean isShowing()
-			{
-				return true;
-			}
-
-			@Override
-			public Point getLocationOnScreen()
-			{
-				return new Point(x, y);
-			}
-		};
-		card.setSize(w, h);
-		return card;
+		controller.hidePinnedTooltip();
+		controller.pinTooltipFromPress(owner, cell, press(pressedIn), next);
 	}
 
 	private static JToolTip sized(int w, int h)
