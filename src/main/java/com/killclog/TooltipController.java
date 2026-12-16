@@ -269,11 +269,17 @@ class TooltipController
 		}
 	}
 
-	/** Opens a card where the owner's card was, with a back line that reopens the owner's own card. */
-	void openInPlace(JLabel owner, MouseEvent press, JToolTip card, String backLabel)
+	/** Opens a card where the owner's card was, its corner turning back to the owner's card, {@code home}. */
+	void openInPlace(JLabel owner, MouseEvent press, JToolTip card, String home)
 	{
-		pinTooltipFromPress(owner, (JPanel) owner.getParent(), press, TitleTooltip.withBack(card, backLabel, back ->
-			pinTooltipFromPress(owner, (JPanel) owner.getParent(), back, owner.createToolTip())));
+		pinTooltipFromPress(owner, (JPanel) owner.getParent(), press, TitleTooltip.withCorner(card, home(owner, home)));
+	}
+
+	/** The way back to the owner's own card, named {@code home}, under the owner's icon in the panel. */
+	TitleTooltip.Corner home(JLabel owner, String home)
+	{
+		return new TitleTooltip.Corner(() -> Cells.icon(owner), home, false, back ->
+			pinTooltipFromPress(owner, (JPanel) owner.getParent(), back, owner.createToolTip()));
 	}
 
 	/**

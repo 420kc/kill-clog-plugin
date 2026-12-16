@@ -387,8 +387,8 @@ public class Cells
 		if (player != null && !monsters.isEmpty())
 		{
 			int[] counts = CaCards.counts(monsters, player);
-			tip.setCorner(() -> CardSprites.caBook, "Combat Achievements", counts[0] == counts[1],
-				press -> caCards.open(owner, press, monsters, player, null));
+			tip.addCorner(new TitleTooltip.Corner(() -> CardSprites.caBook, "Combat Achievements", counts[0] == counts[1],
+				press -> caCards.open(owner, press, monsters, player, null)));
 		}
 	}
 
@@ -497,7 +497,7 @@ public class Cells
 
 	private void openFromClueSummary(JLabel owner, MouseEvent press, JToolTip card)
 	{
-		tooltipController.openInPlace(owner, press, card, "< Clue Summary");
+		tooltipController.openInPlace(owner, press, card, "Clue Summary");
 	}
 
 	private JToolTip buildClueTierTooltip(JLabel owner, HiscoreSkill tier, String displayName)

@@ -124,7 +124,7 @@ public class SummaryCardsTest
 			java.awt.event.MouseEvent press = new java.awt.event.MouseEvent(owner, java.awt.event.MouseEvent.MOUSE_PRESSED,
 				0, 0, 1, 1, 1, false, java.awt.event.MouseEvent.BUTTON1);
 			bosses.accept(press);
-			verify(pages).openTab(eq(owner), eq(press), eq("Bosses"), eq("< Combat Profile"));
+			verify(pages).openTab(eq(owner), eq(press), eq("Bosses"), eq("Combat Profile"), any());
 		}
 	}
 

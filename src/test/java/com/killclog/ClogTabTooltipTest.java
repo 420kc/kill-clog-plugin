@@ -15,9 +15,11 @@ import java.util.Arrays;
 import java.util.List;
 import net.runelite.client.ui.FontManager;
 import org.junit.Test;
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 public class ClogTabTooltipTest
 {
@@ -263,25 +265,32 @@ public class ClogTabTooltipTest
 	}
 
 	@Test
-	public void theWayBackLeadsTheCardAboveItsTitle()
+	public void cornerTilesSitOnTheTitlesLineTheFirstAtTheRightEachOpeningItsOwn()
 	{
 		ClogTabTooltip bare = card(5);
-		ClogTabTooltip back = card(5);
-		int[] backs = new int[1];
-		back.setBack("< Collection Log", press -> backs[0]++);
-		// One line more, and nothing else.
-		assertEquals(bare.getPreferredSize().height + LINE, back.getPreferredSize().height);
+		ClogTabTooltip card = card(5);
+		int[] presses = new int[2];
+		BufferedImage icon = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+		card.addCorner(new TitleTooltip.Corner(() -> icon, "Combat Achievements", false, press -> presses[0]++));
+		card.addCorner(new TitleTooltip.Corner(() -> icon, "Collection Log", false, press -> presses[1]++));
+		card.addCorner(new TitleTooltip.Corner(() -> null, "not loaded", false, press -> fail("a tile with no icon")));
+		// No line more: the tiles share the title's.
+		assertEquals(bare.getPreferredSize().height, card.getPreferredSize().height);
 
 		List<Integer> opened = new ArrayList<>();
-		back.setOnOpenPage((press, page) -> opened.add(page));
-		painted(back);
-		press(back, NativeTooltip.getInset() - 1);
-		assertEquals("nothing above the card's first line", 0, backs[0]);
-		press(back, NativeTooltip.getInset() + 2);
-		assertEquals("the way back is the card's first line", 1, backs[0]);
+		card.setOnOpenPage((press, page) -> opened.add(page));
+		painted(card);
+		int right = card.getWidth() - NativeTooltip.getInset();
+		int middle = NativeTooltip.getInset() + 9;
+		press(card, right - 12, middle);
+		assertArrayEquals("the first tile is the far right's", new int[]{1, 0}, presses);
+		press(card, right - 24 - 3 - 12, middle);
+		assertArrayEquals("the next sits to its left", new int[]{1, 1}, presses);
+		press(card, right - 2 * (24 + 3) - 12, middle);
+		press(card, 5, NativeTooltip.getInset() + 2);
+		assertArrayEquals(new int[]{1, 1}, presses);
 		assertTrue(opened.isEmpty());
-		press(back, firstTile(back).x + 10, firstTile(back).y + 10);
-		assertEquals(1, backs[0]);
+		press(card, firstTile(card).x + 10, firstTile(card).y + 10);
 		assertEquals(Arrays.asList(0), opened);
 	}
 

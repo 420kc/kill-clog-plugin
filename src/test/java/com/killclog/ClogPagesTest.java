@@ -130,7 +130,8 @@ public class ClogPagesTest
 	@Test
 	public void aTabOpenedFromTheCombatSummaryLeadsBackToItThroughItsPages()
 	{
-		// The Bosses tile's tab says "< Combat Profile", and so does the tab a page's "< Bosses" rebuilds (2.8.0 review).
+		// The Bosses tile's tab turns back to the Combat Profile, and so does the tab a page's way back to Bosses rebuilds
+		// (2.8.0 review).
 		TooltipController controller = mock(TooltipController.class);
 		Cells cells = mock(Cells.class);
 		when(cells.buildPageTooltip(any(), any(), any(), any())).thenAnswer(i -> new ClogTabTooltip());
@@ -157,23 +158,29 @@ public class ClogPagesTest
 			0, 0, 1, 1, 1, false, java.awt.event.MouseEvent.BUTTON1);
 		org.mockito.ArgumentCaptor<javax.swing.JToolTip> pinned = org.mockito.ArgumentCaptor.forClass(javax.swing.JToolTip.class);
 
-		pages.openTab(combat, press, "Bosses", "< Combat Profile");
+		pages.openTab(combat, press, "Bosses", "Combat Profile", () -> null);
 		verify(controller).pinTooltipFromPress(any(), any(), any(), pinned.capture());
 		javax.swing.JToolTip tab = pinned.getValue();
-		assertEquals("< Combat Profile", TestViews.field(tab, "backLabel"));
+		assertEquals("Combat Profile", corner(tab).getName());
 		java.util.function.BiConsumer<java.awt.event.MouseEvent, Integer> open = TestViews.field(tab, "onOpenPage");
 		open.accept(press, 0);
 		verify(controller, times(2)).pinTooltipFromPress(any(), any(), any(), pinned.capture());
 		javax.swing.JToolTip page = pinned.getValue();
-		assertEquals("< Bosses", TestViews.field(page, "backLabel"));
-		java.util.function.Consumer<java.awt.event.MouseEvent> back = TestViews.field(page, "onBack");
-		back.accept(press);
+		assertEquals("Bosses", corner(page).getName());
+		corner(page).getOnPress().accept(press);
 		verify(controller, times(3)).pinTooltipFromPress(any(), any(), any(), pinned.capture());
 		javax.swing.JToolTip again = pinned.getValue();
-		assertEquals("< Combat Profile", TestViews.field(again, "backLabel"));
-		java.util.function.Consumer<java.awt.event.MouseEvent> home = TestViews.field(again, "onBack");
-		home.accept(press);
+		assertEquals("Combat Profile", corner(again).getName());
+		corner(again).getOnPress().accept(press);
 		verify(controller, times(4)).pinTooltipFromPress(any(), any(), any(), pinned.capture());
 		assertTrue(pinned.getValue() instanceof PvmSummaryTooltip);
+	}
+
+	/** A card's one corner tile, its way back. */
+	private static TitleTooltip.Corner corner(javax.swing.JToolTip card)
+	{
+		java.util.List<TitleTooltip.Corner> corners = TestViews.field(card, "corners");
+		assertEquals(1, corners.size());
+		return corners.get(0);
 	}
 }

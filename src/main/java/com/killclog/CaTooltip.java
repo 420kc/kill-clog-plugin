@@ -97,14 +97,14 @@ class CaTooltip extends TitleTooltip
 				tiles.add(new GameTile.Tile(m.name, null, CaCards.counts(Collections.singletonList(m), player))
 					.opens(onOpenMonster, i));
 			}
-			return withCorner(new CardBody()).add(CardBody.scroll(scroll, GameTile.named(tiles)));
+			return new CardBody().add(CardBody.scroll(scroll, GameTile.named(tiles)));
 		}
 		CardBody rows = new CardBody();
 		for (int i = 0; i < monster.tasks.size(); i++)
 		{
 			rows.add(taskRow(monster.tasks.get(i), i % 2 == 1));
 		}
-		return withCorner(new CardBody()).add(description()).add(CardBody.scroll(scroll, rows.asPart()));
+		return new CardBody().add(description()).add(CardBody.scroll(scroll, rows.asPart()));
 	}
 
 	/**

@@ -114,7 +114,7 @@ final class SummaryCards
 			int[] totals = totals(clog);
 			tip.setTierData(totals[0], totals[1], iconCache.clogTierImages());
 			tip.setTabs(clogIndex.tabProgress(clog, totals), itemManager);
-			tip.setOnOpenTab((press, tab) -> clogPages.openTab(owner, press, tab, "< Collection Log"));
+			tip.setOnOpenTab((press, tab) -> clogPages.openTab(owner, press, tab, "Collection Log", () -> CardSprites.clogBook));
 			tip.setClogSources(clog, clogService.onTemple(playerRsn), runeProfileService.hasProfile(playerRsn),
 				lookupSession.onKillclog(playerRsn));
 			boolean stale = LookupQueries.isSyncStale(lastChanged, 90);
@@ -248,13 +248,13 @@ final class SummaryCards
 			tip.setRaids(hiscore, clog);
 		}
 		// The Bosses tile opens the Collection Log's Bosses tab where the summary was.
-		tip.setOnOpenBosses(press -> clogPages.openTab(owner, press, "Bosses", "< Combat Profile"));
+		tip.setOnOpenBosses(press -> clogPages.openTab(owner, press, "Bosses", "Combat Profile", () -> Cells.icon(owner)));
 		// A raid row opens that raid's popup where the summary was, like the Clue Summary's rares.
 		tip.setOnOpenRaid((press, raid) ->
-			tooltipController.openInPlace(owner, press, cells.buildCellTooltipFor(owner, raid), "< Combat Profile"));
+			tooltipController.openInPlace(owner, press, cells.buildCellTooltipFor(owner, raid), "Combat Profile"));
 		// LMS's and Soul Wars' tiles open their log pages there too.
 		tip.setOnOpenPage((press, page) ->
-			tooltipController.openInPlace(owner, press, clogPages.page(owner, page), "< Combat Profile"));
+			tooltipController.openInPlace(owner, press, clogPages.page(owner, page), "Combat Profile"));
 		return tip;
 	}
 
@@ -267,7 +267,7 @@ final class SummaryCards
 			return;
 		}
 		tip.setCaTasks(CaCards.counts(monsters, player),
-			press -> caCards.open(owner, press, monsters, player, "< Combat Profile"));
+			press -> caCards.open(owner, press, monsters, player, tooltipController.home(owner, "Combat Profile")));
 	}
 
 	JToolTip buildSkills(JLabel owner)

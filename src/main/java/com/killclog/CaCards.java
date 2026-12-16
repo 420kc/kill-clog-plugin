@@ -1,5 +1,6 @@
 package com.killclog;
 
+import java.awt.Component;
 import java.awt.event.MouseEvent;
 import java.util.*;
 import javax.annotation.Nullable;
@@ -86,15 +87,17 @@ class CaCards
 	}
 
 	/**
-	 * Opens these monsters' card where the owner's was. From the Combat Profile it leads back up, a line named
-	 * {@code backLabel}; from a boss's log ({@code backLabel} null) it is the log's other side, and the game's Collection
-	 * Log in the corner where the log's book was turns back to it. From its tiles, a monster's tasks, their way back to
-	 * the tiles.
+	 * Opens these monsters' card where the owner's was, its corner's way back {@code home}: from the Combat Profile, the
+	 * profile; from a boss's book ({@code home} null), the game's Collection Log, where the book was, turning that card
+	 * back over. From its tiles, a monster's tasks, their way back to the tiles.
 	 */
 	void open(JLabel owner, MouseEvent press, List<CaTasks.Monster> monsters, CombatAchievementResult player,
-		@Nullable String backLabel)
+		@Nullable TitleTooltip.Corner home)
 	{
 		JPanel cell = (JPanel) owner.getParent();
+		JToolTip from = whole(press);
+		TitleTooltip.Corner back = home != null ? home : new TitleTooltip.Corner(() -> CardSprites.clogBook,
+			"Collection Log", false, again -> tooltipController.pinTooltipFromPress(owner, cell, again, from));
 		CaTooltip card;
 		if (monsters.size() == 1)
 		{
@@ -106,17 +109,25 @@ class CaCards
 			card.setComponent(owner);
 			card.setTasks(monsters, player);
 			card.setOnOpenMonster((tile, i) -> tooltipController.pinTooltipFromPress(owner, cell, tile,
-				TitleTooltip.withBack(tasks(owner, monsters.get(i), player), "< Combat Achievements",
-					again -> open(owner, again, monsters, player, backLabel))));
+				TitleTooltip.withCorner(tasks(owner, monsters.get(i), player), new TitleTooltip.Corner(
+					() -> CardSprites.caBook, "Combat Achievements", false, again -> open(owner, again, monsters, player, back)))));
 		}
-		if (backLabel != null)
-		{
-			tooltipController.openInPlace(owner, press, card, backLabel);
-			return;
-		}
-		card.setCorner(() -> CardSprites.clogBook, "Collection Log", false,
-			back -> tooltipController.pinTooltipFromPress(owner, cell, back, owner.createToolTip()));
+		card.addCorner(back);
 		tooltipController.pinTooltipFromPress(owner, cell, press, card);
+	}
+
+	/** The whole card a press landed on: a comparison's pair, not the side. */
+	private static JToolTip whole(MouseEvent press)
+	{
+		JToolTip card = null;
+		for (Component c = press.getComponent(); c != null; c = c.getParent())
+		{
+			if (c instanceof JToolTip)
+			{
+				card = (JToolTip) c;
+			}
+		}
+		return card;
 	}
 
 	private static CaTooltip tasks(JLabel owner, CaTasks.Monster monster, CombatAchievementResult player)

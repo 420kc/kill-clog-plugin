@@ -23,7 +23,6 @@ public abstract class TitleTooltip extends NativeTooltip
 	// The hiscore badges are 18 px art, the title line's own height.
 	private static final int TITLE_ICON_MAX = 18;
 	private static final int TITLE_ICON_GAP = 4;
-	private static final int BACK = 0;
 	private static final int TITLE = 1;
 	static final int SEPARATOR_GAP = 6;
 	private static final int INFO_PAIR_GAP = 8;
@@ -69,27 +68,14 @@ public abstract class TitleTooltip extends NativeTooltip
 	@Nullable
 	private BufferedImage titleIcon;
 	private CardLinks links = CardLinks.ON;
-	// The tile at the title's right that turns the card to its other side (a boss's log and its tasks): the game's
-	// icon for that side, named in the band while hovered, green once all done; none, no tile.
-	@Nullable
-	private Supplier<BufferedImage> cornerIcon;
-	private String cornerName;
-	private boolean cornerDone;
-	private Consumer<MouseEvent> onCorner;
+	// The tiles at the title's right, the first at the far right: a boss's book turning its log to its tasks, then the
+	// way back to the card this one opened from.
+	private final List<Corner> corners = new ArrayList<>();
 	private static final int CORNER_TILE = 24;
-	// The way back to the card this one opened from: the card's first line, above its title, white while hovered.
-	private String backLabel;
-	@Nullable
-	private Consumer<MouseEvent> onBack;
-	// The way back and the title's wiki link answer the pointer as a body's rows do: lit while hovered, a press opens.
+	// The title's wiki link answers the pointer as a body's rows do: lit while hovered, a press opens.
 	private final CardBody.ClickRows headerRows = new CardBody.ClickRows(this, (e, key) ->
 	{
-		if (key == BACK)
-		{
-			onBack.accept(e);
-			e.consume();
-		}
-		else if (linkOpens(e))
+		if (linkOpens(e))
 		{
 			TooltipItemLink.openWikiPage(titleWikiPage);
 			NativeTooltip.hideTooltipTree(this);
@@ -177,52 +163,62 @@ public abstract class TitleTooltip extends NativeTooltip
 		return titleIcon != null ? titleIcon.getWidth() + TITLE_ICON_GAP : 0;
 	}
 
-	/** The tile at the title's right, turning the card to its other side. */
-	void setCorner(Supplier<BufferedImage> icon, String name, boolean done, Consumer<MouseEvent> onPress)
+	/**
+	 * A tile at the title's right: the game's icon for where it leads (the card's other side, or the card it opened
+	 * from), named in the band while hovered, green once all done.
+	 */
+	@Value
+	static class Corner
 	{
-		cornerIcon = icon;
-		cornerName = name;
-		cornerDone = done;
-		onCorner = onPress;
+		Supplier<Image> icon;
+		String name;
+		boolean done;
+		Consumer<MouseEvent> onPress;
 	}
 
-	/** The body with the corner tile first, when the card has one and its icon has loaded. */
-	CardBody withCorner(CardBody body)
+	void addCorner(Corner corner)
 	{
-		BufferedImage icon = cornerIcon != null ? cornerIcon.get() : null;
-		if (icon == null)
-		{
-			return body;
-		}
-		return body.add(CardBody.row(0, c -> headerTextWidth() + HEADER_CORNER_GAP + CORNER_TILE, (c, y) ->
-		{
-			// On the title's line, where the line under it may carry the rank at its right.
-			Rectangle title = titleArea();
-			Rectangle box = new Rectangle(c.w - c.inset() - CORNER_TILE, title.y + (title.height - CORNER_TILE) / 2 - 1,
-				CORNER_TILE, CORNER_TILE);
-			GameTile.small(c.g, box, icon, tiles.opens(c, box, onCorner));
-			c.hits.add(new TooltipItemHover.HitBox(0, -1, cornerName, box, cornerDone));
-		}));
+		corners.add(corner);
 	}
 
-	/** The card's first line, above its title, leads back to the card this one opened from. */
-	void setBack(String label, Consumer<MouseEvent> onBack)
-	{
-		backLabel = label;
-		this.onBack = onBack;
-	}
-
-	/** The way back on a card, or on both cards of a comparison. */
-	static JToolTip withBack(JToolTip tip, String label, Consumer<MouseEvent> onBack)
+	/** A corner tile on a card, or on both cards of a comparison. */
+	static JToolTip withCorner(JToolTip tip, Corner corner)
 	{
 		for (JToolTip card : tip instanceof SideBySideTooltip ? ((SideBySideTooltip) tip).sides() : new JToolTip[]{tip})
 		{
 			if (card instanceof TitleTooltip)
 			{
-				((TitleTooltip) card).setBack(label, onBack);
+				((TitleTooltip) card).addCorner(corner);
 			}
 		}
 		return tip;
+	}
+
+	/** The body under the corner's tiles, each whose icon has loaded, right to left on the title's line. */
+	private CardBody parts()
+	{
+		CardBody parts = new CardBody();
+		int reach = 0;
+		for (Corner corner : title != null ? corners : Collections.<Corner>emptyList())
+		{
+			Image icon = corner.getIcon().get();
+			if (icon == null)
+			{
+				continue;
+			}
+			int right = reach + CORNER_TILE;
+			reach = right + HEADER_ICON_GAP;
+			parts.add(CardBody.row(0, c -> headerTextWidth() + HEADER_CORNER_GAP + right, (c, y) ->
+			{
+				// On the title's line, where the line under it may carry the rank at its right.
+				Rectangle title = titleArea();
+				Rectangle box = new Rectangle(c.w - c.inset() - right, title.y + (title.height - CORNER_TILE) / 2 - 1,
+					CORNER_TILE, CORNER_TILE);
+				GameTile.small(c.g, box, icon, tiles.opens(c, box, corner.getOnPress()));
+				c.hits.add(new TooltipItemHover.HitBox(0, -1, corner.getName(), box, corner.isDone()));
+			}));
+		}
+		return parts.add(body().asPart());
 	}
 
 	/** Optional OSRS Wiki page opened when the title is clicked. */
@@ -505,7 +501,7 @@ public abstract class TitleTooltip extends NativeTooltip
 	/** How many pixel rows the header takes (the title and the lines it has), without the gap under the separator. */
 	int getHeaderHeight()
 	{
-		return NAME_LINE_HEIGHT + (headerLines().size() + (onBack != null ? 1 : 0)) * LINE_HEIGHT;
+		return NAME_LINE_HEIGHT + headerLines().size() * LINE_HEIGHT;
 	}
 
 	/** The scroll window of any card or component that has one. */
@@ -539,9 +535,10 @@ public abstract class TitleTooltip extends NativeTooltip
 		// The header's widest line is the least width and the body may ask for more; the body is measured again at the
 		// width it paints at, where a grid may take another column.
 		int header = headerTextWidth();
-		int width = Math.max(header, body().size(this, Math.max(header, 1)).width);
+		CardBody parts = parts();
+		int width = Math.max(header, parts.size(this, Math.max(header, 1)).width);
 		return new Dimension(width + inset * 2,
-			inset + getHeaderHeight() + separatorHeight(SEPARATOR_GAP) + body().size(this, width).height + inset);
+			inset + getHeaderHeight() + separatorHeight(SEPARATOR_GAP) + parts.size(this, width).height + inset);
 	}
 
 	/** The widest header line: the card is never narrower, and a corner image keeps clear of every line. */
@@ -554,10 +551,6 @@ public abstract class TitleTooltip extends NativeTooltip
 		{
 			maxTextWidth = Math.max(maxTextWidth, lineWidth(sfm, line));
 		}
-		if (onBack != null)
-		{
-			maxTextWidth = Math.max(maxTextWidth, sfm.stringWidth(backLabel));
-		}
 		return maxTextWidth;
 	}
 
@@ -565,7 +558,7 @@ public abstract class TitleTooltip extends NativeTooltip
 	protected void paintContent(Graphics2D g2, int w, int h)
 	{
 		tiles.restart();
-		itemHover.setHitBoxes(body().paint(this, g2, w, paintHeader(g2, w)));
+		itemHover.setHitBoxes(parts().paint(this, g2, w, paintHeader(g2, w)));
 	}
 
 	/** Paints the header (the title, its lines and the separator) and returns the y where the body starts. */
@@ -577,17 +570,7 @@ public abstract class TitleTooltip extends NativeTooltip
 		}
 
 		int inset = getInset();
-		// The way back leads the card, top left above the title.
 		int top = inset;
-		if (onBack != null)
-		{
-			g2.setFont(FontManager.getRunescapeSmallFont());
-			// The back line answers across the card's whole width, a row like the others.
-			g2.setColor(headerRows.lit(new Rectangle(0, inset, Integer.MAX_VALUE, LINE_HEIGHT), BACK)
-				? NativeTooltip.valueColor : labelColor);
-			g2.drawString(backLabel, inset, inset + g2.getFontMetrics().getAscent());
-			top += LINE_HEIGHT;
-		}
 		titleLit = titleWikiPage != null && !titleWikiPage.trim().isEmpty() && headerRows.lit(titleBounds(), TITLE)
 			&& linkLit(headerRows);
 		// Modal titles remain stable while body labels change.
@@ -676,7 +659,6 @@ public abstract class TitleTooltip extends NativeTooltip
 	{
 		int inset = getInset();
 		int width = title != null ? getFontMetrics(getTitleFont()).stringWidth(title) : 0;
-		return new Rectangle(inset + titleIconWidth(), inset + (onBack != null ? LINE_HEIGHT : 0), width,
-			NAME_LINE_HEIGHT);
+		return new Rectangle(inset + titleIconWidth(), inset, width, NAME_LINE_HEIGHT);
 	}
 }

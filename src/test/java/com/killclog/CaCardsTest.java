@@ -1,6 +1,8 @@
 package com.killclog;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertSame;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 
 import java.util.*;
@@ -144,5 +146,57 @@ public class CaCardsTest
 		Set<String> missed = new TreeSet<>(Arrays.asList(GAME_BOSSES));
 		missed.removeAll(reached);
 		assertEquals(new TreeSet<>(Arrays.asList("The Fractured Archive", "TzHaar-Ket-Rak's Challenges")), missed);
+	}
+
+	@Test
+	public void theLogInATasksCornerTurnsBackTheWholeCardItsBookWasOn()
+	{
+		// A raid opened from the Combat Profile, or a pair while comparing: the tasks turn back to that card, never the
+		// owner's own (12/16: the log reopened the Combat Profile).
+		TooltipController controller = mock(TooltipController.class);
+		CaCards cards = new CaCards(controller, new CaTasks());
+		javax.swing.JLabel owner = new javax.swing.JLabel();
+		new javax.swing.JPanel().add(owner);
+		javax.swing.JToolTip pair = new javax.swing.JToolTip();
+		ImgTooltip side = new ImgTooltip();
+		pair.add(side);
+		java.awt.event.MouseEvent press = new java.awt.event.MouseEvent(side, java.awt.event.MouseEvent.MOUSE_PRESSED,
+			0, 0, 1, 1, 1, false, java.awt.event.MouseEvent.BUTTON1);
+		List<CaTasks.Monster> kings = new ArrayList<>();
+		for (String king : new String[]{"Dagannoth Prime", "Dagannoth Rex"})
+		{
+			kings.add(new CaTasks.Monster(king, true, Collections.singletonList(
+				new CaTasks.Task(0, CombatAchievementTier.EASY, "Kill Count", "Task", "Do it.", 0))));
+		}
+		CombatAchievementResult player = CombatAchievementResult.of(new EnumMap<>(CombatAchievementTier.class), null)
+			.withTasks(new int[CaTasks.DONE_VARPS.length], 0);
+		org.mockito.ArgumentCaptor<javax.swing.JToolTip> pinned = org.mockito.ArgumentCaptor.forClass(javax.swing.JToolTip.class);
+
+		cards.open(owner, press, kings, player, null);
+		org.mockito.Mockito.verify(controller).pinTooltipFromPress(any(), any(), any(), pinned.capture());
+		CaTooltip tiles = (CaTooltip) pinned.getValue();
+		TitleTooltip.Corner log = corner(tiles);
+		assertEquals("Collection Log", log.getName());
+
+		// A king's tasks lead back to the kings' tiles under the book, and those tiles keep the same way back.
+		java.util.function.BiConsumer<java.awt.event.MouseEvent, Integer> openKing = TestViews.field(tiles, "onOpenMonster");
+		openKing.accept(press, 1);
+		org.mockito.Mockito.verify(controller, org.mockito.Mockito.times(2)).pinTooltipFromPress(any(), any(), any(), pinned.capture());
+		TitleTooltip.Corner book = corner(pinned.getValue());
+		assertEquals("Combat Achievements", book.getName());
+		book.getOnPress().accept(press);
+		org.mockito.Mockito.verify(controller, org.mockito.Mockito.times(3)).pinTooltipFromPress(any(), any(), any(), pinned.capture());
+		assertSame(log, corner(pinned.getValue()));
+
+		log.getOnPress().accept(press);
+		org.mockito.Mockito.verify(controller, org.mockito.Mockito.times(4)).pinTooltipFromPress(any(), any(), any(), pinned.capture());
+		assertSame(pair, pinned.getValue());
+	}
+
+	private static TitleTooltip.Corner corner(javax.swing.JToolTip card)
+	{
+		List<TitleTooltip.Corner> corners = TestViews.field(card, "corners");
+		assertEquals(1, corners.size());
+		return corners.get(0);
 	}
 }

@@ -1,8 +1,10 @@
 package com.killclog;
 
 import java.awt.Component;
+import java.awt.Image;
 import java.awt.event.MouseEvent;
 import java.util.*;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import javax.swing.*;
@@ -41,15 +43,16 @@ final class ClogPages
 
 	/**
 	 * A tab's press: the tab's pages replace the card it came from (the Collection Log, or the Combat Profile's
-	 * Bosses tile), and its way back, under {@code home}, the back row's name for that card, reopens it; a page
-	 * opened from the tab keeps the same way home.
+	 * Bosses tile), and the corner's way back, {@code home} under its {@code icon}, reopens it; a page opened from the
+	 * tab turns back to the tab under the Collection Log's.
 	 */
-	void openTab(JComponent owner, MouseEvent press, String tab, String home)
+	void openTab(JComponent owner, MouseEvent press, String tab, String home, Supplier<Image> icon)
 	{
-		pin(owner, press, tabCard(owner, tab, home));
+		pin(owner, press, tabCard(owner, tab, new TitleTooltip.Corner(icon, home, false,
+			back -> pin(owner, back, owner.createToolTip()))));
 	}
 
-	private JToolTip tabCard(JComponent owner, String tab, String home)
+	private JToolTip tabCard(JComponent owner, String tab, TitleTooltip.Corner home)
 	{
 		ClogTabTooltip blue = side(owner, tab, lookupSession.getClogResult(), false, home);
 		if (!comparison.isComparisonMode())
@@ -60,9 +63,10 @@ final class ClogPages
 	}
 
 	/** A page's popup, as its tile opens it, leading back to its tab. */
-	private JToolTip pageCard(JComponent owner, String tab, String key, String home)
+	private JToolTip pageCard(JComponent owner, String tab, String key, TitleTooltip.Corner home)
 	{
-		return TitleTooltip.withBack(page(owner, key), "< " + tab, press -> pin(owner, press, tabCard(owner, tab, home)));
+		return TitleTooltip.withCorner(page(owner, key), new TitleTooltip.Corner(() -> CardSprites.clogBook, tab, false,
+			press -> pin(owner, press, tabCard(owner, tab, home))));
 	}
 
 	/** The pages the boss list's search reaches beyond its own rows: every page no panel boss stands for, in the game's order. */
@@ -152,7 +156,8 @@ final class ClogPages
 	}
 
 	/** One player's side of a tab: each page's count from the popup its row opens. */
-	private ClogTabTooltip side(JComponent owner, String tab, @Nullable ClogResult clog, boolean red, String home)
+	private ClogTabTooltip side(JComponent owner, String tab, @Nullable ClogResult clog, boolean red,
+		TitleTooltip.Corner home)
 	{
 		List<String> keys = clogIndex.tabPages().getOrDefault(tab, Collections.emptyList());
 		String[] names = new String[keys.size()];
@@ -175,7 +180,7 @@ final class ClogPages
 		card.setTab(tab, progress.get(tab), slots.size());
 		// Page tiles wear the panel's progression colors when its highlighter is on, as the boss list does.
 		card.setPages(names, obtained, total, config.completionistHighlighter() ? config : null);
-		card.setBack(home, press -> pin(owner, press, owner.createToolTip()));
+		card.addCorner(home);
 		card.setOnOpenPage((press, page) -> pin(owner, press, pageCard(owner, tab, keys.get(page), home)));
 		return card;
 	}

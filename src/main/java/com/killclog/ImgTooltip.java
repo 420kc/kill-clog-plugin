@@ -64,11 +64,11 @@ public class ImgTooltip extends TitleTooltip
 	@Override
 	protected CardBody body()
 	{
+		CardBody body = new CardBody();
 		if (getTitle() == null)
 		{
-			return new CardBody();
+			return body;
 		}
-		CardBody body = withCorner(new CardBody());
 		if (allItemIds == null || allItemIds.isEmpty())
 		{
 			return body.add(notice());
