@@ -786,7 +786,7 @@ public class TooltipControllerTest
 				assertEquals("back where it began", new Point(1200, 324), at.get(at.size() - 1));
 
 				// Too tall to fit below where the card was: it rises only as far as it must, not above the cell; the way
-				// back returns the card to where it was, not where its partner was pushed.
+				// back meets it as they met, so after that one move the pair toggles in one spot.
 				controller.pinTooltip(owner, cell, boss);
 				JToolTip tall = sized(306, 1000);
 				turn(controller, owner, cell, boss, tall);
@@ -794,17 +794,48 @@ public class TooltipControllerTest
 				for (int round = 0; round < 3; round++)
 				{
 					turn(controller, owner, cell, tall, boss);
-					assertEquals("round " + round, new Point(1200, 324), at.get(at.size() - 1));
+					assertEquals("round " + round, new Point(1200, 80), at.get(at.size() - 1));
 					turn(controller, owner, cell, boss, tall);
 					assertEquals("round " + round, new Point(1092, 80), at.get(at.size() - 1));
 				}
 
-				// A window that moves carries its pinned card, and the card that takes its place follows.
-				controller.pinTooltip(owner, cell, boss);
-				cellAt.translate(-300, -150);
-				turn(controller, owner, cell, boss, tasks);
+				// The card is measured where it is at the press: a window that carries it moves the next card with it,
+				// and a panel that scrolls under it moves nothing.
+				Point carried = new Point();
+				JToolTip moving = new JToolTip()
+				{
+					@Override
+					public boolean isShowing()
+					{
+						return true;
+					}
+
+					@Override
+					public Point getLocationOnScreen()
+					{
+						return new Point(carried);
+					}
+
+					@Override
+					public Dimension getPreferredSize()
+					{
+						return new Dimension(198, 216);
+					}
+				};
+				moving.setSize(198, 216);
+				controller.pinTooltip(owner, cell, moving);
+				carried.setLocation(at.get(at.size() - 1));
+				carried.translate(-300, -150);
+				moving.dispatchEvent(press(moving));
+				controller.pinTooltipFromPress(owner, cell, press(moving), tasks);
 				assertEquals(new Point(1200 - 300 + 198 - 306, 324 - 150), at.get(at.size() - 1));
-				cellAt.translate(300, 150);
+				controller.pinTooltip(owner, cell, moving);
+				carried.setLocation(at.get(at.size() - 1));
+				cellAt.translate(0, -96);
+				moving.dispatchEvent(press(moving));
+				controller.pinTooltipFromPress(owner, cell, press(moving), tasks);
+				assertEquals("scrolled", new Point(1200 + 198 - 306, 324), at.get(at.size() - 1));
+				cellAt.translate(0, 96);
 
 				// A single card from one side of a pair takes that side's corner; a pair takes the pair's.
 				ClogTabTooltip blue = new ClogTabTooltip();

@@ -32,35 +32,29 @@ class TooltipController
 	// it.
 	private Popup activePinnedPopup;
 	private JToolTip activePinnedTip;
-	// The cards turned through since a cell opened one, each where it was pinned: a press in a pinned card closes it
-	// before the card hears the press, so the card that takes its place reads where it was from here, and a way back
-	// returns a card to its own place.
+	// The cards turned through since a cell opened one: a press in a pinned card closes it before the card hears the
+	// press, so the card that takes its place reads where it was from here, and a way back lines the card it returns to
+	// up with the one it leaves the way they met.
 	@Nullable
 	private Placed placed;
 	@Nullable
 	private Placed placedBefore;
+	@Nullable
+	private Point placedAnchor;
 
-	/** A card pinned in another's place, where it sat beside its cell (which moves with the window), and the one before. */
+	/**
+	 * A card turned to: where it is on screen (measured again at the press that leaves it, as a window can carry it), the
+	 * card it took the place of, and the point of that card its top right was put on.
+	 */
 	@Value
 	private static class Placed
 	{
 		JToolTip tip;
 		Rectangle at;
-		Component cell;
-		Point cellAt;
 		@Nullable
 		Placed before;
-
-		Rectangle onScreen()
-		{
-			Rectangle now = new Rectangle(at);
-			if (cell.isShowing())
-			{
-				Point moved = cell.getLocationOnScreen();
-				now.translate(moved.x - cellAt.x, moved.y - cellAt.y);
-			}
-			return now;
-		}
+		@Nullable
+		Point anchor;
 
 		/** The card a way back returns to: this one, or one built again for it (the panel's own card, a fresh pair). */
 		boolean is(JToolTip card)
@@ -590,9 +584,9 @@ class TooltipController
 	}
 
 	/**
-	 * Where a card opened by a press goes, and the trail it joins: back where it was when it is the card the pressed one
-	 * took the place of, else in the pressed card's place (the whole pair for a pair, the side pressed for a single card,
-	 * as a boss's tasks from its book); null outside any card.
+	 * Where a card opened by a press goes, and the trail it joins: its top right on the pressed card's (the side pressed
+	 * for a single card from a pair, as a boss's tasks from its book), or, for the card the pressed one took the place
+	 * of, back the way they met; null outside any card.
 	 */
 	@Nullable
 	private Rectangle placed(Component in, JToolTip next)
@@ -600,25 +594,29 @@ class TooltipController
 		JToolTip card = wholeCard(in);
 		Placed pressed = placed != null && card == placed.getTip() ? placed
 			: card != null && card.isShowing() ? new Placed(card, new Rectangle(card.getLocationOnScreen(), card.getSize()),
-				card, card.getLocationOnScreen(), null) : null;
+				null, null) : null;
 		if (pressed == null)
 		{
 			return null;
 		}
-		if (pressed.getBefore() != null && pressed.getBefore().is(next))
+		Rectangle at = pressed.getAt();
+		Placed back = pressed.getBefore();
+		if (back != null && back.is(next))
 		{
-			placedBefore = pressed.getBefore().getBefore();
-			return pressed.getBefore().onScreen();
+			placedBefore = back.getBefore();
+			placedAnchor = back.getAnchor();
+			Point met = pressed.getAnchor();
+			return new Rectangle(at.x + at.width - met.x, at.y - met.y, back.getAt().width, 0);
+		}
+		Component side = in instanceof TitleTooltip ? in : SwingUtilities.getAncestorOfClass(TitleTooltip.class, in);
+		Point anchor = new Point(at.width, 0);
+		if (!(next instanceof SideBySideTooltip) && side != null && side != card)
+		{
+			anchor = SwingUtilities.convertPoint(side, side.getWidth(), 0, card);
 		}
 		placedBefore = pressed;
-		Rectangle at = pressed.onScreen();
-		Component side = in instanceof TitleTooltip ? in : SwingUtilities.getAncestorOfClass(TitleTooltip.class, in);
-		if (next instanceof SideBySideTooltip || side == null || side == card)
-		{
-			return at;
-		}
-		Point offset = SwingUtilities.convertPoint(side, 0, 0, card);
-		return new Rectangle(at.x + offset.x, at.y + offset.y, side.getWidth(), side.getHeight());
+		placedAnchor = anchor;
+		return new Rectangle(at.x, at.y + anchor.y, anchor.x, 0);
 	}
 
 	/** The whole card a component is in, a comparison's pair rather than its side; null outside any card. */
@@ -681,9 +679,10 @@ class TooltipController
 
 		activePinnedPopup = PopupFactory.getSharedInstance().getPopup(cell, tip, x, y);
 		activePinnedTip = tip;
-		placed = new Placed(tip, new Rectangle(x, y, tipSize.width, tipSize.height), cell, cellLoc, from != null ? placedBefore
-			: null);
+		placed = new Placed(tip, new Rectangle(x, y, tipSize.width, tipSize.height), from != null ? placedBefore : null,
+			from != null ? placedAnchor : null);
 		placedBefore = null;
+		placedAnchor = null;
 		activePinnedComponent = source;
 		activePinnedCell = cell;
 		pinnedFromHover = config.tooltipMode() == TooltipMode.HOVER;
@@ -701,6 +700,11 @@ class TooltipController
 				}
 				JComponent dismissedComponent = activePinnedComponent;
 				pinDismissedComponent = dismissedComponent;
+				// Where the card is now, before it goes: the window may have carried it since it was pinned.
+				if (placed != null && placed.getTip() == activePinnedTip && activePinnedTip.isShowing())
+				{
+					placed.getAt().setLocation(activePinnedTip.getLocationOnScreen());
+				}
 				hidePinnedTooltip();
 				SwingUtilities.invokeLater(() ->
 				{
