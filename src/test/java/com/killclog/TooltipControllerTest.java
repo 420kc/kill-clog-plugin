@@ -861,6 +861,19 @@ public class TooltipControllerTest
 				turn(controller, owner, cell, sideTasks, new SideBySideTooltip("Blue", new ClogTabTooltip(), "Red",
 					new ClogTabTooltip()));
 				assertEquals("a pair built again", pairAt, at.get(at.size() - 1));
+				// Three deep, as a player walks it: a side's book, a boss's tile there, its tasks, then back twice. Each way
+				// back keeps the cards before it, so the pair comes home every round.
+				controller.pinTooltip(owner, cell, pair);
+				JToolTip tiles = sized(306, 432);
+				JToolTip bossTasks = sized(306, 600);
+				for (int round = 0; round < 3; round++)
+				{
+					turn(controller, owner, cell, blue, tiles);
+					turn(controller, owner, cell, tiles, bossTasks);
+					turn(controller, owner, cell, bossTasks, tiles);
+					turn(controller, owner, cell, tiles, pair);
+					assertEquals("three deep, round " + round, pairAt, at.get(at.size() - 1));
+				}
 				controller.pinTooltip(owner, cell, pair);
 				SideBySideTooltip next = new SideBySideTooltip("Blue", sized(198, 216), "Red", sized(198, 216));
 				turn(controller, owner, cell, red, next);
@@ -900,6 +913,7 @@ public class TooltipControllerTest
 			controller.deactivate();
 			PopupFactory.setSharedInstance(original);
 		}
+		assertNull("a panel that stops forgets where it pinned", TestViews.field(controller, "placed"));
 	}
 
 	/** A press in a pinned card, as the client runs it: the press closes the card, then the card opens the next. */
