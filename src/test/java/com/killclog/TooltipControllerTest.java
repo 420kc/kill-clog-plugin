@@ -1,8 +1,11 @@
 package com.killclog;
 
 import java.awt.Component;
+import java.awt.Dimension;
 import java.awt.GraphicsConfiguration;
+import java.awt.GraphicsDevice;
 import java.awt.Point;
+import java.awt.Rectangle;
 import java.awt.event.AWTEventListener;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
@@ -695,6 +698,168 @@ public class TooltipControllerTest
 			{
 				g.setColor(color);
 				g.fillRect(0, 0, getWidth(), getHeight());
+			}
+		};
+	}
+
+	@Test
+	public void aCardOpenedInAnothersPlaceKeepsItsTopRightCornerUnderTheWayBackItsOpenerAdds() throws Exception
+	{
+		// The ways back sit at a card's top right, so the card that takes another's place keeps that corner where it was
+		// (12/16: a boss's tasks, wider than its card, put their way back 64 to 115 px right of the book).
+		List<Point> at = new ArrayList<>();
+		PopupFactory original = PopupFactory.getSharedInstance();
+		PopupFactory.setSharedInstance(new PopupFactory()
+		{
+			@Override
+			public Popup getPopup(Component owner, Component contents, int x, int y)
+			{
+				at.add(new Point(x, y));
+				return new Popup()
+				{
+					@Override
+					public void show()
+					{
+					}
+
+					@Override
+					public void hide()
+					{
+					}
+				};
+			}
+		});
+		GraphicsConfiguration screen = screen(1920, 1080);
+		JPanel cell = new JPanel()
+		{
+			@Override
+			public Point getLocationOnScreen()
+			{
+				return new Point(1700, 300);
+			}
+
+			@Override
+			public GraphicsConfiguration getGraphicsConfiguration()
+			{
+				return screen;
+			}
+		};
+		cell.setSize(225, 24);
+		JLabel owner = showingLabel();
+		BufferedImage icon = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+		owner.setIcon(new javax.swing.ImageIcon(icon));
+		cell.add(owner);
+		TooltipController controller = new TooltipController(config);
+
+		try
+		{
+			SwingUtilities.invokeAndWait(() ->
+			{
+				controller.pinTooltipFromPress(owner, cell, press(cardAt(1650, 324, 198, 216)), sized(306, 432));
+				assertEquals(new Point(1650 + 198 - 306, 324), at.get(at.size() - 1));
+				// Too tall to fit below where the card was: it rises only as far as it must, not above the cell.
+				controller.pinTooltipFromPress(owner, cell, press(cardAt(1650, 800, 198, 216)), sized(306, 432));
+				assertEquals(new Point(1542, 1080 - 432), at.get(at.size() - 1));
+				// A press outside any card opens under the cell, as before.
+				controller.pinTooltipFromPress(owner, cell, press(owner), sized(306, 100));
+				assertEquals(new Point(10, 324), at.get(at.size() - 1));
+
+				// openInPlace gives both sides of a pair the way back, under the owner's icon in the panel, named green.
+				ClogTabTooltip blue = new ClogTabTooltip();
+				ClogTabTooltip red = new ClogTabTooltip();
+				controller.openInPlace(owner, press(owner), new SideBySideTooltip("Blue", blue, "Red", red), "Clue Summary");
+				for (ClogTabTooltip side : new ClogTabTooltip[]{blue, red})
+				{
+					List<TitleTooltip.Corner> corners = TestViews.field(side, "corners");
+					assertEquals(1, corners.size());
+					assertEquals("Clue Summary", corners.get(0).getName());
+					assertSame(icon, corners.get(0).getIcon().get());
+					assertTrue(corners.get(0).isDone());
+				}
+				controller.hidePinnedTooltip();
+			});
+		}
+		finally
+		{
+			controller.deactivate();
+			PopupFactory.setSharedInstance(original);
+		}
+	}
+
+	/** A card on screen at that spot, as a pinned one is. */
+	private static JToolTip cardAt(int x, int y, int w, int h)
+	{
+		JToolTip card = new JToolTip()
+		{
+			@Override
+			public boolean isShowing()
+			{
+				return true;
+			}
+
+			@Override
+			public Point getLocationOnScreen()
+			{
+				return new Point(x, y);
+			}
+		};
+		card.setSize(w, h);
+		return card;
+	}
+
+	private static JToolTip sized(int w, int h)
+	{
+		return new JToolTip()
+		{
+			@Override
+			public Dimension getPreferredSize()
+			{
+				return new Dimension(w, h);
+			}
+		};
+	}
+
+	/** A monitor of that size, as the controller reads one in a headless test. */
+	private static GraphicsConfiguration screen(int w, int h)
+	{
+		GraphicsConfiguration real = new BufferedImage(8, 8, BufferedImage.TYPE_INT_ARGB).createGraphics()
+			.getDeviceConfiguration();
+		return new GraphicsConfiguration()
+		{
+			@Override
+			public GraphicsDevice getDevice()
+			{
+				return real.getDevice();
+			}
+
+			@Override
+			public java.awt.image.ColorModel getColorModel()
+			{
+				return real.getColorModel();
+			}
+
+			@Override
+			public java.awt.image.ColorModel getColorModel(int transparency)
+			{
+				return real.getColorModel(transparency);
+			}
+
+			@Override
+			public java.awt.geom.AffineTransform getDefaultTransform()
+			{
+				return real.getDefaultTransform();
+			}
+
+			@Override
+			public java.awt.geom.AffineTransform getNormalizingTransform()
+			{
+				return real.getNormalizingTransform();
+			}
+
+			@Override
+			public Rectangle getBounds()
+			{
+				return new Rectangle(0, 0, w, h);
 			}
 		};
 	}

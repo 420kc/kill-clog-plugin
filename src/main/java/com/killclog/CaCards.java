@@ -1,6 +1,5 @@
 package com.killclog;
 
-import java.awt.Component;
 import java.awt.event.MouseEvent;
 import java.util.*;
 import javax.annotation.Nullable;
@@ -95,9 +94,9 @@ class CaCards
 		@Nullable TitleTooltip.Corner home)
 	{
 		JPanel cell = (JPanel) owner.getParent();
-		JToolTip from = whole(press);
+		JToolTip from = TooltipController.wholeCard(press.getComponent());
 		TitleTooltip.Corner back = home != null ? home : new TitleTooltip.Corner(() -> CardSprites.clogBook,
-			"Collection Log", false, again -> tooltipController.pinTooltipFromPress(owner, cell, again, from));
+			"Collection Log", true, again -> tooltipController.pinTooltipFromPress(owner, cell, again, from));
 		CaTooltip card;
 		if (monsters.size() == 1)
 		{
@@ -110,24 +109,10 @@ class CaCards
 			card.setTasks(monsters, player);
 			card.setOnOpenMonster((tile, i) -> tooltipController.pinTooltipFromPress(owner, cell, tile,
 				TitleTooltip.withCorner(tasks(owner, monsters.get(i), player), new TitleTooltip.Corner(
-					() -> CardSprites.caBook, "Combat Achievements", false, again -> open(owner, again, monsters, player, back)))));
+					() -> CardSprites.caBook, "Combat Achievements", true, again -> open(owner, again, monsters, player, back)))));
 		}
 		card.addCorner(back);
 		tooltipController.pinTooltipFromPress(owner, cell, press, card);
-	}
-
-	/** The whole card a press landed on: a comparison's pair, not the side. */
-	private static JToolTip whole(MouseEvent press)
-	{
-		JToolTip card = null;
-		for (Component c = press.getComponent(); c != null; c = c.getParent())
-		{
-			if (c instanceof JToolTip)
-			{
-				card = (JToolTip) c;
-			}
-		}
-		return card;
 	}
 
 	private static CaTooltip tasks(JLabel owner, CaTasks.Monster monster, CombatAchievementResult player)

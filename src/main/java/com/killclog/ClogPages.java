@@ -1,9 +1,9 @@
 package com.killclog;
 
-import java.awt.Component;
-import java.awt.Image;
+import java.awt.*;
 import java.awt.event.MouseEvent;
 import java.util.*;
+import java.util.List;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
@@ -48,7 +48,7 @@ final class ClogPages
 	 */
 	void openTab(JComponent owner, MouseEvent press, String tab, String home, Supplier<Image> icon)
 	{
-		pin(owner, press, tabCard(owner, tab, new TitleTooltip.Corner(icon, home, false,
+		pin(owner, press, tabCard(owner, tab, new TitleTooltip.Corner(icon, home, true,
 			back -> pin(owner, back, owner.createToolTip()))));
 	}
 
@@ -65,7 +65,7 @@ final class ClogPages
 	/** A page's popup, as its tile opens it, leading back to its tab. */
 	private JToolTip pageCard(JComponent owner, String tab, String key, TitleTooltip.Corner home)
 	{
-		return TitleTooltip.withCorner(page(owner, key), new TitleTooltip.Corner(() -> CardSprites.clogBook, tab, false,
+		return TitleTooltip.withCorner(page(owner, key), new TitleTooltip.Corner(() -> CardSprites.clogBook, tab, true,
 			press -> pin(owner, press, tabCard(owner, tab, home))));
 	}
 

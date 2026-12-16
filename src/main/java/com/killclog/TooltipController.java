@@ -278,7 +278,7 @@ class TooltipController
 	/** The way back to the owner's own card, named {@code home}, under the owner's icon in the panel. */
 	TitleTooltip.Corner home(JLabel owner, String home)
 	{
-		return new TitleTooltip.Corner(() -> Cells.icon(owner), home, false, back ->
+		return new TitleTooltip.Corner(() -> Cells.icon(owner), home, true, back ->
 			pinTooltipFromPress(owner, (JPanel) owner.getParent(), back, owner.createToolTip()));
 	}
 
@@ -290,11 +290,15 @@ class TooltipController
 	 */
 	void pinTooltipFromPress(JComponent source, JPanel cell, MouseEvent event, JToolTip tip)
 	{
+		// The card pressed in, measured before it closes: the new one takes its place.
+		JToolTip pressed = wholeCard(event.getComponent());
+		Rectangle from = pressed != null && pressed.isShowing() ? new Rectangle(pressed.getLocationOnScreen(), pressed.getSize())
+			: null;
 		if (config.tooltipMode() == TooltipMode.HOVER)
 		{
 			dismissHoverPreview(event);
 		}
-		pinTooltip(source, cell, tip);
+		pinTooltip(source, cell, tip, from);
 		if (hoverCells.contains(cell))
 		{
 			hoverCell(cell, source);
@@ -549,6 +553,30 @@ class TooltipController
 	 */
 	void pinTooltip(JComponent source, JPanel cell, JToolTip tip)
 	{
+		pinTooltip(source, cell, tip, null);
+	}
+
+	/** The whole card a component is in, a comparison's pair rather than its side; null outside any card. */
+	@Nullable
+	static JToolTip wholeCard(@Nullable Component in)
+	{
+		JToolTip card = null;
+		for (Component c = in; c != null; c = c.getParent())
+		{
+			if (c instanceof JToolTip)
+			{
+				card = (JToolTip) c;
+			}
+		}
+		return card;
+	}
+
+	/**
+	 * Pins a card under its cell, or where the card it replaces was, {@code from}: there it keeps that card's top right
+	 * corner, where the ways back sit, so nothing moves under the cursor as a card turns.
+	 */
+	void pinTooltip(JComponent source, JPanel cell, JToolTip tip, @Nullable Rectangle from)
+	{
 		// A row pressed in a preview that outlived its panel has nowhere to open.
 		if (!source.isShowing())
 		{
@@ -568,8 +596,8 @@ class TooltipController
 		Point cellLoc = cell.getLocationOnScreen();
 		Rectangle screen = screenAt(sourceLoc, cell);
 
-		int x = sourceLoc.x;
-		int y = cellLoc.y + cell.getHeight();
+		int x = from != null ? from.x + from.width - tipSize.width : sourceLoc.x;
+		int y = from != null ? from.y : cellLoc.y + cell.getHeight();
 
 		if (x + tipSize.width > screen.x + screen.width)
 		{
@@ -577,7 +605,8 @@ class TooltipController
 		}
 		if (y + tipSize.height > screen.y + screen.height)
 		{
-			y = cellLoc.y - tipSize.height;
+			// Under the cell, a card too tall turns above it; in another's place, it rises only as far as it must.
+			y = from != null ? screen.y + screen.height - tipSize.height : cellLoc.y - tipSize.height;
 		}
 		// Wide side-by-side tooltips must stay reachable: clamp the top and
 		// left edges too, like the hover path does.

@@ -165,7 +165,8 @@ public abstract class TitleTooltip extends NativeTooltip
 
 	/**
 	 * A tile at the title's right: the game's icon for where it leads (the card's other side, or the card it opened
-	 * from), named in the band while hovered, green once all done.
+	 * from), named in the band of a card that has one while hovered: green as any named thing is, red only for a book
+	 * whose tasks aren't all done.
 	 */
 	@Value
 	static class Corner

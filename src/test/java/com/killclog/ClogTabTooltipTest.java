@@ -272,10 +272,13 @@ public class ClogTabTooltipTest
 		int[] presses = new int[2];
 		BufferedImage icon = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
 		card.addCorner(new TitleTooltip.Corner(() -> icon, "Combat Achievements", false, press -> presses[0]++));
-		card.addCorner(new TitleTooltip.Corner(() -> icon, "Collection Log", false, press -> presses[1]++));
+		// An icon not loaded yet draws no tile and leaves no gap.
 		card.addCorner(new TitleTooltip.Corner(() -> null, "not loaded", false, press -> fail("a tile with no icon")));
-		// No line more: the tiles share the title's.
+		card.addCorner(new TitleTooltip.Corner(() -> icon, "Collection Log", true, press -> presses[1]++));
+		// No line more: the tiles share the title's, and the card is wide enough to keep them clear of it.
 		assertEquals(bare.getPreferredSize().height, card.getPreferredSize().height);
+		assertTrue(card.getPreferredSize().width >= 2 * NativeTooltip.getInset() + card.headerTextWidth()
+			+ TitleTooltip.HEADER_CORNER_GAP + 2 * 24 + 3);
 
 		List<Integer> opened = new ArrayList<>();
 		card.setOnOpenPage((press, page) -> opened.add(page));

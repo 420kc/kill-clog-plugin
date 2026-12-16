@@ -105,7 +105,7 @@ public class TraySummaryWiringTest
 			TooltipController controller = new TooltipController(config)
 			{
 				@Override
-				void pinTooltip(JComponent source, JPanel cell, JToolTip tip)
+				void pinTooltip(JComponent source, JPanel cell, JToolTip tip, java.awt.Rectangle from)
 				{
 					pinnedOn.add(source);
 					pinned.add(tip);
