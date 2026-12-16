@@ -615,7 +615,8 @@ final class CardBody
 
 	/**
 	 * Full-size item sprites from the left of at least {@link #MIN_COLS} columns, or as many more as the card's
-	 * width already holds: unobtained ones dimmed, quantities in the corner, each hover-naming and wiki-linking.
+	 * width already holds, the room short of another column left at the right, as the game's Collection Log leaves it:
+	 * unobtained ones dimmed, quantities in the corner, each hover-naming and wiki-linking.
 	 */
 	static Part grid(@Nullable TooltipItemSprites sprites, @Nullable Map<Integer, String> names,
 		List<Integer> ids, Set<Integer> obtained, Map<Integer, Integer> counts)
@@ -626,7 +627,7 @@ final class CardBody
 			{
 				int cols = gridColumns(count, c.available);
 				c.hits.addAll(TooltipItemSprites.paintGrid(c.g, sprites, names, 0, ids, obtained, counts,
-					c.inset() + (c.w - 2 * c.inset() - span(cols)) / 2, y, cols, GRID_SPRITE, GRID_CELL, null));
+					c.inset(), y, cols, GRID_SPRITE, GRID_CELL, null));
 			});
 	}
 
