@@ -731,12 +731,19 @@ public class TooltipControllerTest
 			}
 		});
 		GraphicsConfiguration screen = screen(1920, 1080);
+		Point cellAt = new Point(1700, 300);
 		JPanel cell = new JPanel()
 		{
 			@Override
+			public boolean isShowing()
+			{
+				return true;
+			}
+
+			@Override
 			public Point getLocationOnScreen()
 			{
-				return new Point(1700, 300);
+				return new Point(cellAt);
 			}
 
 			@Override
@@ -778,12 +785,26 @@ public class TooltipControllerTest
 				turn(controller, owner, cell, tasks, sized(198, 216));
 				assertEquals("back where it began", new Point(1200, 324), at.get(at.size() - 1));
 
-				// Too tall to fit below where the card was: it rises only as far as it must, not above the cell.
-				JToolTip low = sized(198, 216);
-				controller.pinTooltip(owner, cell, low);
-				controller.hidePinnedTooltip();
-				controller.pinTooltipFromPress(owner, cell, press(low), sized(306, 1000));
+				// Too tall to fit below where the card was: it rises only as far as it must, not above the cell; the way
+				// back returns the card to where it was, not where its partner was pushed.
+				controller.pinTooltip(owner, cell, boss);
+				JToolTip tall = sized(306, 1000);
+				turn(controller, owner, cell, boss, tall);
 				assertEquals(new Point(1092, 1080 - 1000), at.get(at.size() - 1));
+				for (int round = 0; round < 3; round++)
+				{
+					turn(controller, owner, cell, tall, boss);
+					assertEquals("round " + round, new Point(1200, 324), at.get(at.size() - 1));
+					turn(controller, owner, cell, boss, tall);
+					assertEquals("round " + round, new Point(1092, 80), at.get(at.size() - 1));
+				}
+
+				// A window that moves carries its pinned card, and the card that takes its place follows.
+				controller.pinTooltip(owner, cell, boss);
+				cellAt.translate(-300, -150);
+				turn(controller, owner, cell, boss, tasks);
+				assertEquals(new Point(1200 - 300 + 198 - 306, 324 - 150), at.get(at.size() - 1));
+				cellAt.translate(300, 150);
 
 				// A single card from one side of a pair takes that side's corner; a pair takes the pair's.
 				ClogTabTooltip blue = new ClogTabTooltip();
@@ -796,8 +817,19 @@ public class TooltipControllerTest
 				Point side = SwingUtilities.convertPoint(blue, 0, 0, pair);
 				assertTrue("the blue side is laid out inside the pair", side.x > 0 && blue.getWidth() > 0
 					&& blue.getWidth() < pair.getWidth());
-				turn(controller, owner, cell, blue, sized(306, 432));
+				JToolTip sideTasks = sized(306, 432);
+				turn(controller, owner, cell, blue, sideTasks);
 				assertEquals(new Point(pairAt.x + side.x + blue.getWidth() - 306, pairAt.y + side.y), at.get(at.size() - 1));
+				// And turned back, the pair is where it was, round after round, the same pair or one built again.
+				for (int round = 0; round < 3; round++)
+				{
+					turn(controller, owner, cell, sideTasks, pair);
+					assertEquals("round " + round, pairAt, at.get(at.size() - 1));
+					turn(controller, owner, cell, blue, sideTasks);
+				}
+				turn(controller, owner, cell, sideTasks, new SideBySideTooltip("Blue", new ClogTabTooltip(), "Red",
+					new ClogTabTooltip()));
+				assertEquals("a pair built again", pairAt, at.get(at.size() - 1));
 				controller.pinTooltip(owner, cell, pair);
 				SideBySideTooltip next = new SideBySideTooltip("Blue", sized(198, 216), "Red", sized(198, 216));
 				turn(controller, owner, cell, red, next);

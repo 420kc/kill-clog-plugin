@@ -32,11 +32,42 @@ class TooltipController
 	// it.
 	private Popup activePinnedPopup;
 	private JToolTip activePinnedTip;
-	// The last card pinned and where: a press in a pinned card closes it before the card hears the press, so the card
-	// that takes its place reads where it was from here.
+	// The cards turned through since a cell opened one, each where it was pinned: a press in a pinned card closes it
+	// before the card hears the press, so the card that takes its place reads where it was from here, and a way back
+	// returns a card to its own place.
 	@Nullable
-	private JToolTip placedTip;
-	private Rectangle placedAt;
+	private Placed placed;
+	@Nullable
+	private Placed placedBefore;
+
+	/** A card pinned in another's place, where it sat beside its cell (which moves with the window), and the one before. */
+	@Value
+	private static class Placed
+	{
+		JToolTip tip;
+		Rectangle at;
+		Component cell;
+		Point cellAt;
+		@Nullable
+		Placed before;
+
+		Rectangle onScreen()
+		{
+			Rectangle now = new Rectangle(at);
+			if (cell.isShowing())
+			{
+				Point moved = cell.getLocationOnScreen();
+				now.translate(moved.x - cellAt.x, moved.y - cellAt.y);
+			}
+			return now;
+		}
+
+		/** The card a way back returns to: this one, or one built again for it (the panel's own card, a fresh pair). */
+		boolean is(JToolTip card)
+		{
+			return card == tip || card.getClass() == tip.getClass() && card.getPreferredSize().equals(at.getSize());
+		}
+	}
 	private JComponent activePinnedComponent;
 	private JPanel activePinnedCell;
 	private boolean pinnedFromHover;
@@ -295,7 +326,7 @@ class TooltipController
 	 */
 	void pinTooltipFromPress(JComponent source, JPanel cell, MouseEvent event, JToolTip tip)
 	{
-		Rectangle from = placed(event.getComponent(), tip instanceof SideBySideTooltip);
+		Rectangle from = placed(event.getComponent(), tip);
 		if (config.tooltipMode() == TooltipMode.HOVER)
 		{
 			dismissHoverPreview(event);
@@ -559,17 +590,30 @@ class TooltipController
 	}
 
 	/**
-	 * Where the card a press was in sits on screen, the one a new card takes the place of: the whole pair for a pair, the
-	 * side pressed for a single card (a boss's tasks from its book); null outside any card.
+	 * Where a card opened by a press goes, and the trail it joins: back where it was when it is the card the pressed one
+	 * took the place of, else in the pressed card's place (the whole pair for a pair, the side pressed for a single card,
+	 * as a boss's tasks from its book); null outside any card.
 	 */
 	@Nullable
-	private Rectangle placed(Component in, boolean pair)
+	private Rectangle placed(Component in, JToolTip next)
 	{
 		JToolTip card = wholeCard(in);
-		Rectangle at = card == null ? null : card == placedTip ? new Rectangle(placedAt)
-			: card.isShowing() ? new Rectangle(card.getLocationOnScreen(), card.getSize()) : null;
+		Placed pressed = placed != null && card == placed.getTip() ? placed
+			: card != null && card.isShowing() ? new Placed(card, new Rectangle(card.getLocationOnScreen(), card.getSize()),
+				card, card.getLocationOnScreen(), null) : null;
+		if (pressed == null)
+		{
+			return null;
+		}
+		if (pressed.getBefore() != null && pressed.getBefore().is(next))
+		{
+			placedBefore = pressed.getBefore().getBefore();
+			return pressed.getBefore().onScreen();
+		}
+		placedBefore = pressed;
+		Rectangle at = pressed.onScreen();
 		Component side = in instanceof TitleTooltip ? in : SwingUtilities.getAncestorOfClass(TitleTooltip.class, in);
-		if (at == null || pair || side == null || side == card)
+		if (next instanceof SideBySideTooltip || side == null || side == card)
 		{
 			return at;
 		}
@@ -637,8 +681,9 @@ class TooltipController
 
 		activePinnedPopup = PopupFactory.getSharedInstance().getPopup(cell, tip, x, y);
 		activePinnedTip = tip;
-		placedTip = tip;
-		placedAt = new Rectangle(x, y, tipSize.width, tipSize.height);
+		placed = new Placed(tip, new Rectangle(x, y, tipSize.width, tipSize.height), cell, cellLoc, from != null ? placedBefore
+			: null);
+		placedBefore = null;
 		activePinnedComponent = source;
 		activePinnedCell = cell;
 		pinnedFromHover = config.tooltipMode() == TooltipMode.HOVER;
@@ -765,6 +810,7 @@ class TooltipController
 
 	void deactivate()
 	{
+		placed = null;
 		hideTransientTooltipState();
 		uninstallWindowFocusListener();
 	}
