@@ -86,24 +86,37 @@ class CaCards
 	}
 
 	/**
-	 * Opens these monsters' card where the owner's was, its way back, named {@code backLabel}, to the card the owner
-	 * opens itself; from its tiles, a monster's tasks, their way back to the tiles.
+	 * Opens these monsters' card where the owner's was. From the Combat Profile it leads back up, a line named
+	 * {@code backLabel}; from a boss's log ({@code backLabel} null) it is the log's other side, and the game's Collection
+	 * Log in the corner where the log's book was turns back to it. From its tiles, a monster's tasks, their way back to
+	 * the tiles.
 	 */
 	void open(JLabel owner, MouseEvent press, List<CaTasks.Monster> monsters, CombatAchievementResult player,
-		String backLabel)
+		@Nullable String backLabel)
 	{
+		JPanel cell = (JPanel) owner.getParent();
+		CaTooltip card;
 		if (monsters.size() == 1)
 		{
-			tooltipController.openInPlace(owner, press, tasks(owner, monsters.get(0), player), backLabel);
+			card = tasks(owner, monsters.get(0), player);
+		}
+		else
+		{
+			card = new CaTooltip(false);
+			card.setComponent(owner);
+			card.setTasks(monsters, player);
+			card.setOnOpenMonster((tile, i) -> tooltipController.pinTooltipFromPress(owner, cell, tile,
+				TitleTooltip.withBack(tasks(owner, monsters.get(i), player), "< Combat Achievements",
+					again -> open(owner, again, monsters, player, backLabel))));
+		}
+		if (backLabel != null)
+		{
+			tooltipController.openInPlace(owner, press, card, backLabel);
 			return;
 		}
-		CaTooltip card = new CaTooltip(false);
-		card.setComponent(owner);
-		card.setTasks(monsters, player);
-		card.setOnOpenMonster((tile, i) -> tooltipController.pinTooltipFromPress(owner, (JPanel) owner.getParent(), tile,
-			TitleTooltip.withBack(tasks(owner, monsters.get(i), player), "< Combat Achievements",
-				again -> open(owner, again, monsters, player, backLabel))));
-		tooltipController.openInPlace(owner, press, card, backLabel);
+		card.setCorner(() -> CardSprites.clogBook, "Collection Log", false,
+			back -> tooltipController.pinTooltipFromPress(owner, cell, back, owner.createToolTip()));
+		tooltipController.pinTooltipFromPress(owner, cell, press, card);
 	}
 
 	private static CaTooltip tasks(JLabel owner, CaTasks.Monster monster, CombatAchievementResult player)

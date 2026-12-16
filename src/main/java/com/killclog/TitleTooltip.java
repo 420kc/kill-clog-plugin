@@ -69,6 +69,14 @@ public abstract class TitleTooltip extends NativeTooltip
 	@Nullable
 	private BufferedImage titleIcon;
 	private CardLinks links = CardLinks.ON;
+	// The tile at the title's right that turns the card to its other side (a boss's log and its tasks): the game's
+	// icon for that side, named in the band while hovered, green once all done; none, no tile.
+	@Nullable
+	private Supplier<BufferedImage> cornerIcon;
+	private String cornerName;
+	private boolean cornerDone;
+	private Consumer<MouseEvent> onCorner;
+	private static final int CORNER_TILE = 24;
 	// The way back to the card this one opened from: the card's first line, above its title, white while hovered.
 	private String backLabel;
 	@Nullable
@@ -167,6 +175,34 @@ public abstract class TitleTooltip extends NativeTooltip
 	private int titleIconWidth()
 	{
 		return titleIcon != null ? titleIcon.getWidth() + TITLE_ICON_GAP : 0;
+	}
+
+	/** The tile at the title's right, turning the card to its other side. */
+	void setCorner(Supplier<BufferedImage> icon, String name, boolean done, Consumer<MouseEvent> onPress)
+	{
+		cornerIcon = icon;
+		cornerName = name;
+		cornerDone = done;
+		onCorner = onPress;
+	}
+
+	/** The body with the corner tile first, when the card has one and its icon has loaded. */
+	CardBody withCorner(CardBody body)
+	{
+		BufferedImage icon = cornerIcon != null ? cornerIcon.get() : null;
+		if (icon == null)
+		{
+			return body;
+		}
+		return body.add(CardBody.row(0, c -> headerTextWidth() + HEADER_CORNER_GAP + CORNER_TILE, (c, y) ->
+		{
+			// On the title's line, where the line under it may carry the rank at its right.
+			Rectangle title = titleArea();
+			Rectangle box = new Rectangle(c.w - c.inset() - CORNER_TILE, title.y + (title.height - CORNER_TILE) / 2 - 1,
+				CORNER_TILE, CORNER_TILE);
+			GameTile.small(c.g, box, icon, tiles.opens(c, box, onCorner));
+			c.hits.add(new TooltipItemHover.HitBox(0, -1, cornerName, box, cornerDone));
+		}));
 	}
 
 	/** The card's first line, above its title, leads back to the card this one opened from. */

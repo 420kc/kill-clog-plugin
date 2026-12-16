@@ -387,8 +387,8 @@ public class Cells
 		if (player != null && !monsters.isEmpty())
 		{
 			int[] counts = CaCards.counts(monsters, player);
-			tip.setCaBook(counts[0] == counts[1],
-				press -> caCards.open(owner, press, monsters, player, "< " + boss));
+			tip.setCorner(() -> CardSprites.caBook, "Combat Achievements", counts[0] == counts[1],
+				press -> caCards.open(owner, press, monsters, player, null));
 		}
 	}
 
