@@ -1,6 +1,7 @@
 package com.killclog;
 
 import java.awt.Rectangle;
+import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -48,5 +49,28 @@ public class ImgTooltipGridTest
 			int spare = width - NativeTooltip.getInset() - (columns.last() + CardBody.GRID_SPRITE);
 			assertTrue(boss + " leaves less than a column at the right: " + spare, spare >= 0 && spare < CardBody.GRID_CELL);
 		}
+	}
+
+	@Test
+	public void aCornerTileKeepsClearOfTheTitleNotTheLinesUnderIt()
+	{
+		// The tiles sit on the title's line only: a long PB line under a short name (Nightmare's) widened the card by
+		// the book's width, the room left over at the grid's right.
+		ImgTooltip bare = new ImgTooltip();
+		ImgTooltip booked = new ImgTooltip();
+		java.awt.image.BufferedImage icon = new java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+		for (ImgTooltip tip : new ImgTooltip[]{bare, booked})
+		{
+			tip.setTitle("Nightmare");
+			tip.addInfoLine("KC: ", "530", NativeTooltip.valueColor);
+			tip.setInfoLinePair("PB (6+ players): ", "3:35.40", NativeTooltip.valueColor);
+		}
+		booked.addCorner(new TitleTooltip.Corner(() -> icon, "Combat Achievements", false, MouseEvent::consume));
+		assertEquals(bare.getPreferredSize().width, booked.getPreferredSize().width);
+		// A long name still pays for its tile.
+		bare.setTitle("Thermonuclear Smoke Devil");
+		booked.setTitle("Thermonuclear Smoke Devil");
+		assertTrue(booked.getPreferredSize().width >= 2 * NativeTooltip.getInset() + booked.titleArea().width
+			+ TitleTooltip.HEADER_CORNER_GAP + 24);
 	}
 }

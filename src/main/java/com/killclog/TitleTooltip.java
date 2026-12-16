@@ -209,7 +209,7 @@ public abstract class TitleTooltip extends NativeTooltip
 			}
 			int right = reach + CORNER_TILE;
 			reach = right + HEADER_ICON_GAP;
-			parts.add(CardBody.row(0, c -> headerTextWidth() + HEADER_CORNER_GAP + right, (c, y) ->
+			parts.add(CardBody.row(0, c -> titleArea().width + HEADER_CORNER_GAP + right, (c, y) ->
 			{
 				// On the title's line, where the line under it may carry the rank at its right.
 				Rectangle title = titleArea();
@@ -542,7 +542,7 @@ public abstract class TitleTooltip extends NativeTooltip
 			inset + getHeaderHeight() + separatorHeight(SEPARATOR_GAP) + parts.size(this, width).height + inset);
 	}
 
-	/** The widest header line: the card is never narrower, and a corner image keeps clear of every line. */
+	/** The widest header line: the card is never narrower. */
 	int headerTextWidth()
 	{
 		FontMetrics nfm = getFontMetrics(getTitleFont());

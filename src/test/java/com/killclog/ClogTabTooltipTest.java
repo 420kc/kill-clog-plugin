@@ -277,7 +277,7 @@ public class ClogTabTooltipTest
 		card.addCorner(new TitleTooltip.Corner(() -> icon, "Collection Log", true, press -> presses[1]++));
 		// No line more: the tiles share the title's, and the card is wide enough to keep them clear of it.
 		assertEquals(bare.getPreferredSize().height, card.getPreferredSize().height);
-		assertTrue(card.getPreferredSize().width >= 2 * NativeTooltip.getInset() + card.headerTextWidth()
+		assertTrue(card.getPreferredSize().width >= 2 * NativeTooltip.getInset() + card.titleArea().width
 			+ TitleTooltip.HEADER_CORNER_GAP + 2 * 24 + 3);
 
 		List<Integer> opened = new ArrayList<>();
