@@ -72,5 +72,9 @@ public class ImgTooltipGridTest
 		booked.setTitle("Thermonuclear Smoke Devil");
 		assertTrue(booked.getPreferredSize().width >= 2 * NativeTooltip.getInset() + booked.titleArea().width
 			+ TitleTooltip.HEADER_CORNER_GAP + 24);
+		// And for each tile more, exactly: a tile and its 3 px gap, so the second never reaches the title.
+		booked.addCorner(new TitleTooltip.Corner(() -> icon, "Combat Profile", true, MouseEvent::consume));
+		assertEquals(2 * NativeTooltip.getInset() + booked.titleArea().width + TitleTooltip.HEADER_CORNER_GAP + 2 * 24 + 3,
+			booked.getPreferredSize().width);
 	}
 }
