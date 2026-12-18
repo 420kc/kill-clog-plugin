@@ -306,10 +306,12 @@ public class ClogService
 
 		// Fresh data: skip the TempleOSRS lane if it answered recently.
 		String normalizedName = RsnInputPolicy.key(playerName);
+		// The answer is read once: the cap can let it go between two reads, and the look would then serve nothing.
 		Temple seen = temple(normalizedName);
-		if (within(seen.fetched, CLOG_TTL_MS) && seen.answer != null)
+		ClogResult answer = seen.answer;
+		if (within(seen.fetched, CLOG_TTL_MS) && answer != null)
 		{
-			return CompletableFuture.completedFuture(held(normalizedName));
+			return CompletableFuture.completedFuture(answer.withSources(true, false, false));
 		}
 
 		// Skip TempleOSRS if it failed for this player within the cooldown window.
