@@ -21,31 +21,6 @@ public class PluginFolderTest
 	}
 
 	@Test
-	public void windowsDeviceNamesTakeASafeFileName()
-	{
-		assertEquals("+con.json", LocalClogCache.fileName("Con"));
-		assertEquals("+com1.json", LocalClogCache.fileName("COM1"));
-		assertEquals("+lpt9.json", LocalClogCache.fileName("lpt9"));
-		assertEquals("com10.json", LocalClogCache.fileName("Com10"));
-		assertEquals("cone.json", LocalClogCache.fileName("Cone"));
-		assertEquals("sir_con.json", LocalClogCache.fileName("Sir Con"));
-	}
-
-	@Test
-	public void aDeviceNamedLookupSavesAndLoads() throws Exception
-	{
-		File logs = temporaryFolder.newFolder();
-		LocalClogCache cache = LocalClogCacheTest.onDisk(logs);
-		assertTrue(StoreLogin.activate(cache, "Main", 77L));
-		cache.cacheResult(LocalClogCacheTest.clog("Con", LocalClogCacheTest.categoryItems("hats", 1),
-			LocalClogCacheTest.obtainedItems("hats", 1)));
-		assertTrue(new File(logs, "lookups/+con.json").isFile());
-		LocalClogCache reloaded = LocalClogCacheTest.onDisk(logs);
-		assertTrue(StoreLogin.activate(reloaded, "Main", 77L));
-		assertTrue(reloaded.hasDataFor("Con"));
-	}
-
-	@Test
 	public void aSessionWithoutAFolderStaysInMemory()
 	{
 		LocalClogCache cache = new LocalClogCache(new Gson(), new InlineScheduledExecutorService());

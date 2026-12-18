@@ -3,7 +3,6 @@ package com.killclog;
 import com.google.gson.Gson;
 import java.io.IOException;
 import java.nio.file.*;
-import java.nio.file.attribute.FileTime;
 import java.time.*;
 import java.util.*;
 import java.util.concurrent.*;
@@ -18,10 +17,11 @@ import net.runelite.client.util.Filepath;
  * Multi-account, disk-backed collection log store.
  *
  * <p>Each account that captures on this PC has one own log, {@code <hash>.json},
- * written only by the client logged into that account; other players' lookups
- * live apart in {@code lookups/<name>.json} and can never ship. The folder is
+ * written only by the client logged into that account. Other players' logs are
+ * never stored: every source's answer lives in that source's own memory (since
+ * 2.9.2; TempleOSRS's went to {@code lookups/} before). The folder is
  * opened on this store's disk thread: RuneLite's own move, then every own log
- * and the newest lookups load into memory ({@link StoreFiles} reads and writes
+ * loads into memory ({@link StoreFiles} reads and writes
  * them). Until that finishes the store is not ready and serves nothing; after
  * it, reads and writes are memory-only and disk only receives debounced saves,
  * except that each login reads its account's own log fresh, on the disk thread:
@@ -38,9 +38,6 @@ import net.runelite.client.util.Filepath;
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class LocalClogCache
 {
-	// Lookups kept, in memory and on disk: an instant repaint of a name looked up again, and a fallback while Temple is
-	// down. A lookup fetches fresh either way, so this is a convenience, sized for it.
-	private static final int LOOKUP_CAP = 64;
 	private static final long DEBOUNCE_MS = 500;
 	private static final long RETRY_MS = 5_000;
 	// A name two local accounts both carry maps to nothing.
@@ -57,19 +54,6 @@ public class LocalClogCache
 	// Own logs by account hash, and the advisory name index over them.
 	private final Map<String, PlayerClogData> own = new HashMap<>();
 	private final Map<String, String> ownerByName = new HashMap<>();
-	private final Map<String, PlayerClogData> lookups = new LinkedHashMap<String, PlayerClogData>(16, 0.75f, true)
-	{
-		@Override
-		protected boolean removeEldestEntry(Map.Entry<String, PlayerClogData> eldest)
-		{
-			if (size() <= LOOKUP_CAP)
-			{
-				return false;
-			}
-			forgetLookupFile(eldest.getValue().playerName);
-			return true;
-		}
-	};
 
 	// The login this store serves, as the session tracker hands it over.
 	private Session session = Session.none(0);
@@ -162,7 +146,6 @@ public class LocalClogCache
 	private void load(@Nullable Filepath folder)
 	{
 		Map<String, PlayerClogData> loadedOwn = new HashMap<>();
-		List<PlayerClogData> loadedLookups = new ArrayList<>();
 		if (folder != null)
 		{
 			try
@@ -186,46 +169,55 @@ public class LocalClogCache
 					}
 					loadedOwn.put(data.ownerHash, data);
 				}
-				Filepath lookupDir = folder.join(StoreFiles.LOOKUPS);
-				if (lookupDir.isDirectory())
-				{
-					List<Filepath> files = StoreFiles.list(lookupDir);
-					files.sort(Comparator.comparing(LocalClogCache::modified).reversed());
-					for (Filepath file : files.subList(0, Math.min(LOOKUP_CAP, files.size())))
-					{
-						PlayerClogData data = readRecord(file);
-						if (data != null && data.playerName != null)
-						{
-							loadedLookups.add(0, data);
-						}
-					}
-					// The cap holds on disk too: every name looked up, or seen running a chat command, left a file
-					// for good, about 76 KB each.
-					for (Filepath file : files.subList(Math.min(LOOKUP_CAP, files.size()), files.size()))
-					{
-						file.deleteIfExists();
-					}
-				}
 			}
 			catch (IOException | RuntimeException e)
 			{
 				log.warn("Kill Clog could not read its folder: {}", e.getMessage());
 			}
+			clearOldLookups(folder);
 		}
 		synchronized (this)
 		{
 			// Anything written while loading is newer and stays.
 			loadedOwn.forEach(own::putIfAbsent);
-			for (PlayerClogData data : loadedLookups)
-			{
-				lookups.putIfAbsent(cacheKey(data.playerName), data);
-			}
 			ownerByName.clear();
 			own.forEach((hash, data) -> index(data.playerName, hash));
 			logs = folder;
 			ready = true;
 		}
 		opened.complete(folder);
+	}
+
+	/**
+	 * Other players' logs from TempleOSRS were kept in {@code lookups/} before 2.9.2; nothing reads them now, so each
+	 * start removes what's left (a check that finds nothing once they're gone), never stopping your own logs from
+	 * loading. A file it can't remove is passed over, the rest still go, and the next start tries it again.
+	 */
+	private static void clearOldLookups(Filepath folder)
+	{
+		try
+		{
+			Filepath old = folder.join(StoreFiles.LOOKUPS);
+			if (old.isDirectory())
+			{
+				for (Filepath file : StoreFiles.list(old))
+				{
+					try
+					{
+						file.deleteIfExists();
+					}
+					catch (IOException e)
+					{
+						log.debug("Kill Clog could not clear an old lookup: {}", e.getMessage());
+					}
+				}
+				old.deleteIfExists();
+			}
+		}
+		catch (IOException | RuntimeException e)
+		{
+			log.debug("Kill Clog could not clear its old lookups: {}", e.getMessage());
+		}
 	}
 
 	/** An own log's file name, or null for a stamp that is not an account hash. */
@@ -239,18 +231,6 @@ public class LocalClogCache
 		catch (RuntimeException e)
 		{
 			return null;
-		}
-	}
-
-	private static FileTime modified(Filepath file)
-	{
-		try
-		{
-			return file.getLastModifiedTime();
-		}
-		catch (IOException e)
-		{
-			return FileTime.fromMillis(0);
 		}
 	}
 
@@ -335,7 +315,7 @@ public class LocalClogCache
 			pendingRenameNotice = data.playerName;
 			data.playerName = name;
 			reindex(name, activeHashKey);
-			submitSave(activeHashKey, true, data);
+			submitSave(activeHashKey, data);
 		}
 		return true;
 	}
@@ -481,7 +461,7 @@ public class LocalClogCache
 		return serving(name) ? own.get(activeHashKey) : null;
 	}
 
-	/** What a read serves: your own log for the logged-in name, else a lookup, else a local alt's own log. */
+	/** What a read serves: your own log for the logged-in name, else a local alt's own log. */
 	private PlayerClogData record(String name)
 	{
 		if (!ready || name == null)
@@ -492,58 +472,17 @@ public class LocalClogCache
 		{
 			return ownLog(name);
 		}
-		String key = cacheKey(name);
-		PlayerClogData lookup = lookups.get(key);
-		if (lookup != null)
-		{
-			return lookup;
-		}
-		String hash = ownerByName.get(key);
+		String hash = ownerByName.get(cacheKey(name));
 		return hash != null ? own.get(hash) : null;
-	}
-
-	/** A lookup's copy let go, its file with it: its site now says the player has no log. An own log is untouched. */
-	synchronized void forgetLookup(String name)
-	{
-		PlayerClogData gone = lookups.remove(cacheKey(name));
-		if (gone != null)
-		{
-			forgetLookupFile(gone.playerName);
-		}
-	}
-
-	/** Whether the log kept for this player is a lookup's copy, which their site can let go ({@link #forgetLookup}). */
-	synchronized boolean keepsLookup(String name)
-	{
-		PlayerClogData data = record(name);
-		return data != null && data == lookups.get(cacheKey(name));
-	}
-
-	/**
-	 * A looked-up player's log, kept for display: it lands among the lookups, never in an own log, so it can never
-	 * ride a killclog.com push.
-	 */
-	public synchronized void cacheResult(ClogResult result)
-	{
-		cacheResult(result, Collections.emptySet());
-	}
-
-	/** A TempleOSRS lookup: a record kept from before 2.8.0 never refills its stamps (ClogDates.checkStamps). */
-	public synchronized void cacheResult(ClogResult result, Set<String> checkStamps)
-	{
-		cacheResult(result, false, checkStamps);
 	}
 
 	/**
 	 * A walk landing in your own log (the Collection Log Search walk): the log is set up from here, and the capture
-	 * listener schedules its push like any other capture's.
+	 * listener schedules its push like any other capture's. Only an account's own captures make a log in this store; a
+	 * provider adds no items to it, only TempleOSRS's dates for items your log already holds. That is the whole trust
+	 * rule.
 	 */
 	public synchronized void cacheOwnLog(ClogResult result)
-	{
-		cacheResult(result, true, Collections.emptySet());
-	}
-
-	private synchronized void cacheResult(ClogResult result, boolean ownLog, Set<String> checkStamps)
 	{
 		if (result == null || result.getPlayerName() == null || !ready)
 		{
@@ -551,36 +490,23 @@ public class LocalClogCache
 		}
 
 		String name = result.getPlayerName();
-		if (ownLog && !serving(name))
+		if (!serving(name))
 		{
 			// Captures wait for the account's own log, as they always waited for its identity.
 			return;
 		}
-		if (ownLog)
-		{
-			liveDupes.clear();
-		}
-		// Only an account's own captures enter its own log; provider results, the
-		// logged-in player's included, stay lookups. That is the whole trust rule.
-		Map<String, PlayerClogData> store = ownLog ? own : lookups;
-		String slot = ownLog ? activeHashKey : cacheKey(name);
-
-		// Preserve varp-sourced totals if they are higher than public providers report.
-		PlayerClogData existing = store.get(slot);
+		liveDupes.clear();
+		String slot = activeHashKey;
+		PlayerClogData existing = own.get(slot);
 
 		PlayerClogData data = existing != null ? shallowCopy(existing) : new PlayerClogData();
 		data.playerName = name;
 		data.uniqueObtained = result.getUniqueObtained();
 		data.uniqueTotal = result.getUniqueTotal();
-		if (ownLog && data.uniqueTotal <= 0 && existing != null)
+		if (data.uniqueTotal <= 0 && existing != null)
 		{
 			// Zero is not a settled catalog size; retain the last known total.
 			data.uniqueTotal = existing.uniqueTotal;
-		}
-		if (existing != null && !ownLog)
-		{
-			data.uniqueObtained = Math.max(data.uniqueObtained, existing.uniqueObtained);
-			data.uniqueTotal = Math.max(data.uniqueTotal, existing.uniqueTotal);
 		}
 		// The game only ever counts gambles up, so a log that doesn't carry the count keeps the one held.
 		data.highGambles = Math.max(data.highGambles, result.getHighGambles());
@@ -588,20 +514,15 @@ public class LocalClogCache
 		Map<String, Integer> counts = data.pageCounts != null ? new HashMap<>(data.pageCounts) : new HashMap<>();
 		counts.putAll(result.getPageCounts());
 		data.pageCounts = counts;
-		// Upward-only, like the totals above: a provider snapshot must not
-		// drag the last-updated notice behind a live merge stamped moments ago.
+		// Upward-only: a walk must not drag the last-updated notice behind a live merge stamped moments ago.
 		bumpLastChanged(data, result.getLastChanged());
 		if (result.getProviderAccountType() != null)
 		{
 			data.providerAccountType = result.getProviderAccountType();
 		}
-		// A provider result builds on what the lookup held; a capture replaces it whole.
-		// The copy above already holds the lookup's own maps to build on.
-		if (ownLog || existing == null)
-		{
-			data.obtained = new HashMap<>();
-			data.categories = new HashMap<>();
-		}
+		// A capture replaces the log whole.
+		data.obtained = new HashMap<>();
+		data.categories = new HashMap<>();
 
 		// What each held item carries, whichever page holds it: an item keeps its date and kill when the game renames
 		// or moves its page, and the earlier date where two pages disagree.
@@ -613,41 +534,35 @@ public class LocalClogCache
 		for (Map.Entry<String, List<ClogResult.ClogItem>> entry
 			: result.getObtainedItems().entrySet())
 		{
-			data.obtained.put(entry.getKey(), preserveItemMetadata(entry.getValue(), held, checkStamps));
+			data.obtained.put(entry.getKey(), preserveItemMetadata(entry.getValue(), held));
 		}
 		// Page lists are the catalog's, shared and never changed in place.
 		data.categories.putAll(result.getCategoryItems());
 
-		if (ownLog)
-		{
-			data.firstPartySetupComplete = true;
-			data.pendingUnlocks = PendingClogUnlock.reconcile(data.pendingUnlocks, data.obtained, activeHashKey);
-			// After the pending unlocks, so a line's own moment wins.
-			dateUnnamedFinds(data.obtained, existing != null ? existing.obtained : Collections.emptyMap());
-			sessionFinds.read(result.getUniqueObtained());
-			bumpLastChanged(data, newestObtainedDate(data.obtained));
-		}
+		data.firstPartySetupComplete = true;
+		data.pendingUnlocks = PendingClogUnlock.reconcile(data.pendingUnlocks, data.obtained, activeHashKey);
+		// After the pending unlocks, so a line's own moment wins.
+		dateUnnamedFinds(data.obtained, existing != null ? existing.obtained : Collections.emptyMap());
+		sessionFinds.read(result.getUniqueObtained());
+		bumpLastChanged(data, newestObtainedDate(data.obtained));
 		// An unchanged full walk needs neither a disk write nor a web-sync signal.
-		if (ownLog && sameCapture(data, existing))
+		if (sameCapture(data, existing))
 		{
-			if (unsavedFiles.containsKey(fileKey(slot, true, name)))
+			if (unsavedFiles.containsKey(StoreFiles.ownFileName(slot)))
 			{
-				submitSave(slot, true, existing);
+				submitSave(slot, existing);
 			}
 			return;
 		}
-		store.put(slot, data);
-		if (ownLog && existing == null)
+		own.put(slot, data);
+		if (existing == null)
 		{
 			data.ownerHash = slot;
 			index(name, slot);
 		}
-		submitSave(slot, ownLog, data);
+		submitSave(slot, data);
 		log.debug("Cached clog data for '{}' ({} categories)", name, data.obtained.size());
-		if (ownLog)
-		{
-			notifyOwnLogChanged();
-		}
+		notifyOwnLogChanged();
 	}
 
 	/**
@@ -715,13 +630,12 @@ public class LocalClogCache
 
 	/**
 	 * Replace an obtained list while carrying forward per-item metadata the
-	 * incoming entries lack. Widget captures and most provider results rebuild
-	 * items bare (no date, no obtained-at kc; killclog.com's carries the kills its
-	 * sync sent), and a resync must never cost
+	 * incoming entries lack. Widget captures rebuild items bare (no date, no
+	 * obtained-at kc), and a resync must never cost
 	 * a drop its provenance. Incoming values win whenever present.
 	 */
 	private static List<ClogResult.ClogItem> preserveItemMetadata(
-		List<ClogResult.ClogItem> incoming, Map<Integer, ClogResult.ClogItem> priorById, Set<String> checkStamps)
+		List<ClogResult.ClogItem> incoming, Map<Integer, ClogResult.ClogItem> priorById)
 	{
 		if (incoming == null)
 		{
@@ -730,9 +644,7 @@ public class LocalClogCache
 		List<ClogResult.ClogItem> merged = new ArrayList<>(incoming.size());
 		for (ClogResult.ClogItem item : incoming)
 		{
-			ClogResult.ClogItem prior = priorById.get(item.getId());
-			merged.add(item.filledFrom(prior != null && ClogDates.isCheckStamp(prior.getDate(), checkStamps)
-				? prior.withDate(null) : prior));
+			merged.add(item.filledFrom(priorById.get(item.getId())));
 		}
 		return merged;
 	}
@@ -764,7 +676,7 @@ public class LocalClogCache
 		pending.add(event);
 		data.pendingUnlocks = pending;
 		sessionFinds.named(System.currentTimeMillis());
-		submitSave(activeHashKey, true, data);
+		submitSave(activeHashKey, data);
 	}
 
 	public synchronized boolean mergeObtainedItem(String playerName, int itemId,
@@ -808,7 +720,7 @@ public class LocalClogCache
 		if (changed)
 		{
 			sessionFinds.named(System.currentTimeMillis());
-			submitSave(activeHashKey, true, data);
+			submitSave(activeHashKey, data);
 			log.debug("Merged live clog item {} for '{}'", itemId, playerName);
 			notifyOwnLogChanged();
 		}
@@ -882,9 +794,8 @@ public class LocalClogCache
 		{
 			return false;
 		}
-		boolean self = serving(playerName);
-		String slot = self ? activeHashKey : cacheKey(playerName);
-		PlayerClogData data = self ? own.get(slot) : lookups.get(slot);
+		// Only your own log takes TempleOSRS's dates; no other log is stored.
+		PlayerClogData data = ownLog(playerName);
 		if (data == null || anothersLog(playerName, providerItems))
 		{
 			return false;
@@ -942,7 +853,7 @@ public class LocalClogCache
 
 		if (changed)
 		{
-			submitSave(slot, self, data);
+			submitSave(activeHashKey, data);
 			log.debug("Merged provider dates into local clog cache for '{}'", playerName);
 		}
 		return changed;
@@ -992,7 +903,7 @@ public class LocalClogCache
 		}
 		if (changed)
 		{
-			submitSave(activeHashKey, true, data);
+			submitSave(activeHashKey, data);
 			log.debug("Updated clog totals for '{}': {}/{}", playerName, data.uniqueObtained, data.uniqueTotal);
 		}
 		return changed;
@@ -1010,7 +921,7 @@ public class LocalClogCache
 			return false;
 		}
 		data.highGambles = gambles;
-		submitSave(activeHashKey, true, data);
+		submitSave(activeHashKey, data);
 		return true;
 	}
 
@@ -1029,7 +940,7 @@ public class LocalClogCache
 		data.pageCounts.put(label, count);
 		data.pageCountsUnsent = data.pageCountsUnsent != null ? new HashSet<>(data.pageCountsUnsent) : new HashSet<>();
 		data.pageCountsUnsent.add(label);
-		submitSave(activeHashKey, true, data);
+		submitSave(activeHashKey, data);
 		notifyOwnLogChanged();
 	}
 
@@ -1063,7 +974,7 @@ public class LocalClogCache
 		if (unsent.size() != data.pageCountsUnsent.size())
 		{
 			data.pageCountsUnsent = unsent.isEmpty() ? null : unsent;
-			submitSave(activeHashKey, true, data);
+			submitSave(activeHashKey, data);
 		}
 	}
 
@@ -1079,7 +990,7 @@ public class LocalClogCache
 	 */
 	public synchronized boolean ownLogReady(String playerName)
 	{
-		// Setup is only ever set on an own log (a lookup never carries it), so either says this one can sync.
+		// Setup is only ever set by a full walk, so either says this one can sync.
 		return ownLogHasItems(playerName) || ownLogSetUp(playerName);
 	}
 
@@ -1214,20 +1125,19 @@ public class LocalClogCache
 		data.runCount = Math.max(data.runCount, counted);
 		if (reset || rose && stood == STOOD)
 		{
-			submitSave(activeHashKey, true, data);
+			submitSave(activeHashKey, data);
 		}
 		return reset;
 	}
 
 	/**
-	 * Whether this player's own log holds any item. Lookups and empty logs both answer false; whether the log can
+	 * Whether this player's own log holds any item. An empty log answers false; whether the log can
 	 * sync (the chalice, the automatic sync) is {@link #ownLogReady}, which an empty set-up log also passes.
 	 */
 	public synchronized boolean ownLogHasItems(String playerName)
 	{
 		PlayerClogData data = record(playerName);
-		return data != null && (isActivePlayer(playerName) || data != lookups.get(cacheKey(playerName)))
-			&& data.obtained.values().stream().anyMatch(items -> !items.isEmpty());
+		return data != null && data.obtained.values().stream().anyMatch(items -> !items.isEmpty());
 	}
 
 	/**
@@ -1242,21 +1152,16 @@ public class LocalClogCache
 
 	// Disk I/O, always on the diskWriter thread: queued under the monitor, written outside it.
 
-	private String fileKey(String slot, boolean ownLog, String name)
-	{
-		return ownLog ? StoreFiles.ownFileName(slot) : StoreFiles.LOOKUPS + "/" + fileName(name);
-	}
-
 	/**
 	 * Queue a debounced save of a snapshot. An own log's slot is its account
 	 * hash and its file is fixed when queued, so a save can never land in
 	 * another account's file whoever is logged in when the debounce fires.
 	 */
-	private void submitSave(String slot, boolean ownLog, PlayerClogData data)
+	private void submitSave(String slot, PlayerClogData data)
 	{
 		Filepath folder = logs;
 		PlayerClogData snapshot = shallowCopy(data);
-		String file = fileKey(slot, ownLog, snapshot.playerName);
+		String file = StoreFiles.ownFileName(slot);
 		unsavedFiles.put(file, snapshot);
 		if (folder == null)
 		{
@@ -1320,33 +1225,6 @@ public class LocalClogCache
 	}
 
 	/**
-	 * The cap holds on disk within a session too, not only at the next start: a lookup that falls out of memory
-	 * takes its file with it, on the disk thread and in place of any save still queued for it.
-	 */
-	private void forgetLookupFile(String name)
-	{
-		Filepath folder = logs;
-		if (folder == null || name == null)
-		{
-			return;
-		}
-		String file = fileKey(null, false, name);
-		unsavedFiles.remove(file);
-		Filepath dest = folder.join(file);
-		submitDiskWrite(file, () ->
-		{
-			try
-			{
-				dest.deleteIfExists();
-			}
-			catch (IOException | RuntimeException e)
-			{
-				log.debug("Kill Clog could not remove '{}': {}", file, e.getMessage());
-			}
-		});
-	}
-
-	/**
 	 * Submit a disk write for a file, coalescing bursts within DEBOUNCE_MS into a single write.
 	 * The latest snapshot wins, including during the nonblocking shutdown flush.
 	 */
@@ -1398,17 +1276,6 @@ public class LocalClogCache
 		{
 			from.moveTo(to, StandardCopyOption.REPLACE_EXISTING);
 		}
-	}
-
-	/**
-	 * A lookup's file name: lowercased, spaces as underscores, [a-z0-9_-] only.
-	 * RuneLite refuses Windows device names (con, aux, nul...) with any
-	 * extension, so those take a leading '+' that no real name can produce.
-	 */
-	static String fileName(String playerName)
-	{
-		String stem = cacheKey(playerName).replace(' ', '_').replaceAll("[^a-z0-9_-]", "");
-		return (stem.matches("con|prn|aux|nul|(com|lpt)[1-9]") ? "+" : "") + stem + ".json";
 	}
 
 	/** Shallow copy sufficient for async disk write. */

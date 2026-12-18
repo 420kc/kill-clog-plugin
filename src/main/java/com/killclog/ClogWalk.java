@@ -289,7 +289,7 @@ final class ClogWalk
 		// The obtained items, by page.
 		Map<String, List<ClogResult.ClogItem>> obtainedByCategory = new HashMap<>();
 
-		// Empty pages too, so cacheResult stores the whole catalog.
+		// Empty pages too, so cacheOwnLog stores the whole catalog.
 		for (String cat : clogIndex.categoryKeys())
 		{
 			obtainedByCategory.put(cat, new ArrayList<>());

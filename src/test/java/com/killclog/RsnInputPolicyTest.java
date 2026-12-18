@@ -38,6 +38,5 @@ public class RsnInputPolicyTest
 	{
 		org.junit.Assert.assertEquals("foo bar", RsnInputPolicy.key("Foo_Bar"));
 		org.junit.Assert.assertEquals("foo bar", RsnInputPolicy.key("foo-bar"));
-		org.junit.Assert.assertEquals(LocalClogCache.fileName("Foo Bar"), LocalClogCache.fileName("foo-bar"));
 	}
 }

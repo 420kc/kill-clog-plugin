@@ -18,6 +18,7 @@ import net.runelite.client.util.Filepath;
 @Slf4j
 final class StoreFiles
 {
+	// Other players' logs from TempleOSRS, kept here before 2.9.2; each start clears what's left.
 	static final String LOOKUPS = "lookups";
 
 	private StoreFiles()

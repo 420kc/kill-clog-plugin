@@ -42,8 +42,8 @@ public class LocalClogCacheTest
 		LocalClogCache cache = new LocalClogCache(new Gson(), writer);
 		cache.open(() -> null);
 		assertFalse("the store says no until its load lands", StoreLogin.activate(cache, "Tester", HASH));
-		cache.cacheResult(clog("Zezima", categoryItems("zulrah", 1), obtainedItems("zulrah", 1)));
-		assertFalse(cache.hasDataFor("Zezima"));
+		cache.cacheOwnLog(clog("Tester", categoryItems("zulrah", 1), obtainedItems("zulrah", 1)));
+		assertFalse(cache.hasDataFor("Tester"));
 		writer.runQueued();
 		assertTrue(StoreLogin.activate(cache, "Tester", HASH));
 		assertTrue(cache.folder().isDone());
@@ -224,7 +224,36 @@ public class LocalClogCacheTest
 	// ── lookups and local alts ──
 
 	@Test
-	public void lookupsNeverEnterAnOwnLogAndAltsPreviewTheirOwn() throws Exception
+	public void theOldLookupsFolderGoesAndYourOwnLogsStillLoad() throws Exception
+	{
+		File dir = temporaryFolder.newFolder();
+		LocalClogCache first = onDisk(dir);
+		assertTrue(StoreLogin.activate(first, "Main", HASH));
+		first.cacheOwnLog(clog("Main", categoryItems("hats", 1), obtainedItems("hats", 1)));
+		assertTrue(ownFile(dir, HASH).exists());
+		File lookups = new File(dir, "lookups");
+		assertTrue(lookups.mkdirs());
+		Files.writeString(new File(lookups, "zezima.json").toPath(), "{}");
+		Files.writeString(new File(lookups, "notes.txt").toPath(), "x");
+
+		LocalClogCache restarted = onDisk(dir);
+		assertFalse("the old lookups are gone, files and folder", lookups.exists());
+		assertTrue("your own log's file is untouched", ownFile(dir, HASH).exists());
+		assertTrue(StoreLogin.activate(restarted, "Main", HASH));
+		assertTrue("your own log still loads", restarted.ownLogHasItems("Main"));
+
+		// A folder it can't empty (here, one holding a folder of its own) stays, and the store still opens.
+		File stuck = new File(lookups, "inner");
+		assertTrue(stuck.mkdirs());
+		Files.writeString(new File(stuck, "x.json").toPath(), "{}");
+		LocalClogCache again = onDisk(dir);
+		assertTrue(again.folder().isDone());
+		assertTrue(StoreLogin.activate(again, "Main", HASH));
+		assertTrue(again.ownLogHasItems("Main"));
+	}
+
+	@Test
+	public void aLocalAltPreviewsItsOwnLogAndNeverShipsFromAnotherLogin() throws Exception
 	{
 		File dir = temporaryFolder.newFolder();
 		LocalClogCache cache = onDisk(dir);
@@ -234,13 +263,9 @@ public class LocalClogCacheTest
 		assertTrue(StoreLogin.activate(cache, "Main", HASH));
 
 		assertTrue("a local alt previews its own log", cache.ownLogHasItems("Alt"));
-		cache.cacheResult(clog("Alt", categoryItems("hats", 1, 2), obtainedItems("hats", 1, 2)));
-		assertEquals("a fresh lookup then serves", 2,
-			cache.toClogResult("Alt", Collections.emptyMap()).getObtainedItems().get("hats").size());
-		PlayerClogData alt = new Gson().fromJson(Files.readString(ownFile(dir, 78L).toPath()), PlayerClogData.class);
-		assertEquals("the alt's own log is untouched", 1, alt.obtained.get("hats").size());
-		assertTrue(new File(dir, "lookups/alt.json").exists());
-		assertNull("lookups never ship", cache.ownLogForSync("Alt"));
+		assertEquals(1, cache.toClogResult("Alt", Collections.emptyMap()).getObtainedItems().get("hats").size());
+		assertNull("only the login's own log ships", cache.ownLogForSync("Alt"));
+		assertFalse("no other player's log is stored", new File(dir, "lookups").exists());
 	}
 
 	@Test
@@ -259,31 +284,6 @@ public class LocalClogCacheTest
 		assertFalse(restarted.hasDataFor("Traded"));
 		assertTrue("the account itself still gets its own", StoreLogin.activate(restarted, "Traded", 79L));
 		assertTrue(restarted.ownLogHasItems("Traded"));
-	}
-
-	@Test
-	public void lookupsAreCappedAndTheNewestReload() throws Exception
-	{
-		File dir = temporaryFolder.newFolder();
-		LocalClogCache cache = onDisk(dir);
-		assertTrue(StoreLogin.activate(cache, "Main", HASH));
-		for (int i = 0; i < 68; i++)
-		{
-			cache.cacheResult(clog("Player " + i, categoryItems("hats", 1), obtainedItems("hats", 1)));
-			new File(dir, "lookups/player_" + i + ".json").setLastModified(1_000_000L + i * 1000L);
-		}
-		assertFalse("the oldest fell out of memory", cache.hasDataFor("Player 0"));
-		assertTrue(cache.hasDataFor("Player 67"));
-		assertEquals("and its file went with it, before any restart", 64, new File(dir, "lookups").list().length);
-		assertFalse(new File(dir, "lookups/player_0.json").exists());
-		LocalClogCache restarted = onDisk(dir);
-		assertTrue(StoreLogin.activate(restarted, "Main", HASH));
-		assertTrue(restarted.hasDataFor("Player 67"));
-		assertTrue(restarted.hasDataFor("Player 4"));
-		assertFalse("only the newest 64 load", restarted.hasDataFor("Player 3"));
-		assertFalse("and the cap holds on disk", new File(dir, "lookups/player_3.json").exists());
-		assertTrue(new File(dir, "lookups/player_4.json").exists());
-		assertEquals(64, new File(dir, "lookups").list().length);
 	}
 
 	// ── capture, merge and provenance ──
@@ -323,9 +323,8 @@ public class LocalClogCacheTest
 		LocalClogCache cache = onDisk(dir);
 		assertTrue(StoreLogin.activate(cache, "Tester", HASH));
 		Map<String, List<Integer>> cats = categoryItems("hats", 2978, 2991, 2992);
-		cache.cacheResult(clog("Tester", cats, obtainedItems("hats", 2978)));
 		cache.rememberPendingUnlock("Tester", List.of(2991, 2992));
-		assertFalse("a provider copy makes no own log to hold it", ownFile(dir, HASH).exists());
+		assertFalse("before a walk there is no own log to hold it", ownFile(dir, HASH).exists());
 		cache.cacheOwnLog(clog("Tester", cats, obtainedItems("hats", 2978)));
 		cache.rememberPendingUnlock("Tester", List.of(2991, 2992));
 		PlayerClogData saved = gson.fromJson(Files.readString(ownFile(dir, HASH).toPath()), PlayerClogData.class);
@@ -344,6 +343,7 @@ public class LocalClogCacheTest
 			LocalClogCache cache = new LocalClogCache(new Gson(), writer);
 			cache.open(() -> TestFolders.folder(directory));
 			cache.folder().get(3, TimeUnit.SECONDS);
+			assertTrue(StoreLogin.activate(cache, "Tester", HASH));
 			writer.execute(() ->
 			{
 				entered.countDown();
@@ -358,12 +358,12 @@ public class LocalClogCacheTest
 				}
 			});
 			assertTrue(entered.await(3, TimeUnit.SECONDS));
-			cache.cacheResult(clog("Tester", categoryItems("magus", 1, 2), obtainedItems("magus", 1)));
+			cache.cacheOwnLog(clog("Tester", categoryItems("magus", 1, 2), obtainedItems("magus", 1)));
 			cache.shutdown();
 			assertFalse(writer.isShutdown());
-			cache.cacheResult(clog("Tester", categoryItems("magus", 1, 2), obtainedItems("magus", 1, 2)));
+			cache.cacheOwnLog(clog("Tester", categoryItems("magus", 1, 2), obtainedItems("magus", 1, 2)));
 			cache.shutdown();
-			assertFalse(new File(directory, "lookups/tester.json").exists());
+			assertFalse(ownFile(directory, HASH).exists());
 			release.countDown();
 			writer.submit(() -> null).get(3, TimeUnit.SECONDS);
 			LocalClogCache reloaded = onDisk(directory);
@@ -376,37 +376,6 @@ public class LocalClogCacheTest
 			writer.shutdownNow();
 			assertTrue(writer.awaitTermination(3, TimeUnit.SECONDS));
 		}
-	}
-
-	@Test
-	public void testProviderAccountTypeSurvivesCachedRender() throws Exception
-	{
-		LocalClogCache cache = memory("Main");
-		cache.cacheResult(new ClogResult("Rng Shango", Collections.emptyMap(), Collections.emptyMap(),
-			new HashMap<>(), "2026-05-28 03:21:32", AccountType.GROUP_IRONMAN));
-		ClogResult cached = cache.toClogResult("Rng Shango", Collections.emptyMap());
-		assertNotNull(cached);
-		assertEquals(AccountType.GROUP_IRONMAN, cached.getProviderAccountType());
-	}
-
-	@Test
-	public void testPartialProviderResultPreservesCachedCategories() throws Exception
-	{
-		LocalClogCache cache = memory("Main");
-		cache.cacheResult(clog("Fast 07", categoryItems("vetion", 1, 2, 3), obtainedItems("vetion", 1, 2),
-			"2026-06-03 01:23:45", AccountType.GROUP_IRONMAN));
-		cache.cacheResult(clog("Fast 07", categoryItems("venenatis", 4, 5, 6), obtainedItems("venenatis", 4)));
-
-		ClogResult cached = cache.toClogResult("Fast 07", Collections.emptyMap());
-		assertNotNull(cached);
-		assertEquals(2, cached.getCategoryItems().size());
-		assertEquals(2, cached.getObtainedItems().size());
-		assertEquals(3, cached.getCategoryItems().get("vetion").size());
-		assertEquals(3, cached.getCategoryItems().get("venenatis").size());
-		assertEquals(2, cached.getObtainedItems().get("vetion").size());
-		assertEquals(1, cached.getObtainedItems().get("venenatis").size());
-		assertEquals("2026-06-03 01:23:45", cached.getLastChanged());
-		assertEquals(AccountType.GROUP_IRONMAN, cached.getProviderAccountType());
 	}
 
 	@Test
@@ -440,8 +409,8 @@ public class LocalClogCacheTest
 	@Test
 	public void testHasObtainedItemChecksMappedCategories() throws Exception
 	{
-		LocalClogCache cache = memory("Main");
-		cache.cacheResult(clog("Fast 07", categoryItems("magus", 1, 2, 3), obtainedItems("magus", 1, 2)));
+		LocalClogCache cache = memory("Fast 07");
+		cache.cacheOwnLog(clog("Fast 07", categoryItems("magus", 1, 2, 3), obtainedItems("magus", 1, 2)));
 		assertTrue(cache.hasObtainedItem("Fast 07", 2, itemListAsStrings("magus")));
 		assertFalse(cache.hasObtainedItem("Fast 07", 3, itemListAsStrings("magus")));
 		assertFalse(cache.hasObtainedItem("Fast 07", 2, itemListAsStrings("venenatis")));
@@ -494,18 +463,14 @@ public class LocalClogCacheTest
 	}
 
 	@Test
-	public void duplicatesStayWithTheirAccountAndNeverReachALookup() throws Exception
+	public void duplicatesStayWithTheirAccount() throws Exception
 	{
 		LocalClogCache cache = memory("Tester");
 		Map<String, List<Integer>> categories = categoryItems("zulrah", 1);
 		cache.cacheOwnLog(clog("Tester", categories, obtainedItems("zulrah", 1)));
-		cache.cacheResult(clog("Zezima", categories, obtainedItems("zulrah", 1)));
 		assertTrue(cache.addLiveDupe("Tester", 1, 2, List.of("zulrah")));
-		assertFalse("a lookup's copy never counts", cache.addLiveDupe("Zezima", 1, 1, List.of("zulrah")));
-		cache.cacheResult(clog("Zezima", categories, obtainedItems("zulrah", 1)));
-		assertEquals("a lookup landing keeps them", 3, count(cache.toClogResult("Tester", Collections.emptyMap()), "zulrah", 1));
-		assertEquals("a lookup holding the same item shows its own count", 1,
-			count(cache.toClogResult("Zezima", Collections.emptyMap()), "zulrah", 1));
+		assertFalse("another name's never count", cache.addLiveDupe("Zezima", 1, 1, List.of("zulrah")));
+		assertEquals(3, count(cache.toClogResult("Tester", Collections.emptyMap()), "zulrah", 1));
 
 		StoreLogin.logout(cache);
 		assertTrue(StoreLogin.activate(cache, "Tester", HASH));
@@ -572,22 +537,6 @@ public class LocalClogCacheTest
 		LocalClogCache restarted = onDisk(dir);
 		assertTrue(StoreLogin.activate(restarted, "Tester", HASH));
 		assertEquals(57, restarted.ownLogForSync("Tester").getHighGambles());
-	}
-
-	@Test
-	public void aLookupKeepsTheCountTheirSyncSentAndNoOtherNameGetsIt()
-	{
-		LocalClogCache cache = memory("Tester");
-		ClogResult synced = clog("Zezima", categoryItems("barbarian_assault", 1), obtainedItems("barbarian_assault", 1));
-		synced.setHighGambles(57);
-		cache.cacheResult(synced);
-		assertEquals("the cached lookup serves the count, as a fresh-cache lookup reads it",
-			57, cache.toClogResult("Zezima", null).getHighGambles());
-		cache.cacheResult(clog("Zezima", categoryItems("barbarian_assault", 1), obtainedItems("barbarian_assault", 1)));
-		assertEquals("a provider's log that doesn't carry it keeps the one held",
-			57, cache.toClogResult("Zezima", null).getHighGambles());
-		cache.cacheResult(clog("Lynx Titan", categoryItems("barbarian_assault", 1), obtainedItems("barbarian_assault", 1)));
-		assertEquals(-1, cache.toClogResult("Lynx Titan", null).getHighGambles());
 	}
 
 	@Test
@@ -706,19 +655,18 @@ public class LocalClogCacheTest
 		assertEquals("2018-01-05 09:00:00", ownDates(cache).get(1));
 	}
 
-	// Only your own log is read whole from the game: a looked-up player's stored log is their provider's answer, and
-	// a fuller answer for them is just a newer one.
+	// Only your own log is read whole from the game, and only it is stored: another player's answer is never judged.
 	@Test
 	public void anotherPlayersAnswerIsNeverJudgedAsTheirNamesLastOwners() throws Exception
 	{
 		LocalClogCache cache = onDisk(temporaryFolder.newFolder());
 		assertTrue(StoreLogin.activate(cache, "Tester", HASH));
 		cache.cacheOwnLog(clog("Tester", categoryItems("hats", 1, 2), obtainedItems("hats", 1, 2)));
-		cache.cacheResult(clog("Someone Else", categoryItems("hats", 1, 2), obtainedItems("hats", 1, 2)));
 		assertTrue(cache.anothersLog("Tester", answerWith(26)));
 		assertFalse(cache.anothersLog("Someone Else", answerWith(26)));
 		assertFalse(cache.anothersLog(null, answerWith(26)));
-		assertTrue(cache.mergeProviderDates("Someone Else", answerWith(26), Collections.emptySet()));
+		assertFalse("no other player's log is here to take dates",
+			cache.mergeProviderDates("Someone Else", answerWith(26), Collections.emptySet()));
 	}
 
 	// A run's log is short of the provider's for a while after a reset, and its own dates say which are the run's.
@@ -1050,29 +998,6 @@ public class LocalClogCacheTest
 		assertEquals("a real dated reading still fills a gap", "2026-10-01 09:00:00", dates.get(3));
 	}
 
-	// A lookup kept from before 2.8.0 held Temple's stamps, and the stripped answer took them back from it.
-	@Test
-	public void aLookupKeptWithStampsNeverRefillsThem() throws Exception
-	{
-		LocalClogCache cache = ready();
-		List<ClogResult.ClogItem> stamped = new java.util.ArrayList<>();
-		List<ClogResult.ClogItem> stripped = new java.util.ArrayList<>();
-		for (int id = 1; id <= ClogDates.CHECK_BATCH; id++)
-		{
-			stamped.add(new ClogResult.ClogItem(id, 1, "2025-07-03 22:28:14"));
-			stripped.add(new ClogResult.ClogItem(id, 1, null));
-		}
-		stamped.add(new ClogResult.ClogItem(6, 1, "2026-10-20 13:45:58"));
-		stripped.add(new ClogResult.ClogItem(6, 1, null));
-		cache.cacheResult(clog("Marni", Map.of("hats", itemList(1, 2, 3, 4, 5, 6)), Map.of("hats", stamped)));
-		cache.cacheResult(clog("Marni", Map.of("hats", itemList(1, 2, 3, 4, 5, 6)), Map.of("hats", stripped)),
-			Set.of("2025-07-03T22:28:14Z"));
-		Map<Integer, String> dates = new HashMap<>();
-		cache.toClogResult("Marni", null).getObtainedItems().get("hats").forEach(item -> dates.put(item.getId(), item.getDate()));
-		assertNull("a stamp stays off", dates.get(1));
-		assertEquals("a real date a later answer lacks still carries over", "2026-10-20 13:45:58", dates.get(6));
-	}
-
 	@Test
 	public void aHealedDateMovesTheLastUpdatedStamp() throws Exception
 	{
@@ -1154,23 +1079,15 @@ public class LocalClogCacheTest
 	}
 
 	@Test
-	public void testProviderRefreshPreservesLiveProvenance() throws Exception
+	public void aLiveUnlockKeepsItsProvenance() throws Exception
 	{
 		LocalClogCache cache = memory("Fast 07");
 		Map<String, List<Integer>> categories = categoryItems("vorkath", 1, 2, 3);
 		cache.cacheOwnLog(clog("Fast 07", categories, obtainedItems("vorkath", 1)));
 		cache.mergeObtainedItem("Fast 07", 2, itemListAsStrings("vorkath"), categories, 421, "Vorkath");
 
-		Map<String, List<ClogResult.ClogItem>> providerObtained = new HashMap<>();
-		providerObtained.put("vorkath", new ArrayList<>(List.of(
-			new ClogResult.ClogItem(1, 1, null),
-			new ClogResult.ClogItem(2, 1, "2026-07-19 10:00:00"))));
-		cache.cacheResult(clog("Fast 07", categories, providerObtained));
-
-		// The live unlock marked item 2, so its record is inviolable.
 		ClogResult.ClogItem survived = obtainedItem(cache, "Fast 07", "vorkath", 2);
 		assertNotNull(survived.getDate());
-		assertNotEquals("2026-07-19 10:00:00", survived.getDate());
 		assertEquals(421, survived.getObtainedAtKc());
 		assertEquals("Vorkath", survived.getObtainedFrom());
 	}
@@ -1246,22 +1163,17 @@ public class LocalClogCacheTest
 	// Own-log marking: the sync payload's provenance boundary.
 
 	@Test
-	public void providerResultsNeverEnterTheLoggedInPlayersOwnLog() throws Exception
+	public void aLiveUnlockNeedsTheAccountsOwnLogFromAWalk() throws Exception
 	{
 		LocalClogCache cache = memory("Zezima");
 		final int[] notified = {0};
 		cache.setOwnLogChangedListener(() -> notified[0]++);
-		cache.cacheResult(clog("Zezima", categoryItems("zulrah", 1, 2, 3), obtainedItems("zulrah", 1, 2)));
-		assertEquals("provider writes never fire the sync trigger", 0, notified[0]);
-		assertFalse("they make no own log", cache.hasDataFor("Zezima"));
+		assertFalse("no own log before a walk", cache.hasDataFor("Zezima"));
 		assertNull(cache.ownLogForSync("Zezima"));
 		assertFalse("and a live unlock needs the account's own log", cache.mergeObtainedItem("Zezima", 3,
 			itemListAsStrings("zulrah"), categoryItems("zulrah", 1, 2, 3), 0, null));
 
 		cache.cacheOwnLog(clog("Zezima", categoryItems("zulrah", 1, 2, 3), obtainedItems("zulrah", 1)));
-		cache.cacheResult(clog("Zezima", categoryItems("zulrah", 1, 2, 3), obtainedItems("zulrah", 1, 2)));
-		assertEquals("a later provider copy changes nothing", 1,
-			cache.ownLogForSync("Zezima").getObtainedItems().get("zulrah").size());
 		cache.mergeObtainedItem("Zezima", 3, itemListAsStrings("zulrah"), categoryItems("zulrah", 1, 2, 3), 0, null);
 		assertEquals(2, notified[0]);
 		assertEquals(2, cache.ownLogForSync("Zezima").getObtainedItems().get("zulrah").size());
@@ -1280,58 +1192,13 @@ public class LocalClogCacheTest
 	}
 
 	@Test
-	public void providerRefreshesCannotTouchACapturedRecord() throws Exception
-	{
-		LocalClogCache cache = memory("Zezima");
-		cache.cacheOwnLog(clog("Zezima", categoryItems("zulrah", 1, 2, 3), new HashMap<>()));
-		cache.mergeObtainedItem("Zezima", 1, itemListAsStrings("zulrah"), categoryItems("zulrah", 1, 2, 3), 420, "Zulrah");
-
-		Map<String, List<ClogResult.ClogItem>> providerObtained = new HashMap<>();
-		providerObtained.put("zulrah", new ArrayList<>(List.of(
-			new ClogResult.ClogItem(1, 99, "2026-01-01 00:00:00"),
-			new ClogResult.ClogItem(2, 1, "2026-01-01 00:00:00"))));
-		cache.cacheResult(clog("Zezima", categoryItems("zulrah", 1, 2, 3), providerObtained));
-		Map<String, List<ClogResult.ClogItem>> staleObtained = new HashMap<>();
-		staleObtained.put("zulrah", new ArrayList<>(List.of(new ClogResult.ClogItem(2, 1, "2026-01-01 00:00:00"))));
-		cache.cacheResult(clog("Zezima", categoryItems("zulrah", 1, 2, 3), staleObtained));
-
-		ClogResult payload = cache.ownLogForSync("Zezima");
-		assertEquals(1, payload.getObtainedItems().get("zulrah").size());
-		ClogResult.ClogItem kept = payload.getObtainedItems().get("zulrah").get(0);
-		assertEquals(1, kept.getId());
-		assertEquals("client-observed quantity survives", 1, kept.getCount());
-		assertEquals("provenance survives", 420, kept.getObtainedAtKc());
-		assertEquals("the panel shows the own log", 1,
-			cache.toClogResult("Zezima", Collections.emptyMap()).getObtainedItems().get("zulrah").size());
-	}
-
-	@Test
-	public void aCaptureInOneCategoryCarriesNoProviderRecordFromAnother() throws Exception
-	{
-		LocalClogCache cache = memory("Zezima");
-		Map<String, List<Integer>> categories = new HashMap<>();
-		categories.put("clue_b", itemList(1, 5));
-		categories.put("boss_a", itemList(1, 6));
-		Map<String, List<ClogResult.ClogItem>> providerObtained = new HashMap<>();
-		providerObtained.put("clue_b", new ArrayList<>(List.of(new ClogResult.ClogItem(1, 99, "2026-01-01 00:00:00"))));
-		cache.cacheResult(clog("Zezima", categories, providerObtained));
-		cache.cacheOwnLog(clog("Zezima", categories, new HashMap<>()));
-		cache.mergeObtainedItem("Zezima", 1, itemListAsStrings("boss_a"), categories, 420, "Boss A");
-
-		ClogResult payload = cache.ownLogForSync("Zezima");
-		assertNull("the provider-only category ships nothing", payload.getObtainedItems().get("clue_b"));
-		assertEquals(1, payload.getObtainedItems().get("boss_a").get(0).getCount());
-	}
-
-	@Test
-	public void testEmptyFirstCaptureShipsNoProviderItems() throws Exception
+	public void anEmptyFirstWalkShipsAnEmptyLog() throws Exception
 	{
 		LocalClogCache cache = memory("Newbie");
 		cache.cacheOwnLog(clog("Newbie", categoryItems("zulrah", 1, 2, 3), new HashMap<>()));
-		cache.cacheResult(clog("Newbie", categoryItems("zulrah", 1, 2, 3), obtainedItems("zulrah", 1, 2)));
 		ClogResult payload = cache.ownLogForSync("Newbie");
 		assertNotNull(payload);
-		assertTrue("provider items cannot ride a zero-capture log", payload.getObtainedItems().isEmpty());
+		assertTrue(payload.getObtainedItems().isEmpty());
 		assertFalse(cache.ownLogHasItems("Newbie"));
 	}
 
@@ -1339,8 +1206,6 @@ public class LocalClogCacheTest
 	public void testOwnLogPresenceIsPayloadAware() throws Exception
 	{
 		LocalClogCache cache = memory("Zezima");
-		cache.cacheResult(clog("Zezima", categoryItems("zulrah", 1, 2, 3), obtainedItems("zulrah", 1, 2),
-			"2026-08-01 00:00:00", AccountType.REGULAR));
 		assertFalse(cache.ownLogHasItems("Zezima"));
 		assertFalse(cache.ownLogSetUp("Zezima"));
 

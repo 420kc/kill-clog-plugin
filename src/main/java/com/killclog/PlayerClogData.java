@@ -8,7 +8,7 @@ class PlayerClogData implements Cloneable
 	String playerName;
 	String lastChanged;
 	// The account whose own log this is, by its hash: a file loads only under its own name, <hash>.json
-	// (LocalClogCache.load), so a name change can't move a log to another account. Null for a lookup.
+	// (LocalClogCache.load), so a name change can't move a log to another account.
 	String ownerHash;
 	AccountType providerAccountType;
 	int uniqueObtained = -1;
@@ -25,7 +25,7 @@ class PlayerClogData implements Cloneable
 	List<PendingClogUnlock> pendingUnlocks;
 	/**
 	 * Whether this client completed the full Collection Log Search walk. False (and a missing or null field in an
-	 * older file) keeps provider-only and live-unlock-only stores in setup.
+	 * older file) keeps a live-unlock-only store in setup.
 	 * The name is the one every saved log carries, so it stays as it is.
 	 */
 	boolean firstPartySetupComplete;

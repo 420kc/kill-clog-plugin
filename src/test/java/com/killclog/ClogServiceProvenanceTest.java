@@ -20,33 +20,32 @@ import static org.junit.Assert.*;
 public class ClogServiceProvenanceTest
 {
 	@Test
-	public void testOnlyProvenFreshTempleCacheCarriesTempleSource() throws Exception
+	public void templesAnswerServesFromMemoryAsTemplesWithItsFigures() throws Exception
 	{
+		// TempleOSRS's answer lives in memory, as RuneProfile's and killclog.com's do; nothing is on disk.
 		String player = "Provider Probe";
 		LocalClogCache cache = LocalClogCacheTest.ready();
-		cache.cacheResult(new ClogResult(player, Collections.emptyMap(),
-			Collections.emptyMap(), new HashMap<>(), null, null));
+		ClogResult answer = new ClogResult(player, Collections.emptyMap(), Collections.emptyMap(), new HashMap<>(), null, null);
+		answer.setTempleEhp(812.5);
+		answer.setTempleEhc(1204.0);
 
 		ClogService freshService = serviceWithWarmCatalog(cache);
+		moment(freshService, player.toLowerCase(), "answer", answer);
 		moment(freshService, player.toLowerCase(), "fetched", System.currentTimeMillis());
-		ClogResult provenFresh = freshService.lookup(player).join();
-		assertNotNull(provenFresh);
-		assertTrue(provenFresh.isFromTemple());
+		ClogResult fresh = freshService.lookup(player).join();
+		assertTrue("inside its 5 minutes, no request and still Temple's", fresh.isFromTemple());
+		assertEquals(812.5, fresh.getTempleEhp(), 1e-9);
+		assertEquals(1204.0, fresh.getTempleEhc(), 1e-9);
+		assertEquals("and a repaint without a lookup", 812.5, freshService.getCachedResult(player).getTempleEhp(), 1e-9);
+		fresh.setTempleEhp(1);
+		assertEquals("each caller gets its own copy", 812.5, freshService.getCachedResult(player).getTempleEhp(), 1e-9);
 
-		// A repeat lookup inside the TTL rebuilds from the local cache, and its Temple figures come back with it.
-		moment(freshService, player.toLowerCase(), "figures", new double[]{812.5, 1204.0});
-		ClogResult again = freshService.lookup(player).join();
-		assertEquals(812.5, again.getTempleEhp(), 1e-9);
-		assertEquals(1204.0, again.getTempleEhc(), 1e-9);
-		assertEquals("and a rebuild without a lookup", 812.5, freshService.getCachedResult(player).getTempleEhp(), 1e-9);
-
-		ClogService ambiguousService = serviceWithWarmCatalog(cache);
-		moment(ambiguousService, player.toLowerCase(), "failed", System.currentTimeMillis());
-		ClogResult coldFallback = ambiguousService.lookup(player).join();
-		assertNotNull(coldFallback);
-		assertFalse(coldFallback.isFromTemple());
-		assertFalse(coldFallback.isFromRuneProfile());
-		assertFalse(coldFallback.isFromKillclog());
+		ClogService failing = serviceWithWarmCatalog(cache);
+		moment(failing, player.toLowerCase(), "failed", System.currentTimeMillis());
+		assertNull("a failure with nothing this session has no log", failing.lookup(player).join());
+		moment(failing, player.toLowerCase(), "answer", answer);
+		assertTrue("one with an answer serves it", failing.lookup(player).join().isFromTemple());
+		assertFalse("and nothing was ever stored", cache.hasDataFor(player));
 	}
 
 	@Test

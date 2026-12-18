@@ -116,24 +116,24 @@ public class LookupOutageTest
 		LocalClogCache cache = LocalClogCacheTest.onDisk(dir);
 		Object[][] answer = {{200, templeLog("Foo", "\"zulrah\":[{\"id\":1,\"count\":1},{\"id\":2,\"count\":1}]")}};
 		OkHttpClient client = client(url -> url.contains("player_collection_log") ? answer[0] : null);
-		assertEquals(2, ClogResult.coverageCount(get(new ClogService(client, new Gson(), cache).lookup("Foo"))));
-		assertTrue(new File(dir, "lookups/foo.json").exists());
+		ClogService service = new ClogService(client, new Gson(), cache);
+		assertEquals(2, ClogResult.coverageCount(get(service.lookup("Foo"))));
+		ClogServiceProvenanceTest.moment(service, "foo", "fetched", 0L);
 
-		// TempleOSRS not reached: the copy stands in, and the log reads as one that hasn't loaded.
+		// TempleOSRS not reached: the held answer stands in, and the log reads as one that hasn't loaded.
 		answer[0] = new Object[]{503, ""};
-		ClogService down = new ClogService(client, new Gson(), cache);
-		assertEquals(2, ClogResult.coverageCount(get(down.lookup("Foo"))));
-		assertEquals("inside the wait too", 2, ClogResult.coverageCount(get(down.lookup("Foo"))));
-		assertTrue(down.templeUnanswered("Foo"));
+		assertEquals(2, ClogResult.coverageCount(get(service.lookup("Foo"))));
+		assertEquals("inside the wait too", 2, ClogResult.coverageCount(get(service.lookup("Foo"))));
+		assertTrue(service.templeUnanswered("Foo"));
 
-		// The name is now someone TempleOSRS has no log for: its answer stands, and the copy goes.
+		// The name is now someone TempleOSRS has no log for: its answer stands, and the held one goes.
 		answer[0] = new Object[]{200, NO_LOG};
-		ClogService later = new ClogService(client, new Gson(), cache);
-		assertNull("whatever an earlier lookup left", get(later.lookup("Foo")));
-		assertNull("and inside the wait that follows", get(later.lookup("Foo")));
-		assertFalse(later.templeUnanswered("Foo"));
-		assertFalse("nothing of the last owner's is left to stand in later", cache.hasDataFor("Foo"));
-		assertFalse("its file goes too", new File(dir, "lookups/foo.json").exists());
+		ClogServiceProvenanceTest.moment(service, "foo", "failed", 0L);
+		assertNull("whatever an earlier lookup left", get(service.lookup("Foo")));
+		assertNull("and inside the wait that follows", get(service.lookup("Foo")));
+		assertFalse(service.templeUnanswered("Foo"));
+		assertNull("nothing of the last owner's is left to stand in later", service.getCachedResult("Foo"));
+		assertFalse("and nothing of it was ever on disk", new File(dir, "lookups").exists());
 	}
 
 	@Test
@@ -455,7 +455,7 @@ public class LookupOutageTest
 	@Test
 	public void aLookupThatHearsThereIsNoLogDoesNotPutTheKeptCopyBack() throws Exception
 	{
-		// The copy from an earlier session is still kept when the panel asks, with hiscores it already holds: that
+		// The answer from an earlier lookup is still held when the panel asks, with hiscores it already holds: that
 		// path shows what is kept, 600 ms in, while the sites are asked. TempleOSRS answers that the name has no log,
 		// before the copy would show and after it would have.
 		for (int templeMs : new int[]{0, 900})
@@ -473,20 +473,21 @@ public class LookupOutageTest
 				pause(delay[0]);
 				return answer[0];
 			});
-			assertNotNull(get(new ClogService(client, new Gson(), cache).lookup("Foo")));
+			ClogService temple = new ClogService(client, new Gson(), cache);
+			assertNotNull(get(temple.lookup("Foo")));
+			ClogServiceProvenanceTest.moment(temple, "foo", "fetched", 0L);
 			answer[0] = new Object[]{200, NO_LOG};
 			delay[0] = templeMs;
-			ClogService temple = new ClogService(client, new Gson(), cache);
 			LookupSession.Listener card = mock(LookupSession.Listener.class);
 			LookupSession session = new LookupSession(heldHiscores(), temple, runeProfile(CompletableFuture.completedFuture(null)),
 				noSync(), mock(KillClogConfig.class), card, new ClogIndex());
-			assertTrue("kept as the lookup begins", cache.hasDataFor("Foo"));
+			assertNotNull("held as the lookup begins", temple.getCachedResult("Foo"));
 			LookupTestFixture.edt(() -> session.start("Foo", "Blue", AccountType.REGULAR));
 			Thread.sleep(1500);
 			ClogResult[] shown = new ClogResult[1];
 			LookupTestFixture.edt(() -> shown[0] = session.getClogResult());
 			assertNull("the last owner's log is not shown", shown[0]);
-			assertFalse(cache.hasDataFor("Foo"));
+			assertNull(temple.getCachedResult("Foo"));
 			// Drawn once, with no log: the copy is not shown while TempleOSRS is still being asked about the name.
 			verify(card).onCachedResult(any(), any(), any(), any());
 			verify(card).onCachedResult(eq("Foo"), notNull(), isNull(), isNull());
@@ -631,7 +632,7 @@ public class LookupOutageTest
 	}
 
 	@Test
-	public void onlyALookupsCopyIsOneTheSiteCanLetGo()
+	public void onlyTemplesHeldAnswerIsOneTheSiteCanLetGo()
 	{
 		LocalClogCache cache = LocalClogCacheTest.ready();
 		assertTrue(StoreLogin.activate(cache, "Alt", 78L));
@@ -641,20 +642,25 @@ public class LookupOutageTest
 		assertTrue(StoreLogin.activate(cache, "Main", 79L));
 		cache.cacheOwnLog(LocalClogCacheTest.clog("Main", LocalClogCacheTest.categoryItems("hats", 1, 2),
 			LocalClogCacheTest.obtainedItems("hats", 1)));
-		assertFalse(cache.keepsLookup("Alt"));
-		assertFalse(cache.keepsLookup("Main"));
-
-		// A TempleOSRS copy kept under each name: your other character's copy is what the store serves for it, so it
-		// waits on TempleOSRS; yours is not, since your own log is served; a stranger's is.
-		for (String name : new String[]{"Alt", "Main", "Foo"})
+		ClogService service = new ClogService(null, new Gson(), cache);
+		for (String name : new String[]{"alt", "main", "foo", "nobody"})
 		{
-			cache.cacheResult(LocalClogCacheTest.clog(name, LocalClogCacheTest.categoryItems("hats", 1, 2),
-				LocalClogCacheTest.obtainedItems("hats", 2)));
+			ClogServiceProvenanceTest.moment(service, name, "unreached", true);
 		}
-		assertTrue(cache.keepsLookup("Alt"));
-		assertFalse(cache.keepsLookup("Main"));
-		assertTrue(cache.keepsLookup("Foo"));
-		assertFalse(cache.keepsLookup("Nobody"));
+		assertFalse("your other character's own log isn't TempleOSRS's", service.copyAwaitsTemple("Alt"));
+		assertFalse(service.copyAwaitsTemple("Main"));
+
+		// TempleOSRS's answer held under each name: your other character's is what a look serves for it, so it waits
+		// on TempleOSRS; yours is not, since your own log is served; a stranger's is.
+		for (String name : new String[]{"alt", "main", "foo"})
+		{
+			ClogServiceProvenanceTest.moment(service, name, "answer", LocalClogCacheTest.clog(name,
+				LocalClogCacheTest.categoryItems("hats", 1, 2), LocalClogCacheTest.obtainedItems("hats", 2)));
+		}
+		assertTrue(service.copyAwaitsTemple("Alt"));
+		assertFalse(service.copyAwaitsTemple("Main"));
+		assertTrue(service.copyAwaitsTemple("Foo"));
+		assertFalse(service.copyAwaitsTemple("Nobody"));
 	}
 
 	@Test

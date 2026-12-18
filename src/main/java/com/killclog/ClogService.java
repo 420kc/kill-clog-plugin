@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.function.*;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicLong;
 import javax.annotation.Nullable;
 import javax.inject.*;
 import lombok.RequiredArgsConstructor;
@@ -59,19 +60,26 @@ public class ClogService
 	// How long your own log waits for TempleOSRS's dates before it shows without them; inside every source's 7 s.
 	static long ownLogDatesWaitMs = 2000;
 	private static final long TEMPLE_HOLDS_TTL_MS = 24 * 60 * 60 * 1000;
+	static final int ANSWERS_KEPT = 64;
 
 	// What TempleOSRS said about each player lately, one record a name (was seven maps and a set, each pruned on its
 	// own): every moment is kept as when it happened, so each check is one age against its own limit.
 	private final Map<String, Temple> temple = new ConcurrentHashMap<>();
+	private final AtomicLong answersArrived = new AtomicLong();
 
 	/** One player's TempleOSRS moments, 0 for never; written only inside the map's compute on its name, read on any thread. */
 	private static final class Temple
 	{
 		static final Temple NONE = new Temple();
 
-		// A lookup's answer with the log: the local cache serves it, these figures with it, for CLOG_TTL_MS.
+		// A lookup's answer with the log, its figures on it: it serves the next look for CLOG_TTL_MS without asking again,
+		// and paints a name searched again this session at once. Kept in memory only, as RuneProfile's and killclog.com's
+		// are (before 2.9.2 it also went to disk, the only provider's that did).
 		volatile long fetched;
-		volatile double[] figures;
+		// Where the answer came in the order answers arrived: the cap keeps the newest by it, never by the clock, which
+		// can step back and make every new answer look oldest. Written with the answer, so a held answer has its place.
+		volatile long arrived;
+		volatile ClogResult answer;
 		// Your own log's date check, asked before its request, and its last answer with a log, with your EHP and EHC:
 		// your log is the game's, Temple adds only these, and the result stays credited to Temple meanwhile.
 		volatile long datesAsked;
@@ -134,6 +142,36 @@ public class ClogService
 		}
 	}
 
+	/**
+	 * At most ANSWERS_KEPT players' answers held, the newest: each is a whole log (the 64 the disk store kept). Each
+	 * holder's place is read once, so other lanes writing meanwhile can't move what's being sorted, and a name whose
+	 * newer answer lands before its turn keeps it.
+	 */
+	private void keepNewestAnswers()
+	{
+		TreeMap<Long, String> holding = new TreeMap<>();
+		temple.forEach((name, t) ->
+		{
+			long place = t.arrived;
+			if (t.answer != null)
+			{
+				holding.put(place, name);
+			}
+		});
+		while (holding.size() > ANSWERS_KEPT)
+		{
+			Map.Entry<Long, String> oldest = holding.pollFirstEntry();
+			temple.computeIfPresent(oldest.getValue(), (k, t) ->
+			{
+				if (t.arrived == oldest.getKey())
+				{
+					t.answer = null;
+				}
+				return t;
+			});
+		}
+	}
+
 	/** Whether TempleOSRS has answered with this player's log in the last day. */
 	boolean onTemple(@Nullable String playerName)
 	{
@@ -170,29 +208,36 @@ public class ClogService
 	 */
 	public ClogResult getCachedResult(String playerName)
 	{
-		if (!localClogCache.hasDataFor(playerName))
-		{
-			return null;
-		}
-		if (localClogCache.isActivePlayer(playerName)
-			&& !localClogCache.ownLogSetUp(playerName))
-		{
-			return null;
-		}
-		// Temple's EHP and EHC ride along as a lookup attaches them, under the same freshness, so a log rebuilt
-		// here (a local capture, the log opened) keeps the Experience & Efficiency card's figures.
 		String key = RsnInputPolicy.key(playerName);
-		if (localClogCache.isActivePlayer(playerName))
+		if (!localClogCache.isActivePlayer(playerName))
 		{
-			ClogResult own = localResult(localClogCache, playerName);
-			return within(temple(key).datesAnswered, CLOG_TTL_MS) ? templeLog(own, temple(key).ownFigures) : own;
+			// Anyone else: TempleOSRS's last answer this session, else a local alt's own log.
+			return fallback(playerName, key);
 		}
-		ClogResult result = logFrom(localClogCache, playerName);
-		if (within(temple(key).fetched, CLOG_TTL_MS))
+		if (!localClogCache.ownLogSetUp(playerName))
 		{
-			setTempleFigures(result, temple(key).figures);
+			return null;
 		}
-		return result;
+		// Temple's EHP and EHC ride along as your date check attaches them, under the same freshness, so a log rebuilt
+		// here (a local capture, the log opened) keeps the Experience & Efficiency card's figures.
+		ClogResult own = localResult(localClogCache, playerName);
+		return within(temple(key).datesAnswered, CLOG_TTL_MS) ? templeLog(own, temple(key).ownFigures) : own;
+	}
+
+	/** While TempleOSRS can't answer: its last answer this session, else a local alt's own log, else none. */
+	@Nullable
+	private ClogResult fallback(String playerName, String key)
+	{
+		ClogResult held = held(key);
+		return held != null ? held : logFrom(localClogCache, playerName);
+	}
+
+	/** TempleOSRS's last answer for this name this session, as a copy of its own, or null. */
+	@Nullable
+	private ClogResult held(String key)
+	{
+		ClogResult answer = temple(key).answer;
+		return answer != null ? answer.withSources(true, false, false) : null;
 	}
 
 	/** A player's log from a store, its items named with the names loaded so far. */
@@ -259,24 +304,21 @@ public class ClogService
 			return CompletableFuture.completedFuture(null);
 		}
 
-		// Fresh data: skip the TempleOSRS lane if we fetched recently.
+		// Fresh data: skip the TempleOSRS lane if it answered recently.
 		String normalizedName = RsnInputPolicy.key(playerName);
 		Temple seen = temple(normalizedName);
-		if (within(seen.fetched, CLOG_TTL_MS) && localClogCache.hasDataFor(playerName))
+		if (within(seen.fetched, CLOG_TTL_MS) && seen.answer != null)
 		{
-			log.debug("Using fresh cached clog for '{}' ({}s old)",
-				playerName, (System.currentTimeMillis() - seen.fetched) / 1000);
-			return CompletableFuture.completedFuture(
-				templeLog(logFrom(localClogCache, playerName), temple(normalizedName).figures));
+			return CompletableFuture.completedFuture(held(normalizedName));
 		}
 
 		// Skip TempleOSRS if it failed for this player within the cooldown window.
 		if (within(seen.failed, HttpUtil.Lane.FAILURE_TTL_MS))
 		{
-			return CompletableFuture.completedFuture(logFrom(localClogCache, playerName));
+			return CompletableFuture.completedFuture(fallback(playerName, normalizedName));
 		}
 
-		// Build the TempleOSRS lane, with local cache as fallback.
+		// Build the TempleOSRS lane; while it fails, the fallback serves.
 		String encoded = URLEncoder.encode(playerName, StandardCharsets.UTF_8);
 		// One TempleOSRS lane per player at a time: a second lookup joins the one in flight, which is also how
 		// a log still being asked for reads as not loaded.
@@ -310,30 +352,29 @@ public class ClogService
 							playerData.lastChanged,
 							accountType
 						), figures);
-						localClogCache.cacheResult(result, playerData.checkStamps);
+						// The answer with the moment that makes it fresh, in one write, so a look never finds one without the other.
 						note(normalizedName, t ->
 						{
+							t.arrived = answersArrived.incrementAndGet();
+							t.answer = result;
 							t.held = t.fetched = System.currentTimeMillis();
-							t.figures = figures;
 						});
-						return result;
+						keepNewestAnswers();
+						return result.withSources(true, false, false);
 					}
 
-					// No log came. Remember when. TempleOSRS's answer that the player has none lets the copy kept from an
+					// No log came. Remember when. TempleOSRS's answer that the player has none lets the answer held from an
 					// earlier lookup go (a name's next owner would wear the last owner's log); only a TempleOSRS that
 					// wasn't reached is stood in for by it. A log this PC read from the game for the name stands either way.
-					note(normalizedName, t -> t.failed = System.currentTimeMillis());
-					if (!temple(normalizedName).unreached)
+					note(normalizedName, t ->
 					{
-						localClogCache.forgetLookup(playerName);
-					}
-					if (localClogCache.hasDataFor(playerName))
-					{
-						log.debug("TempleOSRS unavailable, using cached data for: {}", playerName);
-						return logFrom(localClogCache, playerName);
-					}
-
-					return null;
+						t.failed = System.currentTimeMillis();
+						if (!t.unreached)
+						{
+							t.answer = null;
+						}
+					});
+					return fallback(playerName, normalizedName);
 				});
 		});
 	}
@@ -349,10 +390,14 @@ public class ClogService
 		return templeLanes.containsKey(key) || temple(key).unreached;
 	}
 
-	/** Whether this player's kept log is TempleOSRS's copy and TempleOSRS hasn't answered about them: it may let it go. */
+	/**
+	 * Whether the log kept for this player is TempleOSRS's last answer and TempleOSRS hasn't answered since: it may let
+	 * it go. Yours never is, whatever was held for your name before you logged in: your own log is what's served.
+	 */
 	boolean copyAwaitsTemple(String playerName)
 	{
-		return templeUnanswered(playerName) && localClogCache.keepsLookup(playerName);
+		return templeUnanswered(playerName) && !localClogCache.isActivePlayer(playerName)
+			&& temple(RsnInputPolicy.key(playerName)).answer != null;
 	}
 
 	/** The clog endpoint reports game_mode 0 for GIMs: the stats endpoint's type wins when the clog's says nothing more. */

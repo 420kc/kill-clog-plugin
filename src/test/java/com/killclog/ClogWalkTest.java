@@ -113,11 +113,8 @@ public class ClogWalkTest
 	}
 
 	@Test
-	public void providerPreseedDoesNotBlockSearchAndCompletionSurvivesReload() throws Exception
+	public void aSearchCompletesSetupAndSurvivesReload() throws Exception
 	{
-		cache.cacheResult(new ClogResult("Tester", Map.of("zulrah", List.of(
-			new ClogResult.ClogItem(3, 5, null))), Map.of("zulrah", List.of(1, 2, 3)),
-			Map.of(), null, null));
 		assertFalse(cache.ownLogSetUp("Tester"));
 		openCollectionLog();
 		menu("Search", InterfaceID.COLLECTION << 16 | 76);
@@ -194,10 +191,6 @@ public class ClogWalkTest
 		LocalClogCache reloaded = reload();
 		assertTrue(reloaded.ownLogSetUp("Tester"));
 		assertFalse(reloaded.ownLogHasItems("Tester"));
-		reloaded.cacheResult(new ClogResult("Tester", Map.of("zulrah", List.of(
-			new ClogResult.ClogItem(3, 5, null))), Map.of("zulrah", List.of(1, 2, 3)),
-			Map.of(), null, null));
-		assertFalse(reloaded.ownLogHasItems("Tester"));
 		openCollectionLog();
 		tick(110);
 		assertEquals(2, automaticSearches);
@@ -207,11 +200,8 @@ public class ClogWalkTest
 	}
 
 	@Test
-	public void automaticSearchArmsBeforeItemsArriveAndReplacesProviderPreseed() throws Exception
+	public void automaticSearchArmsBeforeItemsArrive() throws Exception
 	{
-		cache.cacheResult(new ClogResult("Tester", Map.of("zulrah", List.of(
-			new ClogResult.ClogItem(3, 5, null))), Map.of("zulrah", List.of(1, 2, 3)),
-			Map.of(), null, null));
 		automaticItems.add(1);
 		openCollectionLog();
 		itemScript(2, 1, 100); // Ordinary visible-page data is not the full walk.
@@ -332,11 +322,8 @@ public class ClogWalkTest
 	}
 
 	@Test
-	public void nativeSearchCapturesPopulatedLogOverProviderPreseed() throws Exception
+	public void nativeSearchCapturesAPopulatedLog() throws Exception
 	{
-		cache.cacheResult(new ClogResult("Tester", Map.of("zulrah", List.of(
-			new ClogResult.ClogItem(3, 5, null))), Map.of("zulrah", List.of(1, 2, 3)),
-			Map.of(), null, null));
 		searchResults = widget(InterfaceID.COLLECTION, 71, true);
 		script(4084, widget(InterfaceID.COLLECTION, 74, false), 4084, 0);
 		itemScript(1, 2, 101);
