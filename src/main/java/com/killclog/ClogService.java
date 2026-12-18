@@ -73,7 +73,7 @@ public class ClogService
 		static final Temple NONE = new Temple();
 
 		// A lookup's answer with the log, its figures on it: it serves the next look for CLOG_TTL_MS without asking again,
-		// and paints a name searched again this session at once. Kept in memory only, as RuneProfile's and killclog.com's
+		// and stands in for a name searched again this session while TempleOSRS can't be reached. Kept in memory only, as RuneProfile's and killclog.com's
 		// are (before 2.9.2 it also went to disk, the only provider's that did).
 		volatile long fetched;
 		// Where the answer came in the order answers arrived: the cap keeps the newest by it, never by the clock, which
@@ -232,12 +232,29 @@ public class ClogService
 		return held != null ? held : logFrom(localClogCache, playerName);
 	}
 
-	/** TempleOSRS's last answer for this name this session, as a copy of its own, or null. */
+	/**
+	 * TempleOSRS's last answer for this name this session, on a copy of its own, or null. As when it was kept on disk,
+	 * only a lookup inside its 5 minutes credits it to TempleOSRS, and its EHP and EHC ride along only inside them: a
+	 * stand-in while TempleOSRS can't be reached shows the log, never figures that may have moved since.
+	 */
 	@Nullable
 	private ClogResult held(String key)
 	{
-		ClogResult answer = temple(key).answer;
-		return answer != null ? answer.withSources(true, false, false) : null;
+		// The moment first, then the answer: an answer landing between the two reads is at least as new as the moment.
+		Temple t = temple(key);
+		long fetched = t.fetched;
+		ClogResult answer = t.answer;
+		if (answer == null)
+		{
+			return null;
+		}
+		ClogResult copy = answer.withSources(false, false, false);
+		if (!within(fetched, CLOG_TTL_MS))
+		{
+			copy.setTempleEhp(-1);
+			copy.setTempleEhc(-1);
+		}
+		return copy;
 	}
 
 	/** A player's log from a store, its items named with the names loaded so far. */
@@ -306,10 +323,12 @@ public class ClogService
 
 		// Fresh data: skip the TempleOSRS lane if it answered recently.
 		String normalizedName = RsnInputPolicy.key(playerName);
-		// The answer is read once: the cap can let it go between two reads, and the look would then serve nothing.
+		// The answer is read once, after its moment: the cap can let it go between two reads, and the look would then
+		// serve nothing; read before its moment, an older answer could pass as fresh beside a newer one's moment.
 		Temple seen = temple(normalizedName);
+		long fetched = seen.fetched;
 		ClogResult answer = seen.answer;
-		if (within(seen.fetched, CLOG_TTL_MS) && answer != null)
+		if (within(fetched, CLOG_TTL_MS) && answer != null)
 		{
 			return CompletableFuture.completedFuture(answer.withSources(true, false, false));
 		}

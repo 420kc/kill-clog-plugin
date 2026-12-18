@@ -78,7 +78,7 @@ public class TempleAnswersHeldTest
 		assertNull("the oldest let go", service.getCachedResult("Player 0"));
 		assertNull(service.getCachedResult("Player 1"));
 		assertNotNull("the newest stay", service.getCachedResult("Player 2"));
-		assertTrue(service.getCachedResult("Player " + (ClogService.ANSWERS_KEPT + 1)).isFromTemple());
+		assertNotNull(service.getCachedResult("Player " + (ClogService.ANSWERS_KEPT + 1)));
 		// Inside its five minutes, a name let go asks again rather than reading as no log.
 		int asked = logRequests.get();
 		assertNotNull(service.lookup("Player 0").get(5, TimeUnit.SECONDS));
@@ -165,7 +165,7 @@ public class TempleAnswersHeldTest
 		templeSays = "down";
 		ClogResult stoodIn = service.lookup("Zezima").get(5, TimeUnit.SECONDS);
 		assertNotNull(stoodIn);
-		assertTrue(stoodIn.isFromTemple());
+		assertFalse("a stand-in, as the copy on disk was", stoodIn.isFromTemple());
 		assertTrue("and waits on TempleOSRS's next answer", service.copyAwaitsTemple("Zezima"));
 
 		// TempleOSRS reached and saying the name has no log: the name's next owner never wears the last one's.
@@ -199,6 +199,61 @@ public class TempleAnswersHeldTest
 		assertTrue(service.lookup("Alt").get(5, TimeUnit.SECONDS).isFromTemple());
 		assertEquals(1, cache.toClogResult("Alt", Collections.emptyMap()).getObtainedItems().get("hats").size());
 		assertNull("and it never ships from another login", cache.ownLogForSync("Alt"));
+	}
+
+	@Test
+	public void theLoggedInPlayerIsNeverServedAHeldAnswer() throws Exception
+	{
+		LocalClogCache cache = LocalClogCacheTest.ready();
+		ClogService service = new ClogService(temple(), new Gson(), cache);
+		// Your own name looked up at the login screen: TempleOSRS's answer is held, like anyone's.
+		ClogResult early = service.lookup("Tester").get(5, TimeUnit.SECONDS);
+		assertEquals(List.of(1), ids(early));
+		assertTrue(StoreLogin.activate(cache, "Tester", 77L));
+		assertNull("logged in with no walk yet: no log, never the held one", service.getCachedResult("Tester"));
+		assertFalse(service.copyAwaitsTemple("Tester"));
+
+		// A walk reads two items where TempleOSRS's answer had one: every path serves your own log.
+		cache.cacheOwnLog(LocalClogCacheTest.clog("Tester", Map.of("page", List.of(1, 2)),
+			Map.of("page", List.of(new ClogResult.ClogItem(1, 1, null), new ClogResult.ClogItem(2, 1, null)))));
+		assertEquals(List.of(1, 2), ids(service.getCachedResult("Tester")));
+		assertEquals(List.of(1, 2), ids(service.lookup("Tester").get(5, TimeUnit.SECONDS)));
+		assertEquals(List.of(1, 2), ids(cache.ownLogForSync("Tester")));
+		assertNotNull("while TempleOSRS's answer is still held",
+			TestViews.field(TestViews.<Map<String, Object>>field(service, "temple").get("tester"), "answer"));
+	}
+
+	@Test
+	public void heldAnswersStandInBeforeAnAltsOwnLogAndEachCallerGetsACopy() throws Exception
+	{
+		LocalClogCache cache = LocalClogCacheTest.ready();
+		assertTrue(StoreLogin.activate(cache, "Alt", 78L));
+		cache.cacheOwnLog(LocalClogCacheTest.clog("Alt", Map.of("page", List.of(1, 2)),
+			Map.of("page", List.of(new ClogResult.ClogItem(2, 1, null)))));
+		StoreLogin.logout(cache);
+		assertTrue(StoreLogin.activate(cache, "Main", 79L));
+		ClogService service = new ClogService(temple(), new Gson(), cache);
+
+		ClogResult answered = service.lookup("Alt").get(5, TimeUnit.SECONDS);
+		assertEquals(List.of(1), ids(answered));
+		// The lane's caller gets a copy: what it changes never reaches the answer held for the next look.
+		answered.setTempleEhp(999);
+		ClogResult heldAnswer = TestViews.field(TestViews.<Map<String, Object>>field(service, "temple").get("alt"), "answer");
+		assertNotEquals(999, heldAnswer.getTempleEhp(), 1e-9);
+
+		// TempleOSRS down past the answer's five minutes: its answer stands in, ahead of the alt's own log.
+		templeSays = "down";
+		ClogServiceProvenanceTest.moment(service, "alt", "fetched", 0L);
+		assertEquals(List.of(1), ids(service.lookup("Alt").get(5, TimeUnit.SECONDS)));
+		assertEquals(List.of(1), ids(service.getCachedResult("Alt")));
+	}
+
+	private static List<Integer> ids(ClogResult result)
+	{
+		List<Integer> ids = new ArrayList<>();
+		result.getObtainedItems().values().forEach(items -> items.forEach(item -> ids.add(item.getId())));
+		Collections.sort(ids);
+		return ids;
 	}
 
 	@Test

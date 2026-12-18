@@ -44,7 +44,11 @@ public class ClogServiceProvenanceTest
 		moment(failing, player.toLowerCase(), "failed", System.currentTimeMillis());
 		assertNull("a failure with nothing this session has no log", failing.lookup(player).join());
 		moment(failing, player.toLowerCase(), "answer", answer);
-		assertTrue("one with an answer serves it", failing.lookup(player).join().isFromTemple());
+		ClogResult stoodIn = failing.lookup(player).join();
+		assertNotNull("one with an answer serves it", stoodIn);
+		assertFalse("as a stand-in, not TempleOSRS's answer now", stoodIn.isFromTemple());
+		assertEquals("and without figures that may have moved since", -1, stoodIn.getTempleEhp(), 1e-9);
+		assertEquals(-1, stoodIn.getTempleEhc(), 1e-9);
 		assertFalse("and nothing was ever stored", cache.hasDataFor(player));
 	}
 

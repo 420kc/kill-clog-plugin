@@ -557,18 +557,27 @@ public class LookupOutageTest
 		code[0] = 200;
 		delay[0] = 0;
 		LocalClogCache unbound = LocalClogCacheTest.onDisk(temporaryFolder.newFolder());
-		assertNotNull(get(new ClogService(client, new Gson(), unbound).lookup("Foo")));
-		OkHttpClient noLog = client(url ->
+		boolean[] noneNow = {false};
+		OkHttpClient laterNone = client(url ->
 		{
 			if (!url.contains("player_collection_log"))
 			{
 				return null;
 			}
+			if (!noneNow[0])
+			{
+				return new Object[]{200, templeLog("Foo", "\"zulrah\":[{\"id\":1,\"count\":1}]")};
+			}
 			pause(900);
 			return new Object[]{200, NO_LOG};
 		});
+		ClogService heldForYou = new ClogService(laterNone, new Gson(), unbound);
+		assertNotNull(get(heldForYou.lookup("Foo")));
+		ClogServiceProvenanceTest.moment(heldForYou, "foo", "fetched", 0L);
+		noneNow[0] = true;
+		assertTrue("its answer is held as the lookup begins", heldForYou.getCachedResult("Foo") != null);
 		LookupSession.Listener ownCopyCard = mock(LookupSession.Listener.class);
-		LookupSession ownCopy = new LookupSession(heldHiscores(), new ClogService(noLog, new Gson(), unbound),
+		LookupSession ownCopy = new LookupSession(heldHiscores(), heldForYou,
 			runeProfile(CompletableFuture.completedFuture(null)), noSync(), mock(KillClogConfig.class), ownCopyCard, new ClogIndex());
 		LookupTestFixture.edt(() -> ownCopy.start("Foo", "Foo", AccountType.REGULAR));
 		Thread.sleep(1500);
@@ -577,6 +586,7 @@ public class LookupOutageTest
 			verify(ownCopyCard).onCachedResult(any(), any(), any(), any());
 			verify(ownCopyCard).onCachedResult(eq("Foo"), notNull(), isNull(), any());
 		});
+		assertNull("and TempleOSRS's answer let it go", heldForYou.getCachedResult("Foo"));
 		assertFalse(unbound.hasDataFor("Foo"));
 	}
 
