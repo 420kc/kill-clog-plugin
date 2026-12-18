@@ -17,8 +17,8 @@ import net.runelite.client.util.Filepath;
  * Multi-account, disk-backed collection log store.
  *
  * <p>Each account that captures on this PC has one own log, {@code <hash>.json},
- * written only by the client logged into that account. Other players' logs are
- * never stored: every source's answer lives in that source's own memory (since
+ * written only by the client logged into that account. Players you look up are
+ * never written here: every source's answer lives in that source's own memory (since
  * 2.9.2; TempleOSRS's went to {@code lookups/} before). The folder is
  * opened on this store's disk thread: RuneLite's own move, then every own log
  * loads into memory ({@link StoreFiles} reads and writes
@@ -190,8 +190,10 @@ public class LocalClogCache
 
 	/**
 	 * Other players' logs from TempleOSRS were kept in {@code lookups/} before 2.9.2; nothing reads them now, so each
-	 * start removes what's left (a check that finds nothing once they're gone), never stopping your own logs from
-	 * loading. A file it can't remove is passed over, the rest still go, and the next start tries it again.
+	 * time the store opens it removes what's left (a check that finds nothing once they're gone), never stopping your
+	 * own logs from loading. Only the logs that store wrote go, its .json files, so a folder of that name holding
+	 * anything else keeps it. A file it can't remove is passed over, the rest still go,
+	 * and the next start tries it again.
 	 */
 	private static void clearOldLookups(Filepath folder)
 	{
@@ -202,6 +204,11 @@ public class LocalClogCache
 			{
 				for (Filepath file : StoreFiles.list(old))
 				{
+					String name = file.getFileName();
+					if (!name.endsWith(".json"))
+					{
+						continue;
+					}
 					try
 					{
 						file.deleteIfExists();

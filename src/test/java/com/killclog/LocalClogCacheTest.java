@@ -234,13 +234,23 @@ public class LocalClogCacheTest
 		File lookups = new File(dir, "lookups");
 		assertTrue(lookups.mkdirs());
 		Files.writeString(new File(lookups, "zezima.json").toPath(), "{}");
-		Files.writeString(new File(lookups, "notes.txt").toPath(), "x");
+		Files.writeString(new File(lookups, "+con.json").toPath(), "{}");
 
 		LocalClogCache restarted = onDisk(dir);
 		assertFalse("the old lookups are gone, files and folder", lookups.exists());
 		assertTrue("your own log's file is untouched", ownFile(dir, HASH).exists());
 		assertTrue(StoreLogin.activate(restarted, "Main", HASH));
 		assertTrue("your own log still loads", restarted.ownLogHasItems("Main"));
+
+		// Only what that store wrote goes: a file of another kind stays, and so does the folder holding it.
+		assertTrue(lookups.mkdirs());
+		File notOurs = new File(lookups, "notes.txt");
+		Files.writeString(notOurs.toPath(), "x");
+		Files.writeString(new File(lookups, "zezima.json").toPath(), "{}");
+		onDisk(dir);
+		assertTrue(notOurs.exists());
+		assertFalse(new File(lookups, "zezima.json").exists());
+		assertTrue(notOurs.delete());
 
 		// A folder it can't empty (here, one holding a folder of its own) stays, and the store still opens.
 		File stuck = new File(lookups, "inner");
