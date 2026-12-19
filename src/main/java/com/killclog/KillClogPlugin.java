@@ -666,8 +666,8 @@ public class KillClogPlugin extends Plugin
 	}
 
 	// Keeps the local player's Combat Achievements current when a task completes, from its tier's count or the task's own
-	// varp, whichever the game sets first, and the game's catalog current when a tier's threshold moves (a Combat
-	// Achievement release).
+	// varp, whichever the game sets first (a varp RuneLite doesn't name yet: its tier's count), and the game's catalog
+	// current when a tier's threshold moves (a Combat Achievement release).
 	@Subscribe
 	public void onVarbitChanged(VarbitChanged event)
 	{
@@ -706,7 +706,7 @@ public class KillClogPlugin extends Plugin
 			return false;
 		}
 		caCatalog.capture(client, caTasks);
-		return localCaReader.capture(client, sessions.current(), localCaCache);
+		return localCaReader.capture(client, sessions.current(), localCaCache, caTasks);
 	}
 
 	private boolean isRuneProfileActive()

@@ -11,13 +11,14 @@ import net.runelite.api.gameval.*;
  * Every Combat Achievement task as the running game lists it, read once from its own enums on the client thread: each
  * tier's list, Easy to Grandmaster, holds a struct per task, with its index (which bit of the completion varps it is),
  * name, description, type and monster. The tasks come grouped by monster, the bosses in the game's own Bosses order
- * and every other monster after them, so a new task, tier or boss shows the day the game adds it (a task past the 672
- * bits of the varps RuneLite names reads as not done until it names more).
+ * and every other monster after them, so a new task, tier or boss shows the day the game adds it. Which are done is
+ * the game's own answer too ({@link #read}), so a task past the varps RuneLite names reads right the same day.
  */
 @Singleton
 final class CaTasks
 {
-	// The tasks done, a bit each: task i is bit i % 32 of the (i / 32)th varp.
+	// The varps the game keeps tasks done in, a bit each (task i is bit i % 32 of the (i / 32)th), as RuneLite names
+	// them: a change to one asks for a read. The read itself asks the game's script, which knows every varp.
 	static final int[] DONE_VARPS = {VarPlayerID.CA_TASK_COMPLETED_0, VarPlayerID.CA_TASK_COMPLETED_1,
 		VarPlayerID.CA_TASK_COMPLETED_2, VarPlayerID.CA_TASK_COMPLETED_3, VarPlayerID.CA_TASK_COMPLETED_4,
 		VarPlayerID.CA_TASK_COMPLETED_5, VarPlayerID.CA_TASK_COMPLETED_6, VarPlayerID.CA_TASK_COMPLETED_7,
@@ -38,6 +39,11 @@ final class CaTasks
 	private static final int PARAM_BOSS_NAME = 1313;
 	// The largest Group Ironman group a task is spared for.
 	private static final int PARAM_GROUP_EXEMPT = 1425;
+	// Whether a task is done, by its index: the game's own, which its Combat Achievements lists ask, and which reads
+	// each completion varp the game has, a new one the day the game adds it.
+	private static final int SCRIPT_TASK_DONE = 4834;
+	// Past the 64 varps' worth (a task is a bit, 32 to a varp) the server keeps: a task beyond it is never read.
+	static final int INDEX_LIMIT = 64 * 32;
 	// The type a task's struct names, by its number.
 	private static final String[] TYPES = {"", "Stamina", "Perfection", "Kill Count", "Mechanical", "Restriction",
 		"Speed"};
@@ -64,7 +70,7 @@ final class CaTasks
 	@Nullable
 	private volatile List<Monster> monsters;
 
-	/** Reads the tasks once; false when the game wouldn't give them, tried again at the next login. */
+	/** Reads the tasks once; false when the game wouldn't give them, tried again at the next read or login. */
 	boolean ensureParsed(Client client)
 	{
 		if (monsters != null)
@@ -180,9 +186,41 @@ final class CaTasks
 		return false;
 	}
 
-	/** The completion varps as the game holds them now (client thread). */
-	static int[] read(Client client)
+	/**
+	 * Each task done as the game says now, a bit each as its varps hold them (client thread, outside a script): asked
+	 * of the game's own script, task by task, so a varp the game adds is read the day it comes. The script is trusted
+	 * only while it agrees with every varp RuneLite names; until then, or before the game lists its tasks, those varps
+	 * are read as they hold them.
+	 */
+	int[] read(Client client)
 	{
-		return Arrays.stream(DONE_VARPS).map(client::getVarpValue).toArray();
+		int[] varps = Arrays.stream(DONE_VARPS).map(client::getVarpValue).toArray();
+		if (!ensureParsed(client))
+		{
+			return varps;
+		}
+		int[] done = new int[DONE_VARPS.length];
+		for (Monster m : monsters())
+		{
+			for (Task task : m.tasks)
+			{
+				if (task.index < 0 || task.index >= INDEX_LIMIT)
+				{
+					continue;
+				}
+				client.runScript(SCRIPT_TASK_DONE, task.index);
+				boolean answer = client.getIntStackSize() > 0 && client.getIntStack()[client.getIntStackSize() - 1] != 0;
+				if (task.index / 32 < varps.length && answer != done(varps, task.index))
+				{
+					return varps;
+				}
+				if (answer)
+				{
+					done = task.index / 32 < done.length ? done : Arrays.copyOf(done, task.index / 32 + 1);
+					done[task.index / 32] |= 1 << (task.index % 32);
+				}
+			}
+		}
+		return done;
 	}
 }

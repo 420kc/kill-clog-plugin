@@ -13,6 +13,7 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.runelite.api.Client;
 import net.runelite.api.EnumComposition;
 import net.runelite.api.StructComposition;
@@ -211,10 +212,16 @@ public class GroupIronmanTasksTest
 		cache.open(TestFolders.folder(temporaryFolder.newFolder()));
 		Session session = new Session(1, "Tester", HASH);
 		cache.serve(session);
-		new LocalCaReader().capture(client(GROUP_IRONMAN, 4), session, cache);
+		// The tasks done are the game's answers, a task past the varps RuneLite names among them.
+		Client client = CaTasksTest.scripted(Set.of(700), Arrays.asList(3, 700));
+		when(client.getVarbitValue(VarbitID.IRONMAN)).thenReturn(GROUP_IRONMAN);
+		when(client.getVarbitValue(VarbitID.GIM_GROUPSIZE)).thenReturn(4);
+		new LocalCaReader().capture(client, session, cache, CaTasksTest.tasks(3, 700));
 		CombatAchievementResult own = cache.getCached("Tester");
 		assertEquals(4, own.getGroupSize());
 		assertEquals(1, TestViews.total(own, CombatAchievementTier.MASTER));
+		assertTrue(own.done(CaTasksTest.task(700)));
+		assertFalse(own.done(CaTasksTest.task(3)));
 	}
 
 	@Test

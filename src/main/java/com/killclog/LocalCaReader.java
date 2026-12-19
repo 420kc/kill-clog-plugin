@@ -4,19 +4,19 @@ import java.util.*;
 import net.runelite.api.Client;
 
 /**
- * Reads your Combat Achievement tier counts from the game's varbits, and each task done from its varps, and keeps them
+ * Reads your Combat Achievement tier counts from the game's varbits, and each task done as the game says, and keeps them
  * for this login ({@link LocalCaCache}).
  */
 final class LocalCaReader
 {
 	/** The logged-in player's tiers as the game counts them now, kept for this login. */
-	boolean capture(Client client, Session session, LocalCaCache localCaCache)
+	boolean capture(Client client, Session session, LocalCaCache localCaCache, CaTasks tasks)
 	{
 		if (!session.loggedIn())
 		{
 			return false;
 		}
-		localCaCache.cacheResult(session.getName(), session.getAccountHash(), completed(client), CaTasks.read(client),
+		localCaCache.cacheResult(session.getName(), session.getAccountHash(), completed(client), tasks.read(client),
 			CaTasks.groupSize(client));
 		return true;
 	}

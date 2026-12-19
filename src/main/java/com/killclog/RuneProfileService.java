@@ -32,8 +32,6 @@ public class RuneProfileService
 	private static final String BASE_URL = "https://api.runeprofile.com/v1/accounts/";
 	private static final String CLOG_SUFFIX = "/collection-log";
 	private static final String TASKS_SUFFIX = "/combat-achievements/tasks";
-	// Past any index the game's varps could hold (a task is a bit, 32 to a varp): an answer beyond it is no reading.
-	private static final int TASK_INDEX_LIMIT = 64 * 32;
 	// Under the lookup's wait for Combat Achievements (LookupFanout), with the tiers' own request before it.
 	private static final int TASKS_WAIT_SECONDS = 4;
 
@@ -238,7 +236,7 @@ public class RuneProfileService
 			JsonPrimitive done = Json.primitive(task.get("completed"));
 			JsonPrimitive index = Json.primitive(task.get("index"));
 			if (done == null || !done.isBoolean() || index == null || !index.isNumber() || index.getAsDouble() < 0
-				|| index.getAsDouble() >= TASK_INDEX_LIMIT || index.getAsDouble() != index.getAsInt())
+				|| index.getAsDouble() >= CaTasks.INDEX_LIMIT || index.getAsDouble() != index.getAsInt())
 			{
 				throw new JsonParseException("a task of the wrong shape");
 			}
