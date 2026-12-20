@@ -193,7 +193,8 @@ final class SummaryCards
 		CombatAchievementResult shownCa = CombatAchievementResult.shown(ca, clog != null ? clog.getSyncedCa() : null);
 		tip.setCombatAchievements(shownCa, itemManager);
 		// The tasks a boss card's book reads: a sync from before the list, tied with RuneProfile, takes RuneProfile's.
-		caTile(owner, tip, CaCards.withTasks(ca, clog));
+		CombatAchievementResult tasks = CaCards.withTasks(ca, clog);
+		caTile(owner, tip, tasks);
 		// Dizana's max cape takes the plain max cape's place, as the infernal max cape does; beside an infernal max
 		// cape, both show.
 		int quiver = LookupQueries.quiverItemId(hiscore, clog);
@@ -206,6 +207,11 @@ final class SummaryCards
 		if (quiver >= 0)
 		{
 			tip.addGear(quiver, maxCape ? "Dizana's max cape" : "Dizana's quiver", itemManager);
+		}
+		// Last, so the gear before it keeps its place: drawn as the helm the kit makes, named for the kit the tasks prove.
+		if (LookupQueries.sanguine(tasks))
+		{
+			tip.addGear(PanelData.SANGUINE_TORVA_FULL_HELM_ITEM_ID, "Ancient blood ornament kit", itemManager);
 		}
 		String mostKilled = LookupQueries.getMostKilledBoss(hiscore);
 		tip.setData(

@@ -141,6 +141,12 @@ final class LookupQueries
 		return hiscore != null && maxed(hiscore) ? PanelData.DIZANAS_MAX_CAPE_ITEM_ID : PanelData.DIZANAS_QUIVER_ITEM_ID;
 	}
 
+	/** The ancient blood ornament kit, for sanguine torva: each awakened Desert Treasure II boss's kill task done. */
+	static boolean sanguine(@Nullable CombatAchievementResult tasks)
+	{
+		return tasks != null && Arrays.stream(PanelData.AWAKENED_KILL_TASKS).allMatch(i -> CaTasks.done(tasks.getTaskVarps(), i));
+	}
+
 	static String getPrestige(HiscoreResult result)
 	{
 		if (result == null) return null;

@@ -36,6 +36,30 @@ public class LookupQueriesTest
 		assertEquals(-1, LookupQueries.quiverItemId(kills(0, PanelData.MAX_TOTAL_LEVEL), null));
 	}
 
+	// The four awakened kills' tasks, as the game's list names them (Vardorvis Sleeper, Whispered, Leviathan Sleeper, Duke
+	// Sucellus Sleeper): all four earn the ancient blood ornament kit, which only the last kill gives.
+	@Test
+	public void sanguineTorvaIsEachAwakenedKillTaskDone()
+	{
+		assertArrayEquals(new int[]{490, 499, 508, 517}, PanelData.AWAKENED_KILL_TASKS);
+		assertEquals(net.runelite.api.gameval.ItemID.TORVA_HELM_SANGUINE, PanelData.SANGUINE_TORVA_FULL_HELM_ITEM_ID);
+		for (int missing = -1; missing < 4; missing++)
+		{
+			int[] varps = new int[CaTasks.DONE_VARPS.length];
+			for (int i = 0; i < 4; i++)
+			{
+				int task = PanelData.AWAKENED_KILL_TASKS[i];
+				varps[task / 32] |= i == missing ? 0 : 1 << (task % 32);
+			}
+			CombatAchievementResult tasks = CombatAchievementResult.of(new java.util.EnumMap<>(CombatAchievementTier.class), null)
+				.withTasks(varps, 0);
+			assertEquals("missing " + missing, missing < 0, LookupQueries.sanguine(tasks));
+		}
+		assertFalse(LookupQueries.sanguine(null));
+		assertFalse("tasks not known", LookupQueries.sanguine(
+			CombatAchievementResult.of(new java.util.EnumMap<>(CombatAchievementTier.class), null)));
+	}
+
 	@Test
 	public void eachPrestigeCapeIsTheItemItselfSoItsWikiLinkOpensItsPage()
 	{

@@ -192,6 +192,11 @@ final class PanelData
 	// Dizana's quiver as the Collection Log holds it, on Fortis Colosseum's page.
 	static final int DIZANAS_QUIVER_ITEM_ID = 28947;
 	static final int DIZANAS_MAX_CAPE_ITEM_ID = 28902;
+	// The sanguine torva full helm: Torva with the ancient blood ornament kit, which killing each awakened Desert
+	// Treasure II boss earns, and each of those kills is a Grandmaster task (by the game's index: Vardorvis, the
+	// Whisperer, the Leviathan, Duke Sucellus).
+	static final int SANGUINE_TORVA_FULL_HELM_ITEM_ID = 28254;
+	static final int[] AWAKENED_KILL_TASKS = {490, 499, 508, 517};
 	/** Bundled panel-catalog rows of this kind; the parity test pins contents. */
 	private static List<String> catalogValues(String kind)
 	{

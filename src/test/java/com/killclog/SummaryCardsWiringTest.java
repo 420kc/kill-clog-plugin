@@ -27,6 +27,7 @@ import org.junit.Test;
 import org.mockito.ArgumentMatchers;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -115,6 +116,42 @@ public class SummaryCardsWiringTest
 		List<String> gear = combatGear(hiscore(true, true, 1), quiver(PLAYER), CombatAchievementResult.of(done, null));
 		assertTrue(gear.get(0), gear.get(0).endsWith(" Combat Achievements"));
 		assertEquals(List.of("Maxed Infernal", "Dizana's max cape"), gear.subList(1, gear.size()));
+	}
+
+	// Dylan 12/14: sanguine torva, the ancient blood ornament kit's, shows once each awakened Desert Treasure II boss's
+	// kill task is done, after the rest of the gear; a task short, or tasks not known, shows nothing.
+	@Test
+	public void sanguineTorvaFollowsTheGearOnceEachAwakenedKillTaskIsDone() throws Exception
+	{
+		Map<CombatAchievementTier, Integer> done = new EnumMap<>(CombatAchievementTier.class);
+		done.put(CombatAchievementTier.EASY, 41);
+		int[] all = new int[CaTasks.DONE_VARPS.length];
+		for (int task : PanelData.AWAKENED_KILL_TASKS)
+		{
+			all[task / 32] |= 1 << (task % 32);
+		}
+		int[] threeOfFour = all.clone();
+		threeOfFour[517 / 32] &= ~(1 << (517 % 32));
+		CombatAchievementResult ca = CombatAchievementResult.of(done, null);
+		List<String> gear = combatGear(hiscore(true, true, 1), quiver(PLAYER), ca.withTasks(all, 0));
+		assertEquals(List.of("Maxed Infernal", "Dizana's max cape", "Ancient blood ornament kit"), gear.subList(1, gear.size()));
+		assertEquals(List.of("Ancient blood ornament kit"), combatGear(hiscore(false, false, 0), null, ca.withTasks(all, 0))
+			.subList(1, 2));
+		assertFalse(combatGear(hiscore(false, false, 0), null, ca.withTasks(threeOfFour, 0)).contains("Ancient blood ornament kit"));
+		assertFalse("tasks not known", combatGear(hiscore(false, false, 0), null, ca).contains("Ancient blood ornament kit"));
+
+		// The tasks the Tasks tile reads: a sync from before the list, tied with RuneProfile's, takes RuneProfile's; a
+		// fuller sync's own list, three of four, over RuneProfile's older four.
+		ClogResult synced = quiver(PLAYER);
+		synced.setSyncedCa(ca);
+		assertTrue(combatGear(hiscore(false, false, 0), synced, ca.withTasks(all, 0)).contains("Ancient blood ornament kit"));
+		Map<CombatAchievementTier, Integer> more = new EnumMap<>(done);
+		more.put(CombatAchievementTier.MEDIUM, 64);
+		synced.setSyncedCa(CombatAchievementResult.of(more, null).withTasks(threeOfFour, 0));
+		assertFalse(combatGear(hiscore(false, false, 0), synced, ca.withTasks(all, 0)).contains("Ancient blood ornament kit"));
+		// A syncer RuneProfile doesn't hold.
+		synced.setSyncedCa(ca.withTasks(all, 0));
+		assertTrue(combatGear(hiscore(false, false, 0), synced, null).contains("Ancient blood ornament kit"));
 	}
 
 	@Test
