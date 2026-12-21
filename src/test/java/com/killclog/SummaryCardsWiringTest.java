@@ -119,9 +119,10 @@ public class SummaryCardsWiringTest
 	}
 
 	// Dylan 12/14: sanguine torva, the ancient blood ornament kit's, shows once each awakened Desert Treasure II boss's
-	// kill task is done, after the rest of the gear; a task short, or tasks not known, shows nothing.
+	// kill task is done, beside the Combat Achievements reward and before the capes (Dylan 12/21); a task short, or tasks
+	// not known, shows nothing.
 	@Test
-	public void sanguineTorvaFollowsTheGearOnceEachAwakenedKillTaskIsDone() throws Exception
+	public void sanguineTorvaFollowsTheCombatAchievementsRewardOnceEachAwakenedKillTaskIsDone() throws Exception
 	{
 		Map<CombatAchievementTier, Integer> done = new EnumMap<>(CombatAchievementTier.class);
 		done.put(CombatAchievementTier.EASY, 41);
@@ -134,7 +135,7 @@ public class SummaryCardsWiringTest
 		threeOfFour[517 / 32] &= ~(1 << (517 % 32));
 		CombatAchievementResult ca = CombatAchievementResult.of(done, null);
 		List<String> gear = combatGear(hiscore(true, true, 1), quiver(PLAYER), ca.withTasks(all, 0));
-		assertEquals(List.of("Maxed Infernal", "Dizana's max cape", "Ancient blood ornament kit"), gear.subList(1, gear.size()));
+		assertEquals(List.of("Ancient blood ornament kit", "Maxed Infernal", "Dizana's max cape"), gear.subList(1, gear.size()));
 		assertEquals(List.of("Ancient blood ornament kit"), combatGear(hiscore(false, false, 0), null, ca.withTasks(all, 0))
 			.subList(1, 2));
 		assertFalse(combatGear(hiscore(false, false, 0), null, ca.withTasks(threeOfFour, 0)).contains("Ancient blood ornament kit"));
