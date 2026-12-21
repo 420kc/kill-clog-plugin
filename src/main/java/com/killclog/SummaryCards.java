@@ -171,10 +171,12 @@ final class SummaryCards
 	{
 		PvmSummaryTooltip blue = pvmTooltip(owner, lookupSession.getHiscoreResult(), lookupSession.getClogResult(),
 			lookupSession.getCaResult(), cells.getTooltipDataMap());
+		blue.setPlayer(blueName.get());
 		return comparison.held(owner, blue, () ->
 		{
 			PvmSummaryTooltip red = pvmTooltip(owner, comparison.getCompareHiscoreResult(),
 				comparison.getCompareClogResult(), comparison.getCompareCaResult(), comparison.getCompareTooltipDataMap());
+			red.setPlayer(comparison.getCompareRsn());
 			PvmSummaryTooltip.lineUp(blue, red);
 			return red;
 		});

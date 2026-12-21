@@ -133,6 +133,22 @@ public class PvmSummaryTooltip extends TitleTooltip
 	}
 
 	/**
+	 * The player's name on the line under the title, as the other cards carry their figures there, so a shared card
+	 * says whose it is. Before any lookup there is no name ("--"), and no line.
+	 */
+	void setPlayer(@Nullable String name)
+	{
+		if (name != null && !name.trim().isEmpty() && !"--".equals(name))
+		{
+			setSubtitle("", name.trim(), NativeTooltip.valueColor);
+		}
+		else
+		{
+			clearSubtitle();
+		}
+	}
+
+	/**
 	 * The five PvP activities close out the card: the three without a log page as lines, then LMS and Soul Wars as
 	 * tiles, each its score over its log's bar; a "--" tile stays bar-less. With no hiscores all five read "--": the
 	 * empty state.

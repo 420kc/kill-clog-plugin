@@ -68,6 +68,29 @@ public class PvmSummaryTooltipTest
 	}
 
 	@Test
+	public void thePlayersNameStandsUnderTheTitleOnceThereIsOne()
+	{
+		// A shared card says whose it is: the name on the line under the title, in the values' white. Before any
+		// lookup the name is "--", and the card has no such line.
+		java.awt.Font small = FontManager.getRunescapeSmallFont();
+		PvmSummaryTooltip named = new PvmSummaryTooltip();
+		named.setData(109.9, 1557, 33, 72, null, 0);
+		named.setPlayer("IronBone11");
+		PvmSummaryTooltip rest = new PvmSummaryTooltip();
+		rest.setData(109.9, 1557, 33, 72, null, 0);
+		rest.setPlayer("--");
+		PvmSummaryTooltip none = new PvmSummaryTooltip();
+		none.setData(109.9, 1557, 33, 72, null, 0);
+		BufferedImage withName = TooltipController.cardImage(named);
+		Point name = TestViews.textAt(withName, "IronBone11", small, NativeTooltip.valueColor);
+		Point pvm = TestViews.textAt(withName, "Total Kills: ", small, NativeTooltip.labelColor);
+		assertNotNull("the name in white", name);
+		assertTrue("above the card's first section", name.y < pvm.y);
+		assertEquals(TooltipController.cardImage(none).getHeight(), TooltipController.cardImage(rest).getHeight());
+		assertTrue("the name's line adds to the header", withName.getHeight() > TooltipController.cardImage(rest).getHeight());
+	}
+
+	@Test
 	public void testSlayerXpAlwaysReadsFullAmount()
 	{
 		// Solo PvM summary: exact digits at every magnitude, never rounded.
