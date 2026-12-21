@@ -155,9 +155,9 @@ final class LookupQueries
 		boolean infernal = infernal(result);
 		if (titan && infernal) return "Titan Infernal";
 		if (titan) return "Titan";
-		if (maxed && infernal) return "Maxed Infernal";
+		if (maxed && infernal) return "Infernal Max Cape";
 		if (maxed) return "Maxed";
-		if (infernal) return "Infernal";
+		if (infernal) return "Infernal Cape";
 		return null;
 	}
 

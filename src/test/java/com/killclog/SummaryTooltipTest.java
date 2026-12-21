@@ -95,9 +95,9 @@ public class SummaryTooltipTest
 			portrait.setRGB(30, y, 0xff302020);
 		}
 		SummaryTooltip without = new SummaryTooltip();
-		without.setData("Fixture", 12345, null, null, "Ironman", "Maxed Infernal");
+		without.setData("Fixture", 12345, null, null, "Ironman", "Infernal Max Cape");
 		SummaryTooltip with = new SummaryTooltip();
-		with.setData("Fixture", 12345, portrait, null, "Ironman", "Maxed Infernal");
+		with.setData("Fixture", 12345, portrait, null, "Ironman", "Infernal Max Cape");
 
 		// The trimmed 87 px character and a 4 px gap, over the same two stat lines.
 		assertEquals(87 + 4, with.getPreferredSize().height - without.getPreferredSize().height);
@@ -111,7 +111,7 @@ public class SummaryTooltipTest
 		SummaryTooltip ranked = new SummaryTooltip();
 		ranked.setData("Fixture", 12345, null, null, "Ironman", null);
 		SummaryTooltip prestiged = new SummaryTooltip();
-		prestiged.setData("Fixture", 12345, null, null, "Ironman", "Maxed Infernal");
+		prestiged.setData("Fixture", 12345, null, null, "Ironman", "Infernal Max Cape");
 		petTotal(bare, 65);
 		petTotal(ranked, 65);
 		petTotal(prestiged, 65);
@@ -418,10 +418,10 @@ public class SummaryTooltipTest
 	{
 		// A clan name as long as the game allows (12), after a six-digit rank.
 		SummaryTooltip without = new SummaryTooltip();
-		without.setData("Al", 123456, null, null, "Hardcore Group Ironman", "Maxed Infernal");
+		without.setData("Al", 123456, null, null, "Hardcore Group Ironman", "Infernal Max Cape");
 		without.setClan("MMMMMMMMMMMM", null);
 		SummaryTooltip with = new SummaryTooltip();
-		with.setData("Al", 123456, null, null, "Hardcore Group Ironman", "Maxed Infernal");
+		with.setData("Al", 123456, null, null, "Hardcore Group Ironman", "Infernal Max Cape");
 		with.setClan("MMMMMMMMMMMM", null);
 		with.setSources(CardSources.of(true, true, true, false, "Al", SummaryTooltip.SOURCE_PREFIX));
 

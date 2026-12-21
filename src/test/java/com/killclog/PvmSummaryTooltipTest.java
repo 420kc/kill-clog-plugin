@@ -360,7 +360,7 @@ public class PvmSummaryTooltipTest
 	{
 		net.runelite.client.game.ItemManager items = gearItems();
 		PvmSummaryTooltip tip = card();
-		tip.addGear(PanelData.INFERNAL_MAX_CAPE_ITEM_ID, "Maxed Infernal", items);
+		tip.addGear(PanelData.INFERNAL_MAX_CAPE_ITEM_ID, "Infernal Max Cape", items);
 		tip.addGear(PanelData.DIZANAS_QUIVER_ITEM_ID, "Dizana's quiver", items);
 		BufferedImage image = render(painted(tip));
 		Point cape = find(image, 0xffff00ff);
@@ -372,7 +372,7 @@ public class PvmSummaryTooltipTest
 		assertEquals("one row", cape.y, quiver.y);
 		assertTrue("above the tiles", quiver.y + 32 <= TestViews.tiles(image).get(0).y);
 		move(tip, cape.x + 16, cape.y + 16);
-		assertEquals("Maxed Infernal", tip.getHeaderHoverLineText());
+		assertEquals("Infernal Max Cape", tip.getHeaderHoverLineText());
 		move(tip, quiver.x + 16, quiver.y + 16);
 		assertEquals("Dizana's quiver", tip.getHeaderHoverLineText());
 	}

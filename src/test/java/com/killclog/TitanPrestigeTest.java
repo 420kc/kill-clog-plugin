@@ -85,7 +85,7 @@ public class TitanPrestigeTest
 			Map.of("TzKal-Zuk", 60), Map.of(), Map.of(), Map.of(),
 			levels, Map.of(), xps,
 			2376, 4_799_999_999L, 126, 2);
-		assertEquals("Maxed Infernal", LookupQueries.getPrestige(almost));
+		assertEquals("Infernal Max Cape", LookupQueries.getPrestige(almost));
 	}
 
 	@Test

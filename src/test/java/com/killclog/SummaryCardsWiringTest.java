@@ -97,12 +97,12 @@ public class SummaryCardsWiringTest
 		assertEquals(List.of(), gear(false, false, 0, false));
 		assertEquals(List.of("Dizana's quiver"), gear(false, false, 1, false));
 		assertEquals(List.of("Dizana's quiver"), gear(false, false, 0, true));
-		assertEquals(List.of("Infernal", "Dizana's quiver"), gear(false, true, 1, false));
+		assertEquals(List.of("Infernal Cape", "Dizana's quiver"), gear(false, true, 1, false));
 		assertEquals(List.of("Maxed"), gear(true, false, 0, false));
 		// Maxed, the quiver is Dizana's max cape in the plain max cape's place, beside an infernal max cape.
 		assertEquals(List.of("Dizana's max cape"), gear(true, false, 1, false));
 		assertEquals(List.of("Dizana's max cape"), gear(true, false, 0, true));
-		assertEquals(List.of("Maxed Infernal", "Dizana's max cape"), gear(true, true, 1, true));
+		assertEquals(List.of("Infernal Max Cape", "Dizana's max cape"), gear(true, true, 1, true));
 	}
 
 	@Test
@@ -115,7 +115,7 @@ public class SummaryCardsWiringTest
 		done.put(CombatAchievementTier.ELITE, 166);
 		List<String> gear = combatGear(hiscore(true, true, 1), quiver(PLAYER), CombatAchievementResult.of(done, null));
 		assertTrue(gear.get(0), gear.get(0).endsWith(" Combat Achievements"));
-		assertEquals(List.of("Maxed Infernal", "Dizana's max cape"), gear.subList(1, gear.size()));
+		assertEquals(List.of("Infernal Max Cape", "Dizana's max cape"), gear.subList(1, gear.size()));
 	}
 
 	// Dylan 12/14: sanguine torva, the ancient blood ornament kit's, shows once each awakened Desert Treasure II boss's
@@ -135,7 +135,7 @@ public class SummaryCardsWiringTest
 		threeOfFour[517 / 32] &= ~(1 << (517 % 32));
 		CombatAchievementResult ca = CombatAchievementResult.of(done, null);
 		List<String> gear = combatGear(hiscore(true, true, 1), quiver(PLAYER), ca.withTasks(all, 0));
-		assertEquals(List.of("Ancient blood ornament kit", "Maxed Infernal", "Dizana's max cape"), gear.subList(1, gear.size()));
+		assertEquals(List.of("Ancient blood ornament kit", "Infernal Max Cape", "Dizana's max cape"), gear.subList(1, gear.size()));
 		assertEquals(List.of("Ancient blood ornament kit"), combatGear(hiscore(false, false, 0), null, ca.withTasks(all, 0))
 			.subList(1, 2));
 		assertFalse(combatGear(hiscore(false, false, 0), null, ca.withTasks(threeOfFour, 0)).contains("Ancient blood ornament kit"));
@@ -201,7 +201,7 @@ public class SummaryCardsWiringTest
 
 		SummaryTooltip cape = player(hiscore, clog);
 		assertEquals(List.of("View on Kill Clog", "View on TempleOSRS", "View on RuneProfile"), sites(cape));
-		assertEquals("Maxed Infernal", TestViews.field(cape, "prestige"));
+		assertEquals("Infernal Max Cape", TestViews.field(cape, "prestige"));
 
 		// With a published character the cape and its name live on the Combat Profile instead.
 		BufferedImage character = new BufferedImage(60, 120, BufferedImage.TYPE_INT_ARGB);
