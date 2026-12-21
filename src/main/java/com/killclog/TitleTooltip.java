@@ -59,6 +59,13 @@ public abstract class TitleTooltip extends NativeTooltip
 	@Nullable
 	@Getter(AccessLevel.PACKAGE)
 	private Rectangle subtitleIconBounds;
+	// A badge before the line under the title (the Combat Profile's account badge, beside the name), and where the
+	// two were last drawn.
+	@Nullable
+	private BufferedImage subtitleBadge;
+	@Nullable
+	@Getter(AccessLevel.PACKAGE)
+	private Rectangle subtitleBounds;
 	// The header's stat lines (KC and PB; a raid's hard mode on a second), each a label and value and maybe a pair.
 	private final List<InfoLine> infoLines = new ArrayList<>();
 	// The rank line; a raid's hard mode ranks beside the raid on the same line.
@@ -446,10 +453,10 @@ public abstract class TitleTooltip extends NativeTooltip
 		return lines;
 	}
 
-	/** A header line's text width, with the subtitle's icon after it and its right end's text. */
+	/** A header line's text width, with the subtitle's badge before it, its icon after it and its right end's text. */
 	private int lineWidth(FontMetrics fm, InfoLine line)
 	{
-		int width = line.width(fm);
+		int width = line.width(fm) + (line == subtitle ? badgeWidth() : 0);
 		if (line == subtitle && subtitleIcon != null)
 		{
 			width += (width > 0 ? TITLE_ICON_GAP : 0) + subtitleIcon.getWidth();
@@ -595,10 +602,21 @@ public abstract class TitleTooltip extends NativeTooltip
 
 		// Each line a label in orange and its value in its own color, then any pair after it.
 		subtitleIconBounds = null;
+		subtitleBounds = null;
 		for (InfoLine line : headerLines())
 		{
 			lineY = nextLine(lineY, titleBaseline);
-			int width = drawLabelValue(g2, fm, inset, lineY, line.label, line.value, line.color);
+			int badge = line == subtitle ? badgeWidth() : 0;
+			if (badge > 0)
+			{
+				g2.drawImage(subtitleBadge, inset, lineY - 7 - subtitleBadge.getHeight() / 2, null);
+			}
+			int width = badge + drawLabelValue(g2, fm, inset + badge, lineY, line.label, line.value, line.color);
+			if (badge > 0)
+			{
+				subtitleBounds = new Rectangle(inset, lineY - 7 - subtitleBadge.getHeight() / 2, width,
+					subtitleBadge.getHeight());
+			}
 			if (line.pair != null)
 			{
 				drawLabelValue(g2, fm, inset + width + INFO_PAIR_GAP, lineY, line.pair.label, line.pair.value,
@@ -647,6 +665,16 @@ public abstract class TitleTooltip extends NativeTooltip
 	void setSubtitleIcon(@Nullable BufferedImage icon)
 	{
 		subtitleIcon = icon;
+	}
+
+	void setSubtitleBadge(@Nullable BufferedImage badge)
+	{
+		subtitleBadge = badge;
+	}
+
+	private int badgeWidth()
+	{
+		return subtitleBadge != null ? subtitleBadge.getWidth() + TITLE_ICON_GAP : 0;
 	}
 
 	/** The title with its icon: the name a card can tell more about in its band. */

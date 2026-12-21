@@ -113,6 +113,9 @@ public class PvmSummaryTooltip extends TitleTooltip
 	private final int[][] pvpLogs = new int[PVP_LABELS.length][];
 	@Nullable
 	private BufferedImage[] pvpIcons;
+	// The account type's words, shown in the band over the name and its badge.
+	@Nullable
+	private String accountLabel;
 
 	{
 		// Before any lookup the section is there too, its lines and tiles "--", so a comparison pair never staggers.
@@ -133,12 +136,14 @@ public class PvmSummaryTooltip extends TitleTooltip
 	}
 
 	/**
-	 * The player's name on the line under the title, as the other cards carry their figures there, so a shared card
-	 * says whose it is. Before any lookup there is no name ("--"), and no line.
+	 * The player's name on the line under the title, after their account badge as everywhere a name shows, so a shared
+	 * card says whose it is; the account type's words show in the band while either is hovered. Before any lookup there
+	 * is no name ("--"), and no line.
 	 */
-	void setPlayer(@Nullable String name)
+	void setPlayer(@Nullable String name, @Nullable AccountDisplay display)
 	{
-		if (name != null && !name.trim().isEmpty() && !"--".equals(name))
+		boolean named = name != null && !name.trim().isEmpty() && !"--".equals(name);
+		if (named)
 		{
 			setSubtitle("", name.trim(), NativeTooltip.valueColor);
 		}
@@ -146,6 +151,8 @@ public class PvmSummaryTooltip extends TitleTooltip
 		{
 			clearSubtitle();
 		}
+		setSubtitleBadge(named ? AccountBadgeResolver.nameBadge(display) : null);
+		accountLabel = named ? AccountBadgeResolver.label(display) : null;
 	}
 
 	/**
@@ -267,6 +274,17 @@ public class PvmSummaryTooltip extends TitleTooltip
 		// PvP scroll under them, a long tab's height like the other cards. The level wears the title's own bold, in
 		// white.
 		CardBody card = new CardBody().add(headerWord(combatText(combatLevel), combatIcon, getTitleFont(), valueColor));
+		if (accountLabel != null)
+		{
+			card.add(CardBody.row(0, c -> 0, (c, y) ->
+			{
+				if (getSubtitleBounds() != null)
+				{
+					c.hits.add(new TooltipItemHover.HitBox(TooltipItemHover.HEADER_SECTION, 0, accountLabel,
+						getSubtitleBounds(), true));
+				}
+			}));
+		}
 		if (!gear.isEmpty())
 		{
 			card.add(CardBody.gap(SECTION_GAP)).add(CardBody.sprites(TooltipItemHover.HEADER_SECTION, gearSprites,

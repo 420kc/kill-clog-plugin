@@ -75,10 +75,10 @@ public class PvmSummaryTooltipTest
 		java.awt.Font small = FontManager.getRunescapeSmallFont();
 		PvmSummaryTooltip named = new PvmSummaryTooltip();
 		named.setData(109.9, 1557, 33, 72, null, 0);
-		named.setPlayer("IronBone11");
+		named.setPlayer("IronBone11", null);
 		PvmSummaryTooltip rest = new PvmSummaryTooltip();
 		rest.setData(109.9, 1557, 33, 72, null, 0);
-		rest.setPlayer("--");
+		rest.setPlayer("--", AccountDisplay.of(AccountType.IRONMAN, HiscoreTable.STANDARD));
 		PvmSummaryTooltip none = new PvmSummaryTooltip();
 		none.setData(109.9, 1557, 33, 72, null, 0);
 		BufferedImage withName = TooltipController.cardImage(named);
@@ -88,6 +88,46 @@ public class PvmSummaryTooltipTest
 		assertTrue("above the card's first section", name.y < pvm.y);
 		assertEquals(TooltipController.cardImage(none).getHeight(), TooltipController.cardImage(rest).getHeight());
 		assertTrue("the name's line adds to the header", withName.getHeight() > TooltipController.cardImage(rest).getHeight());
+	}
+
+	@Test
+	public void theNameWearsItsAccountBadgeBeforeItAndHoveringEitherNamesTheAccountType() throws Exception
+	{
+		// As everywhere a name shows: the badge, then the name; the band names the account type over either.
+		java.awt.Font small = FontManager.getRunescapeSmallFont();
+		PvmSummaryTooltip plain = new PvmSummaryTooltip();
+		plain.setData(109.9, 1557, 33, 72, null, 0);
+		plain.setPlayer("IronBone11", AccountDisplay.of(AccountType.REGULAR, HiscoreTable.STANDARD));
+		PvmSummaryTooltip iron = new PvmSummaryTooltip();
+		iron.setData(109.9, 1557, 33, 72, null, 0);
+		iron.setPlayer("IronBone11", AccountDisplay.of(AccountType.IRONMAN, HiscoreTable.STANDARD));
+		BufferedImage badge = AccountBadgeResolver.nameBadge(AccountDisplay.of(AccountType.IRONMAN,
+			HiscoreTable.STANDARD));
+		assertNotNull(badge);
+		Point bare = TestViews.textAt(TooltipController.cardImage(plain), "IronBone11", small, NativeTooltip.valueColor);
+		Point worn = TestViews.textAt(TooltipController.cardImage(iron), "IronBone11", small, NativeTooltip.valueColor);
+		assertNotNull(bare);
+		assertNotNull(worn);
+		assertEquals("a main's name has no badge before it", NativeTooltip.getInset(), bare.x, 1);
+		assertTrue("an Ironman's name follows the badge", worn.x >= bare.x + badge.getWidth());
+
+		java.lang.reflect.Field hits = TooltipItemHover.class.getDeclaredField("hitBoxes");
+		hits.setAccessible(true);
+		java.lang.reflect.Field name = TooltipItemHover.HitBox.class.getDeclaredField("itemName");
+		name.setAccessible(true);
+		java.lang.reflect.Field bounds = TooltipItemHover.HitBox.class.getDeclaredField("bounds");
+		bounds.setAccessible(true);
+		java.awt.Rectangle over = null;
+		for (Object hit : (List<?>) hits.get(iron.itemHover))
+		{
+			if ("Ironman".equals(name.get(hit)))
+			{
+				over = (java.awt.Rectangle) bounds.get(hit);
+			}
+		}
+		assertNotNull("the badge and the name name the account type", over);
+		assertEquals("from the badge's left edge", NativeTooltip.getInset(), over.x);
+		assertTrue("to the name's end", over.x + over.width > worn.x);
 	}
 
 	@Test

@@ -117,7 +117,7 @@ public class SummaryCardsTest
 			SummaryCards built = cards(session, cells, pages);
 			JLabel owner = new JLabel();
 			new JPanel().add(owner);
-			PvmSummaryTooltip tip = (PvmSummaryTooltip) built.buildPvm(owner);
+			PvmSummaryTooltip tip = (PvmSummaryTooltip) built.buildPvm(owner, null, null);
 			assertSame(boss, TestViews.field(tip, "mostKilledBoss"));
 			assertTrue(TestViews.field(tip, "mostKilledIcon") != null);
 			java.util.function.Consumer<java.awt.event.MouseEvent> bosses = TestViews.field(tip, "onOpenBosses");
@@ -150,7 +150,7 @@ public class SummaryCardsTest
 		});
 		JLabel owner = new JLabel();
 		new JPanel().add(owner);
-		cards(mock(LookupSession.class), cells, mock(ClogPages.class)).buildPvm(owner);
+		cards(mock(LookupSession.class), cells, mock(ClogPages.class)).buildPvm(owner, null, null);
 		assertSame(2, sides.size());
 		for (JToolTip side : sides)
 		{
@@ -182,12 +182,12 @@ public class SummaryCardsTest
 		when(session.getCaResult()).thenReturn(easy);
 		clog.setSyncedCa(medium);
 		assertSame("the Medium their sync sent, not RuneProfile's Easy", medium,
-			TestViews.field(cards.buildPvm(owner), "caResult"));
+			TestViews.field(cards.buildPvm(owner, null, null), "caResult"));
 
 		when(session.getCaResult()).thenReturn(medium);
 		clog.setSyncedCa(easy);
 		assertSame("RuneProfile's Medium, not the Easy of a sync they stopped", medium,
-			TestViews.field(cards.buildPvm(owner), "caResult"));
+			TestViews.field(cards.buildPvm(owner, null, null), "caResult"));
 	}
 
 	@Test
@@ -214,7 +214,7 @@ public class SummaryCardsTest
 		SummaryCards built = cards(session, cells, mock(ClogPages.class), catalog);
 		JLabel owner = new JLabel();
 		new JPanel().add(owner);
-		org.junit.Assert.assertArrayEquals(new int[]{0, 1}, TestViews.field(built.buildPvm(owner), "caTasks"));
+		org.junit.Assert.assertArrayEquals(new int[]{0, 1}, TestViews.field(built.buildPvm(owner, null, null), "caTasks"));
 	}
 
 	@Test
@@ -239,7 +239,7 @@ public class SummaryCardsTest
 		SummaryCards built = cards(session, cells, mock(ClogPages.class));
 		JLabel owner = new JLabel();
 		new JPanel().add(owner);
-		PvmSummaryTooltip tip = (PvmSummaryTooltip) built.buildPvm(owner);
+		PvmSummaryTooltip tip = (PvmSummaryTooltip) built.buildPvm(owner, null, null);
 		org.junit.Assert.assertArrayEquals(new int[]{0, 2, 0, 1}, TestViews.field(tip, "megarareCounts"));
 	}
 
@@ -266,7 +266,7 @@ public class SummaryCardsTest
 		SummaryCards built = cards(session, cells, mock(ClogPages.class));
 		JLabel owner = new JLabel();
 		new JPanel().add(owner);
-		PvmSummaryTooltip tip = (PvmSummaryTooltip) built.buildPvm(owner);
+		PvmSummaryTooltip tip = (PvmSummaryTooltip) built.buildPvm(owner, null, null);
 		assertSame(3, (int) TestViews.field(tip, "mostKilledObtained"));
 		assertSame(7, (int) TestViews.field(tip, "mostKilledTotal"));
 	}

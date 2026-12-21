@@ -21,6 +21,14 @@ final class AccountBadgeResolver
 	@Nullable
 	static ImageIcon labelIcon(@Nullable AccountDisplay display)
 	{
+		BufferedImage badge = nameBadge(display);
+		return badge != null ? new ImageIcon(badge) : null;
+	}
+
+	/** The badge a name wears beside it, the panel's name row's: the two always show together. */
+	@Nullable
+	static BufferedImage nameBadge(@Nullable AccountDisplay display)
+	{
 		BufferedImage badge = badge(display);
 		if (badge == null)
 		{
@@ -29,7 +37,7 @@ final class AccountBadgeResolver
 		AccountType type = display.accountType;
 		// The game's own chat badges keep their size; RuneLite's hiscore icons come down to it.
 		boolean game = type != null && type.isGroupIronman() || badge == GimBadgeLoader.getHardcoreMainBadge();
-		return new ImageIcon(game ? badge : resize(badge, 15));
+		return game ? badge : resize(badge, 15);
 	}
 
 	@Nullable

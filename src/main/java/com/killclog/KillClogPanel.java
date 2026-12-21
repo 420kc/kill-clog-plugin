@@ -482,7 +482,7 @@ public class KillClogPanel extends PluginPanel
 		statsRow.setBackground(ColorScheme.DARKER_GRAY_COLOR);
 		statsRow.setAlignmentX(0f);
 
-		combatCell = Cells.opening(summaryCards::buildPvm);
+		combatCell = Cells.opening(owner -> summaryCards.buildPvm(owner, rowIdentity, rivalIdentity));
 		Cells.styleLabel(combatCell, "Combat");
 		PanelIconCache.cellSprite(spriteManager, 168, 20, icon -> combatCell.setIcon(new ImageIcon(icon)));
 		statsRow.add(cells.wrapInCell(combatCell));

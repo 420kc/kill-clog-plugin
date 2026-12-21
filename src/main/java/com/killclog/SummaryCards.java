@@ -167,16 +167,17 @@ final class SummaryCards
 		return ClogHelper.sumClogTotals(log, clogIndex::canonicalItemId);
 	}
 
-	JToolTip buildPvm(JLabel owner)
+	/** The Combat Profile, or both players' side by side while comparing, each under its name and account badge. */
+	JToolTip buildPvm(JLabel owner, @Nullable AccountDisplay blueDisplay, @Nullable AccountDisplay redDisplay)
 	{
 		PvmSummaryTooltip blue = pvmTooltip(owner, lookupSession.getHiscoreResult(), lookupSession.getClogResult(),
 			lookupSession.getCaResult(), cells.getTooltipDataMap());
-		blue.setPlayer(blueName.get());
+		blue.setPlayer(blueName.get(), blueDisplay);
 		return comparison.held(owner, blue, () ->
 		{
 			PvmSummaryTooltip red = pvmTooltip(owner, comparison.getCompareHiscoreResult(),
 				comparison.getCompareClogResult(), comparison.getCompareCaResult(), comparison.getCompareTooltipDataMap());
-			red.setPlayer(comparison.getCompareRsn());
+			red.setPlayer(comparison.getCompareRsn(), redDisplay);
 			PvmSummaryTooltip.lineUp(blue, red);
 			return red;
 		});
